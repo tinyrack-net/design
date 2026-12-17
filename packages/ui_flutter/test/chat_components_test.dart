@@ -215,6 +215,40 @@ void main() {
     expect(find.text('flutter test'), findsOneWidget);
   });
 
+  testWidgets(
+    'nested tool details stay accessible without moving the summary',
+    (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const Align(
+            alignment: Alignment.topLeft,
+            child: TRChatToolDisclosure(
+              icon: LucideIcons.layers,
+              label: 'Two steps',
+              status: TRChatToolStatus.succeeded,
+              statusLabel: 'Done',
+              details: TRChatToolDisclosure(
+                icon: LucideIcons.terminal,
+                label: 'Run command',
+                status: TRChatToolStatus.succeeded,
+                statusLabel: 'Done',
+                details: Text('output'),
+              ),
+            ),
+          ),
+        ),
+      );
+      final summary = find.bySemanticsLabel('Two steps, Done');
+      final before = tester.getRect(summary);
+      await tester.tap(summary);
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Run command, Done'));
+      await tester.pumpAndSettle();
+      expect(find.text('output'), findsOneWidget);
+      expect(tester.getRect(summary), before);
+    },
+  );
+
   testWidgets('status row exposes a single accessible running label', (
     tester,
   ) async {

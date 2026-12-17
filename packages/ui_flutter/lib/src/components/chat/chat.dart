@@ -222,7 +222,7 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
       widget.onOpenChange?.call(next);
     }
 
-    return Semantics(
+    final header = Semantics(
       container: true,
       button: true,
       expanded: open,
@@ -259,70 +259,71 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
               padding: const EdgeInsets.symmetric(
                 vertical: TRGeneratedSpacing.xs,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      SizedBox(
-                        width: TRGeneratedControlMetrics.mdIconSize,
-                        child: Icon(
-                          widget.icon,
-                          size: TRGeneratedControlMetrics.smIconSize,
-                          color: statusColor,
-                        ),
-                      ),
-                      const SizedBox(width: TRGeneratedSpacing.sm),
-                      Expanded(
-                        child: widget.status == TRChatToolStatus.running
-                            ? _TRChatRunningText(
-                                child: TRText(displayLabel, truncate: true),
-                              )
-                            : TRText(displayLabel, truncate: true),
-                      ),
-                      const SizedBox(width: TRGeneratedSpacing.sm),
-                      if (widget.status != TRChatToolStatus.running) ...[
-                        TRText(
-                          widget.statusLabel,
-                          variant: TRTextVariant.bodySm,
-                          color: widget.status == TRChatToolStatus.failed
-                              ? TRTextColor.danger
-                              : TRTextColor.muted,
-                        ),
-                        const SizedBox(width: TRGeneratedSpacing.xs),
-                      ],
-                      AnimatedRotation(
-                        turns: open ? 0.25 : 0,
-                        duration: MediaQuery.disableAnimationsOf(context)
-                            ? Duration.zero
-                            : TRMotion.fast,
-                        curve: TRMotion.standard,
-                        child: Icon(
-                          LucideIcons.chevronRight,
-                          size: TRGeneratedControlMetrics.smIconSize,
-                          color: colors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (open) ...[
-                    const SizedBox(height: TRGeneratedSpacing.sm),
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start:
-                            TRGeneratedControlMetrics.mdIconSize +
-                            TRGeneratedSpacing.sm,
-                      ),
-                      child: widget.details,
+                  SizedBox(
+                    width: TRGeneratedControlMetrics.mdIconSize,
+                    child: Icon(
+                      widget.icon,
+                      size: TRGeneratedControlMetrics.smIconSize,
+                      color: statusColor,
                     ),
+                  ),
+                  const SizedBox(width: TRGeneratedSpacing.sm),
+                  Expanded(
+                    child: widget.status == TRChatToolStatus.running
+                        ? _TRChatRunningText(
+                            child: TRText(displayLabel, truncate: true),
+                          )
+                        : TRText(displayLabel, truncate: true),
+                  ),
+                  const SizedBox(width: TRGeneratedSpacing.sm),
+                  if (widget.status != TRChatToolStatus.running) ...[
+                    TRText(
+                      widget.statusLabel,
+                      variant: TRTextVariant.bodySm,
+                      color: widget.status == TRChatToolStatus.failed
+                          ? TRTextColor.danger
+                          : TRTextColor.muted,
+                    ),
+                    const SizedBox(width: TRGeneratedSpacing.xs),
                   ],
+                  AnimatedRotation(
+                    turns: open ? 0.25 : 0,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : TRMotion.fast,
+                    curve: TRMotion.standard,
+                    child: Icon(
+                      LucideIcons.chevronRight,
+                      size: TRGeneratedControlMetrics.smIconSize,
+                      color: colors.textMuted,
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+    // Details can contain other disclosures or copy buttons. Keep their
+    // gestures, focus and accessibility nodes independent of the header.
+    if (!open) return header;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+
+        const SizedBox(height: TRGeneratedSpacing.sm),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: TRGeneratedControlMetrics.mdIconSize + TRGeneratedSpacing.sm,
+          ),
+          child: widget.details,
+        ),
+      ],
     );
   }
 }

@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Keeps controls inside expanded `TRChatToolDisclosure` details accessible and independent from the summary button.
+
 - Adds an optional scope row to `TRChatComposer` and a muted navigation surface to `TRAppShellSidebar`.
 
 - Adds `TRChatRequestCard` for requests an assistant waits on (approve an
