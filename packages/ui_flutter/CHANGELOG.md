@@ -1,5 +1,16 @@
 ## Unreleased
 
+- `TRPaneHeader` centres a leading control (back, menu) on the title line.
+  The control was top-aligned, so with a control taller than the title's line
+  box the title rode several pixels above the control's centre on phones.
+- The `lg` control icon size is 20 px (was 16 px, the same as `md`), so large
+  buttons, selects and navigation rows carry a proportionate icon. Web icon
+  buttons now take the control icon size per `uiSize` instead of a fixed
+  16 px, through the new `--tinyrack-control-icon-size-*` variables.
+- Large navigation rows (`lg`, `xl`) space their icon from the label by 12 px.
+- `TRAppShellTrigger`, `TRAppShellClose` and `TRAppShellSidebarToggle` follow
+  `TRUiDensityScope` instead of a fixed `md`, so they match the product's
+  controls.
 - `TRButton.leading` places an icon before the label at the control's icon
   size and gap, so labelled buttons stop hand-sizing their icons (which went
   wrong as soon as the control size changed).

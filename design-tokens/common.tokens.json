@@ -270,12 +270,12 @@
       "iconSize": {
         "$type": "dimension",
         "$value": {
-          "value": 1,
+          "value": 1.25,
           "unit": "rem"
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "1rem"
+            "output": "1.25rem"
           }
         }
       }

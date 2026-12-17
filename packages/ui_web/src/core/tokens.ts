@@ -49,7 +49,7 @@ export const tinyrackControlMetrics = {
     gap: '0.5rem',
     fontSize: 'sm',
     lineHeight: '1.25rem',
-    iconSize: '1rem',
+    iconSize: '1.25rem',
   },
 } as const;
 

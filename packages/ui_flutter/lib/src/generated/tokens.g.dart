@@ -532,7 +532,7 @@ abstract final class TRGeneratedControlMetrics {
   static const double lgGap = 8.0;
   static const double lgFontSize = 14.0;
   static const double lgLineHeight = 20.0;
-  static const double lgIconSize = 16.0;
+  static const double lgIconSize = 20.0;
   static const double xlHeight = 48.0;
   static const double xlPaddingInline = 20.0;
   static const double xlGap = 8.0;

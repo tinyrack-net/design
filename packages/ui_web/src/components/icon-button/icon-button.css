@@ -13,9 +13,24 @@
     );
   }
 
+  /* The icon follows the control size token of the button's uiSize. */
+  .tr-btn.tr-icon-btn[data-ui-size="sm"] {
+    --_tr-icon-btn-icon-size: var(--tinyrack-control-icon-size-sm);
+  }
+
+  .tr-btn.tr-icon-btn[data-ui-size="lg"] {
+    --_tr-icon-btn-icon-size: var(--tinyrack-control-icon-size-lg);
+  }
+
   .tr-btn.tr-icon-btn > svg {
-    block-size: var(--tr-icon-button-icon-size, var(--tinyrack-space-lg));
+    block-size: var(
+      --tr-icon-button-icon-size,
+      var(--_tr-icon-btn-icon-size, var(--tinyrack-control-icon-size-md))
+    );
     flex: none;
-    inline-size: var(--tr-icon-button-icon-size, var(--tinyrack-space-lg));
+    inline-size: var(
+      --tr-icon-button-icon-size,
+      var(--_tr-icon-btn-icon-size, var(--tinyrack-control-icon-size-md))
+    );
   }
 }

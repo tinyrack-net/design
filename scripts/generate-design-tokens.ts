@@ -326,6 +326,7 @@ function cssOutput() {
       `  --tinyrack-control-gap-${size}: ${metrics.gap};`,
       `  --tinyrack-control-font-size-${size}: var(--tinyrack-text-${metrics.fontSize});`,
       `  --tinyrack-control-line-height-${size}: ${metrics.lineHeight};`,
+      `  --tinyrack-control-icon-size-${size}: ${metrics.iconSize};`,
     );
   }
 
@@ -434,7 +435,7 @@ function tailwindEntries(): TailwindEntry[] {
   for (const name of Object.keys(tokens.spacing))
     add('spacing', `--spacing-tinyrack-${name}`, `--tinyrack-space-${name}`);
   for (const [size] of Object.entries(tokens.controlMetrics)) {
-    for (const metric of ['height', 'padding-inline', 'gap'])
+    for (const metric of ['height', 'padding-inline', 'gap', 'icon-size'])
       add(
         'spacing',
         `--spacing-tinyrack-control-${metric}-${size}`,

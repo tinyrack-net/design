@@ -433,6 +433,11 @@ export const tailwindTokenBridge = [
   },
   {
     group: 'spacing',
+    runtimeVariable: '--tinyrack-control-icon-size-sm',
+    themeVariable: '--spacing-tinyrack-control-icon-size-sm',
+  },
+  {
+    group: 'spacing',
     runtimeVariable: '--tinyrack-control-height-md',
     themeVariable: '--spacing-tinyrack-control-height-md',
   },
@@ -448,6 +453,11 @@ export const tailwindTokenBridge = [
   },
   {
     group: 'spacing',
+    runtimeVariable: '--tinyrack-control-icon-size-md',
+    themeVariable: '--spacing-tinyrack-control-icon-size-md',
+  },
+  {
+    group: 'spacing',
     runtimeVariable: '--tinyrack-control-height-lg',
     themeVariable: '--spacing-tinyrack-control-height-lg',
   },
@@ -460,6 +470,11 @@ export const tailwindTokenBridge = [
     group: 'spacing',
     runtimeVariable: '--tinyrack-control-gap-lg',
     themeVariable: '--spacing-tinyrack-control-gap-lg',
+  },
+  {
+    group: 'spacing',
+    runtimeVariable: '--tinyrack-control-icon-size-lg',
+    themeVariable: '--spacing-tinyrack-control-icon-size-lg',
   },
   {
     group: 'spacing',

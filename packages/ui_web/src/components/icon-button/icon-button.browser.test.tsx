@@ -94,8 +94,9 @@ test('keeps a large icon square without shrinking it inside the touch target', a
 
   expect(button?.getBoundingClientRect().width).toBe(40);
   expect(button?.getBoundingClientRect().height).toBe(40);
-  expect(icon?.getBoundingClientRect().width).toBe(16);
-  expect(icon?.getBoundingClientRect().height).toBe(16);
+  // The lg control icon token (20px), the same size Flutter uses.
+  expect(icon?.getBoundingClientRect().width).toBe(20);
+  expect(icon?.getBoundingClientRect().height).toBe(20);
   if (icon === null || icon === undefined)
     throw new Error('Missing TRIconButton icon.');
   expect(getComputedStyle(icon).flexShrink).toBe('0');

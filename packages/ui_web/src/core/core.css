@@ -71,16 +71,19 @@
     --tinyrack-control-padding-inline-sm
   );
   --spacing-tinyrack-control-gap-sm: var(--tinyrack-control-gap-sm);
+  --spacing-tinyrack-control-icon-size-sm: var(--tinyrack-control-icon-size-sm);
   --spacing-tinyrack-control-height-md: var(--tinyrack-control-height-md);
   --spacing-tinyrack-control-padding-inline-md: var(
     --tinyrack-control-padding-inline-md
   );
   --spacing-tinyrack-control-gap-md: var(--tinyrack-control-gap-md);
+  --spacing-tinyrack-control-icon-size-md: var(--tinyrack-control-icon-size-md);
   --spacing-tinyrack-control-height-lg: var(--tinyrack-control-height-lg);
   --spacing-tinyrack-control-padding-inline-lg: var(
     --tinyrack-control-padding-inline-lg
   );
   --spacing-tinyrack-control-gap-lg: var(--tinyrack-control-gap-lg);
+  --spacing-tinyrack-control-icon-size-lg: var(--tinyrack-control-icon-size-lg);
   --spacing-tinyrack-measure-xs: var(--tinyrack-measure-xs);
   --container-tinyrack-measure-xs: var(--tinyrack-measure-xs);
   --spacing-tinyrack-measure-sm: var(--tinyrack-measure-sm);

@@ -57,7 +57,9 @@ class TRAppShellTrigger extends StatelessWidget {
         onPressed?.call();
         scope.controller.openMobileNavigation();
       },
-      uiSize: TRUiSize.md,
+
+      // Follows TRUiDensityScope so the shell controls match the rest of the
+      // product; a fixed md looked undersized beside lg controls.
     );
   }
 }
@@ -89,7 +91,9 @@ class TRAppShellClose extends StatelessWidget {
         onPressed?.call();
         scope.controller.closeMobileNavigation();
       },
-      uiSize: TRUiSize.md,
+
+      // Follows TRUiDensityScope so the shell controls match the rest of the
+      // product; a fixed md looked undersized beside lg controls.
     );
   }
 }

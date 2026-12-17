@@ -758,9 +758,12 @@ double _treeNavGroupMinHeight(TRUiSize uiSize) =>
 
 double _treeNavVerticalPadding(TRUiSize uiSize) => TRSpacing.small;
 
+/// Space between a row's icon and its label. Large rows carry a larger icon,
+/// which crowded its label at the small gap.
 double _treeNavContentGap(TRUiSize uiSize) => switch (uiSize) {
   TRUiSize.sm => TRSpacing.extraSmall,
-  TRUiSize.md || TRUiSize.lg || TRUiSize.xl => TRSpacing.small,
+  TRUiSize.md => TRSpacing.small,
+  TRUiSize.lg || TRUiSize.xl => TRSpacing.medium,
 };
 
 double _treeNavChevronSize(TRUiSize uiSize) => uiSize == TRUiSize.md

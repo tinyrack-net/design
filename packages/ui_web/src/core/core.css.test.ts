@@ -209,6 +209,7 @@ describe('core.css source contract', () => {
           `var(--tinyrack-text-${metrics.fontSize})`,
         ],
         [`--tinyrack-control-line-height-${size}`, metrics.lineHeight],
+        [`--tinyrack-control-icon-size-${size}`, metrics.iconSize],
       ]),
     );
 
@@ -274,7 +275,7 @@ describe('core.css source contract', () => {
     );
     const controlSpacingDeclarations = Object.fromEntries(
       Object.keys(tinyrackControlMetrics).flatMap((size) =>
-        ['height', 'padding-inline', 'gap'].map((metric) => [
+        ['height', 'padding-inline', 'gap', 'icon-size'].map((metric) => [
           `--spacing-tinyrack-control-${metric}-${size}`,
           `var(--tinyrack-control-${metric}-${size})`,
         ]),

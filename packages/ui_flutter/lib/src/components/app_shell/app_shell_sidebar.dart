@@ -189,7 +189,8 @@ class TRAppShellSidebarToggle extends StatelessWidget {
           onPressed?.call();
           scope.controller.toggleSidebar();
         },
-        uiSize: TRUiSize.md,
+
+        // Follows TRUiDensityScope, like the trigger and close button.
       ),
     );
   }

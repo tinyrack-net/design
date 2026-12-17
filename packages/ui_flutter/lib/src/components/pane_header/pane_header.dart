@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme.dart';
@@ -146,13 +148,36 @@ class _TRPaneHeaderIdentity extends StatelessWidget {
     );
     final leading = this.leading;
     if (leading == null) return content;
+    // The leading control sits on the title's line, whatever its size. It is
+    // a control of the scope's size (a back or menu button), so the line it
+    // centres on is that control's height: the title gets half the
+    // difference as top inset and the control is centred within the line.
+    // Top-aligned, a control taller than the title's line box left the title
+    // riding high; a description below the title must not move the control
+    // either, which centring the whole row would do.
+    final titleStyle = TRTypography.resolve(context, TRTextVariant.headingSm);
+    final titleLine =
+        MediaQuery.textScalerOf(context).scale(titleStyle.fontSize!) *
+        titleStyle.height!;
+    final control = TRControlMetrics.heightOf(
+      TRUiDensityScope.resolveSize(context, null),
+    );
+    final line = math.max(control, titleLine);
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        leading,
+        SizedBox(
+          height: line,
+          child: Center(widthFactor: 1, child: leading),
+        ),
         const SizedBox(width: TRSpacing.medium),
-        Flexible(child: content),
+        Flexible(
+          child: Padding(
+            padding: EdgeInsets.only(top: (line - titleLine) / 2),
+            child: content,
+          ),
+        ),
       ],
     );
   }
