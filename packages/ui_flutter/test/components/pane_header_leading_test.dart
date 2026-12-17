@@ -59,6 +59,48 @@ void main() {
     });
   }
 
+  for (final size in [null, TRUiSize.lg, TRUiSize.xl]) {
+    testWidgets('headers with and without a leading control stand the same '
+        'height and hold the control (controlSize $size)', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          Column(
+            children: [
+              const TRPaneHeader(key: ValueKey('bare'), title: Text('Chat')),
+              TRPaneHeader(
+                key: const ValueKey('lead'),
+                leading: TRIconButton(
+                  appearance: TRAppearance.ghost,
+                  label: 'Back',
+                  icon: const Icon(LucideIcons.arrowLeft),
+                  onPressed: () {},
+                ),
+                title: const Text('Devices'),
+              ),
+            ],
+          ),
+          controlSize: size,
+        ),
+      );
+      final bare = tester.getRect(find.byKey(const ValueKey('bare')));
+      final lead = tester.getRect(find.byKey(const ValueKey('lead')));
+      expect(lead.height, bare.height);
+      final button = tester.getRect(find.byType(TRIconButton));
+      final body = lead.height - TRGeneratedBordersProbe.width;
+      expect(button.top - lead.top, greaterThanOrEqualTo(TRSpacing.small));
+      expect(
+        button.center.dy - lead.top,
+        moreOrLessEquals(body / 2, epsilon: 0.5),
+      );
+      // Title without a control sits on the same centre line.
+      final title = tester.getRect(find.text('Chat'));
+      expect(
+        title.center.dy - bare.top,
+        moreOrLessEquals(body / 2, epsilon: 0.5),
+      );
+    });
+  }
+
   testWidgets('with a description the leading control aligns to the title '
       'line, not the block', (tester) async {
     await tester.pumpWidget(

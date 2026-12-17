@@ -1,5 +1,11 @@
 ## Unreleased
 
+- `TRPaneHeader` and `TRAppShellHeader` rest at
+  `TRPaneHeader.restingHeightOf(context)`: the header token, or the scope's
+  control plus the block inset when that is taller. With `lg` controls a
+  header carrying a back button stood taller than a title-only header beside
+  it, so the two rules parted. Product chrome beside a pane header can use the
+  same height.
 - `TRNavigationRow.disclosure: false` hides the chevron of an actionable row,
   for top-level sidebar destinations that switch in place rather than open a
   deeper level.

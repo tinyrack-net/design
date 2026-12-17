@@ -48,9 +48,7 @@ class TRAppShellHeader extends StatelessWidget {
     // measures against, and an explicit [height] still wins outright.
     final restingHeight = docsChrome || height != null
         ? null
-        : TRUiDensityScope.of(context) == TRUiDensity.comfortable
-        ? TRMeasurements.headerHeight + TRSpacing.large
-        : TRMeasurements.headerHeight;
+        : TRPaneHeader.restingHeightOf(context);
     return Container(
       height:
           height ??

@@ -44,17 +44,32 @@ class TRPaneHeader extends StatelessWidget {
   /// Whether to separate the header from the pane body.
   final bool divider;
 
+  /// Height a header rests at in [context], with or without controls.
+  ///
+  /// The header token, or the scope's control plus the header's block inset
+  /// when that is taller: a header must hold its own controls without growing,
+  /// or a header with a back button stands taller than the one beside it and
+  /// their rules part. [TRAppShellHeader] and product chrome that sits beside
+  /// a pane header (a sidebar brand bar) use the same height.
+  static double restingHeightOf(BuildContext context) {
+    final comfortable = TRUiDensityScope.of(context) == TRUiDensity.comfortable;
+    final base = comfortable
+        ? TRMeasurements.headerHeight + TRSpacing.large
+        : TRMeasurements.headerHeight;
+    final control = TRControlMetrics.heightOf(
+      TRUiDensityScope.resolveSize(context, null),
+    );
+    return math.max(base, control + TRSpacing.small * 2);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final comfortable = TRUiDensityScope.of(context) == TRUiDensity.comfortable;
     // A resting height rather than an inset that the content adds to. Sized by
     // its contents, a header carrying an action stood a control taller than a
     // title-only one, so two panes side by side put their titles and their
     // rules on different lines. The inset that remains is breathing room for
     // content that outgrows the resting height, not the thing that sets it.
-    final minHeight = comfortable
-        ? TRMeasurements.headerHeight + TRSpacing.large
-        : TRMeasurements.headerHeight;
+    final minHeight = TRPaneHeader.restingHeightOf(context);
     final content = Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,

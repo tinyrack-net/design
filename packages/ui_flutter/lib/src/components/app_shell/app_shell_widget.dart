@@ -6,9 +6,9 @@ import '../../generated/tokens.g.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
-import '../../ui_density.dart';
 import '../../internal/layer.dart';
 import '../button/button.dart';
+import '../pane_header/pane_header.dart';
 import '../scroll_area/scroll_area.dart';
 
 part 'app_shell_actions.dart';
