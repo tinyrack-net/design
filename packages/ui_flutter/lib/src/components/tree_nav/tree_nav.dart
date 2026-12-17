@@ -81,6 +81,7 @@ class TRNavigationRow extends StatelessWidget {
     this.enabled = true,
     this.onPressed,
     this.uiSize,
+    this.disclosure = true,
     super.key,
   });
 
@@ -91,6 +92,13 @@ class TRNavigationRow extends StatelessWidget {
   final bool selected;
   final bool enabled;
   final VoidCallback? onPressed;
+
+  /// Whether an actionable row shows the direction-aware chevron.
+  ///
+  /// The chevron says "this opens a deeper level", which suits a list that
+  /// pushes a page. Top-level destinations in a sidebar switch in place and
+  /// read cleaner without it.
+  final bool disclosure;
 
   /// Overrides the size supplied by [TRUiDensityScope].
   final TRUiSize? uiSize;
@@ -107,7 +115,7 @@ class TRNavigationRow extends StatelessWidget {
       selected: selected,
       active: selected,
       enabled: actionable,
-      showDisclosureIndicator: actionable,
+      showDisclosureIndicator: actionable && disclosure,
       kind: _TRNavigationRowKind.leaf,
       onPressed: actionable ? onPressed : null,
       uiSize: effectiveUiSize,

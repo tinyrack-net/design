@@ -1,5 +1,8 @@
 ## Unreleased
 
+- `TRNavigationRow.disclosure: false` hides the chevron of an actionable row,
+  for top-level sidebar destinations that switch in place rather than open a
+  deeper level.
 - `TRPaneHeader` centres a leading control (back, menu) on the title line.
   The control was top-aligned, so with a control taller than the title's line
   box the title rode several pixels above the control's centre on phones.

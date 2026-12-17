@@ -159,6 +159,21 @@ void main() {
     expect(find.byType(Icon), findsNothing);
   });
 
+  testWidgets('disclosure: false hides the chevron of an actionable row', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        const TRNavigationRow(
+          label: Text('Destination'),
+          disclosure: false,
+          onPressed: _noop,
+        ),
+      ),
+    );
+    expect(find.byType(Icon), findsNothing);
+  });
+
   testWidgets('reports selected, actionable, and disabled semantics', (
     tester,
   ) async {
