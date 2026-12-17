@@ -297,12 +297,12 @@
       "paddingBlockCorrection": {
         "$type": "dimension",
         "$value": {
-          "value": 0,
+          "value": 0.1875,
           "unit": "rem"
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "0rem"
+            "output": "0.1875rem"
           }
         }
       }

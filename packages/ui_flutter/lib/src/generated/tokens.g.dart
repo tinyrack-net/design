@@ -571,7 +571,7 @@ abstract final class TRGeneratedFlutterRendering {
   static const double normalLineMd = 20.0;
   static const double normalLineLg = 23.0;
   static const double textFieldPaddingInlineCorrection = 0.0;
-  static const double textFieldPaddingBlockCorrection = 0.0;
+  static const double textFieldPaddingBlockCorrection = 3.0;
   static const double textTrackingBodyRegularEn = 0.1784;
   static const double textTrackingBodyStrongEn = 0.0392;
   static const double textTrackingBodySmBoldEn = -0.1832;
