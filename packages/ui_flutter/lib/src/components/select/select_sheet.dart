@@ -71,21 +71,21 @@ class _TRSelectSheetState<T> extends State<_TRSelectSheet<T>> {
   @override
   void initState() {
     super.initState();
-    if (!widget.searchable) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final visible = _visible;
-        final selected = visible.items.indexWhere(
-          (item) => item.enabled && item.value == widget.selectedValue,
-        );
-        if (selected >= 0) {
-          final index = selected;
-          _requestSelectOptionFocus(visible.focusNodes[index]);
-        } else {
-          _panelFocusNode.requestFocus();
-        }
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final visible = _visible;
+      final selected = visible.items.indexWhere(
+        (item) => item.enabled && item.value == widget.selectedValue,
+      );
+      if (widget.searchable) {
+        // Focus stays in the search field; the current choice still shows.
+        if (selected >= 0) _revealSelectOption(visible.focusNodes[selected]);
+      } else if (selected >= 0) {
+        _requestSelectOptionFocus(visible.focusNodes[selected]);
+      } else {
+        _panelFocusNode.requestFocus();
+      }
+    });
   }
 
   @override

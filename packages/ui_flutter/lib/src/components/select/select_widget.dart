@@ -114,6 +114,23 @@ class TRSelectController extends ChangeNotifier {
   }
 }
 
+/// Scrolls an option row into view without moving focus. A searchable select
+/// keeps focus in its search field, but the current choice must still be
+/// visible when the list opens.
+void _revealSelectOption(FocusNode node) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final context = node.context;
+    if (context == null) return;
+    unawaited(
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.5,
+        duration: Duration.zero,
+      ),
+    );
+  });
+}
+
 void _requestSelectOptionFocus(FocusNode node) {
   node.requestFocus();
   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -536,6 +553,10 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       }
       if (target == _searchFocus || target == _layerPanelFocusNode) {
         target.requestFocus();
+        if (target == _searchFocus) {
+          final selected = _selectedItemFocusNode();
+          if (selected != null) _revealSelectOption(selected);
+        }
       } else {
         _requestSelectOptionFocus(target);
       }

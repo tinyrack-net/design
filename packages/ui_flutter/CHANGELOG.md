@@ -1,5 +1,8 @@
 ## Unreleased
 
+- A searchable `TRSelect` scrolls its selected option into view when it opens,
+  in both the layer and the sheet, while focus stays in the search field.
+  Before, a long list opened at the top and hid the current choice.
 - `TRMenu` triggers are their own semantics node. The trigger's name and
   expanded state merged into the nearest container, so a menu placed as a
   `TRNavigationRow` trailing control made the row read "Row More" and left the
