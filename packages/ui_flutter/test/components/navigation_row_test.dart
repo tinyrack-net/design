@@ -274,6 +274,41 @@ void main() {
     },
   );
 
+  for (final kind in ['icon button', 'menu']) {
+    testWidgets('a trailing $kind keeps its own accessible name apart from '
+        'the row', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _app(
+          TRNavigationRow(
+            label: const Text('Destination'),
+            onPressed: _noop,
+            trailing: kind == 'menu'
+                ? TRMenu.icon(
+                    icon: const Icon(LucideIcons.ellipsis),
+                    label: 'More',
+                    menuChildren: const [
+                      TRMenuItem(onPressed: _noop, child: Text('Delete')),
+                    ],
+                  )
+                : const TRIconButton(
+                    icon: Icon(LucideIcons.ellipsis),
+                    label: 'More',
+                    onPressed: _noop,
+                  ),
+          ),
+        ),
+      );
+      // The row is named by its label only, and the control is a separate
+      // button named by its own label, so assistive technology and tests can
+      // reach each one.
+      expect(find.bySemanticsLabel('Destination'), findsOneWidget);
+      expect(find.bySemanticsLabel('More'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Destination.*More')), findsNothing);
+      semantics.dispose();
+    });
+  }
+
   testWidgets('scaled two-line content remains readable without overflow', (
     tester,
   ) async {

@@ -262,8 +262,12 @@ class _TRMenuState extends State<TRMenu> {
           anchorSize: _anchorSize,
         ),
         useRootOverlay: widget.useRootOverlay,
+        // A boundary of its own: without it the name and expanded state
+        // merged upward into the nearest container, so inside a navigation
+        // row the row read "Row More" and the trigger had no name.
         builder: (context, menuController, child) => Semantics(
           key: _triggerKey,
+          container: true,
           button: true,
           enabled: widget.enabled,
           expanded: menuController.isOpen,

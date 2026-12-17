@@ -1,5 +1,9 @@
 ## Unreleased
 
+- `TRMenu` triggers are their own semantics node. The trigger's name and
+  expanded state merged into the nearest container, so a menu placed as a
+  `TRNavigationRow` trailing control made the row read "Row More" and left the
+  trigger unnamed.
 - Adds `TRChatComposer`, a multi-line chat input with a send button in one
   frame. The frame insets the field and the button equally, so a single line,
   the placeholder and the button share one center line; extra lines grow the
