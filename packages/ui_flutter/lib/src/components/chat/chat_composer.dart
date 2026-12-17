@@ -1,0 +1,257 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:lucide_flutter/lucide_flutter.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../generated/tokens.g.dart';
+import '../../theme.dart';
+import '../../tokens.dart';
+import '../../types.dart';
+import '../button/button.dart';
+import '../text/text.dart';
+import '../text_field/text_field.dart';
+
+/// Whether Enter sends on the current platform.
+///
+/// Hardware-keyboard platforms send on Enter and insert a line break on
+/// Shift+Enter. On touch platforms Enter inserts a line break and the send
+/// button sends, which is what mobile users expect. On the web the platform
+/// reflects the device, so a phone browser behaves like the app.
+bool trChatComposerEnterSends(TargetPlatform platform) => switch (platform) {
+  TargetPlatform.android || TargetPlatform.iOS => false,
+  _ => true,
+};
+
+/// A multi-line chat message input with a send button in one frame.
+///
+/// The frame owns the spacing: the field and the button are each one control
+/// tall and sit an equal inset from the frame on every side, so a single line
+/// of text, the placeholder and the button share one center line. Extra
+/// lines grow the field upward while the button stays on the last line.
+///
+/// While [running] is true the button becomes a stop button that calls
+/// [onStop]; without [onStop] it shows a busy spinner instead. Enter sends on
+/// hardware-keyboard platforms (Shift+Enter inserts a line break) and is left
+/// to the input method while it is composing, so Korean or Japanese text is
+/// committed rather than sent half-typed.
+class TRChatComposer extends StatefulWidget {
+  const TRChatComposer({
+    required this.onSend,
+    this.controller,
+    this.enabled = true,
+    this.focusNode,
+    this.hint,
+    this.maxLines = 8,
+    this.onStop,
+    this.placeholder,
+    this.running = false,
+    this.sendLabel = 'Send',
+    this.stopLabel = 'Stop',
+    super.key,
+  }) : assert(maxLines >= 1, 'maxLines must be at least 1.');
+
+  /// Called with the trimmed text when the user sends. The field is cleared.
+  final ValueChanged<String> onSend;
+
+  /// Called when the user presses the stop button while [running].
+  final VoidCallback? onStop;
+
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+
+  /// Whether the field accepts input. A disabled composer cannot send.
+  final bool enabled;
+
+  /// Whether a reply is in progress. Sending is blocked until it ends.
+  final bool running;
+
+  /// Text shown when the field is empty.
+  final String? placeholder;
+
+  /// Short help shown under the frame, such as a keyboard hint.
+  final String? hint;
+
+  /// Most lines the field grows to before it scrolls.
+  final int maxLines;
+
+  /// Accessible name of the send button.
+  final String sendLabel;
+
+  /// Accessible name of the stop button.
+  final String stopLabel;
+
+  @override
+  State<TRChatComposer> createState() => _TRChatComposerState();
+}
+
+class _TRChatComposerState extends State<TRChatComposer> {
+  TextEditingController? _ownController;
+  FocusNode? _ownFocus;
+  bool _hovered = false;
+
+  TextEditingController get _controller =>
+      widget.controller ?? (_ownController ??= TextEditingController());
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
+
+  @override
+  void initState() {
+    super.initState();
+    _attach();
+  }
+
+  @override
+  void didUpdateWidget(TRChatComposer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller ||
+        oldWidget.focusNode != widget.focusNode) {
+      _detach(
+        oldWidget.controller ?? _ownController,
+        oldWidget.focusNode ?? _ownFocus,
+      );
+      _attach();
+    }
+  }
+
+  void _attach() {
+    _controller.addListener(_changed);
+    _focus
+      ..addListener(_changed)
+      ..onKeyEvent = _onKey;
+  }
+
+  void _detach(TextEditingController? controller, FocusNode? focus) {
+    controller?.removeListener(_changed);
+    focus?.removeListener(_changed);
+    if (focus?.onKeyEvent == _onKey) focus?.onKeyEvent = null;
+  }
+
+  @override
+  void dispose() {
+    _detach(_controller, _focus);
+    _ownController?.dispose();
+    _ownFocus?.dispose();
+    super.dispose();
+  }
+
+  void _changed() => setState(() {});
+
+  bool get _canSend =>
+      widget.enabled && !widget.running && _controller.text.trim().isNotEmpty;
+
+  void _send() {
+    if (!_canSend) return;
+    final text = _controller.text.trim();
+    _controller.clear();
+    widget.onSend(text);
+    _focus.requestFocus();
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        !trChatComposerEnterSends(defaultTargetPlatform)) {
+      return KeyEventResult.ignored;
+    }
+    if (event.logicalKey != LogicalKeyboardKey.enter &&
+        event.logicalKey != LogicalKeyboardKey.numpadEnter) {
+      return KeyEventResult.ignored;
+    }
+    if (HardwareKeyboard.instance.isShiftPressed ||
+        _controller.value.composing.isValid) {
+      return KeyEventResult.ignored;
+    }
+    _send();
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.tinyrackTheme;
+    final focused = _focus.hasFocus;
+    final stop = widget.running ? widget.onStop : null;
+    final Widget button = stop != null
+        ? TRIconButton(
+            label: widget.stopLabel,
+            intent: TRIntent.primary,
+            icon: const Icon(LucideIcons.square),
+            onPressed: stop,
+          )
+        : TRIconButton(
+            label: widget.sendLabel,
+            intent: TRIntent.primary,
+            loading: widget.running,
+            icon: const Icon(LucideIcons.arrowUp),
+            onPressed: _canSend ? _send : null,
+          );
+    final hint = widget.hint;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: TRSpacing.extraSmall,
+      children: [
+        MouseRegion(
+          cursor: SystemMouseCursors.text,
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: GestureDetector(
+            // A click on the frame's padding focuses the field.
+            behavior: HitTestBehavior.translucent,
+            onTap: widget.enabled ? _focus.requestFocus : null,
+            child: AnimatedContainer(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : TRMotion.fast,
+              curve: TRMotion.standard,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: const BorderRadius.all(TRRadii.extraLarge),
+                border: Border.all(
+                  // Typing focus is shown by the caret; the frame only
+                  // strengthens, like a hovered field, so a click does not
+                  // paint a keyboard focus ring.
+                  color: (focused || _hovered) && widget.enabled
+                      ? colors.borderStrong
+                      : colors.border,
+                  width: TRGeneratedBorders.defaultWidth,
+                ),
+              ),
+              // One inset on every side. The field adds its own inline
+              // padding at the start, which is where text needs it.
+              padding: const EdgeInsets.all(TRSpacing.small),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: TRSpacing.small,
+                children: [
+                  Expanded(
+                    child: TRTextField(
+                      controller: _controller,
+                      focusNode: _focus,
+                      appearance: TRFieldAppearance.plain,
+                      placeholder: widget.placeholder,
+                      enabled: widget.enabled,
+                      minLines: 1,
+                      maxLines: widget.maxLines,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction:
+                          trChatComposerEnterSends(defaultTargetPlatform)
+                          ? TextInputAction.send
+                          : TextInputAction.newline,
+                      onSubmitted: (_) => _send(),
+                    ),
+                  ),
+                  button,
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (hint != null)
+          TRText(
+            hint,
+            variant: TRTextVariant.caption,
+            color: TRTextColor.muted,
+            align: TRTextAlign.center,
+          ),
+      ],
+    );
+  }
+}

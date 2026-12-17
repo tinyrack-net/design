@@ -1,5 +1,12 @@
 ## Unreleased
 
+- Adds `TRChatComposer`, a multi-line chat input with a send button in one
+  frame. The frame insets the field and the button equally, so a single line,
+  the placeholder and the button share one center line; extra lines grow the
+  field while the button stays on the last line. Enter sends on hardware
+  keyboards (Shift+Enter breaks the line, an active IME composition is left
+  alone) and inserts a line break on touch platforms. While `running`, the
+  button becomes a stop button when `onStop` is given, or a busy send button.
 - Fixes `TRIconButton` and loading `TRButton` accessible names. The name was
   set on a wrapper outside Material's button, so it merged into the nearest
   container: inside a `TRPaneHeader` the header was announced as "Open

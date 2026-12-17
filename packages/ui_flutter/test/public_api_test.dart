@@ -63,6 +63,7 @@ const publicTypes = <Type>[
   TRCardPadding,
   TRCardTitle,
   TRCardVariant,
+  TRChatComposer,
   TRChatMessageRow,
   TRChatMessageAlignment,
   TRChatMessageTone,

@@ -858,6 +858,17 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
         label: _pick(locale, 'Running', '실행 중', '実行中'),
         status: TRChatToolStatus.running,
       ),
+      const SizedBox(height: TRSpacing.medium),
+      TRChatComposer(
+        onSend: (_) {},
+        placeholder: _pick(locale, 'Message', '메시지', 'メッセージ'),
+        hint: _pick(
+          locale,
+          'Enter to send, Shift+Enter for a new line',
+          'Enter로 보내기, Shift+Enter로 줄바꿈',
+          'Enterで送信、Shift+Enterで改行',
+        ),
+      ),
     ],
   ),
 );

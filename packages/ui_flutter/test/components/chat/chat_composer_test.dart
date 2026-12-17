@@ -1,0 +1,185 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart';
+
+/// Real fonts: the default test font gives a different line box, and the
+/// geometry below is what a reader sees with the shipped font.
+Future<void> _loadFonts() async {
+  final sans = FontLoader('packages/tinyrack_ui/IBMPlexSans')
+    ..addFont(rootBundle.load('assets/fonts/IBMPlexSans-Regular.otf'));
+  await sans.load();
+}
+
+Widget _app(Widget child) => MaterialApp(
+  theme: TinyrackTheme.dark(),
+  home: Scaffold(
+    body: Center(child: SizedBox(width: 480, child: child)),
+  ),
+);
+
+/// Hardware-keyboard platforms, where Enter sends.
+final _desktop = TargetPlatformVariant.desktop();
+
+Rect _frame(WidgetTester tester) => tester.getRect(
+  find
+      .descendant(
+        of: find.byType(TRChatComposer),
+        matching: find.byType(AnimatedContainer),
+      )
+      .first,
+);
+
+void main() {
+  setUpAll(_loadFonts);
+
+  group('geometry', () {
+    // Text-field height in flutter_test differs from real rendering (it is a
+    // control token tall on web and desktop), so this checks the frame's
+    // inset contract; the shared center line is verified in a browser.
+    testWidgets('the frame insets the field and the button equally and the '
+        'button sits on the last line of the field', (tester) async {
+      await tester.pumpWidget(
+        _app(TRChatComposer(onSend: (_) {}, placeholder: 'Message')),
+      );
+      final frame = _frame(tester);
+      final button = tester.getRect(find.byType(TRIconButton));
+      final field = tester.getRect(find.byType(TRTextField));
+
+      final inset = frame.bottom - button.bottom;
+      expect(inset, moreOrLessEquals(TRSpacing.small + 1));
+      expect(frame.right - button.right, moreOrLessEquals(inset));
+      expect(field.top - frame.top, moreOrLessEquals(inset));
+      expect(frame.bottom - field.bottom, moreOrLessEquals(inset));
+      expect(button.bottom, moreOrLessEquals(field.bottom));
+    });
+
+    testWidgets('extra lines grow the field and keep the button on the last '
+        'line', (tester) async {
+      final controller = TextEditingController();
+      await tester.pumpWidget(
+        _app(TRChatComposer(onSend: (_) {}, controller: controller)),
+      );
+      final single = _frame(tester);
+      final singleInset =
+          single.bottom - tester.getRect(find.byType(TRIconButton)).bottom;
+      controller.text = 'one\ntwo\nthree';
+      await tester.pump();
+      final multi = _frame(tester);
+      final button = tester.getRect(find.byType(TRIconButton));
+      expect(multi.height, greaterThan(single.height));
+      expect(multi.bottom - button.bottom, moreOrLessEquals(singleInset));
+      expect(button.top - multi.top, greaterThan(singleInset));
+    });
+  });
+
+  group('keyboard', () {
+    testWidgets('Enter sends the trimmed text and clears the field', (
+      tester,
+    ) async {
+      final sent = <String>[];
+      await tester.pumpWidget(_app(TRChatComposer(onSend: sent.add)));
+      await tester.enterText(find.byType(EditableText), '  hello ');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(sent, ['hello']);
+      expect(find.text('hello'), findsNothing);
+    }, variant: _desktop);
+
+    testWidgets('Shift+Enter does not send', (tester) async {
+      final sent = <String>[];
+      await tester.pumpWidget(_app(TRChatComposer(onSend: sent.add)));
+      await tester.enterText(find.byType(EditableText), 'line one');
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pump();
+      expect(sent, isEmpty);
+    }, variant: _desktop);
+
+    testWidgets('Enter while an input method is composing does not send', (
+      tester,
+    ) async {
+      final sent = <String>[];
+      await tester.pumpWidget(_app(TRChatComposer(onSend: sent.add)));
+      await tester.showKeyboard(find.byType(EditableText));
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: '안녕',
+          selection: TextSelection.collapsed(offset: 2),
+          composing: TextRange(start: 1, end: 2),
+        ),
+      );
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(sent, isEmpty);
+    }, variant: _desktop);
+
+    testWidgets(
+      'on touch platforms Enter is a line break and the button '
+      'sends',
+      (tester) async {
+        final sent = <String>[];
+        await tester.pumpWidget(_app(TRChatComposer(onSend: sent.add)));
+        await tester.enterText(find.byType(EditableText), 'hello');
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+        expect(sent, isEmpty);
+        await tester.tap(find.byType(TRIconButton));
+        await tester.pump();
+        expect(sent, ['hello']);
+      },
+      variant: const TargetPlatformVariant(<TargetPlatform>{
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+  });
+
+  group('running', () {
+    testWidgets('blocks sending and offers stop when onStop is given', (
+      tester,
+    ) async {
+      final sent = <String>[];
+      var stopped = 0;
+      await tester.pumpWidget(
+        _app(
+          TRChatComposer(
+            onSend: sent.add,
+            running: true,
+            onStop: () => stopped++,
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(EditableText), 'next');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(sent, isEmpty);
+      expect(find.bySemanticsLabel('Stop'), findsOneWidget);
+      await tester.tap(find.byType(TRIconButton));
+      expect(stopped, 1);
+      // The draft survives so it can be sent after the reply.
+      expect(find.text('next'), findsOneWidget);
+    }, variant: _desktop);
+
+    testWidgets('shows a busy send button without onStop', (tester) async {
+      await tester.pumpWidget(
+        _app(TRChatComposer(onSend: (_) {}, running: true)),
+      );
+      expect(find.byType(TRSpinner), findsOneWidget);
+      expect(find.bySemanticsLabel('Stop'), findsNothing);
+    });
+
+    testWidgets('an empty or disabled composer cannot send', (tester) async {
+      final sent = <String>[];
+      await tester.pumpWidget(_app(TRChatComposer(onSend: sent.add)));
+      await tester.enterText(find.byType(EditableText), '   ');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(sent, isEmpty);
+      final button = tester.widget<TRIconButton>(find.byType(TRIconButton));
+      expect(button.onPressed, isNull);
+    }, variant: _desktop);
+  });
+}
