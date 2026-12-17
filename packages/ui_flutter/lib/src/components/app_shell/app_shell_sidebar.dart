@@ -9,6 +9,7 @@ class TRAppShellSidebar extends StatelessWidget {
   const TRAppShellSidebar({
     required this.child,
     this.collapsed = false,
+    this.muted = false,
     this.padding = EdgeInsets.zero,
     this.scroll = true,
     this.semanticLabel,
@@ -21,6 +22,9 @@ class TRAppShellSidebar extends StatelessWidget {
 
   /// Whether the sidebar is animated away and taken out of interaction.
   final bool collapsed;
+
+  /// Distinguish navigation from the canvas with a soft surface.
+  final bool muted;
 
   final EdgeInsetsGeometry padding;
   final bool scroll;
@@ -82,16 +86,18 @@ class TRAppShellSidebar extends StatelessWidget {
   }
 
   Widget _buildSurface(BuildContext context, _TRAppShellScope scope) {
-    final border = BorderSide(color: context.tinyrackTheme.border);
+    final colors = context.tinyrackTheme;
+    final background = muted ? colors.surfaceMuted : colors.surface;
+    final border = BorderSide(color: muted ? background : colors.border);
     final borderDecoration = scope.isDrawerSurface
         ? BoxDecoration(
-            color: context.tinyrackTheme.surface,
+            color: background,
             border: scope.mobileDrawerSide == TRAppShellMobileDrawerSide.start
                 ? BorderDirectional(end: border)
                 : BorderDirectional(start: border),
           )
         : BoxDecoration(
-            color: context.tinyrackTheme.surface,
+            color: background,
             border: BorderDirectional(end: border),
           );
     final content = Padding(padding: padding, child: child);

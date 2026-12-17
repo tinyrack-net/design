@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Adds an optional scope row to `TRChatComposer` and a muted navigation surface to `TRAppShellSidebar`.
+
 - Adds `TRChatRequestCard` for requests an assistant waits on (approve an
   action, choose, fill a form, connect an account). Pending, it frames its
   content and actions; resolved, it collapses to one line so answered requests

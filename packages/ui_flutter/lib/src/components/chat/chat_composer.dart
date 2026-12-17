@@ -41,6 +41,8 @@ class TRChatComposer extends StatefulWidget {
     this.enabled = true,
     this.focusNode,
     this.hint,
+    this.scope,
+    this.scopeIcon,
     this.maxLines = 8,
     this.onStop,
     this.placeholder,
@@ -77,6 +79,10 @@ class TRChatComposer extends StatefulWidget {
 
   /// Short help shown under the frame, such as a keyboard hint.
   final String? hint;
+
+  /// A single line of context below the input. Omit for the compact layout.
+  final String? scope;
+  final IconData? scopeIcon;
 
   /// Most lines the field grows to before it scrolls.
   final int maxLines;
@@ -192,6 +198,21 @@ class _TRChatComposerState extends State<TRChatComposer> {
             icon: const Icon(LucideIcons.arrowUp),
             onPressed: _canSend ? _send : null,
           );
+    final field = TRTextField(
+      controller: _controller,
+      focusNode: _focus,
+      appearance: TRFieldAppearance.plain,
+      placeholder: widget.placeholder,
+      enabled: widget.enabled,
+      minLines: 1,
+      maxLines: widget.maxLines,
+      keyboardType: TextInputType.multiline,
+      textInputAction: trChatComposerEnterSends(defaultTargetPlatform)
+          ? TextInputAction.send
+          : TextInputAction.newline,
+      onSubmitted: (_) => _send(),
+    );
+    final scope = widget.scope;
     final hint = widget.hint;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -227,30 +248,47 @@ class _TRChatComposerState extends State<TRChatComposer> {
               // One inset on every side. The field adds its own inline
               // padding at the start, which is where text needs it.
               padding: const EdgeInsets.all(TRSpacing.small),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                spacing: TRSpacing.small,
-                children: [
-                  Expanded(
-                    child: TRTextField(
-                      controller: _controller,
-                      focusNode: _focus,
-                      appearance: TRFieldAppearance.plain,
-                      placeholder: widget.placeholder,
-                      enabled: widget.enabled,
-                      minLines: 1,
-                      maxLines: widget.maxLines,
-                      keyboardType: TextInputType.multiline,
-                      textInputAction:
-                          trChatComposerEnterSends(defaultTargetPlatform)
-                          ? TextInputAction.send
-                          : TextInputAction.newline,
-                      onSubmitted: (_) => _send(),
+              child: scope == null
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      spacing: TRSpacing.small,
+                      children: [
+                        Expanded(child: field),
+                        button,
+                      ],
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        field,
+                        Row(
+                          spacing: TRSpacing.small,
+                          children: [
+                            const SizedBox(width: TRSpacing.extraSmall),
+                            if (widget.scopeIcon != null)
+                              Icon(
+                                widget.scopeIcon,
+                                size: TRSpacing.large,
+                                color: colors.textMuted,
+                              ),
+                            Expanded(
+                              child: Tooltip(
+                                message: scope,
+                                child: Text(
+                                  scope,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: colors.textMuted),
+                                ),
+                              ),
+                            ),
+                            button,
+                          ],
+                        ),
+                      ],
                     ),
-                  ),
-                  button,
-                ],
-              ),
             ),
           ),
         ),

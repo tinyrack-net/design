@@ -34,6 +34,36 @@ void main() {
   setUpAll(_loadFonts);
 
   group('geometry', () {
+    testWidgets('scope, focus and send/stop changes keep stable slots', (
+      tester,
+    ) async {
+      Widget composer({bool running = false}) => _app(
+        TRChatComposer(
+          scope: running ? 'project / ' * 40 : 'All environments',
+          scopeIcon: Icons.folder,
+          running: running,
+          onStop: () {},
+          onSend: (_) {},
+        ),
+      );
+      await tester.pumpWidget(composer());
+      final frame = _frame(tester);
+      final button = tester.getRect(find.byType(TRIconButton));
+      final field = tester.getRect(find.byType(TRTextField));
+      expect(field.bottom, lessThanOrEqualTo(button.top));
+      expect(
+        frame.right - button.right,
+        moreOrLessEquals(frame.bottom - button.bottom),
+      );
+      await tester.enterText(find.byType(EditableText), 'hello');
+      await tester.pumpAndSettle();
+      expect(_frame(tester), frame);
+      await tester.pumpWidget(composer(running: true));
+      await tester.pumpAndSettle();
+      expect(_frame(tester), frame);
+      expect(tester.getRect(find.byType(TRIconButton)), button);
+      expect(tester.getRect(find.byType(TRTextField)), field);
+    });
     // Text-field height in flutter_test differs from real rendering (it is a
     // control token tall on web and desktop), so this checks the frame's
     // inset contract; the shared center line is verified in a browser.
