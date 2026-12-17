@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Adds pointer feedback and compact success checks to chat disclosures,
+  configurable message width, a quieter disabled send action, and distinct
+  hover feedback for selected navigation rows.
+
 - Keeps controls inside expanded `TRChatToolDisclosure` details accessible and independent from the summary button.
 
 - Adds an optional scope row to `TRChatComposer` and a muted navigation surface to `TRAppShellSidebar`.

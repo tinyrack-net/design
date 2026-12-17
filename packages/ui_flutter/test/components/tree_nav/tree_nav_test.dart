@@ -447,6 +447,37 @@ void main() {
     await mouse.removePointer();
   });
 
+  testWidgets('selected navigation distinguishes hover from rest and press', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        TRNavigationRow(
+          label: const Text('Current'),
+          selected: true,
+          onPressed: () {},
+        ),
+      ),
+    );
+    final label = find.text('Current');
+    final theme = tester.element(label).tinyrackTheme;
+    final rect = tester.getRect(label);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    expect(_background(tester, 'Current'), theme.surfaceHover);
+    await mouse.moveTo(rect.center);
+    await tester.pumpAndSettle();
+    expect(_background(tester, 'Current'), theme.surfaceSelected);
+    await mouse.down(rect.center);
+    await tester.pump();
+    expect(_background(tester, 'Current'), theme.surfacePressed);
+    expect(tester.getRect(label), rect);
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(_background(tester, 'Current'), theme.surfaceSelected);
+  });
+
   testWidgets('shows pressed surfaces for enabled leaf and group rows', (
     tester,
   ) async {

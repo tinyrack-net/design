@@ -1,4 +1,4 @@
-import 'dart:ui' show Tristate;
+import 'dart:ui' show PointerDeviceKind, Tristate;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -150,6 +150,96 @@ void main() {
     expect(bubble.width, lessThan(host.width));
   });
 
+  testWidgets('wide bubbles respect both the parent and their readable limit', (
+    tester,
+  ) async {
+    for (final width in [
+      TRMeasurements.measureLg,
+      TRMeasurements.overlayWidthMd + TRSpacing.large,
+    ]) {
+      await tester.pumpWidget(
+        _app(
+          SizedBox(
+            width: width,
+            child: const TRChatUserBubble(
+              maxWidth: TRMeasurements.overlayWidthMd,
+              child: SizedBox(width: double.infinity, height: TRSpacing.large),
+            ),
+          ),
+        ),
+      );
+      final bubble = find.descendant(
+        of: find.byType(TRChatUserBubble),
+        matching: find.byType(DecoratedBox),
+      );
+      expect(
+        tester.getSize(bubble).width,
+        width.clamp(0, TRMeasurements.overlayWidthMd),
+      );
+    }
+  });
+
+  testWidgets(
+    'tool pointer feedback never moves text, survives cancel and clears on exit',
+    (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const TRChatToolDisclosure(
+            icon: LucideIcons.terminal,
+            label: 'Run',
+            status: TRChatToolStatus.succeeded,
+            compactSuccess: true,
+            statusLabel: 'Done',
+            details: Text('Details'),
+          ),
+        ),
+      );
+      final label = find.text('Run');
+      final row = find.bySemanticsLabel('Run, Done');
+      final box = find.descendant(
+        of: row,
+        matching: find.byType(AnimatedContainer),
+      );
+      final theme = tester.element(label).tinyrackTheme;
+      final initial = tester.getRect(label);
+      final bounds = tester.getRect(row);
+      void check(Color color) {
+        expect(
+          (tester.widget<AnimatedContainer>(box).decoration! as BoxDecoration)
+              .color,
+          color,
+        );
+        expect(tester.getRect(label), initial);
+        expect(tester.getRect(row), bounds);
+      }
+
+      expect(find.text('Done'), findsNothing);
+      expect(find.byIcon(LucideIcons.check), findsOneWidget);
+      check(Colors.transparent);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(initial.center);
+      await tester.pumpAndSettle();
+      check(theme.surfaceHover);
+      await mouse.down(initial.center);
+      await tester.pump();
+      check(theme.surfacePressed);
+      await mouse.moveTo(Offset.zero);
+      await tester.pumpAndSettle();
+      check(Colors.transparent);
+      await mouse.cancel();
+      await mouse.removePointer();
+      await tester.pumpAndSettle();
+      expect(find.text('Details'), findsNothing);
+      final touch = await tester.startGesture(initial.center);
+      await tester.pump();
+      check(theme.surfacePressed);
+      await touch.cancel();
+      await tester.pumpAndSettle();
+      check(Colors.transparent);
+    },
+  );
+
   testWidgets('tool disclosure keeps technical detail hidden until opened', (
     tester,
   ) async {
@@ -204,7 +294,9 @@ void main() {
     expect(find.text('Running'), findsNothing);
     expect(find.byType(TRSpinner), findsNothing);
     expect(find.byType(ShaderMask), findsOneWidget);
-    final semantics = tester.getSemantics(find.byType(TRChatToolDisclosure));
+    final semantics = tester.getSemantics(
+      find.bySemanticsLabel('Run command, flutter test, Running'),
+    );
     expect(semantics.flagsCollection.isButton, isTrue);
     expect(semantics.flagsCollection.isExpanded, Tristate.isFalse);
     expect(semantics.label, 'Run command, flutter test, Running');

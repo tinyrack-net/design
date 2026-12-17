@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart' show kPrimaryButton;
+import '../../internal/press_interaction.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 
@@ -126,7 +128,15 @@ double _scaledLineExtent(BuildContext context, TRTextVariant variant) {
 
 /// An end-aligned bubble for user-authored chat content.
 class TRChatUserBubble extends StatelessWidget {
-  const TRChatUserBubble({required this.child, this.semanticLabel, super.key});
+  const TRChatUserBubble({
+    required this.child,
+    this.semanticLabel,
+    this.maxWidth = TRGeneratedMeasurements.measureLg,
+    super.key,
+  });
+
+  /// The parent still constrains the bubble on narrow screens.
+  final double maxWidth;
 
   final Widget child;
   final String? semanticLabel;
@@ -136,9 +146,7 @@ class TRChatUserBubble extends StatelessWidget {
     final bubble = Align(
       alignment: AlignmentDirectional.centerEnd,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: TRGeneratedMeasurements.measureLg,
-        ),
+        constraints: BoxConstraints(maxWidth: maxWidth),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: context.tinyrackTheme.surfaceMuted,
@@ -178,6 +186,7 @@ class TRChatToolDisclosure extends StatefulWidget {
     required this.statusLabel,
     required this.details,
     this.secondaryLabel,
+    this.compactSuccess = false,
     this.open,
     this.defaultOpen = false,
     this.onOpenChange,
@@ -192,6 +201,10 @@ class TRChatToolDisclosure extends StatefulWidget {
 
   final TRChatToolStatus status;
   final String statusLabel;
+
+  /// Replace repeated success labels with a check in lists of steps.
+  /// The accessible name always includes the full status.
+  final bool compactSuccess;
   final Widget details;
   final bool? open;
   final bool defaultOpen;
@@ -204,6 +217,16 @@ class TRChatToolDisclosure extends StatefulWidget {
 class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
   late bool _uncontrolledOpen = widget.defaultOpen;
   bool _focused = false;
+  bool _hovered = false;
+  int? _pointer;
+
+  void _release() {
+    if (_pointer != null) setState(() => _pointer = null);
+  }
+
+  void _end(PointerEvent event) {
+    if (event.pointer == _pointer) _release();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -222,85 +245,126 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
       widget.onOpenChange?.call(next);
     }
 
-    final header = Semantics(
-      container: true,
-      button: true,
-      expanded: open,
-      label: [
-        widget.label,
-        if (widget.secondaryLabel case final secondary?
-            when secondary.isNotEmpty)
-          secondary,
-        widget.statusLabel,
-      ].join(', '),
-      excludeSemantics: true,
-      onTap: toggle,
-      child: FocusableActionDetector(
-        mouseCursor: SystemMouseCursors.click,
-        onFocusChange: (value) => setState(() => _focused = value),
-        shortcuts: const {
-          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
-          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+    final pressed = _pointer != null;
+    final header = MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() {
+        _hovered = false;
+        _pointer = null;
+      }),
+      child: Listener(
+        onPointerDown: (event) {
+          if (_pointer == null && event.buttons == kPrimaryButton) {
+            setState(() => _pointer = event.pointer);
+          }
         },
-        actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) {
-              toggle();
-              return null;
-            },
-          ),
-        },
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        onPointerUp: _end,
+        onPointerCancel: _end,
+        child: Semantics(
+          container: true,
+          button: true,
+          expanded: open,
+          label: [
+            widget.label,
+            if (widget.secondaryLabel case final secondary?
+                when secondary.isNotEmpty)
+              secondary,
+            widget.statusLabel,
+          ].join(', '),
+          excludeSemantics: true,
           onTap: toggle,
-          child: TRFocusRing(
-            focused: _focused,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: TRGeneratedSpacing.xs,
+          child: FocusableActionDetector(
+            mouseCursor: SystemMouseCursors.click,
+            onFocusChange: (value) => setState(() => _focused = value),
+            shortcuts: const {
+              SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+              SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+            },
+            actions: {
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (_) {
+                  toggle();
+                  return null;
+                },
               ),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: TRGeneratedControlMetrics.mdIconSize,
-                    child: Icon(
-                      widget.icon,
-                      size: TRGeneratedControlMetrics.smIconSize,
-                      color: statusColor,
-                    ),
+            },
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: toggle,
+              onTapCancel: _release,
+              child: TRFocusRing(
+                focused: _focused,
+                child: AnimatedContainer(
+                  duration: trPressedMotionDuration(context, pressed: pressed),
+                  curve: trPressedMotionCurve(pressed: pressed),
+                  constraints: const BoxConstraints(
+                    minHeight: TRGeneratedControlMetrics.lgHeight,
                   ),
-                  const SizedBox(width: TRGeneratedSpacing.sm),
-                  Expanded(
-                    child: widget.status == TRChatToolStatus.running
-                        ? _TRChatRunningText(
-                            child: TRText(displayLabel, truncate: true),
+                  decoration: BoxDecoration(
+                    color: pressed
+                        ? colors.surfacePressed
+                        : _hovered
+                        ? colors.surfaceHover
+                        : Colors.transparent,
+                    borderRadius: const BorderRadius.all(TRRadii.medium),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: TRGeneratedSpacing.xs,
+                    vertical: TRGeneratedSpacing.xs,
+                  ),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: TRGeneratedControlMetrics.mdIconSize,
+                        child: Icon(
+                          widget.icon,
+                          size: TRGeneratedControlMetrics.smIconSize,
+                          color: statusColor,
+                        ),
+                      ),
+                      const SizedBox(width: TRGeneratedSpacing.sm),
+                      Expanded(
+                        child: widget.status == TRChatToolStatus.running
+                            ? _TRChatRunningText(
+                                child: TRText(displayLabel, truncate: true),
+                              )
+                            : TRText(displayLabel, truncate: true),
+                      ),
+                      const SizedBox(width: TRGeneratedSpacing.sm),
+                      if (widget.status != TRChatToolStatus.running) ...[
+                        if (widget.compactSuccess &&
+                            widget.status == TRChatToolStatus.succeeded)
+                          Icon(
+                            LucideIcons.check,
+                            size: TRGeneratedControlMetrics.smIconSize,
+                            color: statusColor,
                           )
-                        : TRText(displayLabel, truncate: true),
+                        else
+                          TRText(
+                            widget.statusLabel,
+                            variant: TRTextVariant.bodySm,
+                            color: widget.status == TRChatToolStatus.failed
+                                ? TRTextColor.danger
+                                : TRTextColor.muted,
+                          ),
+                        const SizedBox(width: TRGeneratedSpacing.xs),
+                      ],
+                      AnimatedRotation(
+                        turns: open ? 0.25 : 0,
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : TRMotion.fast,
+                        curve: TRMotion.standard,
+                        child: Icon(
+                          LucideIcons.chevronRight,
+                          size: TRGeneratedControlMetrics.smIconSize,
+                          color: colors.textMuted,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: TRGeneratedSpacing.sm),
-                  if (widget.status != TRChatToolStatus.running) ...[
-                    TRText(
-                      widget.statusLabel,
-                      variant: TRTextVariant.bodySm,
-                      color: widget.status == TRChatToolStatus.failed
-                          ? TRTextColor.danger
-                          : TRTextColor.muted,
-                    ),
-                    const SizedBox(width: TRGeneratedSpacing.xs),
-                  ],
-                  AnimatedRotation(
-                    turns: open ? 0.25 : 0,
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : TRMotion.fast,
-                    curve: TRMotion.standard,
-                    child: Icon(
-                      LucideIcons.chevronRight,
-                      size: TRGeneratedControlMetrics.smIconSize,
-                      color: colors.textMuted,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -309,20 +373,21 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
     );
     // Details can contain other disclosures or copy buttons. Keep their
     // gestures, focus and accessibility nodes independent of the header.
-    if (!open) return header;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         header,
-
-        const SizedBox(height: TRGeneratedSpacing.sm),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: TRGeneratedControlMetrics.mdIconSize + TRGeneratedSpacing.sm,
+        if (open) ...[
+          const SizedBox(height: TRGeneratedSpacing.sm),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start:
+                  TRGeneratedControlMetrics.mdIconSize + TRGeneratedSpacing.sm,
+            ),
+            child: widget.details,
           ),
-          child: widget.details,
-        ),
+        ],
       ],
     );
   }

@@ -193,7 +193,12 @@ class _TRChatComposerState extends State<TRChatComposer> {
           )
         : TRIconButton(
             label: widget.sendLabel,
-            intent: TRIntent.primary,
+            intent: _canSend || widget.running
+                ? TRIntent.primary
+                : TRIntent.neutral,
+            appearance: _canSend || widget.running
+                ? TRAppearance.solid
+                : TRAppearance.ghost,
             loading: widget.running,
             icon: const Icon(LucideIcons.arrowUp),
             onPressed: _canSend ? _send : null,

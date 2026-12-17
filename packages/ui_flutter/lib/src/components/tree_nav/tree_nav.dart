@@ -593,6 +593,8 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
     final showFocusRing = focusVisible(hasFocus: _focused);
     final background = widget.enabled && _pressed
         ? colors.surfacePressed
+        : widget.enabled && !isGroup && widget.selected && _hovered
+        ? colors.surfaceSelected
         : widget.enabled &&
               (_hovered || _focused || (!isGroup && widget.selected))
         ? colors.surfaceHover

@@ -248,7 +248,7 @@ void main() {
       addTearDown(mouse.removePointer);
       await mouse.moveTo(tester.getCenter(find.text('Destination')));
       await tester.pump();
-      expect(_background(tester, 'Destination'), theme.surfaceHover);
+      expect(_background(tester, 'Destination'), theme.surfaceSelected);
       await mouse.down(tester.getCenter(find.text('Destination')));
       await tester.pump();
       expect(_background(tester, 'Destination'), theme.surfacePressed);
