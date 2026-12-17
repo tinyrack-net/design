@@ -9,6 +9,7 @@ import '../../tokens.dart';
 import '../../types.dart';
 import '../button/button.dart';
 import '../focus_ring/focus_ring.dart';
+import '../spinner/spinner.dart';
 import '../text/text.dart';
 
 /// Visual state of a tool or status entry in a chat transcript.
@@ -366,11 +367,7 @@ class TRChatStatusRow extends StatelessWidget {
           SizedBox(
             width: TRGeneratedControlMetrics.mdIconSize,
             child: Center(
-              child: Icon(
-                icon ?? _statusIcon(this.status),
-                size: TRGeneratedControlMetrics.smIconSize,
-                color: _statusColor(context.tinyrackTheme, this.status),
-              ),
+              child: _TRChatStatusGlyph(icon: icon, status: this.status),
             ),
           ),
           const SizedBox(width: TRGeneratedSpacing.sm),
@@ -410,6 +407,35 @@ class TRChatStatusRow extends StatelessWidget {
                 ),
               ],
             ),
+    );
+  }
+}
+
+/// Leading glyph of a status row.
+///
+/// A running status without a caller icon shows a spinning [TRSpinner]. A
+/// static loader glyph next to shimmering text reads as stuck: the eye looks
+/// for rotation in a loader shape. Reduced motion keeps the static glyph.
+class _TRChatStatusGlyph extends StatelessWidget {
+  const _TRChatStatusGlyph({required this.icon, required this.status});
+
+  final IconData? icon;
+  final TRChatToolStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    if (icon == null &&
+        status == TRChatToolStatus.running &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      return const TRSpinner(
+        uiSize: TRUiSize.sm,
+        variant: TRSpinnerVariant.primary,
+      );
+    }
+    return Icon(
+      icon ?? _statusIcon(status),
+      size: TRGeneratedControlMetrics.smIconSize,
+      color: _statusColor(context.tinyrackTheme, status),
     );
   }
 }

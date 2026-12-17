@@ -239,38 +239,47 @@ class TRButton extends StatelessWidget {
       focusNode: focusNode,
       onActivate: onPressed,
       opacity: disabled ? TRGeneratedOpacity.disabled : 1,
-      builder: (effectiveFocusNode, statesController, effectiveOnPressed) =>
-          Semantics(
-            enabled: !disabled,
-            label: loading ? loadingLabel : _semanticLabel,
-            value: loading ? loadingLabel : null,
-            child: switch (appearance) {
-              TRAppearance.solid => FilledButton(
-                autofocus: false,
-                focusNode: effectiveFocusNode,
-                onPressed: effectiveOnPressed,
-                statesController: statesController,
-                style: style,
-                child: content,
-              ),
-              TRAppearance.outline => OutlinedButton(
-                autofocus: false,
-                focusNode: effectiveFocusNode,
-                onPressed: effectiveOnPressed,
-                statesController: statesController,
-                style: style,
-                child: content,
-              ),
-              TRAppearance.ghost => TextButton(
-                autofocus: false,
-                focusNode: effectiveFocusNode,
-                onPressed: effectiveOnPressed,
-                statesController: statesController,
-                style: style,
-                child: content,
-              ),
-            },
-          ),
+      builder: (effectiveFocusNode, statesController, effectiveOnPressed) {
+        // Material's button is the one node assistive technology treats as
+        // the button, and it merges its child into itself. An explicit name
+        // (icon button, loading state) therefore goes on the child, where it
+        // merges into that node. On an outer wrapper it merged upward into
+        // the nearest container instead, which left the button unnamed and
+        // gave a pane header a sentence it did not own.
+        final name = loading ? loadingLabel : _semanticLabel;
+        final named = name == null
+            ? content
+            : Semantics(label: name, excludeSemantics: true, child: content);
+        return Semantics(
+          enabled: !disabled,
+          child: switch (appearance) {
+            TRAppearance.solid => FilledButton(
+              autofocus: false,
+              focusNode: effectiveFocusNode,
+              onPressed: effectiveOnPressed,
+              statesController: statesController,
+              style: style,
+              child: named,
+            ),
+            TRAppearance.outline => OutlinedButton(
+              autofocus: false,
+              focusNode: effectiveFocusNode,
+              onPressed: effectiveOnPressed,
+              statesController: statesController,
+              style: style,
+              child: named,
+            ),
+            TRAppearance.ghost => TextButton(
+              autofocus: false,
+              focusNode: effectiveFocusNode,
+              onPressed: effectiveOnPressed,
+              statesController: statesController,
+              style: style,
+              child: named,
+            ),
+          },
+        );
+      },
     );
   }
 }

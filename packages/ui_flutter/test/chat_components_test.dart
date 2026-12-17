@@ -228,9 +228,51 @@ void main() {
     );
 
     expect(find.text('Running'), findsOneWidget);
-    expect(find.byType(TRSpinner), findsNothing);
     expect(find.byType(ShaderMask), findsOneWidget);
     expect(find.bySemanticsLabel('Running'), findsOneWidget);
+  });
+
+  testWidgets('a running status spins its leading glyph', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        const TRChatStatusRow(
+          label: 'Thinking',
+          status: TRChatToolStatus.running,
+        ),
+      ),
+    );
+
+    // A static loader glyph beside moving text reads as stuck, so the
+    // running glyph is a real spinner that advances between frames.
+    expect(find.byType(TRSpinner), findsOneWidget);
+    expect(find.byIcon(LucideIcons.loaderCircle), findsNothing);
+    final boundary = find.descendant(
+      of: find.byType(TRSpinner),
+      matching: find.byType(TRMotionBoundary),
+    );
+    final first = tester
+        .renderObject<RenderTRMotionBoundary>(boundary)
+        .progress;
+    await tester.pump(TRMotion.fast);
+    final second = tester
+        .renderObject<RenderTRMotionBoundary>(boundary)
+        .progress;
+    expect(second, isNot(first));
+  });
+
+  testWidgets('a caller icon replaces the running spinner', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        const TRChatStatusRow(
+          label: 'Indexing',
+          status: TRChatToolStatus.running,
+          icon: LucideIcons.search,
+        ),
+      ),
+    );
+
+    expect(find.byType(TRSpinner), findsNothing);
+    expect(find.byIcon(LucideIcons.search), findsOneWidget);
   });
 
   testWidgets('a status a reader can answer carries its own action', (

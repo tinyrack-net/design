@@ -1,3 +1,15 @@
+## Unreleased
+
+- Fixes `TRIconButton` and loading `TRButton` accessible names. The name was
+  set on a wrapper outside Material's button, so it merged into the nearest
+  container: inside a `TRPaneHeader` the header was announced as "Open
+  navigation Settings" and the button itself had no name. The name now sits
+  on the button node, and a loading button no longer repeats its loading
+  label as its value.
+- A running `TRChatStatusRow` without a caller icon shows a spinning
+  `TRSpinner` instead of a static loader glyph, which read as stuck next to
+  the shimmering label. Reduced motion keeps the static glyph.
+
 ## 0.74.0
 
 - Updates package dependencies to their latest compatible releases, including
