@@ -859,6 +859,41 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
         status: TRChatToolStatus.running,
       ),
       const SizedBox(height: TRSpacing.medium),
+      TRChatRequestCard(
+        icon: LucideIcons.keyRound,
+        title: _pick(
+          locale,
+          'Sign in to GitHub',
+          'GitHub 로그인',
+          'GitHub にサインイン',
+        ),
+        description: _pick(
+          locale,
+          'Stored in the vault. The assistant never sees it.',
+          '볼트에 저장되며 어시스턴트는 볼 수 없어요.',
+          'ボールトに保存され、アシスタントは見られません。',
+        ),
+        body: const Column(
+          spacing: TRSpacing.medium,
+          children: [
+            TRTextField(label: 'Username'),
+            TRTextField(label: 'Password', obscureText: true, maxLines: 1),
+          ],
+        ),
+        actions: [
+          TRButton(
+            appearance: TRAppearance.ghost,
+            onPressed: () {},
+            child: Text(_pick(locale, 'Not now', '나중에', '後で')),
+          ),
+          TRButton(
+            intent: TRIntent.primary,
+            onPressed: () {},
+            child: Text(_pick(locale, 'Save', '저장', '保存')),
+          ),
+        ],
+      ),
+      const SizedBox(height: TRSpacing.medium),
       TRChatComposer(
         onSend: (_) {},
         placeholder: _pick(locale, 'Message', '메시지', 'メッセージ'),

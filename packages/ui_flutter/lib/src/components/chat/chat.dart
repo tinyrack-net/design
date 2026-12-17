@@ -13,6 +13,7 @@ import '../spinner/spinner.dart';
 import '../text/text.dart';
 
 export 'chat_composer.dart';
+export 'chat_request_card.dart';
 
 /// Visual state of a tool or status entry in a chat transcript.
 enum TRChatToolStatus { running, succeeded, failed, denied }

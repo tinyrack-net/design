@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Adds `TRChatRequestCard` for requests an assistant waits on (approve an
+  action, choose, fill a form, connect an account). Pending, it frames its
+  content and actions; resolved, it collapses to one line so answered requests
+  read as history.
 - `TRPaneHeader` and `TRAppShellHeader` rest at
   `TRPaneHeader.restingHeightOf(context)`: the header token, or the scope's
   control plus the block inset when that is taller. With `lg` controls a
