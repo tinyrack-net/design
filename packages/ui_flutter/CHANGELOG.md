@@ -1,5 +1,12 @@
 ## Unreleased
 
+- `TRUiDensityScope.controlSize` sets the default size of every control in a
+  subtree (fields, selects, buttons, icon buttons, menu triggers and the rest
+  that resolve through the scope), so a product can step all controls up or
+  down together and a field still lines up with the button beside it.
+  Typography, card padding and popup rows keep following `density`, and an
+  explicit `uiSize` still wins. Popups carry the override into their overlay.
+  `density` now defaults to standard.
 - A searchable `TRSelect` scrolls its selected option into view when it opens,
   in both the layer and the sheet, while focus stays in the search field.
   Before, a long list opened at the top and hid the current choice.

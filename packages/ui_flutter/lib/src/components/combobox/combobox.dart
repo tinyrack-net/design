@@ -765,6 +765,7 @@ class _TRComboboxInputState<T extends Object>
   @override
   Widget build(BuildContext context) {
     final density = TRUiDensityScope.of(context);
+    final controlSize = TRUiDensityScope.controlSizeOf(context);
     return SizedBox(
       width: widget.width,
       child: RawAutocomplete<TRComboboxItem<T>>(
@@ -794,6 +795,7 @@ class _TRComboboxInputState<T extends Object>
           _publishHighlight(AutocompleteHighlightedOption.of(context));
           return TRUiDensityScope(
             density: density,
+            controlSize: controlSize,
             child: LayoutBuilder(
               builder: (context, constraints) => TRAnchoredLayer(
                 open: true,

@@ -1,0 +1,108 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_flutter/lucide_flutter.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart';
+
+Widget _app(Widget child, {TRUiSize? controlSize}) => MaterialApp(
+  theme: TinyrackTheme.light(),
+  home: TRUiDensityScope(
+    controlSize: controlSize,
+    child: Scaffold(
+      body: Align(alignment: Alignment.topLeft, child: child),
+    ),
+  ),
+);
+
+/// One row of every control kind a form or toolbar puts side by side.
+Widget _row() => Row(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    const SizedBox(
+      width: 160,
+      child: TRTextField(key: ValueKey('field'), placeholder: 'Name'),
+    ),
+    TRSelect<int>(
+      key: const ValueKey('select'),
+      searchable: true,
+      items: const [
+        TRSelectItem(value: 1, label: 'One'),
+        TRSelectItem(value: 2, label: 'Two'),
+      ],
+    ),
+    TRButton(
+      key: const ValueKey('button'),
+      onPressed: () {},
+      child: const Text('Save'),
+    ),
+    TRIconButton(
+      key: const ValueKey('icon'),
+      label: 'Refresh',
+      icon: const Icon(LucideIcons.refreshCw),
+      onPressed: () {},
+    ),
+    TRMenu.icon(
+      key: const ValueKey('menu'),
+      icon: const Icon(LucideIcons.ellipsis),
+      label: 'More',
+      menuChildren: const [TRMenuItem(onPressed: null, child: Text('Delete'))],
+    ),
+  ],
+);
+
+double _height(WidgetTester tester, String key) =>
+    tester.getSize(find.byKey(ValueKey(key))).height;
+
+void main() {
+  for (final size in TRUiSize.values) {
+    testWidgets('controlSize $size sizes every control in a row alike', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app(_row(), controlSize: size));
+      final expected = TRControlMetrics.heightOf(size);
+      for (final key in ['select', 'button', 'icon', 'menu']) {
+        expect(_height(tester, key), expected, reason: key);
+      }
+      // The field's own height is its line box plus padding; its frame must
+      // still match the controls beside it.
+      expect(
+        tester
+            .getSize(
+              find.descendant(
+                of: find.byKey(const ValueKey('field')),
+                matching: find.byType(InputDecorator),
+              ),
+            )
+            .height,
+        greaterThanOrEqualTo(expected),
+      );
+    });
+  }
+
+  testWidgets('without controlSize the standard density stays medium', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_row()));
+    for (final key in ['select', 'button', 'icon', 'menu']) {
+      expect(
+        _height(tester, key),
+        TRControlMetrics.heightOf(TRUiSize.md),
+        reason: key,
+      );
+    }
+  });
+
+  testWidgets('an explicit uiSize still wins over controlSize', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        TRButton(
+          key: const ValueKey('button'),
+          uiSize: TRUiSize.sm,
+          onPressed: () {},
+          child: const Text('Save'),
+        ),
+        controlSize: TRUiSize.lg,
+      ),
+    );
+    expect(_height(tester, 'button'), TRControlMetrics.heightOf(TRUiSize.sm));
+  });
+}

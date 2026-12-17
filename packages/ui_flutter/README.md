@@ -47,6 +47,13 @@ TRUiDensityScope(
 
 Comfortable density uses 48-pixel `xl` controls, advances typography by one
 semantic step, and enlarges default card padding and status indicators.
+
+To change only the control size, pass `controlSize`. Every control that omits
+`uiSize` takes it, so a row of a field, a select and buttons keeps one height:
+
+```dart
+TRUiDensityScope(controlSize: TRUiSize.lg, child: const App())
+```
 Explicit `uiSize` and card padding always win, so compact title-bar actions can
 remain `TRUiSize.sm` inside a comfortable subtree.
 

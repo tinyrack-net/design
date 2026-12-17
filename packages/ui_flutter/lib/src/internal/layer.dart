@@ -577,6 +577,7 @@ class _TRAnchoredLayerState extends State<TRAnchoredLayer> {
     );
     final textDirection = Directionality.of(context);
     final density = TRUiDensityScope.of(context);
+    final controlSize = TRUiDensityScope.controlSizeOf(context);
     // An overlay child resolves inherited widgets from the portal's position,
     // so the layer's scope has to be reparented or it would nest inside the
     // trigger's own focus node and light the trigger up while the layer owns
@@ -628,6 +629,7 @@ class _TRAnchoredLayerState extends State<TRAnchoredLayer> {
           );
           Widget layer = TRUiDensityScope(
             density: density,
+            controlSize: controlSize,
             child: Builder(builder: widget.layerBuilder),
           );
           if (widget.requestFocus) {

@@ -194,6 +194,7 @@ class _TRAutocompleteState<T extends Object> extends State<TRAutocomplete<T>> {
   @override
   Widget build(BuildContext context) {
     final density = TRUiDensityScope.of(context);
+    final controlSize = TRUiDensityScope.controlSizeOf(context);
     final rowSize = TRLayerStyles.rowSizeOf(context);
     return SizedBox(
       width: widget.width,
@@ -224,6 +225,7 @@ class _TRAutocompleteState<T extends Object> extends State<TRAutocomplete<T>> {
         optionsViewBuilder: (context, onSelected, options) =>
             _TRAutocompleteOptionsView<T>(
               density: density,
+              controlSize: controlSize,
               highlightedIndex: AutocompleteHighlightedOption.of(context),
               layerSize: widget.layerSize,
               onSelected: onSelected,
@@ -239,6 +241,7 @@ class _TRAutocompleteState<T extends Object> extends State<TRAutocomplete<T>> {
 class _TRAutocompleteOptionsView<T extends Object> extends StatefulWidget {
   const _TRAutocompleteOptionsView({
     required this.density,
+    this.controlSize,
     required this.highlightedIndex,
     required this.layerSize,
     required this.onSelected,
@@ -248,6 +251,7 @@ class _TRAutocompleteOptionsView<T extends Object> extends StatefulWidget {
   });
 
   final TRUiDensity density;
+  final TRUiSize? controlSize;
   final int highlightedIndex;
   final TRLayerSize layerSize;
   final AutocompleteOnSelected<TRAutocompleteItem<T>> onSelected;
@@ -319,6 +323,7 @@ class _TRAutocompleteOptionsViewState<T extends Object>
   @override
   Widget build(BuildContext context) => TRUiDensityScope(
     density: widget.density,
+    controlSize: widget.controlSize,
     child: LayoutBuilder(
       builder: (context, constraints) => TRAnchoredLayer(
         open: true,

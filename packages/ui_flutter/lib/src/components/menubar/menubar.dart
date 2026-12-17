@@ -36,6 +36,7 @@ class TRMenubarMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final density = TRUiDensityScope.of(context);
+    final controlSize = TRUiDensityScope.controlSizeOf(context);
     final size =
         uiSize ??
         _TRMenubarScope.maybeOf(context)?.uiSize ??
@@ -64,6 +65,7 @@ class TRMenubarMenu extends StatelessWidget {
             ? [
                 TRUiDensityScope(
                   density: density,
+                  controlSize: controlSize,
                   child: TRLayerSurface(
                     kind: TRLayerBoundaryKind.menubar,
                     child: SingleChildScrollView(

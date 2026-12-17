@@ -151,6 +151,7 @@ class _TRMenuState extends State<TRMenu> {
     _measureAnchor();
     final uiSize = TRUiDensityScope.resolveSize(context, widget.uiSize);
     final density = TRUiDensityScope.of(context);
+    final controlSize = TRUiDensityScope.controlSizeOf(context);
     final controller = _controller;
     final colors = context.tinyrackTheme;
     final height = TRControlMetrics.heightOf(uiSize);
@@ -235,6 +236,7 @@ class _TRMenuState extends State<TRMenu> {
         menuChildren: [
           TRUiDensityScope(
             density: density,
+            controlSize: controlSize,
             child: _TRMenuEntryMotion(
               child: TRLayerSurface(
                 constraints: trLayerConstraints(
@@ -557,6 +559,7 @@ class _TRMenuSubmenuState extends State<TRMenuSubmenu> {
   Widget build(BuildContext context) {
     _measureAnchor();
     final density = TRUiDensityScope.of(context);
+    final controlSize = TRUiDensityScope.controlSizeOf(context);
     return KeyedSubtree(
       key: _triggerKey,
       child: TRMaterialPressable(
@@ -571,6 +574,7 @@ class _TRMenuSubmenuState extends State<TRMenuSubmenu> {
           menuChildren: [
             TRUiDensityScope(
               density: density,
+              controlSize: controlSize,
               child: TRLayerSurface(
                 constraints: trLayerConstraints(
                   context,

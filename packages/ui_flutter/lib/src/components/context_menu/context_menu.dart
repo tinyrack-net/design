@@ -440,12 +440,14 @@ class _TRFlutterMenuHostState extends State<_TRFlutterMenuHost>
   @override
   Widget build(BuildContext context) {
     final density = TRUiDensityScope.of(context);
+    final controlSize = TRUiDensityScope.controlSizeOf(context);
     final rowSize = TRLayerStyles.rowSizeOf(context);
     return MenuAnchor(
       controller: _menuController,
       menuChildren: [
         TRUiDensityScope(
           density: density,
+          controlSize: controlSize,
           child: TRLayerSurface(
             kind: TRLayerBoundaryKind.contextMenu,
             minWidth: TRControlMetrics.heightOf(rowSize) * 5,
