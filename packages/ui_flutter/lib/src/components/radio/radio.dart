@@ -226,7 +226,9 @@ class _TRRadioState extends State<TRRadio> with TRFocusSourceMixin {
                             padding: EdgeInsets.only(top: glyphInset),
                             child: glyph,
                           ),
-                          label,
+                          // A long label wraps within the width it is given
+                          // instead of running past it.
+                          Flexible(child: label),
                         ],
                       ),
               ),
