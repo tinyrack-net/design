@@ -45,6 +45,7 @@ class TRChatComposer extends StatefulWidget {
     this.onStop,
     this.placeholder,
     this.running = false,
+    this.sendEnabled = true,
     this.sendLabel = 'Send',
     this.stopLabel = 'Stop',
     super.key,
@@ -61,6 +62,12 @@ class TRChatComposer extends StatefulWidget {
 
   /// Whether the field accepts input. A disabled composer cannot send.
   final bool enabled;
+
+  /// Whether sending is possible right now, for example while a connection
+  /// is being restored. Unlike [enabled] the field stays editable, so the
+  /// user can keep writing; toggling [enabled] while someone types would
+  /// restart the platform text input and drop keystrokes.
+  final bool sendEnabled;
 
   /// Whether a reply is in progress. Sending is blocked until it ends.
   final bool running;

@@ -171,6 +171,28 @@ void main() {
       expect(find.bySemanticsLabel('Stop'), findsNothing);
     });
 
+    testWidgets('sendEnabled false keeps the field editable but blocks '
+        'sending', (tester) async {
+      final sent = <String>[];
+      await tester.pumpWidget(
+        _app(TRChatComposer(onSend: sent.add, sendEnabled: false)),
+      );
+      await tester.enterText(find.byType(EditableText), 'draft');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(sent, isEmpty);
+      expect(find.text('draft'), findsOneWidget);
+      expect(
+        tester.widget<TRIconButton>(find.byType(TRIconButton)).onPressed,
+        isNull,
+      );
+
+      await tester.pumpWidget(_app(TRChatComposer(onSend: sent.add)));
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(sent, ['draft']);
+    }, variant: _desktop);
+
     testWidgets('an empty or disabled composer cannot send', (tester) async {
       final sent = <String>[];
       await tester.pumpWidget(_app(TRChatComposer(onSend: sent.add)));

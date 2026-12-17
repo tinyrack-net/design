@@ -11,6 +11,9 @@
   keyboards (Shift+Enter breaks the line, an active IME composition is left
   alone) and inserts a line break on touch platforms. While `running`, the
   button becomes a stop button when `onStop` is given, or a busy send button.
+  `sendEnabled: false` blocks sending (for example while reconnecting) but
+  keeps the field editable: toggling `enabled` while someone types restarts
+  the platform text input and drops keystrokes.
 - Fixes `TRIconButton` and loading `TRButton` accessible names. The name was
   set on a wrapper outside Material's button, so it merged into the nearest
   container: inside a `TRPaneHeader` the header was announced as "Open
