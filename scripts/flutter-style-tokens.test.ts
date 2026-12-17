@@ -108,7 +108,7 @@ test('the canonical token source covers Flutter component metrics', async () => 
     normalLine: { sm: '18px', md: '20px', lg: '23px' },
     textField: {
       paddingInlineCorrection: '0rem',
-      paddingBlockCorrection: '0.1875rem',
+      paddingBlockCorrection: '0rem',
     },
     textTracking: {
       bodyRegularEn: 0.1784,

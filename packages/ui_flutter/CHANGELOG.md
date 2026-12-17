@@ -1,5 +1,12 @@
 ## Unreleased
 
+- `TRTextField` is now exactly its control token height (28/32/40/48 px).
+  A block padding correction and the font's own ascent and descent made every
+  field about 6 px taller than the matching button or select, so a field and
+  a button in one row did not line up and a placeholder looked high in the
+  composed control. Lines now use the control line-height token with a forced
+  strut, and a geometry test checks height and vertical centering of the
+  value and placeholder for every size and appearance.
 - Fixes `TRIconButton` and loading `TRButton` accessible names. The name was
   set on a wrapper outside Material's button, so it merged into the nearest
   container: inside a `TRPaneHeader` the header was announced as "Open

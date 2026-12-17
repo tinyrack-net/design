@@ -125,8 +125,17 @@ class TRTextField extends StatelessWidget {
       TRUiSize.lg => TRGeneratedControlMetrics.lgFontSize,
       TRUiSize.xl => TRGeneratedControlMetrics.xlFontSize,
     };
+    // Each line is exactly the control's line-height token, and the block
+    // padding splits what is left of the control height, so one line is one
+    // control tall with the text centered.
+    final lineHeight = switch (effectiveUiSize) {
+      TRUiSize.sm => TRGeneratedControlMetrics.smLineHeight,
+      TRUiSize.md => TRGeneratedControlMetrics.mdLineHeight,
+      TRUiSize.lg => TRGeneratedControlMetrics.lgLineHeight,
+      TRUiSize.xl => TRGeneratedControlMetrics.xlLineHeight,
+    };
     final verticalPadding =
-        (controlHeight - fontSize * TRGeneratedTypographyLineHeights.sm) / 2 +
+        (controlHeight - lineHeight) / 2 +
         TRGeneratedFlutterRendering.textFieldPaddingBlockCorrection;
     final fillColor = readOnly || enabled == false
         ? context.tinyrackTheme.surfaceMuted
@@ -188,10 +197,20 @@ class TRTextField extends StatelessWidget {
         readOnly: readOnly,
         restorationId: restorationId,
         textInputAction: textInputAction,
+        // A forced strut fixes every line, including fallback glyphs and the
+        // placeholder, to the line-height token. Without it the font's own
+        // ascent and descent make the line slightly taller and the field
+        // ends up off its control token height.
+        strutStyle: StrutStyle(
+          fontFamily: TRGeneratedFontFamilies.body,
+          fontSize: fontSize,
+          height: lineHeight / fontSize,
+          forceStrutHeight: true,
+        ),
         style: TextStyle(
           fontFamily: TRGeneratedFontFamilies.body,
           fontSize: fontSize,
-          height: TRGeneratedTypographyLineHeights.sm,
+          height: lineHeight / fontSize,
           letterSpacing: TRGeneratedTypographyTracking.none,
         ),
         validator: validator,
