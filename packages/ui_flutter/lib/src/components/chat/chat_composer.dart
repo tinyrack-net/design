@@ -143,7 +143,10 @@ class _TRChatComposerState extends State<TRChatComposer> {
   void _changed() => setState(() {});
 
   bool get _canSend =>
-      widget.enabled && !widget.running && _controller.text.trim().isNotEmpty;
+      widget.enabled &&
+      widget.sendEnabled &&
+      !widget.running &&
+      _controller.text.trim().isNotEmpty;
 
   void _send() {
     if (!_canSend) return;
