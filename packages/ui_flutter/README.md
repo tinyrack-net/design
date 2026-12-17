@@ -229,6 +229,13 @@ content Navigator as `singlePane` and `detailPane` when its state must survive a
 breakpoint change. Use `TRPageTransitionsBuilder.none()` on a fixed routed
 region that needs Page identity without entry or exit motion.
 
+A nested content `Navigator` does not receive system Back on its own: wrap it
+in Flutter's `NavigatorPopHandler` (or let a router such as `go_router` own
+the nested navigator) so Android Back and the browser Back button pop the
+detail before leaving the enclosing route. In a compact window, push the
+detail over a root page that shows the navigation list; the same pages then
+show the list beside the detail when the window widens.
+
 Compose navigation content with `TRNavigationPane` and
 `TRNavigationSection`; use `TRTreeNav` inside each section so selection,
 hover, press, keyboard, and semantics behavior remains shared. Their default
