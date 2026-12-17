@@ -25,6 +25,7 @@ class TRButton extends StatelessWidget {
     this.focusNode,
     this.intent = TRIntent.neutral,
     this.loading = false,
+    this.leading,
     this.loadingLabel,
     this.uiSize,
     super.key,
@@ -45,9 +46,14 @@ class TRButton extends StatelessWidget {
     required this.uiSize,
     this.autofocus = false,
     this.focusNode,
-  });
+  }) : leading = null;
 
   final Widget child;
+
+  /// Optional icon before [child], sized to the control and spaced with the
+  /// control gap, so a labelled button never hand-tunes its icon.
+  final Widget? leading;
+
   final VoidCallback? onPressed;
   final TRAppearance appearance;
   final bool autofocus;
@@ -219,6 +225,22 @@ class TRButton extends StatelessWidget {
         ),
       ),
     );
+    final leading = this.leading;
+    final label = leading == null
+        ? child
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconTheme.merge(
+                data: IconThemeData(
+                  size: TRControlMetrics.iconSizeOf(effectiveUiSize),
+                ),
+                child: leading,
+              ),
+              SizedBox(width: gap),
+              Flexible(child: child),
+            ],
+          );
     final content = loading
         ? Row(
             mainAxisSize: MainAxisSize.min,
@@ -230,7 +252,7 @@ class TRButton extends StatelessWidget {
               if (!_hideChildWhenLoading) ...[SizedBox(width: gap), child],
             ],
           )
-        : child;
+        : label;
     return _TRButtonInteractionFrame(
       autofocus: autofocus,
       color: colors.focus,

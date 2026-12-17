@@ -1,5 +1,8 @@
 ## Unreleased
 
+- `TRButton.leading` places an icon before the label at the control's icon
+  size and gap, so labelled buttons stop hand-sizing their icons (which went
+  wrong as soon as the control size changed).
 - `TRUiDensityScope.controlSize` sets the default size of every control in a
   subtree (fields, selects, buttons, icon buttons, menu triggers and the rest
   that resolve through the scope), so a product can step all controls up or
