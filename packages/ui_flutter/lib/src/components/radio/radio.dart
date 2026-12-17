@@ -227,8 +227,12 @@ class _TRRadioState extends State<TRRadio> with TRFocusSourceMixin {
                             child: glyph,
                           ),
                           // A long label wraps within the width it is given
-                          // instead of running past it.
-                          Flexible(child: label),
+                          // instead of running past it. A caller that already
+                          // passes a Flexible keeps it as is.
+                          if (label is Flexible)
+                            label
+                          else
+                            Flexible(child: label),
                         ],
                       ),
               ),
