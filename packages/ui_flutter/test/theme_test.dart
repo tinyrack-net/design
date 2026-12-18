@@ -143,7 +143,7 @@ void main() {
     expect(dark.surfaceFor(TRIntent.info), dark.infoSurface);
     expect(
       TinyrackTheme.light().textTheme.bodyMedium?.fontFamily,
-      'packages/tinyrack_ui/IBMPlexSans',
+      'packages/tinyrack_ui/PretendardJPVariable',
     );
     expect(
       TinyrackTheme.light().textTheme.bodyMedium?.fontFamily,
@@ -204,7 +204,7 @@ void main() {
         scheme.surfaceBright,
         isLight ? tokens.surface : tokens.surfaceMuted,
       );
-      expect(scheme.primaryContainer, tokens.infoSurface);
+      expect(scheme.primaryContainer, tokens.surfaceSelected);
       expect(scheme.onPrimaryContainer, tokens.primaryForeground);
       expect(scheme.secondaryContainer, tokens.surfaceMuted);
       expect(scheme.onSecondaryContainer, tokens.text);
@@ -720,7 +720,7 @@ void main() {
     expect((solid.decoration! as BoxDecoration).color, colors.surface);
     final solidBorder =
         (solid.foregroundDecoration! as BoxDecoration).border!.top;
-    expect(solidBorder.color, colors.border);
+    expect(solidBorder.color, TRGeneratedColors.light.controlBorder);
 
     // Ghost stops painting the resting frame but keeps the border box at the
     // same width, so switching appearance never moves the field's metrics.
@@ -2160,7 +2160,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('NAME'), findsOneWidget);
+    expect(find.text('Name'), findsOneWidget);
     expect(find.text('Name is required'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
   });

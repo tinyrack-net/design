@@ -150,33 +150,33 @@ final class TRGeneratedColorTheme {
 abstract final class TRGeneratedColors {
   static const light = TRGeneratedColorTheme(
     surface: Color(0xffffffff),
-    surfaceMuted: Color(0xfff5f5f5),
-    surfaceHover: Color(0xffeff6ff),
-    surfaceSelected: Color(0xffdbeafe),
-    surfacePressed: Color(0xffbfdbfe),
-    text: Color(0xff171717),
-    textMuted: Color(0xff525252),
-    textPlaceholder: Color(0xff737373),
-    border: Color(0xffd4d4d4),
-    borderStrong: Color(0xffa3a3a3),
-    controlBorder: Color(0xffd4d4d4),
-    controlTrack: Color(0xffd4d4d4),
-    focus: Color(0xff2563eb),
-    surfaceInverse: Color(0xff171717),
-    textInverse: Color(0xfffafafa),
-    borderInverse: Color(0xffa3a3a3),
-    skeletonFill: Color(0xffd4d4d4),
-    skeletonHighlight: Color(0xfff5f5f5),
+    surfaceMuted: Color(0xfff7f8f7),
+    surfaceHover: Color(0xfff2f4f2),
+    surfaceSelected: Color(0xffeaedea),
+    surfacePressed: Color(0xffdce0dc),
+    text: Color(0xff232523),
+    textMuted: Color(0xff5d625e),
+    textPlaceholder: Color(0xff707570),
+    border: Color(0xffe6e8e6),
+    borderStrong: Color(0xffa6aba7),
+    controlBorder: Color(0xffd3d7d3),
+    controlTrack: Color(0xffd3d7d3),
+    focus: Color(0xff474b48),
+    surfaceInverse: Color(0xff232523),
+    textInverse: Color(0xfff7f8f7),
+    borderInverse: Color(0xffa6aba7),
+    skeletonFill: Color(0xffd3d7d3),
+    skeletonHighlight: Color(0xfff2f4f2),
     illustrationFillPrimary: Color(0xffffffff),
-    illustrationFillSecondary: Color(0xfff5f5f5),
-    illustrationFillTertiary: Color(0xffe5e5e5),
-    illustrationDetail: Color(0xffa3a3a3),
-    illustrationStroke: Color(0xffa3a3a3),
-    illustrationShadow: Color(0xfff5f5f5),
-    primary: Color(0xff1d4ed8),
-    primaryHover: Color(0xff1e40af),
-    primaryPressed: Color(0xff1e3a8a),
-    primaryForeground: Color(0xff1d4ed8),
+    illustrationFillSecondary: Color(0xfff2f4f2),
+    illustrationFillTertiary: Color(0xffeaedea),
+    illustrationDetail: Color(0xffa6aba7),
+    illustrationStroke: Color(0xffa6aba7),
+    illustrationShadow: Color(0xfff2f4f2),
+    primary: Color(0xff232523),
+    primaryHover: Color(0xff343735),
+    primaryPressed: Color(0xff191b1a),
+    primaryForeground: Color(0xff343735),
     onPrimary: Color(0xffffffff),
     info: Color(0xff1d4ed8),
     infoHover: Color(0xff1e40af),
@@ -222,35 +222,35 @@ abstract final class TRGeneratedColors {
   );
 
   static const dark = TRGeneratedColorTheme(
-    surface: Color(0xff0a0a0a),
-    surfaceMuted: Color(0xff171717),
-    surfaceHover: Color(0xff172554),
-    surfaceSelected: Color(0xff1e3a8a),
-    surfacePressed: Color(0xff1e40af),
-    text: Color(0xfffafafa),
-    textMuted: Color(0xffa3a3a3),
-    textPlaceholder: Color(0xffa3a3a3),
-    border: Color(0xff262626),
-    borderStrong: Color(0xff404040),
-    controlBorder: Color(0xff262626),
-    controlTrack: Color(0xff262626),
-    focus: Color(0xff60a5fa),
-    surfaceInverse: Color(0xfffafafa),
-    textInverse: Color(0xff171717),
-    borderInverse: Color(0xff737373),
-    skeletonFill: Color(0xff404040),
-    skeletonHighlight: Color(0xff525252),
-    illustrationFillPrimary: Color(0xfffafafa),
-    illustrationFillSecondary: Color(0xffd4d4d4),
-    illustrationFillTertiary: Color(0xffa3a3a3),
-    illustrationDetail: Color(0xff737373),
-    illustrationStroke: Color(0xff737373),
-    illustrationShadow: Color(0xff171717),
-    primary: Color(0xff1d4ed8),
-    primaryHover: Color(0xff2563eb),
-    primaryPressed: Color(0xff1e40af),
-    primaryForeground: Color(0xff60a5fa),
-    onPrimary: Color(0xffffffff),
+    surface: Color(0xff191b1a),
+    surfaceMuted: Color(0xff232523),
+    surfaceHover: Color(0xff2c302d),
+    surfaceSelected: Color(0xff343735),
+    surfacePressed: Color(0xff3d413e),
+    text: Color(0xfff7f8f7),
+    textMuted: Color(0xffa6aba7),
+    textPlaceholder: Color(0xffa6aba7),
+    border: Color(0xff343735),
+    borderStrong: Color(0xff474b48),
+    controlBorder: Color(0xff343735),
+    controlTrack: Color(0xff343735),
+    focus: Color(0xffd3d7d3),
+    surfaceInverse: Color(0xfff7f8f7),
+    textInverse: Color(0xff232523),
+    borderInverse: Color(0xff707570),
+    skeletonFill: Color(0xff474b48),
+    skeletonHighlight: Color(0xff5d625e),
+    illustrationFillPrimary: Color(0xfff7f8f7),
+    illustrationFillSecondary: Color(0xffd3d7d3),
+    illustrationFillTertiary: Color(0xffa6aba7),
+    illustrationDetail: Color(0xff707570),
+    illustrationStroke: Color(0xff707570),
+    illustrationShadow: Color(0xff232523),
+    primary: Color(0xffeaedea),
+    primaryHover: Color(0xfff7f8f7),
+    primaryPressed: Color(0xffd3d7d3),
+    primaryForeground: Color(0xfff2f4f2),
+    onPrimary: Color(0xff191b1a),
     info: Color(0xff1d4ed8),
     infoHover: Color(0xff2563eb),
     infoPressed: Color(0xff1e40af),
@@ -309,11 +309,11 @@ abstract final class TRGeneratedSpacing {
 }
 
 abstract final class TRGeneratedRadii {
-  static const double xs = 2.0;
-  static const double sm = 4.0;
-  static const double md = 6.0;
-  static const double lg = 8.0;
-  static const double xl = 12.0;
+  static const double xs = 3.0;
+  static const double sm = 6.0;
+  static const double md = 8.0;
+  static const double lg = 10.0;
+  static const double xl = 14.0;
   static const double full = 9999.0;
 }
 
@@ -347,34 +347,34 @@ abstract final class TRGeneratedTypographyLineHeights {
 
 abstract final class TRGeneratedTypographyTracking {
   static const double none = 0.0;
-  static const double md = 0.06;
-  static const double lg = 0.08;
+  static const double md = 0.005;
+  static const double lg = 0.01;
 }
 
 abstract final class TRGeneratedTextStyles {
   static const caption = TextStyle(
-    fontFamily: 'packages/tinyrack_ui/IBMPlexSans',
+    fontFamily: 'packages/tinyrack_ui/PretendardJPVariable',
     fontSize: 12,
     fontWeight: FontWeight.w400,
     height: 1.2,
     letterSpacing: 0,
   );
   static const label = TextStyle(
-    fontFamily: 'packages/tinyrack_ui/IBMPlexSans',
+    fontFamily: 'packages/tinyrack_ui/PretendardJPVariable',
     fontSize: 12,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     height: 1,
-    letterSpacing: 0.96,
+    letterSpacing: 0.12,
   );
   static const body = TextStyle(
-    fontFamily: 'packages/tinyrack_ui/IBMPlexSans',
+    fontFamily: 'packages/tinyrack_ui/PretendardJPVariable',
     fontSize: 16,
     fontWeight: FontWeight.w400,
     height: 1.5,
     letterSpacing: 0,
   );
   static const bodySm = TextStyle(
-    fontFamily: 'packages/tinyrack_ui/IBMPlexSans',
+    fontFamily: 'packages/tinyrack_ui/PretendardJPVariable',
     fontSize: 14,
     fontWeight: FontWeight.w400,
     height: 1.5,
@@ -388,37 +388,37 @@ abstract final class TRGeneratedTextStyles {
     letterSpacing: 0,
   );
   static const headingSm = TextStyle(
-    fontFamily: 'packages/tinyrack_ui/IBMPlexSans',
+    fontFamily: 'packages/tinyrack_ui/PretendardJPVariable',
     fontSize: 18,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     height: 1.2,
     letterSpacing: 0,
   );
   static const headingMd = TextStyle(
-    fontFamily: 'packages/tinyrack_ui/IBMPlexSans',
+    fontFamily: 'packages/tinyrack_ui/PretendardJPVariable',
     fontSize: 24,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     height: 1.2,
     letterSpacing: 0,
   );
   static const headingLg = TextStyle(
-    fontFamily: 'packages/tinyrack_ui/IBMPlexSans',
+    fontFamily: 'packages/tinyrack_ui/PretendardJPVariable',
     fontSize: 30,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     height: 1.2,
     letterSpacing: 0,
   );
   static const display = TextStyle(
-    fontFamily: 'packages/tinyrack_ui/IBMPlexSans',
+    fontFamily: 'packages/tinyrack_ui/PretendardJPVariable',
     fontSize: 44,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     height: 1.2,
     letterSpacing: 0,
   );
   static const displayLg = TextStyle(
-    fontFamily: 'packages/tinyrack_ui/IBMPlexSans',
+    fontFamily: 'packages/tinyrack_ui/PretendardJPVariable',
     fontSize: 56,
-    fontWeight: FontWeight.w700,
+    fontWeight: FontWeight.w600,
     height: 1,
     letterSpacing: 0,
   );
@@ -426,13 +426,13 @@ abstract final class TRGeneratedTextStyles {
 
 abstract final class TRGeneratedShadows {
   static const raised = BoxShadow(
-    color: Color(0x66000000),
+    color: Color(0x29000000),
     offset: Offset(0.0, 16.0),
     blurRadius: 36.0,
     spreadRadius: -16.0,
   );
   static const overlay = BoxShadow(
-    color: Color(0x66000000),
+    color: Color(0x3d000000),
     offset: Offset(0.0, 24.0),
     blurRadius: 48.0,
     spreadRadius: -20.0,
@@ -442,7 +442,7 @@ abstract final class TRGeneratedShadows {
 abstract final class TRGeneratedFontWeights {
   static const FontWeight regular = FontWeight.w400;
   static const FontWeight medium = FontWeight.w600;
-  static const FontWeight heading = FontWeight.w700;
+  static const FontWeight heading = FontWeight.w600;
   static const FontWeight bold = FontWeight.w700;
   static const FontWeight strong = FontWeight.w700;
 }
@@ -554,12 +554,9 @@ abstract final class TRGeneratedSpinnerOpacity {
 }
 
 abstract final class TRGeneratedFontFamilies {
-  static const String body = 'packages/tinyrack_ui/IBMPlexSans';
+  static const String body = 'packages/tinyrack_ui/PretendardJPVariable';
   static const String mono = 'packages/tinyrack_ui/IBMPlexMono';
-  static const List<String> fallback = [
-    'packages/tinyrack_ui/IBMPlexSansKR',
-    'packages/tinyrack_ui/IBMPlexSansJP',
-  ];
+  static const List<String> fallback = [body];
 }
 
 abstract final class TRGeneratedFlutterRendering {
@@ -572,36 +569,6 @@ abstract final class TRGeneratedFlutterRendering {
   static const double normalLineLg = 23.0;
   static const double textFieldPaddingInlineCorrection = 0.0;
   static const double textFieldPaddingBlockCorrection = 3.0;
-  static const double textTrackingBodyRegularEn = 0.1784;
-  static const double textTrackingBodyStrongEn = 0.0392;
-  static const double textTrackingBodySmBoldEn = -0.1832;
-  static const double textTrackingBodySmNonStrongKo = -0.5893;
-  static const double textTrackingBodySmStrongEn = -0.1665;
-  static const double textTrackingBodySmStrongJa = 0.0001;
-  static const double textTrackingBodySmStrongKo = -0.442;
-  static const double textTrackingCaptionBoldEn = 0.1144;
-  static const double textTrackingCaptionNonStrongKo = 0.3519;
-  static const double textTrackingCaptionStrongEn = 0.1344;
-  static const double textTrackingCaptionStrongKo = 0.4186;
-  static const double textTrackingCodeNonStrongEn = -0.44;
-  static const double textTrackingCodeNonStrongKo = -0.6213;
-  static const double textTrackingCodeStrongEn = -0.42;
-  static const double textTrackingCodeStrongKo = -0.5546;
-  static const double textTrackingDisplayNonStrongKo = -0.3759;
-  static const double textTrackingDisplayMediumEn = 0.1181;
-  static const double textTrackingDisplayRegularEn = -0.2844;
-  static const double textTrackingDisplayStrongEn = 0.0729;
-  static const double textTrackingDisplayLgBoldEn = -0.1328;
-  static const double textTrackingHeadingLgRegularEn = 0.197;
-  static const double textTrackingHeadingLgStrongEn = -0.044;
-  static const double textTrackingHeadingLgStrongKo = 0.28;
-  static const double textTrackingHeadingMdRegularEn = 0.1176;
-  static const double textTrackingHeadingMdStrongEn = 0.0488;
-  static const double textTrackingHeadingSmStrongEn = -0.0583;
-  static const double textTrackingLabelBoldEn = 1.0746;
-  static const double textTrackingLabelNonStrongKo = 1.3132;
-  static const double textTrackingLabelStrongEn = 1.0642;
-  static const double textTrackingLabelStrongKo = 1.2249;
   static const double windowFrameBodyLineHeight = 18.9;
   static const double windowFrameBrowserTitleBarHeight = 41.59375;
   static const Color windowFrameControlClose = Color(0xffff5f57);

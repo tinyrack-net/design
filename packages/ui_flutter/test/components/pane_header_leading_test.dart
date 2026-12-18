@@ -6,10 +6,8 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 
 /// Real fonts: the title's line box depends on the font's metrics.
 Future<void> _loadFonts() async {
-  final sans = FontLoader('packages/tinyrack_ui/IBMPlexSans')
-    ..addFont(rootBundle.load('assets/fonts/IBMPlexSans-Bold.otf'))
-    ..addFont(rootBundle.load('assets/fonts/IBMPlexSans-SemiBold.otf'))
-    ..addFont(rootBundle.load('assets/fonts/IBMPlexSans-Regular.otf'));
+  final sans = FontLoader('packages/tinyrack_ui/PretendardJPVariable')
+    ..addFont(rootBundle.load('assets/fonts/PretendardJPVariable.ttf'));
   await sans.load();
 }
 

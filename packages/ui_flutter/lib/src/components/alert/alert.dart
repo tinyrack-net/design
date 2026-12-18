@@ -52,7 +52,7 @@ class TRAlert extends StatelessWidget {
               style: TRGeneratedTextStyles.bodySm.copyWith(
                 color: colors.text,
                 // CJK fallback metrics need a tighter multiplier to preserve
-                // the same 21px CSS line box as IBM Plex Sans.
+                // the same 21px CSS line box as the web component.
                 height: descriptionHeight,
               ),
               child: description,

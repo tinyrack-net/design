@@ -26,7 +26,7 @@
     --_tr-text-font-size: var(--tinyrack-text-xs);
     --_tr-text-line-height: var(--tinyrack-leading-xs);
     --_tr-text-letter-spacing: var(--tinyrack-tracking-lg);
-    --_tr-text-font-weight: var(--tinyrack-weight-strong);
+    --_tr-text-font-weight: var(--tinyrack-weight-medium);
   }
 
   .tr-text[data-variant="body"] {

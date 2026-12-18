@@ -175,7 +175,7 @@ test.each(['sm', 'md', 'lg'] as const)(
     expect(native).toHaveFocus();
     expect(getComputedStyle(native).outlineWidth).toBe('2px');
     expect(getComputedStyle(native).outlineOffset).toBe('-2px');
-    expect(getComputedStyle(native).outlineColor).toBe('rgb(37, 99, 235)');
+    expect(getComputedStyle(native).outlineColor).toBe('rgb(71, 75, 72)');
   },
 );
 

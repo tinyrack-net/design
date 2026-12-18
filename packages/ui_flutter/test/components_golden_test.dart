@@ -446,21 +446,7 @@ var _packageFontAliasesLoaded = false;
 Future<void> _loadPackageFontAliases() async {
   if (_packageFontAliasesLoaded) return;
   const fonts = <String, List<String>>{
-    'IBMPlexSans': [
-      'IBMPlexSans-Regular.otf',
-      'IBMPlexSans-SemiBold.otf',
-      'IBMPlexSans-Bold.otf',
-    ],
-    'IBMPlexSansKR': [
-      'IBMPlexSansKR-Regular.otf',
-      'IBMPlexSansKR-SemiBold.otf',
-      'IBMPlexSansKR-Bold.otf',
-    ],
-    'IBMPlexSansJP': [
-      'IBMPlexSansJP-Regular.otf',
-      'IBMPlexSansJP-SemiBold.otf',
-      'IBMPlexSansJP-Bold.otf',
-    ],
+    'PretendardJPVariable': ['PretendardJPVariable.ttf'],
     'IBMPlexMono': ['IBMPlexMono-Regular.otf', 'IBMPlexMono-Medium.otf'],
   };
   for (final family in fonts.entries) {

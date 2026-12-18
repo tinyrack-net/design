@@ -67,7 +67,6 @@
     min-block-size: var(--tinyrack-control-height-md);
     padding: var(--tinyrack-space-xs) var(--tinyrack-space-md);
     text-align: start;
-    text-transform: uppercase;
     transition:
       color var(--tinyrack-duration-fast),
       background-color var(--tinyrack-duration-fast);

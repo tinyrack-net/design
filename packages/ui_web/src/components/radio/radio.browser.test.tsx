@@ -222,13 +222,13 @@ test('uses semantic hover tokens for available unchecked and checked states', as
   await unchecked.hover();
   await expect
     .poll(() => getComputedStyle(unchecked.element() as HTMLElement).backgroundColor)
-    .toBe('rgb(23, 37, 84)');
+    .toBe('rgb(44, 48, 45)');
 
   const checked = page.getByRole('radio', { name: 'Checked', exact: true });
   await checked.hover();
   await expect
     .poll(() => getComputedStyle(checked.element() as HTMLElement).borderColor)
-    .toBe('rgb(37, 99, 235)');
+    .toBe('rgb(247, 248, 247)');
 });
 
 // Keep the disabled DOM contract under direct browser coverage.

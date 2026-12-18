@@ -26,6 +26,7 @@ test('copies with Clipboard API, announces success, and resets', async () => {
     />,
   );
   const button = document.querySelector<HTMLButtonElement>('.tr-btn');
+  await document.fonts.load('600 14px "Pretendard JP Variable"', 'Copy source');
   const idleWidth = button?.getBoundingClientRect().width;
   button?.click();
   await vi.waitFor(() => expect(button?.dataset['copyStatus']).toBe('copied'));

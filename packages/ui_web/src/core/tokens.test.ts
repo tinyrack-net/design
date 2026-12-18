@@ -167,13 +167,17 @@ describe('tinyrack design tokens', () => {
     expect(Object.keys(tinyrackPalettes.neutral)).toEqual([
       '50',
       '100',
+      '150',
       '200',
+      '250',
       '300',
       '400',
       '500',
       '600',
       '700',
+      '750',
       '800',
+      '850',
       '900',
       '950',
     ]);
@@ -292,7 +296,7 @@ describe('tinyrack design tokens', () => {
       lg: '64rem',
       xl: '80rem',
     });
-    expect(tinyrackPalettes.neutral[950]).toBe('#0a0a0a');
+    expect(tinyrackPalettes.neutral[950]).toBe('#191b1a');
     expect(tinyrackSpacing).toMatchObject({ md: '0.75rem', xl: '1.5rem' });
     expect(tinyrackMeasurements).toMatchObject({
       'measure-md': '12rem',
@@ -309,7 +313,7 @@ describe('tinyrack design tokens', () => {
       strokeWidth: '0.125rem',
       trackOpacity: '24%',
     });
-    expect(tinyrackRadii).toMatchObject({ sm: '0.25rem', md: '0.375rem' });
+    expect(tinyrackRadii).toMatchObject({ sm: '0.375rem', md: '0.5rem' });
     expect(tinyrackBorders.focus).toEqual({ width: '2px', offset: '2px' });
     expect(tinyrackShadows).toHaveProperty('overlay');
     expect(tinyrackMotion.duration).toEqual({
@@ -338,28 +342,20 @@ describe('tinyrack design tokens', () => {
     expect(Object.keys(tinyrackControlMetrics)).toEqual(['sm', 'md', 'lg']);
   });
 
-  it('keeps IBM Plex for prose and IBM Plex Mono for the mono role', () => {
-    // Prose roles enumerate only the official variable, Latin, Korean, and
-    // Japanese IBM Plex Sans family names. The mono role keeps the generic
-    // `monospace` fallback because aligned code remains readable while its
-    // dedicated face loads.
+  it('uses Pretendard for prose and preserves the monospace role', () => {
     expect(tinyrackTypography.fontStack).toEqual({
-      body: '"IBM Plex Sans Variable", "IBM Plex Sans", "IBM Plex Sans KR", "IBM Plex Sans JP"',
-      heading:
-        '"IBM Plex Sans Variable", "IBM Plex Sans", "IBM Plex Sans KR", "IBM Plex Sans JP"',
+      body: '"Pretendard JP Variable", "Pretendard Variable", sans-serif',
+      heading: '"Pretendard JP Variable", "Pretendard Variable", sans-serif',
       mono: '"IBM Plex Mono", monospace',
     });
     expect(tinyrackTypography).not.toHaveProperty('fontFamily');
     expect(tinyrackTypography.fontWeight).toEqual({
       regular: 400,
       medium: 600,
-      heading: 650,
+      heading: 600,
       bold: 700,
       strong: 700,
     });
-    // IBM Plex Sans tops out at Bold 700, and the variable build's `wght` axis
-    // ends there too, so anything heavier silently renders as 700. Keep every
-    // weight inside what the typeface can actually draw.
     for (const weight of Object.values(tinyrackTypography.fontWeight)) {
       expect(weight).toBeLessThanOrEqual(700);
     }
@@ -373,7 +369,7 @@ describe('tinyrack design tokens', () => {
     });
     expect(JSON.stringify(tinyrackTypography)).not.toContain('Noto Sans');
     expect(JSON.stringify(tinyrackTypography)).not.toContain('system-ui');
-    expect(JSON.stringify(tinyrackTypography)).not.toContain('sans-serif');
+    expect(tinyrackTypography.textStyle.label.fontWeight).toBe('medium');
     // `monospace` is permitted only inside the mono stack.
     expect(tinyrackTypography.fontStack.body).not.toContain('monospace');
     expect(tinyrackTypography.fontStack.heading).not.toContain('monospace');

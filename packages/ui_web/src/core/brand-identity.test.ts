@@ -1,36 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import { tinyrackPalettes, tinyrackSemanticColors } from './index.js';
 
-describe('Tinyrack Rack Blue brand identity', () => {
-  it('keeps the dark foundation neutral while using Rack Blue for interaction', () => {
+describe('Tinyrack Refined Neutral identity', () => {
+  it('keeps the dark foundation neutral while using light actions', () => {
     expect(tinyrackSemanticColors.dark).toMatchObject({
-      surface: '#0a0a0a',
-      surfaceMuted: '#171717',
-      surfaceHover: '#172554',
-      surfaceSelected: '#1e3a8a',
-      text: '#fafafa',
-      textMuted: '#a3a3a3',
-      border: '#262626',
-      focus: '#60a5fa',
-      primary: '#1d4ed8',
-      primaryForeground: '#60a5fa',
-      onPrimary: '#ffffff',
+      surface: '#191b1a',
+      surfaceMuted: '#232523',
+      surfaceHover: '#2c302d',
+      surfaceSelected: '#343735',
+      text: '#f7f8f7',
+      textMuted: '#a6aba7',
+      border: '#343735',
+      focus: '#d3d7d3',
+      primary: '#eaedea',
+      primaryForeground: '#f2f4f2',
+      onPrimary: '#191b1a',
       danger: '#991b1b',
       dangerForeground: '#f87171',
       onDanger: '#ffffff',
     });
   });
 
-  it('uses the existing blue ramp for the default action identity', () => {
-    expect(tinyrackPalettes.neutral[950]).toBe('#0a0a0a');
+  it('reserves color for status and uses charcoal for actions', () => {
+    expect(tinyrackPalettes.neutral[950]).toBe('#191b1a');
     expect(tinyrackPalettes.blue[700]).toBe('#1d4ed8');
     expect(tinyrackSemanticColors.light).toMatchObject({
       surface: '#ffffff',
-      surfaceHover: '#eff6ff',
-      surfaceSelected: '#dbeafe',
-      focus: '#2563eb',
-      primary: '#1d4ed8',
-      primaryForeground: '#1d4ed8',
+      surfaceHover: '#f2f4f2',
+      surfaceSelected: '#eaedea',
+      focus: '#474b48',
+      primary: '#232523',
+      primaryForeground: '#343735',
       onPrimary: '#ffffff',
     });
     expect(tinyrackPalettes.red[700]).toBe('#b91c1c');

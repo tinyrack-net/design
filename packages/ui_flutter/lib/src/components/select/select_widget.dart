@@ -1063,13 +1063,13 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       children: [
         if (widget.label case final label?)
           Text(
-            label.toUpperCase(),
+            label,
             style: TextStyle(
               color: widget.enabled ? colors.text : colors.textMuted,
               fontFamily: TRGeneratedFontFamilies.body,
               fontFamilyFallback: TRGeneratedFontFamilies.fallback,
               fontSize: TRGeneratedTypographySizes.xs,
-              fontWeight: TRGeneratedFontWeights.strong,
+              fontWeight: TRGeneratedFontWeights.medium,
               height: TRGeneratedTypographyLineHeights.xs,
               letterSpacing:
                   TRGeneratedTypographyTracking.lg *

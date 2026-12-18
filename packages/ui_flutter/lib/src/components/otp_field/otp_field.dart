@@ -329,7 +329,7 @@ class _TROtpFieldState extends State<TROtpField> with TRFocusSourceMixin {
         children: [
           if (widget.label case final label?)
             Text(
-              label.toUpperCase(),
+              label,
               style: TRGeneratedTextStyles.label.copyWith(
                 color: widget.enabled ? colors.text : colors.textMuted,
                 fontFamilyFallback: TRGeneratedFontFamilies.fallback,

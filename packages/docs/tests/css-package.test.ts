@@ -13,10 +13,9 @@ describe('documentation CSS packaging', () => {
     const source = read('src/styles/styles.css');
 
     expect(source).toContain('@import "@tinyrack/ui/core.css";');
-    expect(source).toContain('@fontsource/ibm-plex-sans-kr');
-    expect(source).toContain('@fontsource/ibm-plex-sans-jp');
-    expect(source).toContain('"IBM Plex Sans KR"');
-    expect(source).toContain('"IBM Plex Sans JP"');
+    expect(source).not.toContain('ibm-plex-sans');
+    expect(source).not.toContain('--tinyrack-font-body:');
+    expect(source).toContain('"Pretendard JP Variable"');
     expect(source).toContain('@variant lg');
     expect(source).not.toContain('@custom-media');
     expect(source).not.toContain('@media (--tinyrack-breakpoint-');

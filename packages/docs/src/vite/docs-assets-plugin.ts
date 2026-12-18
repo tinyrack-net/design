@@ -100,7 +100,7 @@ function socialCardSvg(page: DocsPage, manifest: DocsManifest, iconDataUrl: stri
   const description = wrapText(page.description, 70, 2)
     .map(
       (line, index) =>
-        `<text x="96" y="${407 + index * 42}" fill="#d4d4d4" font-family="IBM Plex Sans, Arial, sans-serif" font-size="28">${escapeXml(line)}</text>`,
+        `<text x="96" y="${407 + index * 42}" fill="#d4d4d4" font-family="Pretendard JP Variable, Pretendard Variable, Arial, sans-serif" font-size="28">${escapeXml(line)}</text>`,
     )
     .join('');
   const host = new URL(manifest.site.url).host;
@@ -114,11 +114,11 @@ function socialCardSvg(page: DocsPage, manifest: DocsManifest, iconDataUrl: stri
   <rect x="32" y="32" width="1136" height="566" rx="32" fill="none" stroke="#404040" stroke-width="2" />
   <rect x="32" y="32" width="1136" height="8" rx="4" fill="url(#accent)" />
   <image href="${iconDataUrl}" x="96" y="92" width="104" height="104" />
-  <text x="232" y="137" fill="#f5f5f5" font-family="IBM Plex Sans, Arial, sans-serif" font-size="34" font-weight="700">${escapeXml(manifest.site.title)}</text>
-  <text x="232" y="178" fill="#a3a3a3" font-family="IBM Plex Sans, Arial, sans-serif" font-size="24">${escapeXml(page.sectionLabel)}</text>
-  <text x="96" y="335" fill="#ffffff" font-family="IBM Plex Sans, Arial, sans-serif" font-size="68" font-weight="700">${escapeXml(page.title)}</text>
+  <text x="232" y="137" fill="#f5f5f5" font-family="Pretendard JP Variable, Pretendard Variable, Arial, sans-serif" font-size="34" font-weight="700">${escapeXml(manifest.site.title)}</text>
+  <text x="232" y="178" fill="#a3a3a3" font-family="Pretendard JP Variable, Pretendard Variable, Arial, sans-serif" font-size="24">${escapeXml(page.sectionLabel)}</text>
+  <text x="96" y="335" fill="#ffffff" font-family="Pretendard JP Variable, Pretendard Variable, Arial, sans-serif" font-size="68" font-weight="700">${escapeXml(page.title)}</text>
   ${description}
-  <text x="96" y="552" fill="#737373" font-family="IBM Plex Sans, Arial, sans-serif" font-size="22">${escapeXml(host)}</text>
+  <text x="96" y="552" fill="#737373" font-family="Pretendard JP Variable, Pretendard Variable, Arial, sans-serif" font-size="22">${escapeXml(host)}</text>
 </svg>`);
 }
 

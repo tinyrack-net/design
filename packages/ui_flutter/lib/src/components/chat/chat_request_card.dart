@@ -23,7 +23,7 @@ class TRChatRequestCard extends StatelessWidget {
     this.description,
     this.body,
     this.actions = const <Widget>[],
-    this.intent = TRIntent.info,
+    this.intent = TRIntent.primary,
     this.resolvedLabel,
     this.resolvedIcon,
     super.key,
@@ -41,7 +41,7 @@ class TRChatRequestCard extends StatelessWidget {
   /// Buttons at the end of the card, safest first.
   final List<Widget> actions;
 
-  /// Colors the leading badge: info for questions and forms, warning for
+  /// Colors the leading badge: primary for questions and forms, warning for
   /// actions that change something, danger for destructive ones.
   final TRIntent intent;
 

@@ -384,11 +384,11 @@ class _TRNumberFieldState extends State<TRNumberField> {
         child: Align(
           alignment: AlignmentDirectional.topStart,
           child: Text(
-            widget.label!.toUpperCase(),
+            widget.label!,
             strutStyle: const StrutStyle(
               fontFamily: TRGeneratedFontFamilies.body,
               fontSize: TRGeneratedTypographySizes.xs,
-              fontWeight: TRGeneratedFontWeights.strong,
+              fontWeight: TRGeneratedFontWeights.medium,
               forceStrutHeight: true,
               height: TRGeneratedTypographyLineHeights.xs,
             ),

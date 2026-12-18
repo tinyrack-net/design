@@ -77,13 +77,13 @@ test('matches input by painting an inset outline only for keyboard focus', async
   expect(focusStyle.backgroundColor).toBe('rgb(255, 255, 255)');
   expect(focusStyle.outlineStyle).toBe('solid');
   expect(focusStyle.outlineWidth).toBe('2px');
-  expect(focusStyle.outlineColor).toBe('rgb(37, 99, 235)');
+  expect(focusStyle.outlineColor).toBe('rgb(71, 75, 72)');
   expect(focusStyle.outlineOffset).toBe('-2px');
 
   // Input focus outranks hover, so a pointer resting on a keyboard-focused
   // trigger cannot replace the ring with hover-only emphasis.
   await userEvent.hover(trigger);
-  expect(getComputedStyle(trigger).outlineColor).toBe('rgb(37, 99, 235)');
+  expect(getComputedStyle(trigger).outlineColor).toBe('rgb(71, 75, 72)');
 });
 
 test('uses the danger border and inset focus ring when its field is invalid', async () => {
@@ -826,5 +826,5 @@ test('a ghost select trigger drops only its resting chrome', async () => {
   await expect.poll(() => trigger.hasAttribute('data-popup-open')).toBe(true);
   await expect
     .poll(() => getComputedStyle(trigger).backgroundColor)
-    .toBe('rgb(219, 234, 254)');
+    .toBe('rgb(234, 237, 234)');
 });

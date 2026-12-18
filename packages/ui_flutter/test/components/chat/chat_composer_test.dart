@@ -6,8 +6,8 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 /// Real fonts: the default test font gives a different line box, and the
 /// geometry below is what a reader sees with the shipped font.
 Future<void> _loadFonts() async {
-  final sans = FontLoader('packages/tinyrack_ui/IBMPlexSans')
-    ..addFont(rootBundle.load('assets/fonts/IBMPlexSans-Regular.otf'));
+  final sans = FontLoader('packages/tinyrack_ui/PretendardJPVariable')
+    ..addFont(rootBundle.load('assets/fonts/PretendardJPVariable.ttf'));
   await sans.load();
 }
 

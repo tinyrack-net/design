@@ -217,11 +217,11 @@ class TRTextField extends StatelessWidget {
             children: [
               if (label case final label?)
                 Text(
-                  label.toUpperCase(),
+                  label,
                   strutStyle: const StrutStyle(
                     fontFamily: TRGeneratedFontFamilies.body,
                     fontSize: TRGeneratedTypographySizes.xs,
-                    fontWeight: TRGeneratedFontWeights.strong,
+                    fontWeight: TRGeneratedFontWeights.medium,
                     forceStrutHeight: true,
                     height: TRGeneratedTypographyLineHeights.xs,
                   ),
@@ -231,7 +231,7 @@ class TRTextField extends StatelessWidget {
                         : context.tinyrackTheme.text,
                     fontFamily: TRGeneratedFontFamilies.body,
                     fontSize: TRGeneratedTypographySizes.xs,
-                    fontWeight: TRGeneratedFontWeights.strong,
+                    fontWeight: TRGeneratedFontWeights.medium,
                     height: TRGeneratedTypographyLineHeights.xs,
                     letterSpacing:
                         TRGeneratedTypographyTracking.lg *

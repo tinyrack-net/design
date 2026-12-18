@@ -26,15 +26,7 @@ const maximumFlutterFontBytes = 16_500_000;
 const expectedFlutterFonts = [
   'IBMPlexMono-Medium.otf',
   'IBMPlexMono-Regular.otf',
-  'IBMPlexSans-Bold.otf',
-  'IBMPlexSans-Regular.otf',
-  'IBMPlexSans-SemiBold.otf',
-  'IBMPlexSansJP-Bold.otf',
-  'IBMPlexSansJP-Regular.otf',
-  'IBMPlexSansJP-SemiBold.otf',
-  'IBMPlexSansKR-Bold.otf',
-  'IBMPlexSansKR-Regular.otf',
-  'IBMPlexSansKR-SemiBold.otf',
+  'PretendardJPVariable.ttf',
 ];
 
 async function filesUnder(directory: string): Promise<string[]> {
@@ -51,7 +43,7 @@ async function filesUnder(directory: string): Promise<string[]> {
 
 const previewFiles = await filesUnder(previewRoot);
 const flutterFonts = (await readdir(flutterFontRoot))
-  .filter((name) => name.endsWith('.otf'))
+  .filter((name) => /\.(?:otf|ttf)$/.test(name))
   .sort();
 if (
   flutterFonts.length !== expectedFlutterFonts.length ||

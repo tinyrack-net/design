@@ -324,11 +324,10 @@ Use `tabWidth: TRTabsWidth.fixed` when each document tab should keep the
 longer fit. The default `TRTabsWidth.fill` policy divides the available strip
 between its tabs.
 
-The package bundles 11 IBM Plex Sans, Mono, Korean, and Japanese font files.
-They total about 16.4 MB before platform packaging and are included in a
-consumer application's Flutter asset bundle, so no runtime font download is
-required. The fonts are distributed under the SIL Open Font License. See
-`assets/fonts/OFL.txt`.
+The package bundles Pretendard JP Variable for Latin, Korean, and Japanese
+text and IBM Plex Mono for code. The three files total about 14 MB before
+platform packaging and require no runtime downloads. See the SIL Open Font
+License files in `assets/fonts/`.
 
 Terminal emulation lives in the style-neutral `termworld` package at
 `tinyrack-net/flutter-packages/packages/termworld`. Products compose its

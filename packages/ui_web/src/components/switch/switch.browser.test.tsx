@@ -92,7 +92,7 @@ test('preserves root, ref, form, and computed-style contracts', async () => {
     getComputedStyle(
       controlElement.querySelector<HTMLElement>('.tr-switch-thumb') as HTMLElement,
     ).backgroundColor,
-  ).toBe('rgb(250, 250, 250)');
+  ).toBe('rgb(247, 248, 247)');
 });
 
 test('preserves external form reset, thumb refs, classes, and consumer events', async () => {

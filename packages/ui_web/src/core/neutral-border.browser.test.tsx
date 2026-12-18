@@ -29,7 +29,7 @@ function borderColor(testId: string, side: 'top' | 'bottom' = 'top') {
 
 function expectBorderColor(
   testId: string,
-  expected = 'rgb(38, 38, 38)',
+  expected = 'rgb(52, 55, 53)',
   side: 'top' | 'bottom' = 'top',
 ) {
   expect(borderColor(testId, side)).toBe(expected);
@@ -62,6 +62,8 @@ test('dark resting boundaries stay subtle and interaction borders strengthen', a
     </div>,
   );
 
+  // Move off interactive controls and wait for any hover transition to settle.
+  await screen.getByTestId('track').hover();
   for (const testId of [
     'card',
     'table',
@@ -75,37 +77,37 @@ test('dark resting boundaries stay subtle and interaction borders strengthen', a
     'accordion',
     'pagination',
   ]) {
-    expectBorderColor(testId);
+    await expect.poll(() => borderColor(testId)).toBe('rgb(52, 55, 53)');
   }
-  expectBorderColor('tabs', 'rgb(38, 38, 38)', 'bottom');
+  expectBorderColor('tabs', 'rgb(52, 55, 53)', 'bottom');
   expect(
     getComputedStyle(document.querySelector('[data-testid="separator"]') as Element)
       .backgroundColor,
-  ).toBe('rgb(38, 38, 38)');
+  ).toBe('rgb(52, 55, 53)');
   expect(
     getComputedStyle(document.querySelector('[data-testid="track"]') as Element)
       .backgroundColor,
-  ).toBe('rgb(38, 38, 38)');
+  ).toBe('rgb(52, 55, 53)');
 
   for (const testId of ['input', 'input-group', 'field', 'textarea', 'pagination']) {
     await screen.getByTestId(testId).hover();
-    await expect.poll(() => borderColor(testId)).toBe('rgb(64, 64, 64)');
+    await expect.poll(() => borderColor(testId)).toBe('rgb(71, 75, 72)');
   }
 });
 
 test('light neutral boundaries and dark semantic indicators stay unchanged', () => {
   document.documentElement.dataset['theme'] = 'tinyrack-light';
   let styles = getComputedStyle(document.documentElement);
-  expect(styles.getPropertyValue('--tinyrack-border').trim()).toBe('#d4d4d4');
-  expect(styles.getPropertyValue('--tinyrack-border-strong').trim()).toBe('#a3a3a3');
-  expect(styles.getPropertyValue('--tinyrack-control-border').trim()).toBe('#d4d4d4');
-  expect(styles.getPropertyValue('--tinyrack-control-track').trim()).toBe('#d4d4d4');
+  expect(styles.getPropertyValue('--tinyrack-border').trim()).toBe('#e6e8e6');
+  expect(styles.getPropertyValue('--tinyrack-border-strong').trim()).toBe('#a6aba7');
+  expect(styles.getPropertyValue('--tinyrack-control-border').trim()).toBe('#d3d7d3');
+  expect(styles.getPropertyValue('--tinyrack-control-track').trim()).toBe('#d3d7d3');
 
   document.documentElement.dataset['theme'] = 'tinyrack-dark';
   styles = getComputedStyle(document.documentElement);
-  expect(styles.getPropertyValue('--tinyrack-border-strong').trim()).toBe('#404040');
-  expect(styles.getPropertyValue('--tinyrack-border-inverse').trim()).toBe('#737373');
-  expect(styles.getPropertyValue('--tinyrack-focus').trim()).toBe('#60a5fa');
+  expect(styles.getPropertyValue('--tinyrack-border-strong').trim()).toBe('#474b48');
+  expect(styles.getPropertyValue('--tinyrack-border-inverse').trim()).toBe('#707570');
+  expect(styles.getPropertyValue('--tinyrack-focus').trim()).toBe('#d3d7d3');
   expect(styles.getPropertyValue('--tinyrack-info-border').trim()).toBe('#60a5fa');
   expect(styles.getPropertyValue('--tinyrack-success-border').trim()).toBe('#4ade80');
   expect(styles.getPropertyValue('--tinyrack-warning-border').trim()).toBe('#fbbf24');

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Refined Neutral: shared charcoal actions, neutral selection surfaces, softer
+  corners and lighter layer shadows. Core CSS loads local Pretendard JP Variable
+  subsets for Latin, Korean and Japanese. Labels preserve the supplied casing.
+
 ## @tinyrack/ui 0.36.0 / @tinyrack/docs 0.25.0
 
 ### Changed

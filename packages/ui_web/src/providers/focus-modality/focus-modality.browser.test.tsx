@@ -6,7 +6,7 @@ import { render } from 'vitest-browser-react';
 import { TRInput } from '../../components/input/index.js';
 import { TINYRACK_FOCUS_MODALITY_ATTRIBUTE } from './focus-modality-provider.js';
 
-const FOCUS_RING = 'rgb(37, 99, 235)';
+const FOCUS_RING = 'rgb(71, 75, 72)';
 
 afterEach(() => {
   delete document.documentElement.dataset['theme'];

@@ -157,7 +157,7 @@ test('preserves required, invalid, disabled, readonly, focus, and consumer style
   expect(getComputedStyle(disabled).opacity).toBe('0.5');
 });
 
-test('uses the Rack Blue inset focus without changing control geometry in both themes', async () => {
+test('uses the neutral inset focus without changing control geometry in both themes', async () => {
   await render(
     <>
       <div data-theme="tinyrack-light">
@@ -170,8 +170,8 @@ test('uses the Rack Blue inset focus without changing control geometry in both t
   );
 
   const cases = [
-    ['Light rack', 'rgb(37, 99, 235)'],
-    ['Dark rack', 'rgb(96, 165, 250)'],
+    ['Light rack', 'rgb(71, 75, 72)'],
+    ['Dark rack', 'rgb(211, 215, 211)'],
   ] as const;
 
   for (const [name, color] of cases) {
@@ -226,7 +226,7 @@ test('frames a group so the input takes the group height and goes flat', async (
   standalone.focus();
   const standaloneFocus = getComputedStyle(standalone);
   expect(standaloneFocus.outlineOffset).toBe('-2px');
-  expect(standaloneFocus.outlineColor).toBe('rgb(37, 99, 235)');
+  expect(standaloneFocus.outlineColor).toBe('rgb(71, 75, 72)');
 
   expect(
     document.querySelector('.tr-input-group-adornment')?.getAttribute('data-side'),
@@ -310,7 +310,7 @@ test('a ghost input drops only its resting chrome', async () => {
   expect(document.activeElement).toBe(solid);
   await userEvent.tab();
   expect(document.activeElement).toBe(ghost);
-  expect(getComputedStyle(ghost).outlineColor).toBe('rgb(37, 99, 235)');
+  expect(getComputedStyle(ghost).outlineColor).toBe('rgb(71, 75, 72)');
   await expect
     .poll(() => getComputedStyle(ghost).backgroundColor)
     .toBe('rgb(255, 255, 255)');

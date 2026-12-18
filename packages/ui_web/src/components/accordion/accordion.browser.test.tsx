@@ -507,7 +507,7 @@ test('honors accordion appearance tokens', async () => {
   const panel = document.querySelector<HTMLElement>('.tr-accordion-content');
 
   expect(getComputedStyle(root as HTMLElement).backgroundColor).toBe('rgb(1, 2, 3)');
-  expect(getComputedStyle(root as HTMLElement).borderRadius).toBe('8px');
+  expect(getComputedStyle(root as HTMLElement).borderRadius).toBe('10px');
   expect(getComputedStyle(panel as HTMLElement).backgroundColor).toBe('rgb(4, 5, 6)');
 });
 

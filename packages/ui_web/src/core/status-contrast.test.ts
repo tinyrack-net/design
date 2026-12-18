@@ -123,10 +123,10 @@ describe('semantic status contrast', () => {
       controlBorder: light.controlBorder,
       controlTrack: light.controlTrack,
     }).toEqual({
-      border: '#d4d4d4',
-      borderStrong: '#a3a3a3',
-      controlBorder: '#d4d4d4',
-      controlTrack: '#d4d4d4',
+      border: '#e6e8e6',
+      borderStrong: '#a6aba7',
+      controlBorder: '#d3d7d3',
+      controlTrack: '#d3d7d3',
     });
 
     expect(
@@ -144,10 +144,10 @@ describe('semantic status contrast', () => {
       controlBorder: dark.controlBorder,
       controlTrack: dark.controlTrack,
     }).toEqual({
-      border: '#262626',
-      borderStrong: '#404040',
-      controlBorder: '#262626',
-      controlTrack: '#262626',
+      border: '#343735',
+      borderStrong: '#474b48',
+      controlBorder: '#343735',
+      controlTrack: '#343735',
     });
   });
 });

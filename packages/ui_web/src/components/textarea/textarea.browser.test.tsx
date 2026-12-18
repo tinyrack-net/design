@@ -105,7 +105,7 @@ test('uses vertical resizing, native overflow, and semantic state tokens', async
   expect(invalidFocus.outlineOffset).toBe('-2px');
   expect(invalidFocus.outlineColor).toBe('rgb(220, 38, 38)');
   expect(getComputedStyle(readonly as HTMLTextAreaElement).backgroundColor).toBe(
-    'rgb(245, 245, 245)',
+    'rgb(247, 248, 247)',
   );
   expect(getComputedStyle(disabled as HTMLTextAreaElement).cursor).toBe('not-allowed');
   expect(getComputedStyle(disabled as HTMLTextAreaElement).opacity).toBe('0.5');

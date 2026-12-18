@@ -131,6 +131,10 @@ Each icon family also includes a padded `launcher-icon` and a tileless Android
 adaptive foreground over `#0a0a0a`; keep the ordinary app icon for favicons,
 service avatars, and web interfaces.
 
+Core CSS imports Pretendard JP Variable as local Unicode-range subsets from
+`pretendard-jp` with Hangul subsets from `pretendard`. Use a bundler that resolves CSS imports and relative font URLs.
+IBM Plex Mono remains the preferred face for code.
+
 ## Color scheme
 
 Use the provider when a site lets people choose automatic, light, or dark

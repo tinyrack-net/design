@@ -31,10 +31,9 @@
   .tr-label {
     color: var(--tr-field-label-color, var(--tinyrack-text));
     font-size: var(--tinyrack-text-xs);
-    font-weight: var(--tinyrack-weight-strong);
-    letter-spacing: var(--tinyrack-tracking-md);
+    font-weight: var(--tinyrack-weight-medium);
+    letter-spacing: var(--tinyrack-tracking-lg);
     line-height: var(--tinyrack-leading-xs);
-    text-transform: uppercase;
   }
 
   .tr-field-control {
@@ -57,7 +56,20 @@
     width: 100%;
   }
 
-  .tr-field-control:hover:not(:disabled, [readonly]) {
+  .tr-field-control:read-only {
+    background-color: var(
+      --tr-field-control-readonly-background,
+      var(--tinyrack-surface-muted)
+    );
+  }
+
+  .tr-field-control:disabled,
+  :where(.tr-field)[data-disabled] .tr-field-control {
+    cursor: not-allowed;
+    opacity: var(--tr-field-disabled-opacity, var(--tinyrack-opacity-disabled));
+  }
+
+  .tr-field-control:hover:where(:not(:disabled, [readonly])) {
     border-color: var(--tr-field-control-hover-border, var(--tinyrack-border-strong));
   }
 
@@ -71,31 +83,18 @@
     outline-offset: calc(var(--tinyrack-focus-width) * -1);
   }
 
-  html[data-tr-focus-modality="pointer"] .tr-field-control:focus-visible {
-    outline: none;
-  }
-
-  .tr-field-control:read-only {
-    background-color: var(
-      --tr-field-control-readonly-background,
-      var(--tinyrack-surface-muted)
-    );
-  }
-
-  .tr-field[data-invalid] .tr-field-control,
+  :where(.tr-field)[data-invalid] .tr-field-control,
   .tr-field-control[aria-invalid="true"] {
     border-color: var(--tinyrack-danger-border);
+  }
+
+  :where(html[data-tr-focus-modality="pointer"]) .tr-field-control:focus-visible {
+    outline: none;
   }
 
   .tr-field[data-invalid] .tr-field-control:focus-visible,
   .tr-field-control[aria-invalid="true"]:focus-visible {
     outline-color: var(--tinyrack-danger-border);
-  }
-
-  .tr-field-control:disabled,
-  .tr-field[data-disabled] .tr-field-control {
-    cursor: not-allowed;
-    opacity: var(--tr-field-disabled-opacity, var(--tinyrack-opacity-disabled));
   }
 
   .tr-field[data-disabled] .tr-label {

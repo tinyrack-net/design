@@ -33,7 +33,7 @@ void main() {
     test('keeps the light control border distinct from the strong border', () {
       expect(
         TRGeneratedColors.light.controlBorder,
-        TRGeneratedColors.light.border,
+        TRGeneratedColors.light.controlTrack,
       );
       expect(
         TRGeneratedColors.light.controlBorder,
@@ -42,8 +42,8 @@ void main() {
     });
 
     test('keeps dark resting boundaries subtle and interaction stronger', () {
-      const resting = Color(0xff262626);
-      const interaction = Color(0xff404040);
+      const resting = Color(0xff343735);
+      const interaction = Color(0xff474b48);
       final colors = TRGeneratedColors.dark;
 
       expect(colors.border, resting);

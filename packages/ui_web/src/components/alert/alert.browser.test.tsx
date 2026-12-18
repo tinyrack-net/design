@@ -108,14 +108,14 @@ test('styles every status variant through stable data attributes', async () => {
     'tinyrack-dark': {
       danger: 'rgb(51, 34, 34)',
       info: 'rgb(38, 45, 52)',
-      neutral: 'rgb(23, 23, 23)',
+      neutral: 'rgb(35, 37, 35)',
       success: 'rgb(37, 50, 42)',
       warning: 'rgb(52, 46, 30)',
     },
     'tinyrack-light': {
       danger: 'rgb(254, 242, 242)',
       info: 'rgb(239, 246, 255)',
-      neutral: 'rgb(245, 245, 245)',
+      neutral: 'rgb(247, 248, 247)',
       success: 'rgb(240, 253, 244)',
       warning: 'rgb(255, 251, 235)',
     },
@@ -163,7 +163,7 @@ test.each([
   [
     'tinyrack-light',
     'neutral',
-    ['rgb(82, 82, 82)', 'rgb(212, 212, 212)', 'rgb(239, 246, 255)'],
+    ['rgb(93, 98, 94)', 'rgb(211, 215, 211)', 'rgb(242, 244, 242)'],
   ],
   [
     'tinyrack-light',
@@ -188,7 +188,7 @@ test.each([
   [
     'tinyrack-dark',
     'neutral',
-    ['rgb(163, 163, 163)', 'rgb(38, 38, 38)', 'rgb(23, 37, 84)'],
+    ['rgb(166, 171, 167)', 'rgb(52, 55, 53)', 'rgb(44, 48, 45)'],
   ],
   [
     'tinyrack-dark',

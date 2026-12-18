@@ -99,8 +99,7 @@
 .tr-mdx .tr-mdx-h5.tr-mdx-h5,
 .tr-mdx .tr-mdx-h6.tr-mdx-h6 {
   font-size: var(--tinyrack-text-sm);
-  letter-spacing: var(--tinyrack-tracking-md);
-  text-transform: uppercase;
+  letter-spacing: var(--tinyrack-tracking-lg);
 }
 
 .tr-mdx-p,

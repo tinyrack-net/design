@@ -34,15 +34,15 @@ class TRField extends StatelessWidget {
       children: [
         if (label case final label?)
           Text(
-            label.toUpperCase(),
+            label,
             style: TextStyle(
               color: disabled ? colors.textMuted : colors.text,
               fontFamily: TRGeneratedFontFamilies.body,
               fontSize: TRGeneratedTypographySizes.xs,
-              fontWeight: TRGeneratedFontWeights.strong,
+              fontWeight: TRGeneratedFontWeights.medium,
               height: TRGeneratedTypographyLineHeights.xs,
               letterSpacing:
-                  TRGeneratedTypographyTracking.md *
+                  TRGeneratedTypographyTracking.lg *
                   TRGeneratedTypographySizes.xs,
             ),
           ),

@@ -17,19 +17,19 @@
       },
       "surfaceMuted": {
         "$type": "color",
-        "$value": "{palettes.neutral.100}"
+        "$value": "{palettes.neutral.50}"
       },
       "surfaceHover": {
         "$type": "color",
-        "$value": "{palettes.blue.50}"
+        "$value": "{palettes.neutral.100}"
       },
       "surfaceSelected": {
         "$type": "color",
-        "$value": "{palettes.blue.100}"
+        "$value": "{palettes.neutral.150}"
       },
       "surfacePressed": {
         "$type": "color",
-        "$value": "{palettes.blue.200}"
+        "$value": "{palettes.neutral.250}"
       },
       "text": {
         "$type": "color",
@@ -45,7 +45,7 @@
       },
       "border": {
         "$type": "color",
-        "$value": "{palettes.neutral.300}"
+        "$value": "{palettes.neutral.200}"
       },
       "borderStrong": {
         "$type": "color",
@@ -61,7 +61,7 @@
       },
       "focus": {
         "$type": "color",
-        "$value": "{palettes.blue.600}"
+        "$value": "{palettes.neutral.700}"
       },
       "surfaceInverse": {
         "$type": "color",
@@ -102,7 +102,7 @@
       },
       "illustrationFillTertiary": {
         "$type": "color",
-        "$value": "{palettes.neutral.200}"
+        "$value": "{palettes.neutral.150}"
       },
       "illustrationDetail": {
         "$type": "color",
@@ -118,19 +118,19 @@
       },
       "primary": {
         "$type": "color",
-        "$value": "{palettes.blue.700}"
+        "$value": "{palettes.neutral.900}"
       },
       "primaryHover": {
         "$type": "color",
-        "$value": "{palettes.blue.800}"
+        "$value": "{palettes.neutral.800}"
       },
       "primaryPressed": {
         "$type": "color",
-        "$value": "{palettes.blue.900}"
+        "$value": "{palettes.neutral.950}"
       },
       "primaryForeground": {
         "$type": "color",
-        "$value": "{palettes.blue.700}"
+        "$value": "{palettes.neutral.800}"
       },
       "onPrimary": {
         "$type": "color",

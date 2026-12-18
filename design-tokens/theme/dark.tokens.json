@@ -12,15 +12,15 @@
       },
       "surfaceHover": {
         "$type": "color",
-        "$value": "{palettes.blue.950}"
+        "$value": "{palettes.neutral.850}"
       },
       "surfaceSelected": {
         "$type": "color",
-        "$value": "{palettes.blue.900}"
+        "$value": "{palettes.neutral.800}"
       },
       "surfacePressed": {
         "$type": "color",
-        "$value": "{palettes.blue.800}"
+        "$value": "{palettes.neutral.750}"
       },
       "text": {
         "$type": "color",
@@ -52,7 +52,7 @@
       },
       "focus": {
         "$type": "color",
-        "$value": "{palettes.blue.400}"
+        "$value": "{palettes.neutral.300}"
       },
       "surfaceInverse": {
         "$type": "color",
@@ -100,32 +100,23 @@
       },
       "primary": {
         "$type": "color",
-        "$value": "{palettes.blue.700}"
+        "$value": "{palettes.neutral.150}"
       },
       "primaryHover": {
         "$type": "color",
-        "$value": "{palettes.blue.600}"
+        "$value": "{palettes.neutral.50}"
       },
       "primaryPressed": {
         "$type": "color",
-        "$value": "{palettes.blue.800}"
+        "$value": "{palettes.neutral.300}"
       },
       "primaryForeground": {
         "$type": "color",
-        "$value": "{palettes.blue.400}"
+        "$value": "{palettes.neutral.100}"
       },
       "onPrimary": {
         "$type": "color",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [1, 1, 1],
-          "hex": "#ffffff"
-        },
-        "$extensions": {
-          "net.tinyrack": {
-            "output": "#ffffff"
-          }
-        }
+        "$value": "{palettes.neutral.950}"
       },
       "info": {
         "$type": "color",

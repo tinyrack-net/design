@@ -1,14 +1,12 @@
-import latin400 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url';
-import latin700 from '@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2?url';
-import japanese400 from '@fontsource/ibm-plex-sans-jp/files/ibm-plex-sans-jp-japanese-400-normal.woff2?url';
-import japanese700 from '@fontsource/ibm-plex-sans-jp/files/ibm-plex-sans-jp-japanese-700-normal.woff2?url';
-import korean400 from '@fontsource/ibm-plex-sans-kr/files/ibm-plex-sans-kr-korean-400-normal.woff2?url';
-import korean700 from '@fontsource/ibm-plex-sans-kr/files/ibm-plex-sans-kr-korean-700-normal.woff2?url';
 import { createTinyrackFontPreloadLinks } from '@tinyrack/ui/core';
+import korean from 'pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.90.woff2?url';
+import latin from 'pretendard-jp/dist/web/variable/woff2-dynamic-subset/PretendardJPVariable.subset.117.woff2?url';
+import japanese from 'pretendard-jp/dist/web/variable/woff2-dynamic-subset/PretendardJPVariable.subset.118.woff2?url';
 
+// Preload the common Latin, Hangul or kana range; CSS requests the remaining glyphs.
 export const getFontPreloadLinks = (language: string) =>
   createTinyrackFontPreloadLinks(language, {
-    japanese: [japanese400, japanese700],
-    korean: [korean400, korean700],
-    latin: [latin400, latin700],
+    japanese: [japanese],
+    korean: [korean],
+    latin: [latin],
   });

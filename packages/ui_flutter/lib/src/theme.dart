@@ -398,8 +398,7 @@ abstract final class TinyrackTheme {
       brightness: brightness,
       primary: generated.primary,
       onPrimary: generated.onPrimary,
-      // Tinyrack has no primary-tinted surface; `info` is the same blue scale.
-      primaryContainer: generated.infoSurface,
+      primaryContainer: generated.surfaceSelected,
       onPrimaryContainer: generated.primaryForeground,
       secondary: generated.textMuted,
       onSecondary: generated.surface,

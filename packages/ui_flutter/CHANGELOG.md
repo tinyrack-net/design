@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Adopts Refined Neutral across light and dark surfaces, actions, focus,
+  selection, corners and shadows. Uses Pretendard JP Variable for Latin,
+  Korean and Japanese, keeps IBM Plex Mono for code, and preserves label case.
+
 - Matches popup menu rows, searchable select panels and suggestions to the surrounding form control size, independent of compact menu triggers.
 
 - Excludes disclosure buttons from transcript text selection while preserving selectable tool output.

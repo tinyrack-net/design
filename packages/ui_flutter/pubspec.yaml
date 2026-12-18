@@ -43,30 +43,9 @@ flutter:
         pluginClass: TinyrackUiPluginCApi
 
   fonts:
-    - family: IBMPlexSans
+    - family: PretendardJPVariable
       fonts:
-        - asset: assets/fonts/IBMPlexSans-Regular.otf
-          weight: 400
-        - asset: assets/fonts/IBMPlexSans-SemiBold.otf
-          weight: 600
-        - asset: assets/fonts/IBMPlexSans-Bold.otf
-          weight: 700
-    - family: IBMPlexSansKR
-      fonts:
-        - asset: assets/fonts/IBMPlexSansKR-Regular.otf
-          weight: 400
-        - asset: assets/fonts/IBMPlexSansKR-SemiBold.otf
-          weight: 600
-        - asset: assets/fonts/IBMPlexSansKR-Bold.otf
-          weight: 700
-    - family: IBMPlexSansJP
-      fonts:
-        - asset: assets/fonts/IBMPlexSansJP-Regular.otf
-          weight: 400
-        - asset: assets/fonts/IBMPlexSansJP-SemiBold.otf
-          weight: 600
-        - asset: assets/fonts/IBMPlexSansJP-Bold.otf
-          weight: 700
+        - asset: assets/fonts/PretendardJPVariable.ttf
     - family: IBMPlexMono
       fonts:
         - asset: assets/fonts/IBMPlexMono-Regular.otf

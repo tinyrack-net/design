@@ -208,7 +208,7 @@ test.each(['tinyrack-light', 'tinyrack-dark'] as const)(
     expect(neutralOutline.color).not.toBe(primaryOutline.color);
     expect(neutralSolid.color).not.toBe(primaryOutline.color);
     expect(primaryOutline.color).toBe(
-      theme === 'tinyrack-light' ? 'rgb(29, 78, 216)' : 'rgb(96, 165, 250)',
+      theme === 'tinyrack-light' ? 'rgb(52, 55, 53)' : 'rgb(242, 244, 242)',
     );
     expect(contrastRatio(neutralOutline.color, surface)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(primaryOutline.color, surface)).toBeGreaterThanOrEqual(4.5);
@@ -330,15 +330,15 @@ test.each(['tinyrack-light', 'tinyrack-dark'] as const)(
             dangerForeground: 'rgb(185, 28, 28)',
             dangerBorder: 'rgb(220, 38, 38)',
             onPrimary: 'rgb(255, 255, 255)',
-            primary: 'rgb(29, 78, 216)',
-            textMuted: 'rgb(82, 82, 82)',
+            primary: 'rgb(35, 37, 35)',
+            textMuted: 'rgb(93, 98, 94)',
           }
         : {
             dangerForeground: 'rgb(248, 113, 113)',
             dangerBorder: 'rgb(248, 113, 113)',
-            onPrimary: 'rgb(255, 255, 255)',
-            primary: 'rgb(29, 78, 216)',
-            textMuted: 'rgb(163, 163, 163)',
+            onPrimary: 'rgb(25, 27, 26)',
+            primary: 'rgb(234, 237, 234)',
+            textMuted: 'rgb(166, 171, 167)',
           };
 
     expect(solid.backgroundColor).toBe(expected.primary);
@@ -436,13 +436,13 @@ test('computes hover, keyboard focus, disabled, and consumer override states', a
   await hoverTarget.hover();
   await expect
     .poll(() => getComputedStyle(hoverTarget.element()).backgroundColor)
-    .toBe('rgb(239, 246, 255)');
+    .toBe('rgb(242, 244, 242)');
   await userEvent.tab();
   await expect.element(hoverTarget).toHaveFocus();
   const focusStyle = getComputedStyle(hoverTarget.element());
   expect(focusStyle.outlineStyle).toBe('solid');
   expect(focusStyle.outlineWidth).toBe('2px');
-  expect(focusStyle.outlineColor).toBe('rgb(37, 99, 235)');
+  expect(focusStyle.outlineColor).toBe('rgb(71, 75, 72)');
   expect(focusStyle.outlineOffset).toBe('2px');
   expect(getComputedStyle(disabled.element()).cursor).toBe('not-allowed');
   expect(getComputedStyle(disabled.element()).opacity).toBe('0.5');

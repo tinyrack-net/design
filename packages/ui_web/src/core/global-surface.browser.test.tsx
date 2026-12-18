@@ -7,8 +7,8 @@ afterEach(() => {
 });
 
 test.each([
-  ['tinyrack-light', 'rgb(255, 255, 255)', 'rgb(23, 23, 23)'],
-  ['tinyrack-dark', 'rgb(10, 10, 10)', 'rgb(250, 250, 250)'],
+  ['tinyrack-light', 'rgb(255, 255, 255)', 'rgb(35, 37, 35)'],
+  ['tinyrack-dark', 'rgb(25, 27, 26)', 'rgb(247, 248, 247)'],
 ] as const)('the %s theme paints the document canvas', (theme, surface, text) => {
   document.documentElement.dataset['theme'] = theme;
 

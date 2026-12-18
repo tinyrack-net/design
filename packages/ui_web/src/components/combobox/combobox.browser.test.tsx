@@ -458,7 +458,7 @@ test('gives the highlighted option a visible focus indicator', async () => {
   // a focus ring.
   const highlightedStyle = getComputedStyle(highlighted as HTMLElement);
   expect(highlightedStyle.outlineStyle).toBe('none');
-  expect(highlightedStyle.backgroundColor).toBe('rgb(239, 246, 255)');
+  expect(highlightedStyle.backgroundColor).toBe('rgb(242, 244, 242)');
 });
 
 test('keeps the portal inside the viewport and dismisses with Escape', async () => {

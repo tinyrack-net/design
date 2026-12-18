@@ -24,10 +24,16 @@ const generatedTokensCss = readFileSync(
   join(repoRoot, 'src/core/tokens.generated.css'),
   'utf8',
 );
-const coreCss = `${coreCssSource.replace(
-  '@import "./tokens.generated.css";',
-  '',
-)}\n${generatedTokensCss}`;
+const coreCss = `${coreCssSource
+  .replace(
+    '@import "pretendard-jp/dist/web/variable/pretendardvariable-jp-dynamic-subset.css";',
+    '',
+  )
+  .replace(
+    '@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";',
+    '',
+  )
+  .replace('@import "./tokens.generated.css";', '')}\n${generatedTokensCss}`;
 
 const textLineHeights = {
   '2xs': 'sm',

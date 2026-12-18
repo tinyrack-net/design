@@ -501,12 +501,12 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.9803921568627451, 0.9803921568627451, 0.9803921568627451],
-          "hex": "#fafafa"
+          "components": [0.9686274509803922, 0.9725490196078431, 0.9686274509803922],
+          "hex": "#f7f8f7"
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#fafafa"
+            "output": "#f7f8f7"
           }
         }
       },
@@ -514,12 +514,25 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.9607843137254902, 0.9607843137254902, 0.9607843137254902],
-          "hex": "#f5f5f5"
+          "components": [0.9490196078431372, 0.9568627450980393, 0.9490196078431372],
+          "hex": "#f2f4f2"
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#f5f5f5"
+            "output": "#f2f4f2"
+          }
+        }
+      },
+      "150": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9176470588235294, 0.9294117647058824, 0.9176470588235294],
+          "hex": "#eaedea"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "#eaedea"
           }
         }
       },
@@ -527,12 +540,25 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.8980392156862745, 0.8980392156862745, 0.8980392156862745],
-          "hex": "#e5e5e5"
+          "components": [0.9019607843137255, 0.9098039215686274, 0.9019607843137255],
+          "hex": "#e6e8e6"
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#e5e5e5"
+            "output": "#e6e8e6"
+          }
+        }
+      },
+      "250": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8627450980392157, 0.8784313725490196, 0.8627450980392157],
+          "hex": "#dce0dc"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "#dce0dc"
           }
         }
       },
@@ -540,12 +566,12 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.8313725490196079, 0.8313725490196079, 0.8313725490196079],
-          "hex": "#d4d4d4"
+          "components": [0.8274509803921568, 0.8431372549019608, 0.8274509803921568],
+          "hex": "#d3d7d3"
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#d4d4d4"
+            "output": "#d3d7d3"
           }
         }
       },
@@ -553,12 +579,12 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.6392156862745098, 0.6392156862745098, 0.6392156862745098],
-          "hex": "#a3a3a3"
+          "components": [0.6509803921568628, 0.6705882352941176, 0.6549019607843137],
+          "hex": "#a6aba7"
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#a3a3a3"
+            "output": "#a6aba7"
           }
         }
       },
@@ -566,12 +592,12 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.45098039215686275, 0.45098039215686275, 0.45098039215686275],
-          "hex": "#737373"
+          "components": [0.4392156862745098, 0.4588235294117647, 0.4392156862745098],
+          "hex": "#707570"
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#737373"
+            "output": "#707570"
           }
         }
       },
@@ -579,12 +605,12 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.3215686274509804, 0.3215686274509804, 0.3215686274509804],
-          "hex": "#525252"
+          "components": [0.36470588235294116, 0.3843137254901961, 0.3686274509803922],
+          "hex": "#5d625e"
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#525252"
+            "output": "#5d625e"
           }
         }
       },
@@ -592,12 +618,25 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.25098039215686274, 0.25098039215686274, 0.25098039215686274],
-          "hex": "#404040"
+          "components": [0.2784313725490196, 0.29411764705882354, 0.2823529411764706],
+          "hex": "#474b48"
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#404040"
+            "output": "#474b48"
+          }
+        }
+      },
+      "750": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.23921568627450981, 0.2549019607843137, 0.24313725490196078],
+          "hex": "#3d413e"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "#3d413e"
           }
         }
       },
@@ -605,12 +644,25 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.14901960784313725, 0.14901960784313725, 0.14901960784313725],
-          "hex": "#262626"
+          "components": [0.20392156862745098, 0.21568627450980393, 0.20784313725490197],
+          "hex": "#343735"
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#262626"
+            "output": "#343735"
+          }
+        }
+      },
+      "850": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.17254901960784313, 0.18823529411764706, 0.17647058823529413],
+          "hex": "#2c302d"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "#2c302d"
           }
         }
       },
@@ -618,12 +670,12 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.09019607843137255, 0.09019607843137255, 0.09019607843137255],
-          "hex": "#171717"
+          "components": [0.13725490196078433, 0.1450980392156863, 0.13725490196078433],
+          "hex": "#232523"
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#171717"
+            "output": "#232523"
           }
         }
       },
@@ -631,12 +683,12 @@
         "$type": "color",
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.0392156862745098, 0.0392156862745098, 0.0392156862745098],
-          "hex": "#0a0a0a"
+          "components": [0.09803921568627451, 0.10588235294117647, 0.10196078431372549],
+          "hex": "#191b1a"
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#0a0a0a"
+            "output": "#191b1a"
           }
         }
       }
@@ -1165,28 +1217,16 @@
     "xs": {
       "$type": "dimension",
       "$value": {
-        "value": 0.125,
+        "value": 0.1875,
         "unit": "rem"
       },
       "$extensions": {
         "net.tinyrack": {
-          "output": "0.125rem"
+          "output": "0.1875rem"
         }
       }
     },
     "sm": {
-      "$type": "dimension",
-      "$value": {
-        "value": 0.25,
-        "unit": "rem"
-      },
-      "$extensions": {
-        "net.tinyrack": {
-          "output": "0.25rem"
-        }
-      }
-    },
-    "md": {
       "$type": "dimension",
       "$value": {
         "value": 0.375,
@@ -1198,7 +1238,7 @@
         }
       }
     },
-    "lg": {
+    "md": {
       "$type": "dimension",
       "$value": {
         "value": 0.5,
@@ -1210,15 +1250,27 @@
         }
       }
     },
-    "xl": {
+    "lg": {
       "$type": "dimension",
       "$value": {
-        "value": 0.75,
+        "value": 0.625,
         "unit": "rem"
       },
       "$extensions": {
         "net.tinyrack": {
-          "output": "0.75rem"
+          "output": "0.625rem"
+        }
+      }
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.875,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "0.875rem"
         }
       }
     },
@@ -1243,7 +1295,7 @@
           "colorSpace": "srgb",
           "components": [0, 0, 0],
           "hex": "#000000",
-          "alpha": 0.4
+          "alpha": 0.16
         },
         "offsetX": {
           "value": 0,
@@ -1264,7 +1316,7 @@
       },
       "$extensions": {
         "net.tinyrack": {
-          "output": "0 1rem 2.25rem -1rem rgb(0 0 0 / 0.4)"
+          "output": "0 1rem 2.25rem -1rem rgb(0 0 0 / 0.16)"
         }
       }
     },
@@ -1275,7 +1327,7 @@
           "colorSpace": "srgb",
           "components": [0, 0, 0],
           "hex": "#000000",
-          "alpha": 0.4
+          "alpha": 0.24
         },
         "offsetX": {
           "value": 0,
@@ -1296,7 +1348,7 @@
       },
       "$extensions": {
         "net.tinyrack": {
-          "output": "0 1.5rem 3rem -1.25rem rgb(0 0 0 / 0.4)"
+          "output": "0 1.5rem 3rem -1.25rem rgb(0 0 0 / 0.24)"
         }
       }
     }
@@ -1364,29 +1416,19 @@
     "fontStack": {
       "body": {
         "$type": "fontFamily",
-        "$value": [
-          "IBM Plex Sans Variable",
-          "IBM Plex Sans",
-          "IBM Plex Sans KR",
-          "IBM Plex Sans JP"
-        ],
+        "$value": ["Pretendard JP Variable", "Pretendard Variable", "sans-serif"],
         "$extensions": {
           "net.tinyrack": {
-            "output": "\"IBM Plex Sans Variable\", \"IBM Plex Sans\", \"IBM Plex Sans KR\", \"IBM Plex Sans JP\""
+            "output": "\"Pretendard JP Variable\", \"Pretendard Variable\", sans-serif"
           }
         }
       },
       "heading": {
         "$type": "fontFamily",
-        "$value": [
-          "IBM Plex Sans Variable",
-          "IBM Plex Sans",
-          "IBM Plex Sans KR",
-          "IBM Plex Sans JP"
-        ],
+        "$value": ["Pretendard JP Variable", "Pretendard Variable", "sans-serif"],
         "$extensions": {
           "net.tinyrack": {
-            "output": "\"IBM Plex Sans Variable\", \"IBM Plex Sans\", \"IBM Plex Sans KR\", \"IBM Plex Sans JP\""
+            "output": "\"Pretendard JP Variable\", \"Pretendard Variable\", sans-serif"
           }
         }
       },
@@ -1584,19 +1626,19 @@
       },
       "md": {
         "$type": "number",
-        "$value": 0.06,
+        "$value": 0.005,
         "$extensions": {
           "net.tinyrack": {
-            "output": "0.06em"
+            "output": "0.005em"
           }
         }
       },
       "lg": {
         "$type": "number",
-        "$value": 0.08,
+        "$value": 0.01,
         "$extensions": {
           "net.tinyrack": {
-            "output": "0.08em"
+            "output": "0.01em"
           }
         }
       }
@@ -1622,10 +1664,10 @@
       },
       "heading": {
         "$type": "fontWeight",
-        "$value": 650,
+        "$value": 600,
         "$extensions": {
           "net.tinyrack": {
-            "output": 650
+            "output": 600
           }
         }
       },
@@ -1717,10 +1759,10 @@
         },
         "fontWeight": {
           "$type": "fontWeight",
-          "$value": "{typography.fontWeight.strong}",
+          "$value": "{typography.fontWeight.medium}",
           "$extensions": {
             "net.tinyrack": {
-              "output": "strong"
+              "output": "medium"
             }
           }
         }
