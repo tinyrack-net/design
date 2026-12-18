@@ -43,6 +43,7 @@ class TRChatComposer extends StatefulWidget {
     this.hint,
     this.scope,
     this.scopeIcon,
+    this.toolbar,
     this.maxLines = 8,
     this.onStop,
     this.placeholder,
@@ -83,6 +84,10 @@ class TRChatComposer extends StatefulWidget {
   /// A single line of context below the input. Omit for the compact layout.
   final String? scope;
   final IconData? scopeIcon;
+
+  /// Optional inline controls below the field, before the scope and send button.
+  /// Receives bounded width, including on narrow screens.
+  final Widget? toolbar;
 
   /// Most lines the field grows to before it scrolls.
   final int maxLines;
@@ -253,7 +258,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
               // One inset on every side. The field adds its own inline
               // padding at the start, which is where text needs it.
               padding: const EdgeInsets.all(TRSpacing.small),
-              child: scope == null
+              child: scope == null && widget.toolbar == null
                   ? Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       spacing: TRSpacing.small,
@@ -270,25 +275,36 @@ class _TRChatComposerState extends State<TRChatComposer> {
                         Row(
                           spacing: TRSpacing.small,
                           children: [
-                            const SizedBox(width: TRSpacing.extraSmall),
-                            if (widget.scopeIcon != null)
-                              Icon(
-                                widget.scopeIcon,
-                                size: TRSpacing.large,
-                                color: colors.textMuted,
-                              ),
-                            Expanded(
-                              child: Tooltip(
-                                message: scope,
-                                child: Text(
-                                  scope,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(color: colors.textMuted),
+                            if (widget.toolbar != null)
+                              Expanded(
+                                flex: 2,
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: widget.toolbar!,
+                                ),
+                              )
+                            else
+                              const SizedBox(width: TRSpacing.extraSmall),
+                            if (scope != null) ...[
+                              if (widget.scopeIcon != null)
+                                Icon(
+                                  widget.scopeIcon,
+                                  size: TRSpacing.large,
+                                  color: colors.textMuted,
+                                ),
+                              Expanded(
+                                child: Tooltip(
+                                  message: scope,
+                                  child: Text(
+                                    scope,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(color: colors.textMuted),
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                             button,
                           ],
                         ),

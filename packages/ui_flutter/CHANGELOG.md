@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Adds an optional bounded `toolbar` to `TRChatComposer` beside the send control.
+
 - Sizes pending chat requests to their content within a configurable width and adds TRChatResponse for a shared progress and action row.
 
 - Adopts Refined Neutral across light and dark surfaces, actions, focus,

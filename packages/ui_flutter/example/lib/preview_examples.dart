@@ -895,6 +895,12 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
       ),
       const SizedBox(height: TRSpacing.medium),
       TRChatComposer(
+        toolbar: TRButton(
+          uiSize: TRUiSize.sm,
+          appearance: TRAppearance.ghost,
+          onPressed: () {},
+          child: Text(_pick(locale, 'Model', '모델', 'モデル')),
+        ),
         onSend: (_) {},
         placeholder: _pick(locale, 'Message', '메시지', 'メッセージ'),
         hint: _pick(

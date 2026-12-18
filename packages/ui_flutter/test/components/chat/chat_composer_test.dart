@@ -34,6 +34,47 @@ void main() {
   setUpAll(_loadFonts);
 
   group('geometry', () {
+    testWidgets('toolbar stays inside frame and clear of Send', (tester) async {
+      var tapped = false;
+      for (final scope in [null, 'Workspace ' * 30]) {
+        await tester.pumpWidget(
+          _app(
+            SizedBox(
+              width: 290,
+              child: TRChatComposer(
+                onSend: (_) {},
+                scope: scope,
+                scopeIcon: Icons.folder,
+                toolbar: TRButton(
+                  onPressed: () => tapped = true,
+                  child: Text(
+                    'model ' * 20,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final button = tester.getRect(
+          find.widgetWithText(TRButton, 'model ' * 20),
+        );
+        final send = tester.getRect(find.byType(TRIconButton));
+        expect(button.right, lessThan(send.left));
+        expect(button.center.dy, send.center.dy);
+        expect(
+          button.top,
+          greaterThanOrEqualTo(
+            tester.getBottomLeft(find.byType(TRTextField)).dy,
+          ),
+        );
+        expect(_frame(tester).contains(button.bottomRight), isTrue);
+        tapped = false;
+        await tester.tap(find.widgetWithText(TRButton, 'model ' * 20));
+        expect(tapped, isTrue);
+      }
+    });
     testWidgets('scope, focus and send/stop changes keep stable slots', (
       tester,
     ) async {
