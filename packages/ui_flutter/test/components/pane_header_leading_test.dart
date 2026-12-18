@@ -27,6 +27,41 @@ Widget _app(Widget child, {TRUiSize? controlSize}) => MaterialApp(
 void main() {
   setUpAll(_loadFonts);
 
+  testWidgets(
+    'an inline action does not shift the title below the leading control',
+    (tester) async {
+      await tester.pumpWidget(
+        _app(
+          TRPaneHeader(
+            leading: TRIconButton(
+              label: 'Menu',
+              icon: const Icon(LucideIcons.menu),
+              onPressed: () {},
+            ),
+            title: Row(
+              children: [
+                const Expanded(child: Text('New chat')),
+                TRIconButton(
+                  label: 'Jump',
+                  uiSize: TRUiSize.sm,
+                  icon: const Icon(LucideIcons.arrowDown),
+                  onPressed: () {},
+                ),
+              ],
+            ),
+          ),
+          controlSize: TRUiSize.lg,
+        ),
+      );
+      final center = tester.getCenter(find.byType(TRIconButton).first).dy;
+      expect(
+        tester.getCenter(find.text('New chat')).dy,
+        moreOrLessEquals(center, epsilon: 0.5),
+      );
+      expect(tester.getCenter(find.byType(TRIconButton).last).dy, center);
+    },
+  );
+
   for (final size in [null, TRUiSize.lg]) {
     testWidgets('a leading control and a one-line title share a centre line '
         '(controlSize $size)', (tester) async {

@@ -163,6 +163,18 @@ class _TRPaneHeaderIdentity extends StatelessWidget {
     );
     final leading = this.leading;
     if (leading == null) return content;
+    // A title can itself be a row of controls, taller than one text line.
+    // Centre its actual box unless supporting text needs a first-line anchor.
+    if (description == null) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          leading,
+          const SizedBox(width: TRSpacing.medium),
+          Flexible(child: content),
+        ],
+      );
+    }
     // The leading control sits on the title's line, whatever its size. It is
     // a control of the scope's size (a back or menu button), so the line it
     // centres on is that control's height: the title gets half the
