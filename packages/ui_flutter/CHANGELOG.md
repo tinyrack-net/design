@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Sizes pending chat requests to their content within a configurable width and adds TRChatResponse for a shared progress and action row.
+
 - Adopts Refined Neutral across light and dark surfaces, actions, focus,
   selection, corners and shadows. Uses Pretendard JP Variable for Latin,
   Korean and Japanese, keeps IBM Plex Mono for code, and preserves label case.

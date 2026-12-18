@@ -17,6 +17,67 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
+  testWidgets('short questions hug the content on the leading edge', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        const TRChatRequestCard(
+          icon: LucideIcons.keyRound,
+          title: 'Tea or coffee?',
+          body: Text('Tea'),
+        ),
+      ),
+    );
+    final frame = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(TRChatRequestCard),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    expect(frame.left, tester.getTopLeft(find.byType(TRChatRequestCard)).dx);
+    expect(frame.width, lessThan(TRMeasurements.measureXl));
+    expect(
+      tester.getTopLeft(find.text('Tea')).dx,
+      frame.left + TRSpacing.large,
+    );
+  });
+  testWidgets(
+    'response keeps its body and height when progress becomes an action',
+    (tester) async {
+      Widget response(Widget footer) =>
+          _app(TRChatResponse(body: const Text('Answer'), footer: footer));
+      await tester.pumpWidget(
+        response(
+          const TRChatStatusRow(
+            label: 'Writing…',
+            status: TRChatToolStatus.running,
+          ),
+        ),
+      );
+      final before = tester.getRect(find.byType(TRChatResponse));
+      final body = tester.getRect(find.text('Answer'));
+      await tester.pumpWidget(
+        response(
+          TRIconButton(
+            icon: const Icon(LucideIcons.copy),
+            uiSize: TRUiSize.sm,
+            onPressed: () {},
+            label: 'Copy',
+          ),
+        ),
+      );
+      expect(tester.getRect(find.byType(TRChatResponse)), before);
+      expect(tester.getRect(find.text('Answer')), body);
+      expect(
+        tester.getCenter(find.byType(TRIconButton)).dy - body.bottom,
+        TRSpacing.small + TRControlMetrics.heightOf(TRUiSize.md) / 2,
+      );
+    },
+  );
+
   testWidgets('a pending request shows its content and actions', (
     tester,
   ) async {

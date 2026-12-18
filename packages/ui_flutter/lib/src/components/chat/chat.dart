@@ -17,6 +17,37 @@ import '../text/text.dart';
 export 'chat_composer.dart';
 export 'chat_request_card.dart';
 
+/// One assistant response. Progress and small actions share a single rail.
+/// Allow wrapped or scaled status text to grow rather than clipping it.
+class TRChatResponse extends StatelessWidget {
+  const TRChatResponse({this.body, this.footer, super.key})
+    : assert(body != null || footer != null);
+
+  final Widget? body;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: TRSpacing.small,
+    children: [
+      ?body,
+      if (footer case final child?)
+        ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: TRGeneratedControlMetrics.mdHeight,
+          ),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
+            child: child,
+          ),
+        ),
+    ],
+  );
+}
+
 /// Visual state of a tool or status entry in a chat transcript.
 enum TRChatToolStatus { running, succeeded, failed, denied }
 

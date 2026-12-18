@@ -22,6 +22,7 @@ class TRChatRequestCard extends StatelessWidget {
     required this.title,
     this.description,
     this.body,
+    this.maxWidth = TRMeasurements.measureXl,
     this.actions = const <Widget>[],
     this.intent = TRIntent.primary,
     this.resolvedLabel,
@@ -37,6 +38,9 @@ class TRChatRequestCard extends StatelessWidget {
 
   /// Request content: a form, a preview of the action, a list of options.
   final Widget? body;
+
+  /// Upper bound for the pending surface. Wider forms can opt into overlayWidthMd.
+  final double maxWidth;
 
   /// Buttons at the end of the card, safest first.
   final List<Widget> actions;
@@ -55,12 +59,8 @@ class TRChatRequestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.tinyrackTheme;
     final resolved = resolvedLabel;
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : TRMotion.normal;
-    return AnimatedSize(
-      duration: duration,
-      curve: TRMotion.standard,
+    return Align(
+      heightFactor: 1,
       alignment: AlignmentDirectional.topStart,
       child: resolved != null
           ? Semantics(
@@ -93,62 +93,65 @@ class TRChatRequestCard extends StatelessWidget {
                 ),
               ),
             )
-          : Semantics(
-              container: true,
-              explicitChildNodes: true,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  border: Border.all(
-                    color: colors.border,
-                    width: TRGeneratedBorders.defaultWidth,
+          : ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: Semantics(
+                container: true,
+                explicitChildNodes: true,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    border: Border.all(
+                      color: colors.border,
+                      width: TRGeneratedBorders.defaultWidth,
+                    ),
+                    borderRadius: const BorderRadius.all(TRRadii.large),
                   ),
-                  borderRadius: const BorderRadius.all(TRRadii.large),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(TRSpacing.large),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: TRSpacing.medium,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: TRSpacing.medium,
-                        children: [
-                          _IntentBadge(icon: icon, intent: intent),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: TRSpacing.extraSmall,
-                              children: [
-                                Semantics(
-                                  header: true,
-                                  child: TRText(
-                                    title,
-                                    variant: TRTextVariant.headingSm,
+                  child: Padding(
+                    padding: const EdgeInsets.all(TRSpacing.large),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: TRSpacing.medium,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: TRSpacing.medium,
+                          children: [
+                            _IntentBadge(icon: icon, intent: intent),
+                            Flexible(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: TRSpacing.extraSmall,
+                                children: [
+                                  Semantics(
+                                    header: true,
+                                    child: TRText(
+                                      title,
+                                      variant: TRTextVariant.headingSm,
+                                    ),
                                   ),
-                                ),
-                                if (description case final description?)
-                                  TRText(
-                                    description,
-                                    variant: TRTextVariant.bodySm,
-                                    color: TRTextColor.muted,
-                                  ),
-                              ],
+                                  if (description case final description?)
+                                    TRText(
+                                      description,
+                                      variant: TRTextVariant.bodySm,
+                                      color: TRTextColor.muted,
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      ?body,
-                      if (actions.isNotEmpty)
-                        Wrap(
-                          alignment: WrapAlignment.end,
-                          spacing: TRSpacing.small,
-                          runSpacing: TRSpacing.small,
-                          children: actions,
+                          ],
                         ),
-                    ],
+                        ?body,
+                        if (actions.isNotEmpty)
+                          Wrap(
+                            spacing: TRSpacing.small,
+                            runSpacing: TRSpacing.small,
+                            children: actions,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
