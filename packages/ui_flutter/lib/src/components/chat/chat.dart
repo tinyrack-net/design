@@ -377,7 +377,9 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        header,
+        // Dragging away cancels activation; it must not select the label
+        // when the transcript owns a SelectionArea. Details stay selectable.
+        SelectionContainer.disabled(child: header),
         if (open) ...[
           const SizedBox(height: TRGeneratedSpacing.sm),
           Padding(

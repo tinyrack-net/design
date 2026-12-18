@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Excludes disclosure buttons from transcript text selection while preserving selectable tool output.
+
 - Adds pointer feedback and compact success checks to chat disclosures,
   configurable message width, a quieter disabled send action, and distinct
   hover feedback for selected navigation rows.
