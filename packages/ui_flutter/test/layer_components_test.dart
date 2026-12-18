@@ -227,11 +227,7 @@ void main() {
 
       expect(
         tester.getSize(find.widgetWithText(MenuItemButton, 'Duplicate')).height,
-        TRGeneratedLayerMetrics.menuItemHeight,
-      );
-      expect(
-        TRGeneratedLayerMetrics.menuItemHeight,
-        TRControlMetrics.heightOf(TRUiSize.sm),
+        TRControlMetrics.heightOf(TRUiSize.md),
       );
     });
 
@@ -355,21 +351,21 @@ void main() {
         );
         expect(
           tester.getSize(row).height,
-          TRControlMetrics.heightOf(TRUiSize.sm),
+          TRControlMetrics.heightOf(TRUiSize.md),
         );
         final standardStyle = tester.widget<MenuItemButton>(row).style!;
         expect(
           standardStyle.textStyle?.resolve({})?.fontSize,
-          TRControlMetrics.fontSizeOf(TRUiSize.sm),
+          TRControlMetrics.fontSizeOf(TRUiSize.md),
         );
         expect(
           standardStyle.iconSize?.resolve({}),
-          TRControlMetrics.iconSizeOf(TRUiSize.sm),
+          TRControlMetrics.iconSizeOf(TRUiSize.md),
         );
         expect(
           standardStyle.padding?.resolve({}),
           EdgeInsets.symmetric(
-            horizontal: TRControlMetrics.inlinePaddingOf(TRUiSize.sm),
+            horizontal: TRControlMetrics.inlinePaddingOf(TRUiSize.md),
           ),
         );
 
@@ -383,21 +379,21 @@ void main() {
         );
         expect(
           tester.getSize(row).height,
-          TRControlMetrics.heightOf(TRUiSize.lg),
+          TRControlMetrics.heightOf(TRUiSize.xl),
         );
         final comfortableStyle = tester.widget<MenuItemButton>(row).style!;
         expect(
           comfortableStyle.textStyle?.resolve({})?.fontSize,
-          TRControlMetrics.fontSizeOf(TRUiSize.lg),
+          TRControlMetrics.fontSizeOf(TRUiSize.xl),
         );
         expect(
           comfortableStyle.iconSize?.resolve({}),
-          TRControlMetrics.iconSizeOf(TRUiSize.lg),
+          TRControlMetrics.iconSizeOf(TRUiSize.xl),
         );
         expect(
           comfortableStyle.padding?.resolve({}),
           EdgeInsets.symmetric(
-            horizontal: TRControlMetrics.inlinePaddingOf(TRUiSize.lg),
+            horizontal: TRControlMetrics.inlinePaddingOf(TRUiSize.xl),
           ),
         );
       },
@@ -432,7 +428,7 @@ void main() {
         tester
             .getSize(find.widgetWithText(MenuItemButton, 'Compact row'))
             .height,
-        TRControlMetrics.heightOf(TRUiSize.sm),
+        TRControlMetrics.heightOf(TRUiSize.md),
       );
     });
 
@@ -469,7 +465,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.getSize(find.widgetWithText(SubmenuButton, 'More')).height,
-        TRControlMetrics.heightOf(TRUiSize.lg),
+        TRControlMetrics.heightOf(TRUiSize.xl),
       );
       await tester.tap(find.text('More'));
       await tester.pumpAndSettle();
@@ -482,7 +478,7 @@ void main() {
         expect(row, findsOneWidget);
         expect(
           tester.getSize(row).height,
-          TRControlMetrics.heightOf(TRUiSize.lg),
+          TRControlMetrics.heightOf(TRUiSize.xl),
         );
       }
     });
@@ -519,7 +515,7 @@ void main() {
               find.widgetWithText(MenuItemButton, 'Create a new terminal'),
             )
             .height,
-        greaterThanOrEqualTo(TRControlMetrics.heightOf(TRUiSize.lg)),
+        greaterThanOrEqualTo(TRControlMetrics.heightOf(TRUiSize.xl)),
       );
     });
 
@@ -827,9 +823,7 @@ void main() {
       expect(find.text('Command'), findsNothing);
     });
 
-    testWidgets('matches the canonical 192 by 96 layer geometry', (
-      tester,
-    ) async {
+    testWidgets('matches form-sized layer geometry', (tester) async {
       await tester.pumpWidget(
         _app(
           TRMenu(
@@ -856,8 +850,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.getSize(_layerBoundary(TRLayerBoundaryKind.menu)),
-        // 96 = group label 30 + two sm rows at 28 + surface padding 8 + border 2.
-        const Size(192, 96),
+        // Group label, surface padding and border plus two form rows.
+        Size(192, 40 + 2 * TRControlMetrics.heightOf(TRUiSize.md)),
       );
     });
   });
@@ -1112,8 +1106,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.getSize(_layerBoundary(TRLayerBoundaryKind.select)),
-        // 78 = two sm options at 28 + row gap 4 + surface padding 16 + border 2.
-        const Size(320, 78),
+        // Row gap, padding and border plus two form options.
+        Size(320, 22 + 2 * TRControlMetrics.heightOf(TRUiSize.md)),
       );
       final layerRect = tester.getRect(
         _layerBoundary(TRLayerBoundaryKind.select),
@@ -1148,7 +1142,7 @@ void main() {
       final option = find.widgetWithText(MenuItemButton, 'Alpha');
       expect(
         tester.getSize(option).height,
-        TRControlMetrics.heightOf(TRUiSize.lg),
+        TRControlMetrics.heightOf(TRUiSize.xl),
       );
       expect(
         tester
@@ -1157,18 +1151,18 @@ void main() {
             ?.textStyle
             ?.resolve({})
             ?.fontSize,
-        TRControlMetrics.fontSizeOf(TRUiSize.lg),
+        TRControlMetrics.fontSizeOf(TRUiSize.xl),
       );
       final optionStyle = tester.widget<MenuItemButton>(option).style!;
       expect(
         optionStyle.iconSize?.resolve({}),
-        TRControlMetrics.iconSizeOf(TRUiSize.lg),
+        TRControlMetrics.iconSizeOf(TRUiSize.xl),
       );
       expect(
         optionStyle.padding?.resolve({}),
         EdgeInsets.symmetric(
-          horizontal: TRControlMetrics.inlinePaddingOf(TRUiSize.lg),
-          vertical: TRControlMetrics.gapOf(TRUiSize.lg),
+          horizontal: TRControlMetrics.inlinePaddingOf(TRUiSize.xl),
+          vertical: TRControlMetrics.gapOf(TRUiSize.xl),
         ),
       );
     });

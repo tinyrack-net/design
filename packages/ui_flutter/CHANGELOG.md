@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Matches popup menu rows, searchable select panels and suggestions to the surrounding form control size, independent of compact menu triggers.
+
 - Excludes disclosure buttons from transcript text selection while preserving selectable tool output.
 
 - Adds pointer feedback and compact success checks to chat disclosures,

@@ -54,6 +54,57 @@ double _height(WidgetTester tester, String key) =>
 
 void main() {
   for (final size in TRUiSize.values) {
+    testWidgets('popup rows match $size even from a compact trigger', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          TRMenu.icon(
+            uiSize: TRUiSize.sm,
+            label: 'More',
+            icon: const Icon(LucideIcons.ellipsis),
+            menuChildren: [
+              TRMenuItem(
+                leadingIcon: const Icon(LucideIcons.pencil),
+                onPressed: () {},
+                child: const Text('Rename'),
+              ),
+              const TRMenuItem(onPressed: null, child: Text('Delete')),
+            ],
+          ),
+          controlSize: size,
+        ),
+      );
+      await tester.tap(find.byType(TRMenu));
+      await tester.pumpAndSettle();
+      for (final label in ['Rename', 'Delete']) {
+        final row = tester.getRect(find.widgetWithText(MenuItemButton, label));
+        expect(row.height, TRControlMetrics.heightOf(size));
+        expect(
+          tester.getCenter(find.text(label)).dy,
+          closeTo(row.center.dy, 0.5),
+        );
+      }
+      expect(
+        tester.getCenter(find.byIcon(LucideIcons.pencil)).dy,
+        closeTo(tester.getCenter(find.text('Rename')).dy, 0.5),
+      );
+    });
+
+    testWidgets('searchable select rows match the $size field', (tester) async {
+      await tester.pumpWidget(_app(_row(), controlSize: size));
+      await tester.tap(find.byKey(const ValueKey('select')));
+      await tester.pumpAndSettle();
+      for (final label in ['One', 'Two']) {
+        final row = tester.getRect(find.widgetWithText(MenuItemButton, label));
+        expect(row.height, moreOrLessEquals(_height(tester, 'select')));
+        expect(
+          tester.getCenter(find.text(label)).dy,
+          closeTo(row.center.dy, 0.5),
+        );
+      }
+    });
+
     testWidgets('controlSize $size sizes every control in a row alike', (
       tester,
     ) async {

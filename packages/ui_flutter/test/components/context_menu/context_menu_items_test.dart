@@ -159,7 +159,7 @@ void main() {
       final item = find.widgetWithText(MenuItemButton, 'Copy');
       expect(
         tester.getSize(item).height,
-        TRControlMetrics.heightOf(TRUiSize.lg),
+        TRControlMetrics.heightOf(TRUiSize.xl),
       );
       expect(
         tester
@@ -168,7 +168,7 @@ void main() {
             ?.textStyle
             ?.resolve({})
             ?.fontSize,
-        TRControlMetrics.fontSizeOf(TRUiSize.lg),
+        TRControlMetrics.fontSizeOf(TRUiSize.xl),
       );
     });
 

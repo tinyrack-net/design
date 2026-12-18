@@ -79,8 +79,7 @@ class TRMenu extends StatefulWidget {
   ///
   /// A menu trigger stands in a row beside buttons and fields, so it takes the
   /// same sizes they do rather than fixing one density. Popup rows ignore this
-  /// override and resolve from the nearest [TRUiDensityScope]: standard uses
-  /// [TRUiSize.sm] and comfortable uses [TRUiSize.lg].
+  /// override and use the nearest [TRUiDensityScope]'s form control size.
   final TRUiSize? uiSize;
 
   final bool useRootOverlay;

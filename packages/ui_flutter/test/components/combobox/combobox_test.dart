@@ -118,7 +118,7 @@ void main() {
     final option = find.widgetWithText(MenuItemButton, 'Stable');
     expect(
       tester.getSize(option).height,
-      TRControlMetrics.heightOf(TRUiSize.lg),
+      TRControlMetrics.heightOf(TRUiSize.xl),
     );
     expect(
       tester
@@ -127,7 +127,7 @@ void main() {
           ?.textStyle
           ?.resolve({})
           ?.fontSize,
-      TRControlMetrics.fontSizeOf(TRUiSize.lg),
+      TRControlMetrics.fontSizeOf(TRUiSize.xl),
     );
   });
 

@@ -147,7 +147,8 @@ void main() {
         expect(
           tester.getSize(layer).width,
           TRMeasurements.measureLg +
-              TRSpacing.small * 4 +
+              TRSpacing.small * 2 +
+              TRControlMetrics.inlinePaddingOf(TRUiSize.md) * 2 +
               TRControlMetrics.borderWidth * 2,
         );
         expect(tester.getSize(layer).width, greaterThan(140));
@@ -168,9 +169,9 @@ void main() {
         final button = tester.widget<MenuItemButton>(firstOption);
         expect(
           button.style?.padding?.resolve(<WidgetState>{}),
-          const EdgeInsets.symmetric(
-            horizontal: TRSpacing.small,
-            vertical: TRSpacing.extraSmall,
+          EdgeInsets.symmetric(
+            horizontal: TRControlMetrics.inlinePaddingOf(TRUiSize.md),
+            vertical: TRControlMetrics.gapOf(TRUiSize.md),
           ),
         );
       },

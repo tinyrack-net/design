@@ -106,12 +106,9 @@ class RenderTRLayerPartBoundary extends RenderProxyBox {
 /// Shared layer chrome for package components. This file is intentionally not
 /// exported from the public package library.
 abstract final class TRLayerStyles {
-  /// Resolves popup-row geometry independently from the anchor control size.
+  /// Match the surrounding form, not a compact icon used as a trigger.
   static TRUiSize rowSizeOf(BuildContext context) =>
-      switch (TRUiDensityScope.of(context)) {
-        TRUiDensity.standard => TRUiSize.sm,
-        TRUiDensity.comfortable => TRUiSize.lg,
-      };
+      TRUiDensityScope.resolveSize(context, null);
 
   static MenuStyle menu(
     BuildContext context, {

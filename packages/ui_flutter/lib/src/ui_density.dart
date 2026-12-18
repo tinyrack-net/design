@@ -7,8 +7,7 @@ import 'types.dart';
 ///
 /// Products choose where a density applies. Components keep their standard
 /// geometry unless the product opts a subtree into comfortable density.
-/// Flutter-rendered popup rows preserve the anchor's density through overlays,
-/// using [TRUiSize.sm] for standard and [TRUiSize.lg] for comfortable.
+/// Popup rows inherit the form control size through overlays.
 class TRUiDensityScope extends InheritedWidget {
   /// Creates a UI-density scope.
   const TRUiDensityScope({
@@ -26,8 +25,8 @@ class TRUiDensityScope extends InheritedWidget {
   /// default (`md` for standard, `xl` for comfortable).
   ///
   /// One size for all controls keeps a field and the button beside it the
-  /// same height. Typography, card padding and popup rows still follow
-  /// [density]; an explicit `uiSize` on a component still wins.
+  /// same height. Popup rows use that same size even for a small trigger.
+  /// Typography and card padding still follow [density].
   final TRUiSize? controlSize;
 
   /// The nearest scope's control size override, if any.

@@ -156,10 +156,10 @@ void main() {
       of: _row('lib/app.dart'),
       matching: find.byType(TextButton),
     );
-    expect(tester.getSize(row).height, TRControlMetrics.heightOf(TRUiSize.lg));
+    expect(tester.getSize(row).height, TRControlMetrics.heightOf(TRUiSize.xl));
     expect(
       tester.widget<TextButton>(row).style?.textStyle?.resolve({})?.fontSize,
-      TRControlMetrics.fontSizeOf(TRUiSize.lg),
+      TRControlMetrics.fontSizeOf(TRUiSize.xl),
     );
   });
 
