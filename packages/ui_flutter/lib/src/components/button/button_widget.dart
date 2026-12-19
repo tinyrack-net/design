@@ -26,6 +26,7 @@ class TRButton extends StatelessWidget {
     this.focusNode,
     this.intent = TRIntent.neutral,
     this.loading = false,
+    this.multiline = false,
     this.leading,
     this.loadingLabel,
     this.uiSize,
@@ -47,7 +48,8 @@ class TRButton extends StatelessWidget {
     required this.uiSize,
     this.autofocus = false,
     this.focusNode,
-  }) : leading = null;
+  }) : leading = null,
+       multiline = false;
 
   final Widget child;
 
@@ -61,6 +63,11 @@ class TRButton extends StatelessWidget {
   final FocusNode? focusNode;
   final TRIntent intent;
   final bool loading;
+
+  /// Let the label wrap and grow the surface beyond its minimum control
+  /// height. The button retains its own insets and a single activation and
+  /// semantics target. Place in a width-bounded layout with room to grow.
+  final bool multiline;
   final String? loadingLabel;
 
   /// Overrides the size supplied by [TRUiDensityScope].
@@ -192,16 +199,25 @@ class TRButton extends StatelessWidget {
       TRIntent.warning => generated.warningBorder,
       TRIntent.danger => generated.dangerBorder,
     };
+    final inset =
+        (size.height - TRControlMetrics.lineHeightOf(effectiveUiSize)) / 2;
     final style = ButtonStyle(
       animationDuration: Duration.zero,
       backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
       elevation: const WidgetStatePropertyAll(0),
       foregroundColor: WidgetStatePropertyAll(buttonForeground),
-      fixedSize: WidgetStatePropertyAll(Size.fromHeight(size.height)),
+      fixedSize: multiline
+          ? null
+          : WidgetStatePropertyAll(Size.fromHeight(size.height)),
       minimumSize: WidgetStatePropertyAll(size),
-      maximumSize: WidgetStatePropertyAll(Size(double.infinity, size.height)),
+      maximumSize: WidgetStatePropertyAll(
+        Size(double.infinity, multiline ? double.infinity : size.height),
+      ),
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-      padding: WidgetStatePropertyAll(_paddingOverride ?? padding),
+      padding: WidgetStatePropertyAll(
+        _paddingOverride ??
+            (multiline ? padding.copyWith(top: inset, bottom: inset) : padding),
+      ),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       textStyle: WidgetStatePropertyAll(
         TRControlMetrics.labelStyleOf(effectiveUiSize),
@@ -250,7 +266,10 @@ class TRButton extends StatelessWidget {
                 data: ProgressIndicatorThemeData(color: buttonForeground),
                 child: const TRSpinner(uiSize: TRUiSize.md),
               ),
-              if (!_hideChildWhenLoading) ...[SizedBox(width: gap), child],
+              if (!_hideChildWhenLoading) ...[
+                SizedBox(width: gap),
+                Flexible(child: child),
+              ],
             ],
           )
         : label;

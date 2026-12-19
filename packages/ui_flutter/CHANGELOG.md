@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Allow `TRButton(multiline: true)` to grow with wrapped and scaled labels, including while loading.
+
 - Support a detailed `TRDropOverlay` with a dashed inset frame and secondary instruction.
 
 - Place the stacked chat editor scrollbar one extra-small gap inside the frame, outside the text padding and above the toolbar.

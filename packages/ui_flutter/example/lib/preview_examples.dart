@@ -485,6 +485,19 @@ Widget _buttonStates(BuildContext context, Locale locale) {
         onPressed: null,
         child: Text('Disabled'),
       ),
+      TRButton(
+        multiline: true,
+        appearance: TRAppearance.outline,
+        onPressed: () {},
+        child: Text(
+          _pick(
+            locale,
+            'Apply to all\nprojects',
+            '모든 프로젝트에\n적용',
+            'すべてのプロジェクトに\n適用',
+          ),
+        ),
+      ),
     ],
   );
 }
