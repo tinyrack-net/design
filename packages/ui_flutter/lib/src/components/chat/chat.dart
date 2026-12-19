@@ -349,9 +349,12 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                         : Colors.transparent,
                     borderRadius: const BorderRadius.all(TRRadii.medium),
                   ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: TRGeneratedSpacing.xs,
-                    vertical: TRGeneratedSpacing.xs,
+                  // The leading rail starts at the transcript edge, like
+                  // TRChatStatusRow. Only the chevron needs an end inset.
+                  padding: const EdgeInsetsDirectional.only(
+                    end: TRGeneratedSpacing.xs,
+                    top: TRGeneratedSpacing.xs,
+                    bottom: TRGeneratedSpacing.xs,
                   ),
                   child: Row(
                     children: [

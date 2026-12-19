@@ -7,7 +7,89 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:tinyrack_ui/src/internal/motion_boundary.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
 
+import 'support/geometry.dart';
+
 void main() {
+  testWidgets('activity keeps its icon and label rails through tool changes', (
+    tester,
+  ) async {
+    for (final width in [390.0, 800.0]) {
+      for (final direction in TextDirection.values) {
+        for (final scale in [1.0, 1.5]) {
+          final viewport = UniqueKey();
+          Offset? anchor;
+          for (final state in TRChatToolStatus.values) {
+            final single = state == TRChatToolStatus.running;
+            final glyph = single ? LucideIcons.terminal : LucideIcons.layers;
+            await tester.pumpWidget(
+              _app(
+                MediaQuery(
+                  key: viewport,
+                  data: MediaQueryData(
+                    size: Size(width, 800),
+                    textScaler: TextScaler.linear(scale),
+                  ),
+                  child: Directionality(
+                    textDirection: direction,
+                    child: SizedBox(
+                      width: width,
+                      child: Column(
+                        children: [
+                          TRChatToolDisclosure(
+                            compact: true,
+                            icon: glyph,
+                            label: 'Tools',
+                            status: state,
+                            statusLabel: 'State',
+                            details: const Text('Details'),
+                          ),
+                          const TRChatStatusRow(
+                            icon: LucideIcons.brain,
+                            label: 'Thought',
+                            status: TRChatToolStatus.succeeded,
+                          ),
+                          const TRChatResponse(
+                            footer: TRChatStatusRow(
+                              label: 'Review',
+                              status: TRChatToolStatus.running,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            final tool = tester.getCenter(find.byIcon(glyph));
+            anchor ??= tool;
+            expect(tool, anchor);
+            for (final frame in [Duration.zero, TRMotion.fast]) {
+              await tester.pump(frame);
+              final gaps = <double>[];
+              for (final (icon, label) in [
+                (find.byIcon(glyph), 'Tools'),
+                (find.byIcon(LucideIcons.brain), 'Thought'),
+                (find.byType(TRSpinner), 'Review'),
+              ]) {
+                final center = tester.getCenter(icon);
+                final rect = tester.getRect(find.text(label));
+                expect(center.dx, tool.dx);
+                expect(center.dy, closeTo(rect.center.dy, 0.5));
+                gaps.add(
+                  direction == TextDirection.ltr
+                      ? rect.left - center.dx
+                      : center.dx - rect.right,
+                );
+              }
+              expectEqualGaps(gaps);
+            }
+          }
+        }
+      }
+    }
+  });
+
   testWidgets('chat rows share one leading rail and first-line alignment', (
     tester,
   ) async {
