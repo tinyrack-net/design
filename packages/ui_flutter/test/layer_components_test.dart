@@ -289,6 +289,37 @@ void main() {
       }
     });
 
+    testWidgets('keyboard focus marks the trigger only until the menu opens', (
+      tester,
+    ) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await tester.pumpWidget(
+        _app(
+          TRMenu.icon(
+            focusNode: focus,
+            icon: const Icon(Icons.more_horiz),
+            label: 'Options',
+            menuChildren: [
+              TRMenuItem(onPressed: () {}, child: const Text('Delete')),
+            ],
+          ),
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      focus.requestFocus();
+      await tester.pumpAndSettle();
+      final ring = find.descendant(
+        of: find.byType(TextButton).first,
+        matching: find.byType(TRFocusRing),
+      );
+      expect(tester.widget<TRFocusRing>(ring).focused, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text('Delete'), findsOneWidget);
+      expect(tester.widget<TRFocusRing>(ring).focused, isFalse);
+    });
+
     testWidgets('open icon trigger paints no extra ink at the corners', (
       tester,
     ) async {

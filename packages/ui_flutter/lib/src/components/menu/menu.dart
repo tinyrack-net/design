@@ -173,7 +173,7 @@ class _TRMenuState extends State<TRMenu> {
       // A Material side is behind the fill. Paint keyboard focus above the
       // whole trigger, not just its padded label.
       backgroundBuilder: (context, states, child) => TRFocusRing(
-        focused: states.contains(WidgetState.focused),
+        focused: !controller.isOpen && states.contains(WidgetState.focused),
         child: trAnimatedPressBackground(
           context,
           states,
