@@ -133,8 +133,6 @@ class TRTextField extends StatelessWidget {
     final effectiveUiSize = TRUiDensityScope.resolveSize(context, uiSize);
     var registeredValue = controller?.text ?? initialValue ?? '';
     final layout = TRFieldLayout(effectiveUiSize);
-    final framed =
-        context.dependOnInheritedWidgetOfExactType<FramedTextArea>() != null;
     final controlHeight = layout.height;
     final horizontalPadding =
         layout.inline -
@@ -167,15 +165,11 @@ class TRTextField extends StatelessWidget {
         controller: controller,
         decoration: InputDecoration(
           border: InputBorder.none,
-          constraints: framed
-              ? const BoxConstraints()
-              : BoxConstraints(minHeight: controlHeight),
-          contentPadding: framed
-              ? EdgeInsets.zero
-              : EdgeInsets.symmetric(
-                  horizontal: horizontalPadding,
-                  vertical: verticalPadding,
-                ),
+          constraints: BoxConstraints(minHeight: controlHeight),
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: horizontalPadding,
+            vertical: verticalPadding,
+          ),
           disabledBorder: InputBorder.none,
           enabledBorder: InputBorder.none,
           errorBorder: InputBorder.none,

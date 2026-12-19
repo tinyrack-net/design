@@ -3,14 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../tokens.dart';
 import '../types.dart';
 
-/// The containing surface owns the insets and minimum target of this editor.
-class FramedTextArea extends InheritedWidget {
-  const FramedTextArea({required super.child, super.key});
-
-  @override
-  bool updateShouldNotify(FramedTextArea oldWidget) => false;
-}
-
 /// Shared directional rails for field decorations. Both glyph centres are
 /// half a control height from the frame. An action occupies the full square
 /// instead of adding a second inset around its own target.

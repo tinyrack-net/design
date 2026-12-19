@@ -1,6 +1,6 @@
 ## Unreleased
 
-- Align stacked TRChatComposer text with the frame inset and reduce toolbar controls by one size without shrinking the editor text.
+- Reduce stacked TRChatComposer toolbar controls by one size while preserving the editor's padding and typography.
 
 - Share adaptive page navigation with showTRViewer and showTRImageViewer. Compact image viewers reserve the area below the header for pan and zoom.
 

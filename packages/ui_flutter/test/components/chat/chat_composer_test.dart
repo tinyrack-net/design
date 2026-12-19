@@ -36,7 +36,7 @@ void main() {
   setUpAll(_loadFonts);
 
   group('geometry', () {
-    testWidgets('stacked text and smaller controls share one frame inset', (
+    testWidgets('only toolbar controls shrink, not the padded editor', (
       tester,
     ) async {
       for (final (size, smaller) in [
@@ -81,10 +81,17 @@ void main() {
             final editor = tester.getRect(find.byType(EditableText));
             final send = tester.getRect(find.byType(TRIconButton).last);
             final height = TRControlMetrics.heightOf(smaller);
+            final field = tester.getRect(find.byType(TRTextField));
+            expect(editor.top, greaterThan(field.top));
+            expect(editor.left, greaterThan(field.left));
+            expect(
+              field.height,
+              greaterThanOrEqualTo(TRControlMetrics.heightOf(size)),
+            );
             expectEqualGaps([
-              editor.top - frame.top,
-              editor.left - frame.left,
-              frame.right - editor.right,
+              field.top - frame.top,
+              field.left - frame.left,
+              frame.right - field.right,
               frame.bottom - send.bottom,
               direction == TextDirection.ltr
                   ? frame.right - send.right
