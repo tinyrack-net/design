@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add `TRNavigationGroup` to separate navigation row surfaces and optional dividers.
+
 - `TRPaneHeader.paneActions` keeps compact `TRPaneAction` commands on one line, collapsing labels and grouping secondary actions as space runs out.
 
 - Android: a page in a nested navigator no longer takes the system back gesture while a sheet, dialog or drawer from an enclosing navigator covers it, so Back closes the overlay instead of the page underneath.

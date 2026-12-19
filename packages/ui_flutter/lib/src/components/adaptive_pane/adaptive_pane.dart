@@ -241,6 +241,32 @@ class TRNavigationPane extends StatelessWidget {
   }
 }
 
+/// Keeps interactive surfaces apart, including on both sides of a divider.
+/// Use inside a navigation section or a padded settings card.
+class TRNavigationGroup extends StatelessWidget {
+  const TRNavigationGroup({
+    required this.children,
+    this.divided = false,
+    super.key,
+  });
+
+  final List<Widget> children;
+  final bool divided;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: TRSpacing.extraSmall,
+    children: [
+      for (var i = 0; i < children.length; i++) ...[
+        if (divided && i > 0) const TRSeparator(),
+        children[i],
+      ],
+    ],
+  );
+}
+
 /// A labelled group inside a [TRNavigationPane].
 class TRNavigationSection extends StatelessWidget {
   const TRNavigationSection({

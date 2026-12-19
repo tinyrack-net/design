@@ -39,6 +39,54 @@ Color? _background(WidgetTester tester, String label) =>
     (_row(tester, label).decoration as BoxDecoration?)?.color;
 
 void main() {
+  testWidgets(
+    'row groups separate selected and hovered surfaces from peers and rules',
+    (tester) async {
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer();
+      addTearDown(mouse.removePointer);
+      for (final divided in [false, true]) {
+        await tester.pumpWidget(
+          _app(
+            TRNavigationGroup(
+              divided: divided,
+              children: const [
+                TRNavigationRow(
+                  label: Text('First'),
+                  selected: true,
+                  onPressed: _noop,
+                ),
+                TRNavigationRow(
+                  label: Text('Next'),
+                  description: Text('Details'),
+                  onPressed: _noop,
+                ),
+              ],
+            ),
+          ),
+        );
+        await mouse.moveTo(tester.getCenter(find.text('Next')));
+        await tester.pumpAndSettle();
+        Rect surface(String label) => tester.getRect(
+          find
+              .ancestor(
+                of: find.text(label),
+                matching: find.byType(AnimatedContainer),
+              )
+              .first,
+        );
+        final first = surface('First');
+        final next = surface('Next');
+        if (divided) {
+          final line = tester.getRect(find.byType(TRSeparator));
+          expect(line.top - first.bottom, TRSpacing.extraSmall);
+          expect(next.top - line.bottom, TRSpacing.extraSmall);
+        } else {
+          expect(next.top - first.bottom, TRSpacing.extraSmall);
+        }
+      }
+    },
+  );
   testWidgets('uses token padding and preserves one-line minimum height', (
     tester,
   ) async {
