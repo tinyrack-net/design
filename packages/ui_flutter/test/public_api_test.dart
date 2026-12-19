@@ -175,6 +175,7 @@ const publicTypes = <Type>[
   TROtpFieldFormField,
   TRPageTransitionsBuilder,
   TRPagination,
+  TRPaneAction,
   TRPaneHeader,
   TRPaneHeaderLeadingAlignment,
   TRPopover,

@@ -10,7 +10,11 @@ Widget _app(
 }) => MaterialApp(
   theme: TinyrackTheme.light(),
   home: MediaQuery(
-    data: MediaQueryData(disableAnimations: true, textScaler: textScaler),
+    data: MediaQueryData(
+      size: Size(width, 600),
+      disableAnimations: true,
+      textScaler: textScaler,
+    ),
     child: Scaffold(
       body: Align(
         alignment: Alignment.topLeft,
@@ -24,6 +28,92 @@ Widget _app(
 );
 
 void main() {
+  testWidgets(
+    'pane commands collapse without wrapping and retain touch targets',
+    (tester) async {
+      var taps = 0;
+      final header = TRPaneHeader(
+        divider: false,
+        title: const Text('Skills'),
+        leading: const Icon(Icons.arrow_back),
+        paneActions: [
+          TRPaneAction(label: 'Import', icon: Icons.upload, onPressed: null),
+          TRPaneAction(
+            label: 'New skill',
+            icon: Icons.add,
+            intent: TRIntent.primary,
+            onPressed: () => taps++,
+          ),
+        ],
+      );
+      await tester.pumpWidget(_app(header));
+      expect(find.text('Import'), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(TRButton).last).height,
+        TRControlMetrics.heightOf(TRUiSize.sm),
+      );
+      await tester.pumpWidget(
+        _app(header, width: 320, density: TRUiDensity.comfortable),
+      );
+      expect(find.text('Import'), findsNothing);
+      expect(
+        find.byWidgetPredicate((w) => w is Tooltip && w.message == 'New skill'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('New skill'), findsOneWidget);
+      final add = tester.getCenter(find.byIcon(Icons.add));
+      expect(add.dy, tester.getCenter(find.text('Skills')).dy);
+      expect(
+        add.dx - tester.getCenter(find.byIcon(Icons.upload)).dx,
+        TRControlMetrics.heightOf(TRUiSize.xl),
+      );
+      await tester.tapAt(add);
+      await tester.tapAt(add + const Offset(20, 0));
+      expect(taps, 2);
+    },
+  );
+
+  testWidgets('overflow keeps Save visible beside a long title', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      _app(
+        TRPaneHeader(
+          title: Text('Long title ' * 15),
+          paneActions: [
+            TRPaneAction(
+              label: 'Import',
+              icon: Icons.upload,
+              onPressed: () => taps++,
+            ),
+            const TRPaneAction(
+              label: 'Delete',
+              icon: Icons.delete,
+              onPressed: null,
+            ),
+            const TRPaneAction(
+              label: 'Save',
+              intent: TRIntent.primary,
+              onPressed: null,
+            ),
+          ],
+        ),
+        width: 320,
+        density: TRUiDensity.comfortable,
+      ),
+    );
+    expect(find.text('Save'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(TRPaneHeader)).height,
+      lessThan(TRControlMetrics.heightOf(TRUiSize.xl) * 2),
+    );
+    await tester.tap(find.byType(TRMenu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Import'));
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+  });
   group('TRPaneHeader height', () {
     testWidgets('a title-only header stands one header tall', (tester) async {
       await tester.pumpWidget(

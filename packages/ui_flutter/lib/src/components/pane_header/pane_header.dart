@@ -7,7 +7,12 @@ import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 import '../../ui_density.dart';
+import 'package:lucide_flutter/lucide_flutter.dart';
+import '../button/button.dart';
+import '../menu/menu.dart';
 import '../separator/separator.dart';
+
+part 'pane_action.dart';
 
 /// How [TRPaneHeader] places its leading content against the inline inset.
 enum TRPaneHeaderLeadingAlignment {
@@ -33,6 +38,7 @@ class TRPaneHeader extends StatelessWidget {
     this.leading,
     this.leadingAlignment = TRPaneHeaderLeadingAlignment.glyph,
     this.actions = const <Widget>[],
+    this.paneActions = const <TRPaneAction>[],
     this.contentMaxWidth,
     this.divider = true,
     super.key,
@@ -70,6 +76,10 @@ class TRPaneHeader extends StatelessWidget {
   ///
   /// Actions wrap onto additional rows when they do not fit the pane width.
   final List<Widget> actions;
+
+  /// Single-line alternative to [actions]. The last action stays visible
+  /// when secondary commands move into the overflow menu.
+  final List<TRPaneAction> paneActions;
 
   /// Optional maximum width for the header identity and action rail.
   ///
@@ -128,29 +138,47 @@ class TRPaneHeader extends StatelessWidget {
             (minHeight - TRControlMetrics.heightOf(size)) / 2,
           )
         : inset;
-    final content = Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      // Centres the runs inside the resting height, so a short identity sits
-      // on the header's middle line rather than against its top inset.
-      runAlignment: WrapAlignment.center,
-      spacing: TRSpacing.extraLarge,
-      runSpacing: TRSpacing.medium,
-      children: <Widget>[
-        _TRPaneHeaderIdentity(
-          title: title,
-          description: description,
-          leading: leading,
-          gap: icon ? TRSpacing.small : TRSpacing.medium,
-        ),
-        if (actions.isNotEmpty)
-          Wrap(
-            spacing: TRSpacing.small,
-            runSpacing: TRSpacing.small,
-            children: actions,
-          ),
-      ],
+    assert(actions.isEmpty || paneActions.isEmpty);
+    final identity = _TRPaneHeaderIdentity(
+      title: paneActions.isEmpty
+          ? title
+          : DefaultTextStyle.merge(
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              child: title,
+            ),
+      description: description,
+      leading: leading,
+      gap: icon ? TRSpacing.small : TRSpacing.medium,
     );
+    final content = paneActions.isNotEmpty
+        ? _PaneActionRow(
+            identity: identity,
+            actions: paneActions,
+            title: title,
+            leadingWidth: leading == null
+                ? 0
+                : TRControlMetrics.heightOf(size) +
+                      (icon ? TRSpacing.small : TRSpacing.medium),
+          )
+        : Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            // Centres the runs inside the resting height, so a short identity sits
+            // on the header's middle line rather than against its top inset.
+            runAlignment: WrapAlignment.center,
+            spacing: TRSpacing.extraLarge,
+            runSpacing: TRSpacing.medium,
+            children: <Widget>[
+              identity,
+              if (actions.isNotEmpty)
+                Wrap(
+                  spacing: TRSpacing.small,
+                  runSpacing: TRSpacing.small,
+                  children: actions,
+                ),
+            ],
+          );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

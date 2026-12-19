@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `TRPaneHeader.paneActions` keeps compact `TRPaneAction` commands on one line, collapsing labels and grouping secondary actions as space runs out.
+
 - Android: a page in a nested navigator no longer takes the system back gesture while a sheet, dialog or drawer from an enclosing navigator covers it, so Back closes the overlay instead of the page underneath.
 
 - `TRDrawer` arbitrates every drag on its surface once per gesture: an upward drag grows the drawer first, otherwise the innermost scroll view that can move owns the whole gesture and stops at its end, and only a new gesture moves the next scroll view out or resizes the drawer. Scroll views inside the content need no wiring. Sheet presentations of `TRSelect` drag from their whole surface.
