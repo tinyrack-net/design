@@ -172,7 +172,9 @@ extension _LayoutContracts on _CheckVisitor {
       if (kind == 'TRSeparator') manualDivider |= (previous & row) != 0;
       if (group) {
         if ((owner == 'TRListCard' || owner == 'TRDividedRows') &&
-            (kind == 'TRCard' || kind == 'TRListCard')) {
+            (kind == 'TRCard' ||
+                kind == 'TRListCard' ||
+                kind == 'TRSettingsGroup')) {
           _add(
             part,
             'layout/nested-card',

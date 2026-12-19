@@ -1777,7 +1777,7 @@ Widget _switchControlled(BuildContext context, Locale locale) {
       mainAxisSize: MainAxisSize.min,
       spacing: TRSpacing.small,
       children: [
-        TRListCard(
+        TRSettingsGroup(
           children: [
             TRNavigationRow.toggle(
               label: Text(label),

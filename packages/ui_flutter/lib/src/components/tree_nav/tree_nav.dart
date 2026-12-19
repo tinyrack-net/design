@@ -72,6 +72,68 @@ final class TRTreeNavLeaf<T extends Object> extends TRTreeNavItem<T> {
   final bool showDisclosureIndicator;
 }
 
+/// A quiet settings surface. Only rows are accepted: the group owns the
+/// background, clipping, icon rail and inset dividers. Rows own activation,
+/// semantics and focus. Use a separate heading above the group when needed.
+class TRSettingsGroup extends StatelessWidget {
+  const TRSettingsGroup({required this.children, super.key});
+  final List<TRNavigationRow> children;
+
+  static const _inset = TRSpacing.large;
+  static const _icon = TRGeneratedControlMetrics.xlIconSize;
+  static const _gap = TRSpacing.large;
+  static const _single = TRSpacing.threeExtraLarge + TRSpacing.extraSmall;
+  static const _double = TRSpacing.fourExtraLarge;
+
+  @override
+  Widget build(BuildContext context) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    final colors = context.tinyrackTheme;
+    final icons = children.any((row) => row.leading != null);
+    final start = _inset + (icons ? _icon + _gap : 0);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(TRSpacing.large),
+      child: ColoredBox(
+        color: colors.surfaceMuted,
+        child: _SettingsRail(
+          icons: icons,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (i, row) in children.indexed) ...[
+                if (i > 0)
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: start,
+                      end: _inset,
+                    ),
+                    child: ColoredBox(
+                      color: colors.borderStrong.withValues(
+                        alpha: TRGeneratedOpacity.disabled,
+                      ),
+                      child: const SizedBox(
+                        height: TRGeneratedBorders.defaultWidth,
+                      ),
+                    ),
+                  ),
+                row,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsRail extends InheritedWidget {
+  const _SettingsRail({required this.icons, required super.child});
+  final bool icons;
+  @override
+  bool updateShouldNotify(_SettingsRail oldWidget) => icons != oldWidget.icons;
+}
+
 /// A standalone navigation destination with TreeNav interaction and geometry.
 class TRNavigationRow extends StatelessWidget {
   const TRNavigationRow({
@@ -167,6 +229,7 @@ class TRNavigationRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveUiSize = TRUiDensityScope.resolveSize(context, uiSize);
+    final rail = context.dependOnInheritedWidgetOfExactType<_SettingsRail>();
     final checked = this.checked;
     final activate = checked == null
         ? onPressed
@@ -175,7 +238,16 @@ class TRNavigationRow extends StatelessWidget {
     return _TRNavigationRowSurface(
       label: label,
       description: description,
-      leading: leading,
+      settings: rail != null,
+      leading: rail?.icons == true
+          ? SizedBox.square(
+              dimension: TRSettingsGroup._icon,
+              child: IconTheme.merge(
+                data: const IconThemeData(size: TRSettingsGroup._icon),
+                child: leading ?? const SizedBox.shrink(),
+              ),
+            )
+          : leading,
       toggled: checked,
       trailing: checked == null
           ? trailing
@@ -555,6 +627,7 @@ class _TRNavigationRowSurface extends StatefulWidget {
     this.expanded = false,
     this.cardInset,
     this.toggled,
+    this.settings = false,
     this.staticContent = false,
     this.compact = false,
     this.revealActions = false,
@@ -570,6 +643,7 @@ class _TRNavigationRowSurface extends StatefulWidget {
   final bool selected;
   final bool active;
   final double? cardInset;
+  final bool settings;
   final bool? toggled;
   final bool staticContent, alignToControl, compact, revealActions;
   final bool enabled;
@@ -704,6 +778,7 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
       motionDuration: motionDuration,
     );
     final content = _TRTreeNavItemContent(
+      settings: widget.settings,
       description: widget.description,
       descriptionStyle: _treeNavDescriptionStyle(widget.uiSize).copyWith(
         color: colors.textMuted,
@@ -715,7 +790,7 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                   ? _treeNavGroupLabelStyle(widget.uiSize)
                   : _treeNavLeafLabelStyle(widget.uiSize))
               .copyWith(
-                color: foreground,
+                color: widget.settings ? colors.text : foreground,
                 fontWeight: isGroup
                     ? widget.active
                           ? TRGeneratedFontWeights.bold
@@ -777,17 +852,23 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                   curve: motionCurve,
                   duration: motionDuration,
                   constraints: BoxConstraints(
-                    minHeight: widget.compact
+                    minHeight: widget.settings
+                        ? (widget.description == null
+                              ? TRSettingsGroup._single
+                              : TRSettingsGroup._double)
+                        : widget.compact
                         ? TRControlMetrics.heightOf(widget.uiSize)
                         : isGroup
                         ? _treeNavGroupMinHeight(widget.uiSize)
                         : _treeNavLeafMinHeight(widget.uiSize),
                   ),
                   padding: EdgeInsets.symmetric(
-                    horizontal: widget.alignToControl
+                    horizontal: widget.settings
+                        ? TRSettingsGroup._inset
+                        : widget.alignToControl
                         ? TRControlMetrics.iconInsetOf(widget.uiSize)
                         : widget.cardInset ?? TRGeneratedSpacing.md,
-                    vertical: widget.compact
+                    vertical: widget.settings || widget.compact
                         ? TRSpacing.extraSmall
                         : _treeNavVerticalPadding(widget.uiSize),
                   ),
@@ -817,7 +898,12 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                           )
                         else
                           ?widget.leading,
-                        if (widget.leading != null) SizedBox(width: contentGap),
+                        if (widget.leading != null)
+                          SizedBox(
+                            width: widget.settings
+                                ? TRSettingsGroup._gap
+                                : contentGap,
+                          ),
                         Expanded(
                           child: isGroup
                               ? Transform.translate(
@@ -948,6 +1034,7 @@ bool _containsValue<T extends Object>(
 
 class _TRTreeNavItemContent extends StatelessWidget {
   const _TRTreeNavItemContent({
+    required this.settings,
     required this.description,
     required this.descriptionStyle,
     required this.label,
@@ -955,6 +1042,7 @@ class _TRTreeNavItemContent extends StatelessWidget {
   });
 
   final Widget? description;
+  final bool settings;
   final TextStyle descriptionStyle;
   final Widget label;
   final TextStyle labelStyle;
@@ -971,8 +1059,8 @@ class _TRTreeNavItemContent extends StatelessWidget {
       children: [
         DefaultTextStyle.merge(style: labelStyle, child: label),
         DefaultTextStyle.merge(
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          maxLines: settings ? null : 1,
+          overflow: settings ? TextOverflow.clip : TextOverflow.ellipsis,
           style: descriptionStyle,
           child: description,
         ),

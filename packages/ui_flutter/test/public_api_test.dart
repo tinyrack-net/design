@@ -173,6 +173,7 @@ const publicTypes = <Type>[
   TRNavigationMenuItem,
   TRNavigationPane,
   TRNavigationRow,
+  TRSettingsGroup,
   TRNavigationGroup,
   TRNavigationSection,
   TRNativeContextMenuPresenter,

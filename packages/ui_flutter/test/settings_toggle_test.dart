@@ -29,7 +29,7 @@ void main() {
                             ),
                             child: TRUiDensityScope(
                               density: density,
-                              child: TRListCard(
+                              child: TRSettingsGroup(
                                 children: [
                                   TRNavigationRow.toggle(
                                     label: const Text('Sync'),
@@ -37,10 +37,9 @@ void main() {
                                     onChanged: disabled ? null : changes.add,
                                   ),
                                   TRNavigationRow.toggle(
+                                    leading: const Icon(Icons.backup),
                                     label: const Text('Backups'),
-                                    description: const Text(
-                                      'Save a copy on this computer',
-                                    ),
+                                    description: const Text('Save a copy'),
                                     checked: false,
                                     onChanged: null,
                                   ),
@@ -62,6 +61,26 @@ void main() {
               for (var i = 0; i < 2; i++) tester.getRect(rows.at(i)),
             ];
             expectNoSurfaceOverlap(boxes);
+            final group = tester.getRect(find.byType(TRSettingsGroup));
+            final rule = tester.getRect(
+              find
+                  .descendant(
+                    of: find.byType(TRSettingsGroup),
+                    matching: find.byType(ColoredBox),
+                  )
+                  .at(1),
+            );
+            expect(rule.top, boxes.first.bottom);
+            expect(rule.bottom, boxes.last.top);
+            for (final name in ['Sync', 'Backups']) {
+              final label = tester.getRect(find.text(name));
+              expect(
+                direction == TextDirection.ltr ? rule.left : rule.right,
+                direction == TextDirection.ltr ? label.left : label.right,
+              );
+            }
+            expect(group.top, boxes.first.top);
+            expect(group.bottom, boxes.last.bottom);
             for (var i = 0; i < 2; i++) {
               final indicator = tester.getRect(switches.at(i));
               expectVerticallyCentered(boxes[i], indicator);
@@ -73,6 +92,8 @@ void main() {
           }
 
           aligned();
+          expect(tester.getSize(rows.first).height, 52);
+          expect(tester.getSize(rows.last).height, 64);
           expect(
             tester.getSemantics(find.text('Sync')),
             matchesSemantics(
@@ -110,6 +131,7 @@ void main() {
           await render(disabled: true, scale: 2);
           await tester.pumpAndSettle();
           aligned();
+          expect(tester.getSize(rows.last).height, greaterThan(64));
           await tester.tap(rows.first);
           expect(changes, hasLength(3));
         },

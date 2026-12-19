@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add `TRSettingsGroup` with shared leading rails, inset dividers, multiline support and full-width 52/64 logical pixel minimum targets.
+
 - Add `TRNavigationRow.toggle` for controlled full-row settings with a single focus and accessibility target. Flag nested cards inside divided lists.
 
 - Add opt-in touch tracking and velocity-aware settling to the mobile app shell drawer. Keep page content visible throughout reverse navigation and restore native iOS edge swipes.
