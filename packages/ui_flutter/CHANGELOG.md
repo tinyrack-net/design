@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Share adaptive page navigation with showTRViewer and showTRImageViewer. Compact image viewers reserve the area below the header for pan and zoom.
+
 - Expose TRAppShellBreakpoint.isMobile so gestures and shell navigation share a viewport boundary.
 
 - Add opt-in TRAdaptiveActions for compact command sheets and TRSelectPresentation.adaptive for anchored pickers that become sheets on phones.

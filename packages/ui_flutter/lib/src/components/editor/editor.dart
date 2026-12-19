@@ -16,12 +16,28 @@ Future<T?> showTREditor<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   RouteSettings? routeSettings,
+}) => showTRViewer<T>(
+  context: context,
+  builder: builder,
+  routeSettings: routeSettings,
+);
+
+/// Open bounded content on a safe page, or in an overlay on wide screens.
+/// Use [wideBuilder] for a different wide surface, e.g. a structured dialog.
+/// Like an editor, the presentation is determined once at open time.
+Future<T?> showTRViewer<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  WidgetBuilder? wideBuilder,
+  bool barrierDismissible = true,
+  RouteSettings? routeSettings,
 }) {
   if (TRAdaptiveWidthClass.fromWidth(MediaQuery.sizeOf(context).width) !=
       TRAdaptiveWidthClass.compact) {
     return showTRDialog<T>(
       context: context,
-      builder: builder,
+      builder: wideBuilder ?? builder,
+      barrierDismissible: barrierDismissible,
       routeSettings: routeSettings,
     );
   }
@@ -41,6 +57,40 @@ Future<T?> showTREditor<T>({
     ),
   );
 }
+
+/// View a zoomable image without putting pan gestures inside a scrolling form.
+/// Compact pages own the labelled back action and all space below the header.
+Future<void> showTRImageViewer({
+  required BuildContext context,
+  required Widget title,
+  required Widget image,
+  double maxScale = 4,
+}) => showTRViewer<void>(
+  context: context,
+  wideBuilder: (_) => TRDialog(
+    title: title,
+    content: InteractiveViewer(maxScale: maxScale, child: image),
+  ),
+  builder: (page) => Column(
+    children: [
+      TRPaneHeader(
+        title: title,
+        leading: TRIconButton(
+          appearance: TRAppearance.ghost,
+          label: MaterialLocalizations.of(page).backButtonTooltip,
+          icon: const BackButtonIcon(),
+          onPressed: () => Navigator.maybePop(page),
+        ),
+      ),
+      Expanded(
+        child: InteractiveViewer(
+          maxScale: maxScale,
+          child: Center(child: image),
+        ),
+      ),
+    ],
+  ),
+);
 
 class _Page extends InheritedWidget {
   const _Page({required super.child});

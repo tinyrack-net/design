@@ -4,6 +4,41 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import 'support/geometry.dart';
 
 void main() {
+  testWidgets(
+    'image viewport starts below the header and fills the safe page',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 720);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: TinyrackTheme.light(),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TRButton(
+                onPressed: () => showTRImageViewer(
+                  context: context,
+                  title: const Text('Photo'),
+                  image: const FlutterLogo(),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      final body = tester.getRect(find.byType(InteractiveViewer));
+      final header = tester.getRect(find.byType(TRPaneHeader));
+      expect(body.top, header.bottom);
+      expect(body.width, header.width);
+      expect(body.bottom, tester.getRect(find.byType(Scaffold)).bottom);
+      await tester.tap(find.byType(BackButtonIcon));
+      await tester.pumpAndSettle();
+      expect(find.text('Open'), findsOneWidget);
+    },
+  );
   for (final width in [390.0, 900.0]) {
     testWidgets('editor dismissal and typed save at $width', (tester) async {
       tester.view.devicePixelRatio = 1;

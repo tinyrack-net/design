@@ -12,6 +12,10 @@ TRAdaptiveActions(
 )
 ```
 
+# Viewers
+
+Use showTRViewer for a bounded reader or live session with its own chrome. Supply wideBuilder for a structured desktop overlay. For pictures, showTRImageViewer(context: context, title: Text(name), image: image) owns zoom and back navigation; supply a semantic image label and no surrounding scroll view.
+
 # Adaptive form
 
 Use the same form for both presentations. The route owns the safe area and keyboard insets; TREditor owns content padding, scrolling, the primary action rail and localized back/cancel affordance. Pass confirmDiscard only for unsaved edits, busy during submission and disable the primary button while saving. Keep alerts on showTRAlertDialog.
