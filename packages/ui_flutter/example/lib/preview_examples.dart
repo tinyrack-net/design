@@ -134,6 +134,7 @@ const previewExampleScenarios = <String, PreviewExampleBuilder>{
   'app-shell-controls': _appShellControls,
   'app-shell-docs': _appShellDocs,
   'app-shell-pane-header': _appShellPaneHeader,
+  'document-layout': _documentLayout,
   'pagination-controlled': _paginationControlled,
   'table-dense-status': _tableDenseStatus,
   'virtual-list-edge-loading': _virtualListEdgeLoading,
@@ -4472,6 +4473,43 @@ Widget _appShellDocs(BuildContext context, Locale locale) => SizedBox(
           ).join('\n\n'),
         ),
       ),
+    ),
+  ),
+);
+
+Widget _documentLayout(BuildContext context, Locale locale) => SizedBox(
+  height: TRMeasurements.measureLg,
+  child: TRSplitView(
+    ratio: .35,
+    insetDivider: true,
+    separatorLabel: 'Resize',
+    onRatioChanged: (_) {},
+    first: const TRListCard(
+      children: [
+        TRCollapsible(
+          embedded: true,
+          trigger: Text('Details'),
+          content: Text('README.md'),
+        ),
+      ],
+    ),
+    second: TRDocumentLayout(
+      toolbar: TRDocumentToolbar(
+        title: const Text('README.md'),
+        actions: [
+          TRPaneAction(
+            label: 'Edit',
+            icon: Icons.edit,
+            iconOnly: true,
+            onPressed: () {},
+          ),
+        ],
+      ),
+      search: const TRDocumentSearch(
+        find: TRTextField(placeholder: 'Find'),
+        findActions: [Icon(Icons.search)],
+      ),
+      child: const Text('Hello'),
     ),
   ),
 );

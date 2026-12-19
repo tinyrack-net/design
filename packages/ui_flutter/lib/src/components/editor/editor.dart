@@ -9,6 +9,98 @@ import '../pane_header/pane_header.dart';
 import '../scroll_area/scroll_area.dart';
 import '../dialog/dialog.dart';
 
+/// Layout contract for document views. Hosts supply labelled controls and
+/// their keyboard actions. Only visible rows consume a gap. The page variant
+/// aligns with the page header; inside a card the card owns the outer inset.
+class TRDocumentLayout extends StatelessWidget {
+  const TRDocumentLayout({
+    required this.child,
+    this.toolbar,
+    this.search,
+    this.page = false,
+    super.key,
+  });
+  final Widget child;
+  final Widget? toolbar, search;
+  final bool page;
+
+  /// Editor engines place the gutter before this inset, not inside it.
+  static const codePadding = EdgeInsets.fromLTRB(
+    TRSpacing.medium,
+    TRSpacing.medium,
+    TRSpacing.large,
+    TRSpacing.medium,
+  );
+  @override
+  Widget build(BuildContext context) {
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: TRSpacing.small,
+      children: [
+        ?toolbar,
+        ?search,
+        Expanded(child: child),
+      ],
+    );
+    if (!page) return body;
+    return LayoutBuilder(
+      builder: (context, box) => Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: TRPaneHeader.inlineInsetFor(box.maxWidth),
+          vertical: TRSpacing.large,
+        ),
+        child: body,
+      ),
+    );
+  }
+}
+
+/// Pairs equally wide find and replace fields with trailing buttons.
+/// Reserve the same action rail on both rows without shrinking tap targets.
+class TRDocumentSearch extends StatelessWidget {
+  const TRDocumentSearch({
+    required this.find,
+    required this.findActions,
+    this.replace,
+    this.replaceActions = const [],
+    super.key,
+  });
+  final Widget find;
+  final List<Widget> findActions, replaceActions;
+  final Widget? replace;
+  @override
+  Widget build(BuildContext context) {
+    Widget rail(List<Widget> actions) => Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: actions,
+    );
+    return Table(
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      columnWidths: const {
+        0: FlexColumnWidth(),
+        1: FixedColumnWidth(TRSpacing.small),
+        2: IntrinsicColumnWidth(),
+      },
+      children: [
+        TableRow(children: [find, const SizedBox.shrink(), rail(findActions)]),
+        if (replace != null) ...[
+          const TableRow(
+            children: [
+              SizedBox(height: TRSpacing.small),
+              SizedBox.shrink(),
+              SizedBox.shrink(),
+            ],
+          ),
+          TableRow(
+            children: [replace!, const SizedBox.shrink(), rail(replaceActions)],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 /// Push a native page on compact viewports, otherwise present a dialog.
 /// Keep the route kind stable while rotating or resizing an open editor.
 /// Builders with their own bounded chrome may also use this route directly.

@@ -14,6 +14,44 @@ import '../separator/separator.dart';
 
 part 'pane_action.dart';
 
+/// One row above a document. Keeps the file identity available on narrow
+/// screens and delegates action overflow and hit targets to the pane rail.
+/// The parent owns outer padding. The last action stays visible.
+class TRDocumentToolbar extends StatelessWidget {
+  const TRDocumentToolbar({
+    required this.title,
+    this.actions = const [],
+    super.key,
+  });
+  final Widget title;
+  final List<TRPaneAction> actions;
+  @override
+  Widget build(BuildContext context) {
+    final identity = DefaultTextStyle.merge(
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      child: title,
+    );
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: TRControlMetrics.heightOf(
+          TRUiDensityScope.of(context) == TRUiDensity.comfortable
+              ? TRUiSize.xl
+              : TRUiSize.sm,
+        ),
+      ),
+      child: actions.isEmpty
+          ? Align(alignment: AlignmentDirectional.centerStart, child: identity)
+          : _PaneActionRow(
+              identity: identity,
+              actions: actions,
+              title: title,
+              leadingWidth: 0,
+            ),
+    );
+  }
+}
+
 /// How [TRPaneHeader] places its leading content against the inline inset.
 enum TRPaneHeaderLeadingAlignment {
   /// The leading content is an icon control of the scope's size (a menu or

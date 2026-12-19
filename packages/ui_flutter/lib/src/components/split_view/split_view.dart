@@ -14,6 +14,7 @@ class TRSplitView extends StatefulWidget {
     required this.onRatioChanged,
     this.onRatioChangeEnd,
     this.axis = Axis.horizontal,
+    this.insetDivider = false,
     this.minFirstExtent = TRGeneratedMeasurements.splitPaneMinExtent,
     this.minSecondExtent = TRGeneratedMeasurements.splitPaneMinExtent,
     super.key,
@@ -24,6 +25,10 @@ class TRSplitView extends StatefulWidget {
   final Widget first;
   final Widget second;
   final Axis axis;
+
+  /// Keep unframed content clear of the drag target. The splitter owns both
+  /// inner gutters; callers own the outer edges. Extents include the gutter.
+  final bool insetDivider;
   final double ratio;
   final String separatorLabel;
   final double minFirstExtent;
@@ -76,15 +81,29 @@ class _TRSplitViewState extends State<TRSplitView> {
       final firstExtent = available * ratio;
       final secondExtent = available - firstExtent;
       final direction = Directionality.of(context);
+      Widget pane(Widget child, bool first) {
+        if (!widget.insetDivider) return child;
+        const gap = TRGeneratedSpacing.lg;
+        return Padding(
+          padding: widget.axis == Axis.horizontal
+              ? EdgeInsetsDirectional.only(
+                  start: first ? 0 : gap,
+                  end: first ? gap : 0,
+                )
+              : EdgeInsets.only(top: first ? 0 : gap, bottom: first ? gap : 0),
+          child: child,
+        );
+      }
+
       final first = SizedBox(
         width: widget.axis == Axis.horizontal ? firstExtent : null,
         height: widget.axis == Axis.vertical ? firstExtent : null,
-        child: widget.first,
+        child: pane(widget.first, true),
       );
       final second = SizedBox(
         width: widget.axis == Axis.horizontal ? secondExtent : null,
         height: widget.axis == Axis.vertical ? secondExtent : null,
-        child: widget.second,
+        child: pane(widget.second, false),
       );
       final separator = _separator(
         context,

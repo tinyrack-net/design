@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add opt-in divider gutters to `TRSplitView`, list-embedded disclosures, and document layout and search rails, and adaptive document toolbars with shared touch and overflow behavior.
+
 - Allow `TRButton(multiline: true)` to grow with wrapped and scaled labels, including while loading.
 
 - Support a detailed `TRDropOverlay` with a dashed inset frame and secondary instruction.

@@ -33,10 +33,14 @@ class TRCollapsible extends StatefulWidget {
     this.defaultOpen = false,
     this.onOpenChange,
     this.disabled = false,
+    this.embedded = false,
     this.attachedEdge = TRCollapsibleAttachedEdge.none,
     super.key,
   });
 
+  /// Use inside a divided list. The list owns the border, separators and
+  /// horizontal insets. The trigger keeps keyboard focus and its tap target.
+  final bool embedded;
   final Widget trigger;
   final Widget content;
   final bool? open;
@@ -118,14 +122,17 @@ class _TRCollapsibleState extends State<TRCollapsible>
               // The divider and the root border paint inside; widen
               // the insets they overlap. An attached edge has no border,
               // so its inset stays at the plain token.
-              padding: EdgeInsets.fromLTRB(
-                TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
-                TRGeneratedSpacing.lg,
-                TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
-                widget.attachedEdge == TRCollapsibleAttachedEdge.bottom
-                    ? TRGeneratedSpacing.lg
-                    : TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
-              ),
+              padding: widget.embedded
+                  ? const EdgeInsets.only(top: TRGeneratedSpacing.md)
+                  : EdgeInsets.fromLTRB(
+                      TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
+                      TRGeneratedSpacing.lg,
+                      TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
+                      widget.attachedEdge == TRCollapsibleAttachedEdge.bottom
+                          ? TRGeneratedSpacing.lg
+                          : TRGeneratedSpacing.lg +
+                                TRGeneratedBorders.defaultWidth,
+                    ),
               child: DefaultTextStyle.merge(
                 style: TextStyle(
                   color: colors.textMuted,
@@ -150,12 +157,14 @@ class _TRCollapsibleState extends State<TRCollapsible>
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,
-        border: Border(
-          top: attachedTop ? BorderSide.none : borderSide,
-          left: borderSide,
-          right: borderSide,
-          bottom: attachedBottom ? BorderSide.none : borderSide,
-        ),
+        border: widget.embedded
+            ? null
+            : Border(
+                top: attachedTop ? BorderSide.none : borderSide,
+                left: borderSide,
+                right: borderSide,
+                bottom: attachedBottom ? BorderSide.none : borderSide,
+              ),
         borderRadius: BorderRadius.vertical(
           top: attachedTop ? Radius.zero : cornerRadius,
           bottom: attachedBottom ? Radius.zero : cornerRadius,
@@ -210,23 +219,28 @@ class _TRCollapsibleState extends State<TRCollapsible>
                             child: Padding(
                               // The decoration border paints inside; widen the
                               // insets it overlaps like CSS content-box sizing.
-                              padding: EdgeInsets.fromLTRB(
-                                TRGeneratedSpacing.lg +
-                                    TRGeneratedBorders.defaultWidth,
-                                widget.attachedEdge ==
-                                        TRCollapsibleAttachedEdge.top
-                                    ? TRGeneratedSpacing.md
-                                    : TRGeneratedSpacing.md +
+                              padding: widget.embedded
+                                  ? const EdgeInsets.symmetric(
+                                      vertical: TRGeneratedSpacing.xs,
+                                    )
+                                  : EdgeInsets.fromLTRB(
+                                      TRGeneratedSpacing.lg +
                                           TRGeneratedBorders.defaultWidth,
-                                TRGeneratedSpacing.lg +
-                                    TRGeneratedBorders.defaultWidth,
-                                open ||
-                                        widget.attachedEdge !=
-                                            TRCollapsibleAttachedEdge.bottom
-                                    ? TRGeneratedSpacing.md +
-                                          TRGeneratedBorders.defaultWidth
-                                    : TRGeneratedSpacing.md,
-                              ),
+                                      widget.attachedEdge ==
+                                              TRCollapsibleAttachedEdge.top
+                                          ? TRGeneratedSpacing.md
+                                          : TRGeneratedSpacing.md +
+                                                TRGeneratedBorders.defaultWidth,
+                                      TRGeneratedSpacing.lg +
+                                          TRGeneratedBorders.defaultWidth,
+                                      open ||
+                                              widget.attachedEdge !=
+                                                  TRCollapsibleAttachedEdge
+                                                      .bottom
+                                          ? TRGeneratedSpacing.md +
+                                                TRGeneratedBorders.defaultWidth
+                                          : TRGeneratedSpacing.md,
+                                    ),
                               child: Row(
                                 children: [
                                   Expanded(
