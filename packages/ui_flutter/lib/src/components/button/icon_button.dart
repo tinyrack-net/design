@@ -32,18 +32,8 @@ class TRIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveUiSize = TRUiDensityScope.resolveSize(context, uiSize);
-    final size = switch (effectiveUiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smHeight,
-      TRUiSize.md => TRGeneratedControlMetrics.mdHeight,
-      TRUiSize.lg => TRGeneratedControlMetrics.lgHeight,
-      TRUiSize.xl => TRGeneratedControlMetrics.xlHeight,
-    };
-    final iconSize = switch (effectiveUiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smIconSize,
-      TRUiSize.md => TRGeneratedControlMetrics.mdIconSize,
-      TRUiSize.lg => TRGeneratedControlMetrics.lgIconSize,
-      TRUiSize.xl => TRGeneratedControlMetrics.xlIconSize,
-    };
+    final size = TRControlMetrics.heightOf(effectiveUiSize);
+    final iconSize = TRControlMetrics.iconSizeOf(effectiveUiSize);
     return SizedBox.square(
       dimension: size,
       child: TRButton._(

@@ -9,6 +9,7 @@ import '../../internal/field_chrome.dart';
 import '../../internal/focus_source.dart';
 import '../../theme.dart';
 import '../../types.dart';
+import '../../tokens.dart';
 
 typedef TROtpSeparatorBuilder =
     Widget Function(BuildContext context, int index);
@@ -194,12 +195,7 @@ class _TROtpFieldState extends State<TROtpField> with TRFocusSourceMixin {
     final activeIndex = math.min(characters.length, widget.length - 1);
     // Square slots track the shared control height scale, so an OTP field lines
     // up with a neighboring TRTextField or TRButton of the same uiSize.
-    final slotSize = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smHeight,
-      TRUiSize.md => TRGeneratedControlMetrics.mdHeight,
-      TRUiSize.lg => TRGeneratedControlMetrics.lgHeight,
-      TRUiSize.xl => TRGeneratedControlMetrics.xlHeight,
-    };
+    final slotSize = TRControlMetrics.heightOf(uiSize);
     final slotGap = switch (uiSize) {
       TRUiSize.sm => TRGeneratedControlMetrics.smGap,
       TRUiSize.md => TRGeneratedControlMetrics.mdGap,

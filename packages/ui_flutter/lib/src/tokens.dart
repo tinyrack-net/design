@@ -125,10 +125,11 @@ abstract final class TRControlMetrics {
     TRUiSize.xl => TRGeneratedControlMetrics.xlPaddingInline,
   };
 
-  /// Space between adjacent pieces of content inside one control.
+  /// Centres a glyph on the axis of an adjacent square control.
   static double iconInsetOf(TRUiSize size) =>
       (heightOf(size) - iconSizeOf(size)) / 2;
 
+  /// Gap from a leading glyph to field and navigation labels.
   static double labelGapOf(TRUiSize size) => switch (size) {
     TRUiSize.sm => TRSpacing.extraSmall,
     TRUiSize.md => TRSpacing.small,

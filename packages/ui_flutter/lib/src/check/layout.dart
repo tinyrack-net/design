@@ -45,8 +45,51 @@ extension _LayoutContracts on _CheckVisitor {
     return value;
   }
 
+  // Only diagnose known icon/action shapes. Badges, units and arbitrary
+  // custom field content must remain valid escape hatches.
+  void _checkFieldSlot(Expression? raw) {
+    final slot = _resolve(raw);
+    if (slot is ConditionalExpression) {
+      _checkFieldSlot(slot.thenExpression);
+      _checkFieldSlot(slot.elseExpression);
+      return;
+    }
+    if (slot is! InstanceCreationExpression) return;
+    final kind = _widget(slot);
+    final explicitSize = _arg(slot, 'size');
+    final wrapped =
+        kind == 'Padding' ||
+        (kind == 'Transform' && slot.constructorName.name?.name == 'translate');
+    const buttons = {'TRButton', 'TRIconButton', 'IconButton', 'TextButton'};
+    if (buttons.contains(kind) ||
+        (kind == 'Icon' &&
+            explicitSize != null &&
+            explicitSize is! NullLiteral) ||
+        (wrapped &&
+            {
+              'Icon',
+              ...buttons,
+            }.contains(_widget(_resolve(_arg(slot, 'child')))))) {
+      _add(
+        slot,
+        'layout/field-slot',
+        'Manual icon sizing, offsets or nested buttons override field alignment.',
+        'Use leadingIcon, an unsized Icon or TRTextField.trailingAction with TRFieldAction.',
+      );
+    }
+  }
+
   void _checkLayout(InstanceCreationExpression node) {
     final owner = _widget(node);
+    if (owner == 'TRSelect' || owner == 'TRSelectFormField') {
+      _checkFieldSlot(_arg(node, 'leading'));
+      return;
+    }
+    if (owner == 'TRTextField') {
+      _checkFieldSlot(_arg(node, 'prefix'));
+      _checkFieldSlot(_arg(node, 'suffix'));
+      return;
+    }
     if (owner == 'SizedBox' || owner == 'Container') {
       final height = _arg(node, 'height');
       if (height != null &&

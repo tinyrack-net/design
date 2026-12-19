@@ -44,8 +44,7 @@ void main() {
       expect(
         label.left - trigger.left,
         moreOrLessEquals(
-          TRControlMetrics.inlinePaddingOf(TRUiSize.md) +
-              TRControlMetrics.borderWidth,
+          TRControlMetrics.inlinePaddingOf(TRUiSize.md),
           epsilon: 0.5,
         ),
       );

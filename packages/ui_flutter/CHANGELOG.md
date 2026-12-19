@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Align select, text and combobox icons on shared field rails, use a Lucide disclosure and size number steppers with their field. Use leadingIcon and TRFieldAction for field-owned geometry. Add the field-alignment preview and layout/field-slot consumer check.
+
 - Add TRListCard and TRDividedRows with shared density-aware edge and divider clearance. Deprecate divided navigation groups.
 - Check Flutter list composition, duplicate gaps and forced control heights; add a --layout-only mode for existing apps.
 - Share solid field border states across selects, text inputs, textareas and OTP slots so adjacent controls use the same outline.

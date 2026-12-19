@@ -7,7 +7,22 @@ import '../../internal/focus_source.dart';
 import '../../internal/form_registry.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
+import '../../internal/field_layout.dart';
+import '../button/button.dart';
 import '../../types.dart';
+
+/// An action whose target, icon size and edge inset are owned by the field.
+@immutable
+class TRFieldAction {
+  const TRFieldAction({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+}
 
 // @tinyrack-preview text-field
 /// A themed text input that preserves Flutter form and editing contracts.
@@ -35,6 +50,8 @@ class TRTextField extends StatelessWidget {
     this.onSaved,
     this.onEditingComplete,
     this.onSubmitted,
+    this.leadingIcon,
+    this.trailingAction,
     this.prefix,
     this.placeholder,
     this.readOnly = false,
@@ -44,7 +61,9 @@ class TRTextField extends StatelessWidget {
     this.uiSize,
     this.validator,
     super.key,
-  }) : assert(
+  }) : assert(leadingIcon == null || prefix == null),
+       assert(trailingAction == null || suffix == null),
+       assert(
          controller == null || initialValue == null,
          'controller and initialValue cannot both be provided.',
        ),
@@ -93,6 +112,8 @@ class TRTextField extends StatelessWidget {
   /// Overrides Flutter's default focus change when an editing action completes.
   final VoidCallback? onEditingComplete;
   final ValueChanged<String>? onSubmitted;
+  final IconData? leadingIcon;
+  final TRFieldAction? trailingAction;
   final Widget? prefix;
   final String? placeholder;
   final bool readOnly;
@@ -111,20 +132,13 @@ class TRTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveUiSize = TRUiDensityScope.resolveSize(context, uiSize);
     var registeredValue = controller?.text ?? initialValue ?? '';
-    final controlHeight = switch (effectiveUiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smHeight,
-      TRUiSize.md => TRGeneratedControlMetrics.mdHeight,
-      TRUiSize.lg => TRGeneratedControlMetrics.lgHeight,
-      TRUiSize.xl => TRGeneratedControlMetrics.xlHeight,
-    };
+    final layout = TRFieldLayout(effectiveUiSize);
+    final controlHeight = layout.height;
     final horizontalPadding =
-        switch (effectiveUiSize) {
-          TRUiSize.sm => TRGeneratedControlMetrics.smPaddingInline,
-          TRUiSize.md => TRGeneratedControlMetrics.mdPaddingInline,
-          TRUiSize.lg => TRGeneratedControlMetrics.lgPaddingInline,
-          TRUiSize.xl => TRGeneratedControlMetrics.xlPaddingInline,
-        } -
+        layout.inline -
         TRGeneratedFlutterRendering.textFieldPaddingInlineCorrection;
+    final leading = leadingIcon == null ? prefix : Icon(leadingIcon);
+    final action = trailingAction;
     final fontSize = switch (effectiveUiSize) {
       TRUiSize.sm => TRGeneratedControlMetrics.smFontSize,
       TRUiSize.md => TRGeneratedControlMetrics.mdFontSize,
@@ -166,36 +180,33 @@ class TRTextField extends StatelessWidget {
           hintText: placeholder,
           hoverColor: Colors.transparent,
           isCollapsed: true,
-          // The default 48x48 minimum would inflate the control past its
-          // token height, so the suffix keeps its intrinsic size.
-          prefixIcon: prefix == null
+          prefixIcon: leading == null
               ? null
-              : Padding(
-                  padding: EdgeInsetsDirectional.only(
-                    start: TRControlMetrics.iconInsetOf(effectiveUiSize),
-                    // InputDecorator adds its own prefixToInputGap in Material 3.
-                    end:
-                        TRControlMetrics.labelGapOf(effectiveUiSize) -
-                        (Theme.of(context).useMaterial3
-                            ? TRSpacing.extraSmall
-                            : 0),
-                  ),
-                  child: IconTheme.merge(
-                    data: IconThemeData(
-                      size: TRControlMetrics.iconSizeOf(effectiveUiSize),
-                    ),
-                    child: prefix!,
-                  ),
+              : layout.slot(
+                  leading,
+                  leading: true,
+                  materialPrefix: Theme.of(context).useMaterial3,
                 ),
           prefixIconConstraints: const BoxConstraints(),
-          suffixIcon: suffix == null
-              ? null
-              : Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    end: TRGeneratedSpacing.xs,
+          suffixIcon: action != null
+              ? TRIconButton(
+                  uiSize: effectiveUiSize,
+                  appearance: TRAppearance.ghost,
+                  label: action.label,
+                  icon: Icon(action.icon),
+                  onPressed: enabled == false ? null : action.onPressed,
+                )
+              : switch (suffix) {
+                  null => null,
+                  TRIconButton button => button,
+                  Icon icon => layout.slot(icon, leading: false),
+                  final child => Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: TRGeneratedSpacing.xs,
+                    ),
+                    child: child,
                   ),
-                  child: suffix,
-                ),
+                },
           suffixIconConstraints: const BoxConstraints(),
         ),
         enabled: enabled,

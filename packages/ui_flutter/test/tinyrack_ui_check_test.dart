@@ -50,6 +50,15 @@ void main() {
       final external = Padding(padding:EdgeInsets.all(ui.TRSpacing.medium),child:row);
       class TRNavigationRow extends SizedBox {}
       final local = Column(children:[TRNavigationRow(),TRNavigationRow()]);
+      const glyph=IconData(0);
+      final icon=Icon(glyph,size:ui.TRSpacing.medium);
+      final sized=ui.TRSelect<int>(items:[],leading:icon);
+      final inset=ui.TRTextField(prefix:Padding(padding:EdgeInsets.all(ui.TRSpacing.small),child:Icon(glyph)));
+      final shifted=ui.TRSelect<int>(items:[],leading:Transform.translate(offset:Offset.zero,child:Icon(glyph)));
+      final nestedButton=ui.TRTextField(suffix:true?ui.TRIconButton(icon:Icon(glyph),label:'Clear',onPressed:(){}):null);
+      final validField=ui.TRTextField(leadingIcon:glyph,trailingAction:ui.TRFieldAction(icon:glyph,label:'Clear',onPressed:(){}));
+      final unit=ui.TRTextField(prefix:Icon(glyph),suffix:Padding(padding:EdgeInsets.zero,child:Text('ms')));
+      final outside=Padding(padding:EdgeInsets.zero,child:icon);
     ''');
       final result = await checkTinyrackProject(
         TinyrackCheckOptions(root: root.path),
@@ -64,6 +73,10 @@ void main() {
           'layout/ungrouped-rows',
           'layout/row-padding',
           'layout/control-height',
+          'layout/field-slot',
+          'layout/field-slot',
+          'layout/field-slot',
+          'layout/field-slot',
           'layout/double-spacing',
           'layout/double-spacing',
           'layout/manual-divider',

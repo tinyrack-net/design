@@ -7,6 +7,8 @@ import '../../generated/tokens.g.dart';
 import '../../internal/press_interaction.dart';
 import '../../theme.dart';
 import '../../types.dart';
+import '../../ui_density.dart';
+import '../../tokens.dart';
 import '../text_field/text_field.dart';
 
 /// Owns the nullable numeric value of a [TRNumberField].
@@ -284,11 +286,13 @@ class _TRNumberFieldState extends State<TRNumberField> {
   @override
   Widget build(BuildContext context) {
     final colors = context.tinyrackTheme;
+    final uiSize = TRUiDensityScope.resolveSize(context, widget.uiSize);
     final control = Row(
       mainAxisSize: MainAxisSize.min,
       spacing: TRGeneratedSpacing.xs,
       children: [
         _TRNumberStepButton(
+          uiSize: uiSize,
           icon: LucideIcons.minus,
           label: 'Decrement',
           onPressed: widget.enabled && !widget.readOnly
@@ -324,6 +328,7 @@ class _TRNumberFieldState extends State<TRNumberField> {
           ),
         ),
         _TRNumberStepButton(
+          uiSize: uiSize,
           icon: LucideIcons.plus,
           label: 'Increment',
           onPressed: widget.enabled && !widget.readOnly
@@ -405,11 +410,13 @@ class _TRNumberFieldState extends State<TRNumberField> {
 
 class _TRNumberStepButton extends StatelessWidget {
   const _TRNumberStepButton({
+    required this.uiSize,
     required this.icon,
     required this.label,
     required this.onPressed,
   });
 
+  final TRUiSize uiSize;
   final IconData icon;
   final String label;
   final VoidCallback? onPressed;
@@ -428,7 +435,7 @@ class _TRNumberStepButton extends StatelessWidget {
 
     return SizedBox(
       width: TRGeneratedLayerMetrics.numberStepWidth,
-      height: TRGeneratedControlMetrics.mdHeight,
+      height: TRControlMetrics.heightOf(uiSize),
       child: TRMaterialPressable(
         enabled: onPressed != null,
         builder: (context, states) => TextButton(
@@ -446,10 +453,10 @@ class _TRNumberStepButton extends StatelessWidget {
                   borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
                 ),
             foregroundColor: WidgetStatePropertyAll(colors.text),
-            fixedSize: const WidgetStatePropertyAll(
+            fixedSize: WidgetStatePropertyAll(
               Size(
                 TRGeneratedLayerMetrics.numberStepWidth,
-                TRGeneratedControlMetrics.mdHeight,
+                TRControlMetrics.heightOf(uiSize),
               ),
             ),
             padding: const WidgetStatePropertyAll(EdgeInsets.zero),
@@ -464,7 +471,7 @@ class _TRNumberStepButton extends StatelessWidget {
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             visualDensity: VisualDensity.standard,
           ),
-          child: Icon(icon, size: TRGeneratedControlMetrics.mdIconSize),
+          child: Icon(icon, size: TRControlMetrics.iconSizeOf(uiSize)),
         ),
       ),
     );

@@ -10,7 +10,6 @@ import '../../internal/press_interaction.dart';
 import '../../layer_size.dart';
 import '../../types.dart';
 import '../../ui_density.dart';
-import '../button/button.dart';
 import '../text_field/text_field.dart';
 
 /// Layout used by a combobox options popup.
@@ -748,17 +747,15 @@ class _TRComboboxInputState<T extends Object>
     widget.onQueryChange?.call(query);
   }
 
-  Widget? _clearButton() {
+  TRFieldAction? _clearButton() {
     final onClear = widget.onClear;
     if (onClear == null || !widget.enabled || widget.readOnly) return null;
     final empty = widget.controller.text.isEmpty && widget.selected.isEmpty;
     if (empty) return null;
-    return TRIconButton(
-      icon: const Icon(LucideIcons.x),
+    return TRFieldAction(
+      icon: LucideIcons.x,
       label: widget.clearSemanticLabel,
       onPressed: onClear,
-      appearance: TRAppearance.ghost,
-      uiSize: TRUiSize.md,
     );
   }
 
@@ -908,7 +905,7 @@ class _TRComboboxInputState<T extends Object>
     FocusNode focusNode,
     VoidCallback onSubmitted,
   ) {
-    TRTextField field(Widget? suffix) => TRTextField(
+    TRTextField field(TRFieldAction? action) => TRTextField(
       appearance: widget.appearance,
       controller: controller,
       enabled: widget.enabled,
@@ -927,7 +924,7 @@ class _TRComboboxInputState<T extends Object>
       },
       placeholder: widget.placeholder,
       readOnly: widget.readOnly,
-      suffix: suffix,
+      trailingAction: action,
       uiSize: widget.uiSize,
     );
 

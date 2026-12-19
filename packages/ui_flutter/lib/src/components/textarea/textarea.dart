@@ -99,12 +99,7 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
       TRUiSize.lg => TRGeneratedControlMetrics.lgHeight,
       TRUiSize.xl => TRGeneratedControlMetrics.xlHeight,
     };
-    final horizontalPadding = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smPaddingInline,
-      TRUiSize.md => TRGeneratedControlMetrics.mdPaddingInline,
-      TRUiSize.lg => TRGeneratedControlMetrics.lgPaddingInline,
-      TRUiSize.xl => TRGeneratedControlMetrics.xlPaddingInline,
-    };
+    final horizontalPadding = TRControlMetrics.inlinePaddingOf(uiSize);
     final fontSize = switch (uiSize) {
       TRUiSize.sm => TRGeneratedControlMetrics.smFontSize,
       TRUiSize.md => TRGeneratedControlMetrics.mdFontSize,

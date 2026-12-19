@@ -17,6 +17,7 @@ import 'package:tinyrack_ui/src/internal/motion_boundary.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
 
 import 'code_highlighter.dart';
+import 'field_alignment.dart';
 import 'preview_bridge.dart';
 import 'preview_examples.dart';
 import 'preview_registry.g.dart';
@@ -24,6 +25,10 @@ import 'preview_registry.g.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final query = Uri.base.queryParameters;
+  if (query['component'] == 'field-alignment') {
+    runApp(const FieldAlignment());
+    return;
+  }
   timeDilation = query['motion'] == 'true' ? 100 : 1;
   runApp(
     TRCodeHighlighterProvider(

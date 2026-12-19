@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
+import 'package:lucide_flutter/lucide_flutter.dart';
+import '../../internal/field_layout.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -20,7 +22,6 @@ import '../drawer/drawer.dart';
 import '../separator/separator.dart';
 import '../text_field/text_field.dart';
 
-part 'select_chevron.dart';
 part 'select_form_field.dart';
 part 'select_item.dart';
 part 'select_options.dart';
@@ -155,6 +156,7 @@ class TRSelect<T> extends StatefulWidget {
   const TRSelect({
     required this.items,
     this.defaultValue,
+    this.leadingIcon,
     this.leading,
     this.label,
     this.placeholder,
@@ -179,7 +181,8 @@ class TRSelect<T> extends StatefulWidget {
     this.filter,
     this.presentation = const TRSelectPresentation.layer(),
     super.key,
-  }) : value = null,
+  }) : assert(leading == null || leadingIcon == null),
+       value = null,
        _controlled = false;
 
   /// Creates a select whose value is always supplied by its parent.
@@ -189,6 +192,7 @@ class TRSelect<T> extends StatefulWidget {
   const TRSelect.controlled({
     required this.items,
     required this.value,
+    this.leadingIcon,
     this.leading,
     this.label,
     this.placeholder,
@@ -213,7 +217,8 @@ class TRSelect<T> extends StatefulWidget {
     this.filter,
     this.presentation = const TRSelectPresentation.layer(),
     super.key,
-  }) : defaultValue = null,
+  }) : assert(leading == null || leadingIcon == null),
+       defaultValue = null,
        _controlled = true;
 
   final List<TRSelectItem<T>> items;
@@ -222,6 +227,9 @@ class TRSelect<T> extends StatefulWidget {
 
   /// Optional content shown before the selected value in the trigger.
   final Widget? leading;
+
+  /// A decoration aligned to the same rail as a text field's leading icon.
+  final IconData? leadingIcon;
 
   final String? label;
   final String? placeholder;
@@ -784,30 +792,13 @@ class _TRSelectState<T> extends State<TRSelect<T>>
     final uiSize = TRUiDensityScope.resolveSize(context, widget.uiSize);
     final rowSize = TRLayerStyles.rowSizeOf(context);
     final colors = context.tinyrackTheme;
-    final controlHeight = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smHeight,
-      TRUiSize.md => TRGeneratedControlMetrics.mdHeight,
-      TRUiSize.lg => TRGeneratedControlMetrics.lgHeight,
-      TRUiSize.xl => TRGeneratedControlMetrics.xlHeight,
-    };
-    final horizontalPadding = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smPaddingInline,
-      TRUiSize.md => TRGeneratedControlMetrics.mdPaddingInline,
-      TRUiSize.lg => TRGeneratedControlMetrics.lgPaddingInline,
-      TRUiSize.xl => TRGeneratedControlMetrics.xlPaddingInline,
-    };
-    final fontSize = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smFontSize,
-      TRUiSize.md => TRGeneratedControlMetrics.mdFontSize,
-      TRUiSize.lg => TRGeneratedControlMetrics.lgFontSize,
-      TRUiSize.xl => TRGeneratedControlMetrics.xlFontSize,
-    };
-    final controlGap = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smGap,
-      TRUiSize.md => TRGeneratedControlMetrics.mdGap,
-      TRUiSize.lg => TRGeneratedControlMetrics.lgGap,
-      TRUiSize.xl => TRGeneratedControlMetrics.xlGap,
-    };
+    final layout = TRFieldLayout(uiSize);
+    final controlHeight = layout.height;
+    final fontSize = TRControlMetrics.fontSizeOf(uiSize);
+    final leading = widget.leadingIcon == null
+        ? widget.leading
+        : Icon(widget.leadingIcon);
+    final flush = widget.padding == TRFieldPadding.none;
     final selectedValue = _selectedValue;
     final interactive = widget.enabled && !widget.readOnly;
     final selectedLabel = _labelFor(selectedValue);
@@ -859,15 +850,9 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       minimumSize: const WidgetStatePropertyAll(Size.zero),
       maximumSize: const WidgetStatePropertyAll(Size.infinite),
       padding: WidgetStatePropertyAll(
-        // A trigger placed where its host already supplies the inset adds
-        // none of its own, so its value and chevron reach the same rail as
-        // whatever sits beside it. The height is untouched either way.
-        switch (widget.padding) {
-          TRFieldPadding.standard => EdgeInsets.symmetric(
-            horizontal: horizontalPadding + TRGeneratedBorders.defaultWidth,
-          ),
-          TRFieldPadding.none => EdgeInsets.zero,
-        },
+        EdgeInsetsDirectional.only(
+          start: flush || leading != null ? 0 : layout.inline,
+        ),
       ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
@@ -889,77 +874,38 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       ),
       visualDensity: VisualDensity.standard,
     );
-    final triggerContent = widget.width == null
-        ? Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (widget.leading case final leading?) ...[
-                TRLayerPartBoundary(
-                  name: 'triggerLeading',
-                  child: IconTheme.merge(
-                    data: IconThemeData(
-                      size: TRControlMetrics.iconSizeOf(uiSize),
-                    ),
-                    child: leading,
-                  ),
-                ),
-                SizedBox(width: controlGap),
-              ],
-              Flexible(
-                child: TRLayerPartBoundary(
-                  name: 'triggerLabel',
-                  child: Text(
-                    selectedLabel.isEmpty
-                        ? widget.placeholder ?? ''
-                        : selectedLabel,
-                    overflow: TextOverflow.ellipsis,
-                    style: selectedLabel.isEmpty
-                        ? TextStyle(color: colors.textPlaceholder)
-                        : null,
-                  ),
-                ),
-              ),
-              SizedBox(width: controlGap),
-              TRLayerPartBoundary(
-                name: 'triggerIcon',
-                child: _TRSelectChevron(color: colors.textMuted),
-              ),
-            ],
-          )
-        : Row(
-            children: [
-              if (widget.leading case final leading?) ...[
-                TRLayerPartBoundary(
-                  name: 'triggerLeading',
-                  child: IconTheme.merge(
-                    data: IconThemeData(
-                      size: TRControlMetrics.iconSizeOf(uiSize),
-                    ),
-                    child: leading,
-                  ),
-                ),
-                SizedBox(width: controlGap),
-              ],
-              Expanded(
-                child: TRLayerPartBoundary(
-                  name: 'triggerLabel',
-                  child: Text(
-                    selectedLabel.isEmpty
-                        ? widget.placeholder ?? ''
-                        : selectedLabel,
-                    overflow: TextOverflow.ellipsis,
-                    style: selectedLabel.isEmpty
-                        ? TextStyle(color: colors.textPlaceholder)
-                        : null,
-                  ),
-                ),
-              ),
-              TRLayerPartBoundary(
-                name: 'triggerIcon',
-                child: _TRSelectChevron(color: colors.textMuted),
-              ),
-            ],
-          );
+    final triggerContent = Row(
+      mainAxisSize: widget.width == null ? MainAxisSize.min : MainAxisSize.max,
+      children: [
+        if (leading != null)
+          layout.slot(
+            TRLayerPartBoundary(name: 'triggerLeading', child: leading),
+            leading: true,
+            flush: flush,
+          ),
+        Flexible(
+          fit: widget.width == null ? FlexFit.loose : FlexFit.tight,
+          child: TRLayerPartBoundary(
+            name: 'triggerLabel',
+            child: Text(
+              selectedLabel.isEmpty ? widget.placeholder ?? '' : selectedLabel,
+              overflow: TextOverflow.ellipsis,
+              style: selectedLabel.isEmpty
+                  ? TextStyle(color: colors.textPlaceholder)
+                  : null,
+            ),
+          ),
+        ),
+        layout.slot(
+          TRLayerPartBoundary(
+            name: 'triggerIcon',
+            child: Icon(LucideIcons.chevronDown, color: colors.textMuted),
+          ),
+          leading: false,
+          flush: flush,
+        ),
+      ],
+    );
     final layerPresentation = switch (_openPresentation) {
       final TRSelectLayerPresentation presentation => presentation,
       _ => switch (widget.presentation) {
