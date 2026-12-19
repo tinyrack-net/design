@@ -84,6 +84,8 @@ class TRNavigationRow extends StatelessWidget {
     this.uiSize,
     this.alignToControl = false,
     this.disclosure = true,
+    this.compact = false,
+    this.revealActions = false,
     super.key,
   }) : _static = false;
 
@@ -104,6 +106,14 @@ class TRNavigationRow extends StatelessWidget {
 
   /// Align icons and labels with prefixed fields and toolbar buttons.
   final bool alignToControl;
+
+  /// Use control height and smaller vertical insets for dense navigation.
+  /// Text, supporting content and actions can still grow the row.
+  final bool compact;
+
+  /// Reserve the action slot but reveal it only on hover or focus within.
+  /// For pointer navigation only; semantics and keyboard access remain active.
+  final bool revealActions;
   final bool _static;
   const TRNavigationRow.staticContent({
     required this.label,
@@ -112,7 +122,9 @@ class TRNavigationRow extends StatelessWidget {
     this.uiSize,
     this.description,
     super.key,
-  }) : _static = true,
+  }) : compact = false,
+       revealActions = false,
+       _static = true,
        alignToControl = true,
        onPressed = null,
        selected = false,
@@ -134,6 +146,8 @@ class TRNavigationRow extends StatelessWidget {
       selected: selected,
       active: selected,
       staticContent: _static,
+      compact: compact,
+      revealActions: revealActions,
       alignToControl: alignToControl,
       cardInset: CardRowLayout.of(context),
       enabled: actionable,
@@ -498,6 +512,8 @@ class _TRNavigationRowSurface extends StatefulWidget {
     this.expanded = false,
     this.cardInset,
     this.staticContent = false,
+    this.compact = false,
+    this.revealActions = false,
     this.alignToControl = false,
     this.showDisclosureIndicator = false,
     this.onDirectionalKey,
@@ -510,7 +526,7 @@ class _TRNavigationRowSurface extends StatefulWidget {
   final bool selected;
   final bool active;
   final double? cardInset;
-  final bool staticContent, alignToControl;
+  final bool staticContent, alignToControl, compact, revealActions;
   final bool enabled;
   final bool expanded;
   final bool showDisclosureIndicator;
@@ -528,6 +544,7 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
     with TRFocusSourceMixin {
   final FocusNode _focusNode = FocusNode();
   bool _focused = false;
+  bool _focusWithin = false;
   bool _hovered = false;
   bool _pressed = false;
   final _touchPress = TRTouchPressCoordinator();
@@ -552,8 +569,14 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
 
   void _handleFocusChange() {
     final focused = _focusNode.hasPrimaryFocus;
-    if (focused == _focused || !mounted) return;
-    setState(() => _focused = focused);
+    if (!mounted ||
+        (focused == _focused && _focusWithin == _focusNode.hasFocus)) {
+      return;
+    }
+    setState(() {
+      _focused = focused;
+      _focusWithin = _focusNode.hasFocus;
+    });
   }
 
   void _handlePointerEnter() {
@@ -706,7 +729,9 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                   curve: motionCurve,
                   duration: motionDuration,
                   constraints: BoxConstraints(
-                    minHeight: isGroup
+                    minHeight: widget.compact
+                        ? TRControlMetrics.heightOf(widget.uiSize)
+                        : isGroup
                         ? _treeNavGroupMinHeight(widget.uiSize)
                         : _treeNavLeafMinHeight(widget.uiSize),
                   ),
@@ -714,7 +739,9 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                     horizontal: widget.alignToControl
                         ? TRControlMetrics.iconInsetOf(widget.uiSize)
                         : widget.cardInset ?? TRGeneratedSpacing.md,
-                    vertical: _treeNavVerticalPadding(widget.uiSize),
+                    vertical: widget.compact
+                        ? TRSpacing.extraSmall
+                        : _treeNavVerticalPadding(widget.uiSize),
                   ),
                   // Keep the ring layer mounted so focus changes do not re-inflate
                   // the row and destroy a trailing control's focus node.
@@ -756,7 +783,14 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                         ),
                         if (widget.trailing != null) ...[
                           SizedBox(width: contentGap),
-                          widget.trailing!,
+                          if (widget.revealActions)
+                            Opacity(
+                              opacity: _hovered || _focusWithin ? 1 : 0,
+                              alwaysIncludeSemantics: true,
+                              child: widget.trailing!,
+                            )
+                          else
+                            widget.trailing!,
                         ],
                         if (indicator != null) ...[
                           if (widget.trailing != null)

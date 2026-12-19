@@ -4555,6 +4555,7 @@ Widget _treeNavNavigation(BuildContext context, Locale locale) {
         spacing: TRSpacing.small,
         children: [
           TRNavigationRow(
+            compact: true,
             label: Text(_pick(locale, 'Workspace', '작업 공간', 'ワークスペース')),
             description: const Text(r'C:\Users\winetree94'),
             leading: const Icon(Icons.folder_outlined),

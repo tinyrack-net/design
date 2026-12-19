@@ -40,6 +40,85 @@ Color? _background(WidgetTester tester, String label) =>
     (_row(tester, label).decoration as BoxDecoration?)?.color;
 
 void main() {
+  testWidgets('compact actions stay aligned on hover and keyboard focus', (
+    tester,
+  ) async {
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: const Offset(500, 500));
+    addTearDown(mouse.removePointer);
+    for (final direction in TextDirection.values) {
+      for (final scale in [1.0, 1.6]) {
+        await tester.pumpWidget(
+          _app(
+            TRNavigationGroup(
+              children: [
+                for (final name in ['A', 'B'])
+                  TRNavigationRow(
+                    compact: true,
+                    uiSize: TRUiSize.md,
+                    selected: name == 'B',
+                    label: Text(name),
+                    disclosure: false,
+                    revealActions: true,
+                    trailing: TRIconButton(
+                      uiSize: TRUiSize.sm,
+                      label: 'Options $name',
+                      icon: const Icon(Icons.more_horiz),
+                      onPressed: _noop,
+                    ),
+                    onPressed: _noop,
+                  ),
+              ],
+            ),
+            textDirection: direction,
+            textScaler: TextScaler.linear(scale),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final rows = find.byType(TRNavigationRow);
+        final first = tester.getRect(rows.first);
+        expect(
+          tester.getRect(rows.last).top - first.bottom,
+          TRSpacing.extraSmall,
+        );
+        expect(
+          tester.getCenter(find.text('A')).dy,
+          closeTo(first.center.dy, .5),
+        );
+        expect(first.height, tester.getSize(rows.last).height);
+        if (scale == 1) {
+          expect(
+            first.height,
+            TRControlMetrics.heightOf(TRUiSize.sm) + 2 * TRSpacing.extraSmall,
+          );
+        }
+        double opacity() => tester
+            .widget<Opacity>(
+              find
+                  .ancestor(
+                    of: find.byType(TRIconButton).first,
+                    matching: find.byType(Opacity),
+                  )
+                  .first,
+            )
+            .opacity;
+        expect(opacity(), 0);
+        await mouse.moveTo(first.center);
+        await tester.pumpAndSettle();
+        expect(opacity(), 1);
+        await mouse.moveTo(const Offset(500, 500));
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        expect(opacity(), 1);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        expect(opacity(), 1);
+        expect(tester.getRect(rows.first), first);
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+  });
   testWidgets(
     'aligned field, action and static row share icon and label axes',
     (tester) async {
