@@ -5,13 +5,20 @@ import '../types.dart';
 
 /// Aligns an embedded editor with an adjacent control without changing its
 /// height, trailing padding or typography.
-class FieldStartInset extends InheritedWidget {
-  const FieldStartInset({required this.inset, required super.child, super.key});
+class EmbeddedEditorScope extends InheritedWidget {
+  const EmbeddedEditorScope({
+    required this.inset,
+    required this.scrollController,
+    required super.child,
+    super.key,
+  });
+  final ScrollController scrollController;
   final double? inset;
 
   @override
-  bool updateShouldNotify(FieldStartInset oldWidget) =>
-      inset != oldWidget.inset;
+  bool updateShouldNotify(EmbeddedEditorScope oldWidget) =>
+      inset != oldWidget.inset ||
+      scrollController != oldWidget.scrollController;
 }
 
 /// Shared directional rails for field decorations. Both glyph centres are

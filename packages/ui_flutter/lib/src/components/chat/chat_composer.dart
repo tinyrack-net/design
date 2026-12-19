@@ -128,6 +128,7 @@ class TRChatComposer extends StatefulWidget {
 }
 
 class _TRChatComposerState extends State<TRChatComposer> {
+  final _editorScroll = ScrollController();
   TextEditingController? _ownController;
   FocusNode? _ownFocus;
   bool _hovered = false;
@@ -171,6 +172,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
   @override
   void dispose() {
     _detach(_controller, _focus);
+    _editorScroll.dispose();
     _ownController?.dispose();
     _ownFocus?.dispose();
     super.dispose();
@@ -245,6 +247,11 @@ class _TRChatComposerState extends State<TRChatComposer> {
       TRUiSize.lg => TRUiSize.md,
       TRUiSize.md || TRUiSize.sm => TRUiSize.sm,
     };
+    // The plus stroke starts four units into a 24-unit Lucide view box.
+    final editorStart = widget.leading == null
+        ? null
+        : TRControlMetrics.iconInsetOf(toolbarSize) +
+              (TRControlMetrics.iconSizeOf(toolbarSize) / 6).floorToDouble();
     final field = TRTextField(
       controller: _controller,
       focusNode: _focus,
@@ -262,6 +269,54 @@ class _TRChatComposerState extends State<TRChatComposer> {
     );
     final scope = widget.scope;
     final hint = widget.hint;
+    final controls = Row(
+      spacing: TRSpacing.small,
+      children: [
+        ?widget.leading,
+        if (widget.toolbar != null)
+          Expanded(
+            flex: 2,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: widget.toolbar!,
+            ),
+          )
+        else if (widget.leading == null)
+          const SizedBox(width: TRSpacing.extraSmall),
+        if (widget.toolbar == null && scope == null) const Spacer(),
+        if (scope != null) ...[
+          if (widget.scopeIcon != null)
+            Icon(
+              widget.scopeIcon,
+              size: TRSpacing.large,
+              color: colors.textMuted,
+            ),
+          Expanded(
+            child: Tooltip(
+              message: scope,
+              child: Text(
+                scope,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: colors.textMuted),
+              ),
+            ),
+          ),
+        ],
+        ?widget.accessory,
+        button,
+      ],
+    );
+    final toolbar = TRUiDensityScope(
+      density: TRUiDensityScope.of(context),
+      controlSize: toolbarSize,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: TRSpacing.small),
+        child: controls,
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -293,7 +348,10 @@ class _TRChatComposerState extends State<TRChatComposer> {
                   width: TRGeneratedBorders.defaultWidth,
                 ),
               ),
-              padding: const EdgeInsets.all(TRSpacing.small),
+              // Only the editor scroll rail spans the frame's inner width.
+              padding: inline
+                  ? const EdgeInsets.all(TRSpacing.small)
+                  : const EdgeInsets.symmetric(vertical: TRSpacing.small),
               child: inline
                   ? Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
@@ -308,64 +366,35 @@ class _TRChatComposerState extends State<TRChatComposer> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (widget.attachments.isNotEmpty)
-                          _TRChatAttachmentStrip(children: widget.attachments),
-                        // The plus stroke starts four units into a 24-unit
-                        // Lucide view box. Snap toward the outside edge.
-                        FieldStartInset(
-                          inset: widget.leading == null
-                              ? null
-                              : TRControlMetrics.iconInsetOf(toolbarSize) +
-                                    (TRControlMetrics.iconSizeOf(toolbarSize) /
-                                            6)
-                                        .floorToDouble(),
-                          child: field,
-                        ),
-                        TRUiDensityScope(
-                          density: TRUiDensityScope.of(context),
-                          controlSize: toolbarSize,
-                          child: Row(
-                            spacing: TRSpacing.small,
-                            children: [
-                              ?widget.leading,
-                              if (widget.toolbar != null)
-                                Expanded(
-                                  flex: 2,
-                                  child: Align(
-                                    alignment: AlignmentDirectional.centerStart,
-                                    child: widget.toolbar!,
-                                  ),
-                                )
-                              else if (widget.leading == null)
-                                const SizedBox(width: TRSpacing.extraSmall),
-                              if (widget.toolbar == null && scope == null)
-                                const Spacer(),
-                              if (scope != null) ...[
-                                if (widget.scopeIcon != null)
-                                  Icon(
-                                    widget.scopeIcon,
-                                    size: TRSpacing.large,
-                                    color: colors.textMuted,
-                                  ),
-                                Expanded(
-                                  child: Tooltip(
-                                    message: scope,
-                                    child: Text(
-                                      scope,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(color: colors.textMuted),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              ?widget.accessory,
-                              button,
-                            ],
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: TRSpacing.small,
+                            ),
+                            child: _TRChatAttachmentStrip(
+                              children: widget.attachments,
+                            ),
+                          ),
+                        RawScrollbar(
+                          controller: _editorScroll,
+                          padding: EdgeInsets.zero,
+                          thickness: TRSpacing.extraSmall,
+                          radius: TRRadii.full,
+                          thumbColor: colors.borderStrong,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: TRSpacing.small,
+                            ),
+                            child: ScrollConfiguration(
+                              behavior: const _EditorScrollBehavior(),
+                              child: EmbeddedEditorScope(
+                                scrollController: _editorScroll,
+                                inset: editorStart,
+                                child: field,
+                              ),
+                            ),
                           ),
                         ),
+                        toolbar,
                       ],
                     ),
             ),
@@ -381,6 +410,19 @@ class _TRChatComposerState extends State<TRChatComposer> {
       ],
     );
   }
+}
+
+// EditableText explicitly re-enables automatic scrollbars for multiline
+// fields. Suppress only its inner thumb; the frame paints the same position.
+class _EditorScrollBehavior extends MaterialScrollBehavior {
+  const _EditorScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
 }
 
 /// The horizontally scrolling row of pending attachments above the field.

@@ -120,6 +120,49 @@ void main() {
         }
       }
     });
+    testWidgets(
+      'editor scrollbar spans the inner frame, not the toolbar or text padding',
+      (tester) async {
+        final controller = TextEditingController();
+        addTearDown(controller.dispose);
+        for (final direction in TextDirection.values) {
+          await tester.pumpWidget(
+            _app(
+              Directionality(
+                textDirection: direction,
+                child: TRChatComposer(
+                  controller: controller,
+                  toolbar: const Text('Model'),
+                  onSend: (_) {},
+                ),
+              ),
+            ),
+          );
+          final thumb = find.byType(RawScrollbar);
+          expect(thumb, findsOneWidget);
+          final scroll = tester.widget<RawScrollbar>(thumb).controller!;
+          expect(scroll.position.maxScrollExtent, 0);
+          controller.text = List.filled(24, 'message').join('\n');
+          await tester.pumpAndSettle();
+          final frame = _frame(tester);
+          final rail = tester.getRect(thumb);
+          final field = tester.getRect(find.byType(TRTextField));
+          final send = tester.getRect(find.byType(TRIconButton));
+          expectEqualGaps([rail.left - frame.left, frame.right - rail.right]);
+          expect(rail.left, lessThan(field.left));
+          expect(rail.right, greaterThan(field.right));
+          expect(rail.top, field.top);
+          expect(rail.bottom, send.top);
+          expect(scroll.position.maxScrollExtent, greaterThan(0));
+          scroll.jumpTo(scroll.position.maxScrollExtent);
+          await tester.pump();
+          expect(tester.getRect(thumb), rail);
+          expect(tester.getRect(find.byType(TRIconButton)), send);
+          controller.clear();
+          await tester.pumpAndSettle();
+        }
+      },
+    );
     testWidgets('toolbar stays inside frame and clear of Send', (tester) async {
       var tapped = false;
       for (final scope in [null, 'Workspace ' * 30]) {
