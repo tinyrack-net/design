@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Keep empty toast regions out of initial keyboard focus traversal.
+
 - Fix stray highlights at the corners of `TRMenu` triggers when opened with a pointer.
 
 - Add `TRNavigationGroup` to separate navigation row surfaces and optional dividers.

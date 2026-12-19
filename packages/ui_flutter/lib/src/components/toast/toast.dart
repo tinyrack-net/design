@@ -380,79 +380,84 @@ class _TRToastRegionState extends State<TRToastRegion> {
         fit: StackFit.passthrough,
         children: [
           widget.child,
-          Positioned.fill(
-            // The stack is mounted above the navigator so that a report can
-            // outlive the route that asked for it, which also puts it outside
-            // every [Scaffold] in the application. Unstyled text there inherits
-            // the fallback style [MaterialApp] paints with — a yellow double
-            // underline — because the cards draw their own surface rather than
-            // standing on one. Carrying a transparent [Material] keeps that
-            // surface out of the painting while still answering for the text
-            // style and the ink its controls splash onto.
-            child: Material(
-              type: MaterialType.transparency,
-              child: SafeArea(
-                minimum: const EdgeInsets.all(TRGeneratedSpacing.lg),
-                child: IgnorePointer(
-                  ignoring: _entries.isEmpty,
-                  child: Align(
-                    alignment: _alignment(widget.placement),
-                    child: MouseRegion(
-                      // A pointer resting on the stack means the reader is still
-                      // there, so the countdown waits for them.
-                      onEnter: (_) => _controller.pauseAutoDismiss(),
-                      onExit: (_) => _controller.resumeAutoDismiss(),
-                      child: Shortcuts(
-                        shortcuts: const {
-                          SingleActivator(LogicalKeyboardKey.escape):
-                              _TRDismissToastIntent(),
-                        },
-                        child: Actions(
-                          actions: {
-                            _TRDismissToastIntent:
-                                CallbackAction<_TRDismissToastIntent>(
-                                  onInvoke: (_) {
-                                    final toasts = _controller.toasts;
-                                    if (toasts.isNotEmpty) {
-                                      _controller.dismiss(toasts.last.id!);
-                                    }
-                                    return null;
-                                  },
-                                ),
+          // An empty overlay must not participate in initial keyboard focus
+          // traversal (web can request focus before the first layout).
+          if (_entries.isNotEmpty)
+            Positioned.fill(
+              // The stack is mounted above the navigator so that a report can
+              // outlive the route that asked for it, which also puts it outside
+              // every [Scaffold] in the application. Unstyled text there inherits
+              // the fallback style [MaterialApp] paints with — a yellow double
+              // underline — because the cards draw their own surface rather than
+              // standing on one. Carrying a transparent [Material] keeps that
+              // surface out of the painting while still answering for the text
+              // style and the ink its controls splash onto.
+              child: Material(
+                type: MaterialType.transparency,
+                child: SafeArea(
+                  minimum: const EdgeInsets.all(TRGeneratedSpacing.lg),
+                  child: IgnorePointer(
+                    ignoring: _entries.isEmpty,
+                    child: Align(
+                      alignment: _alignment(widget.placement),
+                      child: MouseRegion(
+                        // A pointer resting on the stack means the reader is still
+                        // there, so the countdown waits for them.
+                        onEnter: (_) => _controller.pauseAutoDismiss(),
+                        onExit: (_) => _controller.resumeAutoDismiss(),
+                        child: Shortcuts(
+                          shortcuts: const {
+                            SingleActivator(LogicalKeyboardKey.escape):
+                                _TRDismissToastIntent(),
                           },
-                          child: Focus(
-                            focusNode: _regionFocusNode,
-                            onFocusChange: (focused) => focused
-                                ? _controller.pauseAutoDismiss()
-                                : _controller.resumeAutoDismiss(),
-                            child: Semantics(
-                              container: true,
-                              label: widget.semanticLabel,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: _crossAxis(
-                                  widget.placement,
+                          child: Actions(
+                            actions: {
+                              _TRDismissToastIntent:
+                                  CallbackAction<_TRDismissToastIntent>(
+                                    onInvoke: (_) {
+                                      final toasts = _controller.toasts;
+                                      if (toasts.isNotEmpty) {
+                                        _controller.dismiss(toasts.last.id!);
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                            },
+                            child: Focus(
+                              focusNode: _regionFocusNode,
+                              onFocusChange: (focused) => focused
+                                  ? _controller.pauseAutoDismiss()
+                                  : _controller.resumeAutoDismiss(),
+                              child: Semantics(
+                                container: true,
+                                label: widget.semanticLabel,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: _crossAxis(
+                                    widget.placement,
+                                  ),
+                                  children: [
+                                    for (final entry in _orderedEntries)
+                                      Padding(
+                                        // Keyed by identity so that removing a card
+                                        // from the middle of the stack does not hand
+                                        // its animation state to its neighbour.
+                                        key: entry.key,
+                                        padding: const EdgeInsets.only(
+                                          top: TRGeneratedSpacing.sm,
+                                        ),
+                                        child: _TRToastCard(
+                                          data: entry.data,
+                                          exiting: entry.exiting,
+                                          revision: entry.revision,
+                                          onDismiss: () => _controller.dismiss(
+                                            entry.data.id!,
+                                          ),
+                                          onExited: () => _retire(entry),
+                                        ),
+                                      ),
+                                  ],
                                 ),
-                                children: [
-                                  for (final entry in _orderedEntries)
-                                    Padding(
-                                      // Keyed by identity so that removing a card
-                                      // from the middle of the stack does not hand
-                                      // its animation state to its neighbour.
-                                      key: entry.key,
-                                      padding: const EdgeInsets.only(
-                                        top: TRGeneratedSpacing.sm,
-                                      ),
-                                      child: _TRToastCard(
-                                        data: entry.data,
-                                        exiting: entry.exiting,
-                                        revision: entry.revision,
-                                        onDismiss: () =>
-                                            _controller.dismiss(entry.data.id!),
-                                        onExited: () => _retire(entry),
-                                      ),
-                                    ),
-                                ],
                               ),
                             ),
                           ),
@@ -463,7 +468,6 @@ class _TRToastRegionState extends State<TRToastRegion> {
                 ),
               ),
             ),
-          ),
         ],
       ),
     ),

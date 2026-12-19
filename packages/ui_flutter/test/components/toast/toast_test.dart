@@ -596,6 +596,26 @@ void main() {
       controller.dispose();
     });
 
+    testWidgets('an empty region adds no focus target above the navigator', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app(const TRToastRegion(child: Text('Page'))));
+      expect(
+        FocusManager.instance.rootScope.traversalDescendants.where(
+          (n) => n.debugLabel == 'TRToastRegion',
+        ),
+        isEmpty,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Focus &&
+              widget.focusNode?.debugLabel == 'TRToastRegion',
+        ),
+        findsNothing,
+      );
+    });
+
     testWidgets('f6 focuses the stack and escape then dismisses it', (
       tester,
     ) async {
