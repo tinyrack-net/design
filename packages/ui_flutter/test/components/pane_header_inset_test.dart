@@ -27,7 +27,7 @@ void main() {
     (720.0, TRSpacing.extraLarge),
   ]) {
     for (final size in [null, TRUiSize.md, TRUiSize.lg, TRUiSize.xl]) {
-      testWidgets('a leading icon glyph meets the content inset '
+      testWidgets('a leading icon respects both content and block insets '
           '(width $width, controlSize $size)', (tester) async {
         await tester.pumpWidget(
           _app(
@@ -44,7 +44,16 @@ void main() {
             controlSize: size,
           ),
         );
-        expect(_glyph(tester).left, moreOrLessEquals(inset, epsilon: 0.01));
+        final rect = tester.getRect(find.byType(TRIconButton));
+        final glyph = _glyph(tester);
+        expect(glyph.left, greaterThanOrEqualTo(inset));
+        expect(rect.left, greaterThanOrEqualTo(rect.top));
+        // Keep the icon as close to the content line as both constraints allow.
+        expect(glyph.left == inset || rect.left == rect.top, isTrue);
+        expect(
+          tester.getRect(find.text('New chat')).left - rect.right,
+          TRSpacing.small,
+        );
         // The touch target keeps its full size.
         final button = tester.getSize(find.byType(TRIconButton));
         expect(
@@ -87,6 +96,41 @@ void main() {
         tester.getRect(find.byType(TRButton)).right,
         moreOrLessEquals(width - inset, epsilon: 0.01),
       );
+    });
+  }
+
+  for (final direction in TextDirection.values) {
+    testWidgets('phone Back control has symmetric edge space ($direction)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          Directionality(
+            textDirection: direction,
+            child: TRUiDensityScope(
+              density: TRUiDensity.comfortable,
+              controlSize: TRUiSize.xl,
+              child: TRPaneHeader(
+                leading: TRIconButton(
+                  appearance: TRAppearance.ghost,
+                  label: 'Back',
+                  icon: const Icon(LucideIcons.arrowLeft),
+                  onPressed: () {},
+                ),
+                title: const Text('Settings'),
+              ),
+            ),
+          ),
+          width: 390,
+        ),
+      );
+      final button = tester.getRect(find.byType(TRIconButton));
+      final start = direction == TextDirection.ltr
+          ? button.left
+          : 390 - button.right;
+      expect(start, button.top);
+      expect(start, greaterThanOrEqualTo(TRSpacing.small));
+      expect(button.width, TRControlMetrics.heightOf(TRUiSize.xl));
     });
   }
 

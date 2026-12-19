@@ -12,8 +12,8 @@ import '../separator/separator.dart';
 /// How [TRPaneHeader] places its leading content against the inline inset.
 enum TRPaneHeaderLeadingAlignment {
   /// The leading content is an icon control of the scope's size (a menu or
-  /// Back button). Its glyph, not its touch target, lines up with the inset,
-  /// so the icon shares the leading edge of the pane's content below.
+  /// Back button). Align its glyph to the content inset unless that would
+  /// leave less space beside the control than above it.
   glyph,
 
   /// The leading content's box starts at the inset (an avatar or a logo).
@@ -115,13 +115,19 @@ class TRPaneHeader extends StatelessWidget {
 
   Widget _build(BuildContext context, double minHeight, double width) {
     final inset = inlineInsetFor(width);
-    // Pull a leading icon control outward so its glyph meets the inset. The
-    // touch target keeps its full size and may extend into the inset.
-    final pull =
+    // Anchor the glyph to the content rail, but never leave less space
+    // beside the hit target than above it. A full-size phone control thus
+    // sits in a square the height of the header, including its focus fill.
+    final icon =
         leading != null &&
-            leadingAlignment == TRPaneHeaderLeadingAlignment.glyph
-        ? math.min(glyphInsetOf(context), inset)
-        : 0.0;
+        leadingAlignment == TRPaneHeaderLeadingAlignment.glyph;
+    final size = TRUiDensityScope.resolveSize(context, null);
+    final start = icon
+        ? math.max(
+            inset - glyphInsetOf(context),
+            (minHeight - TRControlMetrics.heightOf(size)) / 2,
+          )
+        : inset;
     final content = Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -135,6 +141,7 @@ class TRPaneHeader extends StatelessWidget {
           title: title,
           description: description,
           leading: leading,
+          gap: icon ? TRSpacing.small : TRSpacing.medium,
         ),
         if (actions.isNotEmpty)
           Wrap(
@@ -152,7 +159,7 @@ class TRPaneHeader extends StatelessWidget {
           constraints: BoxConstraints(minHeight: minHeight),
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
-              inset - pull,
+              start,
               TRSpacing.small,
               inset,
               TRSpacing.small,
@@ -182,7 +189,10 @@ class _TRPaneHeaderIdentity extends StatelessWidget {
     required this.title,
     required this.description,
     required this.leading,
+    required this.gap,
   });
+
+  final double gap;
 
   final Widget title;
   final Widget? description;
@@ -222,7 +232,7 @@ class _TRPaneHeaderIdentity extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           leading,
-          const SizedBox(width: TRSpacing.medium),
+          SizedBox(width: gap),
           Flexible(child: content),
         ],
       );
@@ -250,7 +260,7 @@ class _TRPaneHeaderIdentity extends StatelessWidget {
           height: line,
           child: Center(widthFactor: 1, child: leading),
         ),
-        const SizedBox(width: TRSpacing.medium),
+        SizedBox(width: gap),
         Flexible(
           child: Padding(
             padding: EdgeInsets.only(top: (line - titleLine) / 2),

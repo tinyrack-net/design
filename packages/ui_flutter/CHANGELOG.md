@@ -6,7 +6,7 @@
 
 - `TRChatComposer` gains `leading` (an attach button on the action row), `attachments` (a strip of pending attachments above the field), `accessory` (a compact control before Send) and `canSendEmpty`. Adds `TRChatAttachment` (image preview or file tile with remove, upload and error states), `TRChatJumpButton` (a floating jump-to-latest control above the composer), `TRChatUsageMeter` (a ring with a tooltip that opens details) and `TRChatConnectionDot`.
 
-- `TRPaneHeader` uses the content inset of its pane (`TRSpacing.large` below `TRPaneHeader.compactWidth`, `TRSpacing.extraLarge` above) and aligns a leading icon control by its glyph, so a menu or Back icon shares the leading edge of the content below. `leadingAlignment: TRPaneHeaderLeadingAlignment.box` keeps the previous box alignment for non-icon leading content.
+- `TRPaneHeader` uses the content inset of its pane (`TRSpacing.large` below `TRPaneHeader.compactWidth`, `TRSpacing.extraLarge` above) and aligns a leading glyph to the content inset while reserving at least as much space beside its touch target as above it. Menu and Back controls use a smaller gap before the title. `leadingAlignment: TRPaneHeaderLeadingAlignment.box` keeps the previous box alignment for non-icon leading content.
 
 - Keep keyboard focus on touch actions and avoid reopening the keyboard after sending a chat message.
 
