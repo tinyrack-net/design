@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Support a detailed `TRDropOverlay` with a dashed inset frame and secondary instruction.
+
 - Place the stacked chat editor scrollbar one extra-small gap inside the frame, outside the text padding and above the toolbar.
 
 - Add compact navigation rows and optional hover/focus action reveal without moving labels.

@@ -16,6 +16,7 @@ class TRDropOverlay extends StatelessWidget {
   const TRDropOverlay({
     required this.visible,
     required this.label,
+    this.description,
     required this.child,
     super.key,
   });
@@ -25,6 +26,9 @@ class TRDropOverlay extends StatelessWidget {
 
   /// Localized instruction announced and rendered in the overlay.
   final String label;
+
+  /// Optional secondary instruction. Enables the inset dashed target treatment.
+  final String? description;
 
   /// The product surface covered by the overlay.
   final Widget child;
@@ -50,7 +54,8 @@ class TRDropOverlay extends StatelessWidget {
                 child: Semantics(
                   container: true,
                   liveRegion: true,
-                  label: label,
+                  excludeSemantics: true,
+                  label: [label, ?description].join('\n'),
                   child: Stack(
                     fit: StackFit.expand,
                     children: <Widget>[
@@ -59,25 +64,64 @@ class TRDropOverlay extends StatelessWidget {
                           alpha: TROpacity.dropOverlay,
                         ),
                       ),
+                      if (description != null)
+                        Padding(
+                          padding: const EdgeInsets.all(TRSpacing.large),
+                          child: CustomPaint(
+                            painter: _DropFrame(colors.primaryForeground),
+                          ),
+                        ),
                       Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Icon(
-                              LucideIcons.upload,
-                              color: colors.primaryForeground,
-                              size: TRGeneratedSpacing.size2xl,
-                            ),
-                            const SizedBox(height: TRGeneratedSpacing.sm),
-                            Text(
-                              label,
-                              style: TRGeneratedTextStyles.label.copyWith(
-                                color: colors.text,
-                                fontFamilyFallback:
-                                    TRGeneratedFontFamilies.fallback,
+                        child: Padding(
+                          padding: const EdgeInsets.all(TRSpacing.extraLarge),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: AnimatedScale(
+                              duration: duration,
+                              curve: TRMotion.standard,
+                              scale: visible ? 1 : .96,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    LucideIcons.upload,
+                                    color: colors.primaryForeground,
+                                    size: TRSpacing.twoExtraLarge,
+                                  ),
+                                  const SizedBox(height: TRSpacing.small),
+                                  Text(
+                                    label,
+                                    style:
+                                        (description == null
+                                                ? TRGeneratedTextStyles.label
+                                                : TRGeneratedTextStyles
+                                                      .headingSm)
+                                            .copyWith(
+                                              color: colors.text,
+                                              fontFamilyFallback:
+                                                  TRGeneratedFontFamilies
+                                                      .fallback,
+                                            ),
+                                  ),
+                                  if (description case final detail?) ...[
+                                    const SizedBox(
+                                      height: TRSpacing.extraSmall,
+                                    ),
+                                    Text(
+                                      detail,
+                                      style: TRGeneratedTextStyles.bodySm
+                                          .copyWith(
+                                            color: colors.textMuted,
+                                            fontFamilyFallback:
+                                                TRGeneratedFontFamilies
+                                                    .fallback,
+                                          ),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ],
@@ -90,4 +134,34 @@ class TRDropOverlay extends StatelessWidget {
       ],
     );
   }
+}
+
+class _DropFrame extends CustomPainter {
+  const _DropFrame(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = TRGeneratedSpacing.size2xs
+      ..strokeCap = StrokeCap.round;
+    final frame = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, TRRadii.extraLarge),
+      );
+    for (final edge in frame.computeMetrics()) {
+      for (var offset = 0.0; offset < edge.length; offset += TRSpacing.large) {
+        canvas.drawPath(
+          edge.extractPath(offset, offset + TRSpacing.small),
+          paint,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DropFrame oldDelegate) => oldDelegate.color != color;
 }

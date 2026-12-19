@@ -1458,6 +1458,11 @@ class PreviewComponent extends StatelessWidget {
         height: 200,
         child: TRDropOverlay(
           visible: args['visible'] != false,
+          description: switch (locale) {
+            'ko' => '이 대화에 파일을 첨부합니다',
+            'ja' => 'この会話にファイルを添付します',
+            _ => 'Attach files to this conversation',
+          },
           label: switch (locale) {
             'ko' => '여기에 파일을 놓으세요',
             'ja' => 'ここにファイルをドロップ',

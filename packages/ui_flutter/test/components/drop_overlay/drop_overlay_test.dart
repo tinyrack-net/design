@@ -19,6 +19,35 @@ Widget _app(
 );
 
 void main() {
+  testWidgets('detailed overlay centers both lines without moving its target', (
+    tester,
+  ) async {
+    const content = SizedBox(key: ValueKey('target'), width: 360, height: 240);
+    for (final active in [false, true]) {
+      await tester.pumpWidget(
+        _app(
+          TRDropOverlay(
+            visible: active,
+            label: 'Drop here',
+            description: 'Attach files',
+            child: content,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final target = tester.getRect(find.byKey(content.key!));
+      expect(target, const Rect.fromLTWH(0, 0, 360, 240));
+      final title = tester.getRect(find.text('Drop here'));
+      final detail = tester.getRect(find.text('Attach files'));
+      expect(title.center.dx, target.center.dx);
+      expect(detail.center.dx, target.center.dx);
+      expect(detail.top, greaterThan(title.bottom));
+      expect(
+        find.bySemanticsLabel(RegExp('Attach files')),
+        active ? findsOneWidget : findsNothing,
+      );
+    }
+  });
   testWidgets(
     'drop overlay covers its child and exposes the drop instruction',
     (tester) async {
