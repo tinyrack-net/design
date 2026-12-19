@@ -23,6 +23,55 @@ void main() {
   void source(String value) =>
       File('${root.path}/lib/main.dart').writeAsStringSync(value);
 
+  test(
+    'layout contracts follow resolved symbols, collections and local aliases',
+    () async {
+      source('''
+      import 'package:flutter/widgets.dart';
+      import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+      final light = ui.TinyrackTheme.light();
+      final dark = ui.TinyrackTheme.dark();
+      final row = ui.TRNavigationRow(label: Text('item'));
+      final rows = [row, row];
+      final card = ui.TRCard(child: Column(children:[row, const ui.TRSeparator(), row]));
+      final bare = Column(children:[for (final x in rows) ui.TRNavigationRow(label: Text('item'))]);
+      final spread = Column(children:[...rows]);
+      final padded = ui.TRListCard(children:[Padding(padding:EdgeInsets.all(ui.TRSpacing.small),child:row)]);
+      final fixed = SizedBox(height:ui.TRSpacing.large,child:ui.TRButton(onPressed:(){},child:Text('Save')));
+      final doubleGap = ui.TRDividedRows(children:[row, const ui.TRSeparator(),row]);
+      final legacy = ui.TRCard(child:ui.TRNavigationGroup(divided:true,children:rows));
+      final nested = ui.TRCard(child:ui.TRDividedRows(children:rows));
+      final valid = ui.TRListCard(children:rows);
+      final sections = ListView(children:[row, Text('Footer'), ui.TRSeparator(), Text('Next')]);
+      final mixed = Column(children:[if(true) row else ui.TRSeparator()]);
+      final spaced = Column(spacing:ui.TRSpacing.small,children:[row,row]);
+      final exclusive = Column(children:[if (true) row else row]);
+      final unrelated = Column(children:[Text('heading'),const ui.TRSeparator(),Text('body')]);
+      final external = Padding(padding:EdgeInsets.all(ui.TRSpacing.medium),child:row);
+      class TRNavigationRow extends SizedBox {}
+      final local = Column(children:[TRNavigationRow(),TRNavigationRow()]);
+    ''');
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path),
+      );
+      expect(
+        result.violations
+            .where((v) => v.ruleId.startsWith('layout/'))
+            .map((v) => v.ruleId),
+        unorderedEquals([
+          'layout/manual-divider',
+          'layout/ungrouped-rows',
+          'layout/ungrouped-rows',
+          'layout/row-padding',
+          'layout/control-height',
+          'layout/double-spacing',
+          'layout/double-spacing',
+          'layout/manual-divider',
+        ]),
+      );
+    },
+  );
+
   test('the checker version stays aligned with the package manifest', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('version: ${TinyrackCheckResult.packageVersion}'));

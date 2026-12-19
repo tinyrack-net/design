@@ -1,5 +1,22 @@
 # Tinyrack UI Repository Guidance
 
+## Flutter geometry contracts
+
+- Describe the relationship before choosing tokens. Controls own their internal
+  layout; a single parent owns related outer insets, gaps and dividers. Promote
+  repeated compositions to components instead of layering padding in consumers.
+- Use TRListCard for bordered rows, TRNavigationGroup for undivided peers and
+  TRDividedRows for an embedded divided section. Do not patch child heights or
+  insert per-row spacers. Match skeleton and loaded geometry.
+- Measure the painted surface against its neighbors and inner frame using
+  packages/ui_flutter/test/support/geometry.dart. A hard-coded token assertion
+  alone is not a geometry test. Cover the actual composition and adjacent states
+  (selection, hover, press, keyboard focus), densities, direction and text scale.
+- For a visual regression capture the same browser route and state before and
+  after. Check related call sites and add negative and positive fixtures for
+  statically recognizable mistakes in tinyrack_ui_check.
+
+
 For an established user-visible product defect or regression, use `$fix-bugs`
 and follow `.agents/skills/fix-bugs/SKILL.md`. Do not trigger it for routine
 documentation corrections, dependency maintenance, unrelated flaky CI, or an

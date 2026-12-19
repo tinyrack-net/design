@@ -1,0 +1,176 @@
+part of 'tinyrack_ui_check.dart';
+
+// Resolve constructor identity, not source spellings. Limit the walk to the
+// immediate list: nested sections, headings and trailing actions own their layout.
+String? _widget(Expression? value) {
+  if (value is! InstanceCreationExpression) return null;
+  final element = value.constructorName.element;
+  if (!_fromFlutterDesignUi(element) && !_fromTinyrack(element)) return null;
+  return _ownerName(element);
+}
+
+// analyzer 12 represents named arguments as NamedExpression, 14 as
+// NamedArgument. Both expose the value as the last expression child.
+Expression? _arg(Expression? widget, String name) {
+  if (widget is! InstanceCreationExpression) return null;
+  for (final argument in widget.argumentList.arguments) {
+    if (argument.beginToken.lexeme == name &&
+        argument.beginToken.next?.lexeme == ':') {
+      return argument.childEntities.whereType<Expression>().lastOrNull;
+    }
+  }
+  return null;
+}
+
+const _groups = {'TRListCard', 'TRNavigationGroup', 'TRDividedRows'};
+const _controls = {
+  'TRNavigationRow',
+  'TRTextField',
+  'TRSelect',
+  'TRButton',
+  'TRIconButton',
+  'TRSwitch',
+};
+
+extension _LayoutContracts on _CheckVisitor {
+  Expression? _resolve(Expression? value) {
+    final seen = <Element>{};
+    while (value is SimpleIdentifier) {
+      final variable = _variableElement(value.element);
+      if (variable == null || !seen.add(variable)) break;
+      final next = variables[variable];
+      if (next == null) break;
+      value = next;
+    }
+    return value;
+  }
+
+  void _checkLayout(InstanceCreationExpression node) {
+    final owner = _widget(node);
+    if (owner == 'SizedBox' || owner == 'Container') {
+      final height = _arg(node, 'height');
+      if (height != null &&
+          height is! NullLiteral &&
+          _controls.contains(_widget(_resolve(_arg(node, 'child'))))) {
+        _add(
+          node,
+          'layout/control-height',
+          'A fixed wrapper overrides the control height.',
+          'Use uiSize or TRUiDensityScope.',
+        );
+      }
+      return;
+    }
+    if (owner == 'TRCard' &&
+        _widget(_resolve(_arg(node, 'child'))) == 'TRDividedRows') {
+      _add(
+        node,
+        'layout/double-spacing',
+        'Card insets and row gaps have independent owners.',
+        'Use TRListCard.',
+      );
+      return;
+    }
+    final group = _groups.contains(owner);
+    if (!group && owner != 'Column' && owner != 'ListView') return;
+    if (owner == 'TRNavigationGroup' &&
+        _resolve(_arg(node, 'divided'))?.toSource() == 'true') {
+      _add(
+        node,
+        'layout/manual-divider',
+        'Divided navigation does not own its surrounding card.',
+        'Use TRListCard or TRDividedRows.',
+      );
+    }
+    final children = _resolve(_arg(node, 'children'));
+    if (children is! ListLiteral) return;
+    final spacing = _resolve(_arg(node, 'spacing'));
+    final spaced =
+        spacing != null &&
+        spacing.toSource() != '0' &&
+        spacing.toSource() != '0.0';
+    final active = <ListLiteral>{};
+    bool adjacent = false;
+    bool manualDivider = false;
+    // Track which surfaces could immediately precede the current element.
+    const row = 1, line = 2;
+    // Does this collection end in a row on at least one path? Do not count
+    // mutually exclusive branches as siblings. Walk loop bodies twice at most.
+    int visit(CollectionElement part, int previous) {
+      if (part is IfElement) {
+        final yes = visit(part.thenElement, previous);
+        final no = part.elseElement == null
+            ? previous
+            : visit(part.elseElement!, previous);
+        return yes | no;
+      }
+      if (part is ForElement) {
+        final end = visit(part.body, previous);
+        if ((end & ~previous) != 0) visit(part.body, previous | end);
+        return previous | end;
+      }
+      if (part is SpreadElement) {
+        final items = _resolve(part.expression);
+        if (items is! ListLiteral || !active.add(items)) return 0;
+        for (final entry in items.elements) {
+          previous = visit(entry, previous);
+        }
+        active.remove(items);
+        return previous;
+      }
+      if (part is! Expression) return 0;
+      final item = _resolve(part);
+      final kind = _widget(item);
+      if (kind == 'TRNavigationRow') {
+        adjacent |= (previous & row) != 0;
+        manualDivider |= (previous & line) != 0;
+        return row;
+      }
+      if (kind == 'TRSeparator') manualDivider |= (previous & row) != 0;
+      if (group) {
+        if (kind == 'Padding' &&
+            _widget(_resolve(_arg(item, 'child'))) == 'TRNavigationRow') {
+          _add(
+            part,
+            'layout/row-padding',
+            'A navigation row has a second inset inside a group.',
+            'Remove the row wrapper; the group owns spacing.',
+          );
+        }
+        if (kind == 'TRSeparator' ||
+            (kind == 'SizedBox' &&
+                _arg(item, 'height') != null &&
+                _arg(item, 'child') == null)) {
+          _add(
+            part,
+            'layout/double-spacing',
+            'A group already supplies the space between rows.',
+            'Remove the explicit spacer or separator.',
+          );
+        }
+      }
+      return kind == 'TRSeparator' ? line : 0;
+    }
+
+    var previous = 0;
+    for (final part in children.elements) {
+      previous = visit(part, previous);
+    }
+    if (group) return;
+    if (manualDivider) {
+      _add(
+        node,
+        'layout/manual-divider',
+        'Navigation rows and dividers are manually interleaved.',
+        'Use TRListCard or TRDividedRows.',
+      );
+    } else if (adjacent && !spaced) {
+      _add(
+        node,
+        'layout/ungrouped-rows',
+        'Adjacent navigation surfaces can touch.',
+        'Use TRNavigationGroup.',
+      );
+    }
+  }
+}

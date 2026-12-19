@@ -350,6 +350,22 @@ applications that omit either `TinyrackTheme.light()` or
 named constructors are covered while unrelated local symbols with the same name
 are not.
 
+### List geometry
+
+Use `TRListCard` for a bordered list. Its single density-resolved inset
+applies to the frame, optional header gap, and **both** sides of each rule.
+Pass the rows directly; no padding, spacers or manual separators. Put conditional
+rows in the collection rather than returning empty widgets from a row builder.
+Use `TRNavigationGroup` for undivided peers and `TRDividedRows` inside an
+existing section with independent content. Don't wrap the latter in a bare card.
+
+The default check includes layout rules. To enforce only these rules in an
+existing application run `dart run tinyrack_ui:tinyrack_ui_check --layout-only`.
+The rules reject adjacent unspaced navigation rows, manual row dividers,
+extra padding and spacers inside row groups, and forced control heights.
+They use resolved constructors, including prefixes and local final aliases.
+Runtime builders and custom row wrappers still require rendered tests.
+
 Configure monorepo source roots with `tinyrack.check.json`:
 
 ```json

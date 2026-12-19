@@ -29,8 +29,19 @@ Future<void> main(List<String> arguments) async {
         root: _valueAfter(arguments, '--root') ?? Directory.current.path,
       ),
     );
-    stdout.writeln(formatTinyrackCheckResult(result, format.single));
-    exitCode = result.violations.isEmpty ? 0 : 1;
+    final report = arguments.contains('--layout-only')
+        ? TinyrackCheckResult(
+            checkedFiles: result.checkedFiles,
+            violations: result.violations
+                .where((v) => v.ruleId.startsWith('layout/'))
+                .toList(),
+          )
+        : result;
+    if (arguments.contains('--layout-only') && report.checkedFiles == 0) {
+      throw const FormatException('No layout sources found.');
+    }
+    stdout.writeln(formatTinyrackCheckResult(report, format.single));
+    exitCode = report.violations.isEmpty ? 0 : 1;
   } on Object catch (error) {
     stderr.writeln('tinyrack_ui_check: $error');
     exitCode = 2;

@@ -9,6 +9,8 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/source/line_info.dart';
 
+part 'layout.dart';
+
 enum TinyrackCheckFormat { github, json, pretty }
 
 final class TinyrackCheckViolation {
@@ -518,6 +520,7 @@ final class _CheckVisitor extends RecursiveAstVisitor<void> {
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final element = node.constructorName.element;
+    _checkLayout(node);
     _checkComponent(node, element, _materialComponents);
     _checkComponent(node, element, _cupertinoComponents);
     final constructor = _ownerName(element);

@@ -5,6 +5,7 @@ import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 import '../../ui_density.dart';
+import '../card/card.dart';
 import '../separator/separator.dart';
 
 /// Canonical width classes for high-level adaptive application layouts.
@@ -241,11 +242,11 @@ class TRNavigationPane extends StatelessWidget {
   }
 }
 
-/// Keeps interactive surfaces apart, including on both sides of a divider.
-/// Use inside a navigation section or a padded settings card.
+/// Undivided navigation rows. Use [TRListCard] for a bordered list.
 class TRNavigationGroup extends StatelessWidget {
   const TRNavigationGroup({
     required this.children,
+    @Deprecated('Use TRListCard or TRDividedRows for divided lists.')
     this.divided = false,
     super.key,
   });
@@ -254,17 +255,14 @@ class TRNavigationGroup extends StatelessWidget {
   final bool divided;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: TRSpacing.extraSmall,
-    children: [
-      for (var i = 0; i < children.length; i++) ...[
-        if (divided && i > 0) const TRSeparator(),
-        children[i],
-      ],
-    ],
-  );
+  Widget build(BuildContext context) => divided
+      ? TRDividedRows(children: children)
+      : Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: TRSpacing.extraSmall,
+          children: children,
+        );
 }
 
 /// A labelled group inside a [TRNavigationPane].

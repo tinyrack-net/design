@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
+import '../support/geometry.dart';
 
 Widget _app(
   Widget child, {
@@ -84,9 +85,10 @@ void main() {
             field.left + TRControlMetrics.heightOf(size) / 2,
           );
         }
-        expect(
-          tester.getCenter(find.byIcon(LucideIcons.search)).dy,
-          field.center.dy,
+        expectVerticallyCentered(
+          field,
+          tester.getRect(find.byIcon(LucideIcons.search)),
+          tolerance: 1e-9,
         );
         final x = tester.getTopLeft(find.text('Folder')).dx;
         expect(tester.getTopLeft(find.text('Path')).dx, x);
@@ -114,51 +116,32 @@ void main() {
     );
   });
   testWidgets(
-    'row groups separate selected and hovered surfaces from peers and rules',
+    'navigation peers have equal, nonzero clearance without dividers',
     (tester) async {
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer();
-      addTearDown(mouse.removePointer);
-      for (final divided in [false, true]) {
-        await tester.pumpWidget(
-          _app(
-            TRNavigationGroup(
-              divided: divided,
-              children: const [
+      await tester.pumpWidget(
+        _app(
+          TRNavigationGroup(
+            children: [
+              for (final label in ['First', 'Next', 'Last'])
                 TRNavigationRow(
-                  label: Text('First'),
-                  selected: true,
+                  label: Text(label),
+                  selected: label == 'First',
                   onPressed: _noop,
                 ),
-                TRNavigationRow(
-                  label: Text('Next'),
-                  description: Text('Details'),
-                  onPressed: _noop,
-                ),
-              ],
-            ),
+            ],
           ),
-        );
-        await mouse.moveTo(tester.getCenter(find.text('Next')));
-        await tester.pumpAndSettle();
-        Rect surface(String label) => tester.getRect(
-          find
-              .ancestor(
-                of: find.text(label),
-                matching: find.byType(AnimatedContainer),
-              )
-              .first,
-        );
-        final first = surface('First');
-        final next = surface('Next');
-        if (divided) {
-          final line = tester.getRect(find.byType(TRSeparator));
-          expect(line.top - first.bottom, TRSpacing.extraSmall);
-          expect(next.top - line.bottom, TRSpacing.extraSmall);
-        } else {
-          expect(next.top - first.bottom, TRSpacing.extraSmall);
-        }
-      }
+        ),
+      );
+      final rows = [
+        for (var i = 0; i < 3; i++)
+          tester.getRect(find.byType(TRNavigationRow).at(i)),
+      ];
+      expectNoSurfaceOverlap(rows);
+      expectEqualGaps([
+        rows[1].top - rows[0].bottom,
+        rows[2].top - rows[1].bottom,
+      ]);
+      expect(find.byType(TRSeparator), findsNothing);
     },
   );
   testWidgets('uses token padding and preserves one-line minimum height', (

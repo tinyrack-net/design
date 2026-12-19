@@ -56,6 +56,8 @@ const publicTypes = <Type>[
   TRBreakpoints,
   TRButton,
   TRCard,
+  TRListCard,
+  TRDividedRows,
   TRCardContent,
   TRCardDescription,
   TRCardFooter,

@@ -6,6 +6,59 @@ import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 import '../../ui_density.dart';
+import '../separator/separator.dart';
+
+/// A list owns both the inset inside its border and the clearance on each
+/// side of a separator. Rows own only the content inside their hit surface.
+class TRListCard extends StatelessWidget {
+  const TRListCard({required this.children, this.header, super.key});
+
+  final List<Widget> children;
+  final Widget? header;
+
+  @override
+  Widget build(BuildContext context) {
+    final inset = TRDividedRows._inset(context);
+    return TRCard._list(
+      inset: inset,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: inset,
+        children: [
+          ?header,
+          if (children.isNotEmpty) TRDividedRows(children: children),
+        ],
+      ),
+    );
+  }
+}
+
+/// A divided list embedded in a section that already owns its heading and
+/// surface. Prefer [TRListCard] for a standalone list.
+class TRDividedRows extends StatelessWidget {
+  const TRDividedRows({required this.children, super.key});
+  final List<Widget> children;
+
+  static double _inset(BuildContext context) =>
+      switch (TRUiDensityScope.of(context)) {
+        TRUiDensity.standard => TRSpacing.small,
+        TRUiDensity.comfortable => TRSpacing.medium,
+      };
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: _inset(context),
+    children: [
+      for (var i = 0; i < children.length; i++) ...[
+        if (i > 0) const TRSeparator(),
+        children[i],
+      ],
+    ],
+  );
+}
 
 // @tinyrack-preview card
 /// A structured Tinyrack content surface.
@@ -17,8 +70,16 @@ class TRCard extends StatefulWidget {
     this.semanticContainer = true,
     this.variant = TRCardVariant.defaultVariant,
     super.key,
-  });
+  }) : _listInset = null;
 
+  const TRCard._list({required this.child, required double inset})
+    : _listInset = inset,
+      focused = false,
+      padding = null,
+      semanticContainer = true,
+      variant = TRCardVariant.defaultVariant;
+
+  final double? _listInset;
   final Widget child;
 
   /// Whether the card paints the focus ring for the group it hosts.
@@ -61,12 +122,14 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
       context,
       widget.padding,
     );
-    final inset = switch (padding) {
-      TRCardPadding.none => 0.0,
-      TRCardPadding.sm => TRGeneratedSpacing.sm,
-      TRCardPadding.md => TRGeneratedSpacing.md,
-      TRCardPadding.lg => TRGeneratedSpacing.lg,
-    };
+    final inset =
+        widget._listInset ??
+        switch (padding) {
+          TRCardPadding.none => 0.0,
+          TRCardPadding.sm => TRGeneratedSpacing.sm,
+          TRCardPadding.md => TRGeneratedSpacing.md,
+          TRCardPadding.lg => TRGeneratedSpacing.lg,
+        };
     final decoration = BoxDecoration(
       color: switch (widget.variant) {
         TRCardVariant.defaultVariant => colors.surface,
@@ -111,7 +174,11 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
               vertical:
                   inset +
                   TRGeneratedBorders.defaultWidth +
-                  TRGeneratedFlutterRendering.cardBlockInsetCorrection,
+                  // The CSS text-line correction does not apply to a list of
+                  // independently measured interaction surfaces.
+                  (widget._listInset == null
+                      ? TRGeneratedFlutterRendering.cardBlockInsetCorrection
+                      : 0),
             ),
             child: widget.child,
           ),
