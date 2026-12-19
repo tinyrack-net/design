@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Keep keyboard focus on touch actions and avoid reopening the keyboard after sending a chat message.
+
 - Expose `TRTextField.onEditingComplete` to keep focus during asynchronous validation.
 
 - Keep app shell controls clear of system bars and cutouts while painting the main and navigation surfaces edge to edge.

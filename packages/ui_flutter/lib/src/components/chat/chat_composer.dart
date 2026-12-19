@@ -164,7 +164,6 @@ class _TRChatComposerState extends State<TRChatComposer> {
     final text = _controller.text.trim();
     _controller.clear();
     widget.onSend(text);
-    _focus.requestFocus();
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -189,7 +188,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
     final colors = context.tinyrackTheme;
     final focused = _focus.hasFocus;
     final stop = widget.running ? widget.onStop : null;
-    final Widget button = stop != null
+    final Widget action = stop != null
         ? TRIconButton(
             label: widget.stopLabel,
             intent: TRIntent.primary,
@@ -208,6 +207,8 @@ class _TRChatComposerState extends State<TRChatComposer> {
             icon: const Icon(LucideIcons.arrowUp),
             onPressed: _canSend ? _send : null,
           );
+    // Flutter web dismisses the keyboard even on outside touch events.
+    final button = TextFieldTapRegion(child: action);
     final field = TRTextField(
       controller: _controller,
       focusNode: _focus,
@@ -220,6 +221,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
       textInputAction: trChatComposerEnterSends(defaultTargetPlatform)
           ? TextInputAction.send
           : TextInputAction.newline,
+      onEditingComplete: _controller.clearComposing,
       onSubmitted: (_) => _send(),
     );
     final scope = widget.scope;

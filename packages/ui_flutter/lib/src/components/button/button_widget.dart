@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'dart:ui' show PointerDeviceKind;
 import '../../internal/focus_source.dart';
 import '../../internal/press_interaction.dart';
 

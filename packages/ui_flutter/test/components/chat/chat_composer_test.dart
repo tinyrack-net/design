@@ -145,6 +145,41 @@ void main() {
   });
 
   group('keyboard', () {
+    testWidgets('touch send never interrupts the active text connection', (
+      tester,
+    ) async {
+      final sent = <String>[];
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await tester.pumpWidget(
+        _app(TRChatComposer(focusNode: focus, onSend: sent.add)),
+      );
+      await tester.enterText(find.byType(EditableText), 'first');
+      await tester.pumpAndSettle();
+      tester.testTextInput.log.clear();
+      final press = await tester.startGesture(
+        tester.getCenter(find.byType(TRIconButton)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(focus.hasFocus, isTrue);
+      await press.up();
+      await tester.pumpAndSettle();
+      expect(sent, ['first']);
+      expect(focus.hasFocus, isTrue);
+      expect(
+        tester.testTextInput.log.map((call) => call.method),
+        isNot(contains('TextInput.clearClient')),
+      );
+      focus.unfocus();
+      await tester.pumpAndSettle();
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text =
+          'second';
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TRIconButton));
+      await tester.pumpAndSettle();
+      expect(sent, ['first', 'second']);
+      expect(focus.hasFocus, isFalse);
+    }, variant: TargetPlatformVariant.mobile());
     testWidgets('Enter sends the trimmed text and clears the field', (
       tester,
     ) async {

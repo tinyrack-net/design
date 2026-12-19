@@ -104,7 +104,9 @@ class _TRButtonInteractionFrameState extends State<_TRButtonInteractionFrame>
   }
 
   void _handlePointerDown(PointerDownEvent event) {
-    _focusNode.requestFocus();
+    // Touch activation must not detach the current text input before
+    // the action runs. Mouse and keyboard navigation retain button focus.
+    if (event.kind != PointerDeviceKind.touch) _focusNode.requestFocus();
     if (_touchPress.begin(event)) {
       _statesController.update(WidgetState.pressed, true);
     }
