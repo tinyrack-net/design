@@ -96,11 +96,12 @@ class TRBreadcrumbs extends StatelessWidget {
                           ),
                         ),
                   if (index != lastIndex)
-                    Text(
-                      '/',
-                      semanticsLabel: '',
-                      style: TextStyle(color: colors.textMuted),
-                    ),
+                    separator ??
+                        Text(
+                          '/',
+                          semanticsLabel: '',
+                          style: TextStyle(color: colors.textMuted),
+                        ),
                 ],
               ),
             ],

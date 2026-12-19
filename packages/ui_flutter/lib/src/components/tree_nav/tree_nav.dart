@@ -81,9 +81,10 @@ class TRNavigationRow extends StatelessWidget {
     this.enabled = true,
     this.onPressed,
     this.uiSize,
+    this.alignToControl = false,
     this.disclosure = true,
     super.key,
-  });
+  }) : _static = false;
 
   final Widget label;
   final Widget? description;
@@ -100,6 +101,23 @@ class TRNavigationRow extends StatelessWidget {
   /// read cleaner without it.
   final bool disclosure;
 
+  /// Align icons and labels with prefixed fields and toolbar buttons.
+  final bool alignToControl;
+  final bool _static;
+  const TRNavigationRow.staticContent({
+    required this.label,
+    this.leading,
+    this.trailing,
+    this.uiSize,
+    this.description,
+    super.key,
+  }) : _static = true,
+       alignToControl = true,
+       onPressed = null,
+       selected = false,
+       enabled = true,
+       disclosure = false;
+
   /// Overrides the size supplied by [TRUiDensityScope].
   final TRUiSize? uiSize;
 
@@ -114,6 +132,8 @@ class TRNavigationRow extends StatelessWidget {
       trailing: trailing,
       selected: selected,
       active: selected,
+      staticContent: _static,
+      alignToControl: alignToControl,
       enabled: actionable,
       showDisclosureIndicator: actionable && disclosure,
       kind: _TRNavigationRowKind.leaf,
@@ -474,6 +494,8 @@ class _TRNavigationRowSurface extends StatefulWidget {
     this.trailing,
     this.selected = false,
     this.expanded = false,
+    this.staticContent = false,
+    this.alignToControl = false,
     this.showDisclosureIndicator = false,
     this.onDirectionalKey,
   });
@@ -484,6 +506,7 @@ class _TRNavigationRowSurface extends StatefulWidget {
   final Widget? trailing;
   final bool selected;
   final bool active;
+  final bool staticContent, alignToControl;
   final bool enabled;
   final bool expanded;
   final bool showDisclosureIndicator;
@@ -602,7 +625,7 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
     final foreground = widget.enabled && (widget.active || _hovered || _focused)
         ? colors.text
         : colors.textMuted;
-    final contentGap = _treeNavContentGap(widget.uiSize);
+    final contentGap = TRControlMetrics.labelGapOf(widget.uiSize);
     final indicator = _indicator(
       context,
       color: foreground,
@@ -636,9 +659,9 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
       onEnter: widget.enabled ? (_) => _handlePointerEnter() : null,
       onExit: widget.enabled ? (_) => _handlePointerExit() : null,
       child: Semantics(
-        button: true,
-        enabled: widget.enabled,
-        selected: isGroup ? null : widget.selected,
+        button: widget.staticContent ? null : true,
+        enabled: widget.staticContent ? null : widget.enabled,
+        selected: isGroup || widget.staticContent ? null : widget.selected,
         expanded: isGroup ? widget.expanded : null,
         child: Focus(
           focusNode: _focusNode,
@@ -664,7 +687,9 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
               child: AnimatedOpacity(
                 curve: motionCurve,
                 duration: motionDuration,
-                opacity: widget.enabled ? 1 : TRGeneratedOpacity.disabled,
+                opacity: widget.enabled || widget.staticContent
+                    ? 1
+                    : TRGeneratedOpacity.disabled,
                 child: AnimatedContainer(
                   curve: motionCurve,
                   duration: motionDuration,
@@ -674,7 +699,9 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                         : _treeNavLeafMinHeight(widget.uiSize),
                   ),
                   padding: EdgeInsets.symmetric(
-                    horizontal: TRGeneratedSpacing.md,
+                    horizontal: widget.alignToControl
+                        ? TRControlMetrics.iconInsetOf(widget.uiSize)
+                        : TRGeneratedSpacing.md,
                     vertical: _treeNavVerticalPadding(widget.uiSize),
                   ),
                   // Keep the ring layer mounted so focus changes do not re-inflate
@@ -694,7 +721,15 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                     widget.uiSize,
                     Row(
                       children: [
-                        ?widget.leading,
+                        if (widget.alignToControl && widget.leading != null)
+                          IconTheme.merge(
+                            data: IconThemeData(
+                              size: TRControlMetrics.iconSizeOf(widget.uiSize),
+                            ),
+                            child: widget.leading!,
+                          )
+                        else
+                          ?widget.leading,
                         if (widget.leading != null) SizedBox(width: contentGap),
                         Expanded(
                           child: isGroup
@@ -767,14 +802,6 @@ double _treeNavGroupMinHeight(TRUiSize uiSize) =>
     TRControlMetrics.heightOf(uiSize);
 
 double _treeNavVerticalPadding(TRUiSize uiSize) => TRSpacing.small;
-
-/// Space between a row's icon and its label. Large rows carry a larger icon,
-/// which crowded its label at the small gap.
-double _treeNavContentGap(TRUiSize uiSize) => switch (uiSize) {
-  TRUiSize.sm => TRSpacing.extraSmall,
-  TRUiSize.md => TRSpacing.small,
-  TRUiSize.lg || TRUiSize.xl => TRSpacing.medium,
-};
 
 double _treeNavChevronSize(TRUiSize uiSize) => uiSize == TRUiSize.md
     ? TRSpacing.medium

@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Align prefixed fields and static or actionable navigation rows with toolbar icons across control densities. Honor custom breadcrumb separators.
+
 - Keep empty toast regions out of initial keyboard focus traversal.
 
 - Add compact, muted transcript rows to `TRChatToolDisclosure` with larger touch targets on narrow screens.

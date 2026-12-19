@@ -35,6 +35,7 @@ class TRTextField extends StatelessWidget {
     this.onSaved,
     this.onEditingComplete,
     this.onSubmitted,
+    this.prefix,
     this.placeholder,
     this.readOnly = false,
     this.restorationId,
@@ -92,6 +93,7 @@ class TRTextField extends StatelessWidget {
   /// Overrides Flutter's default focus change when an editing action completes.
   final VoidCallback? onEditingComplete;
   final ValueChanged<String>? onSubmitted;
+  final Widget? prefix;
   final String? placeholder;
   final bool readOnly;
   final String? restorationId;
@@ -166,6 +168,26 @@ class TRTextField extends StatelessWidget {
           isCollapsed: true,
           // The default 48x48 minimum would inflate the control past its
           // token height, so the suffix keeps its intrinsic size.
+          prefixIcon: prefix == null
+              ? null
+              : Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: TRControlMetrics.iconInsetOf(effectiveUiSize),
+                    // InputDecorator adds its own prefixToInputGap in Material 3.
+                    end:
+                        TRControlMetrics.labelGapOf(effectiveUiSize) -
+                        (Theme.of(context).useMaterial3
+                            ? TRSpacing.extraSmall
+                            : 0),
+                  ),
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      size: TRControlMetrics.iconSizeOf(effectiveUiSize),
+                    ),
+                    child: prefix!,
+                  ),
+                ),
+          prefixIconConstraints: const BoxConstraints(),
           suffixIcon: suffix == null
               ? null
               : Padding(

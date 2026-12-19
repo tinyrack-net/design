@@ -40,6 +40,80 @@ Color? _background(WidgetTester tester, String label) =>
 
 void main() {
   testWidgets(
+    'aligned field, action and static row share icon and label axes',
+    (tester) async {
+      for (final size in TRUiSize.values) {
+        await tester.pumpWidget(
+          _app(
+            Column(
+              children: [
+                TRTextField(uiSize: size),
+                TRTextField(
+                  uiSize: size,
+                  prefix: const Icon(LucideIcons.search),
+                  placeholder: 'Find',
+                ),
+                TRNavigationRow(
+                  uiSize: size,
+                  alignToControl: true,
+                  leading: const Icon(LucideIcons.folder),
+                  label: const Text('Folder'),
+                  onPressed: _noop,
+                ),
+                TRNavigationRow.staticContent(
+                  uiSize: size,
+                  leading: const Icon(LucideIcons.folderOpen),
+                  label: const Text('Path'),
+                ),
+              ],
+            ),
+          ),
+        );
+        final field = tester.getRect(find.byType(TRTextField).last);
+        expect(
+          field.height,
+          tester.getSize(find.byType(TRTextField).first).height,
+        );
+        for (final icon in [
+          LucideIcons.search,
+          LucideIcons.folder,
+          LucideIcons.folderOpen,
+        ]) {
+          expect(
+            tester.getCenter(find.byIcon(icon)).dx,
+            field.left + TRControlMetrics.heightOf(size) / 2,
+          );
+        }
+        expect(
+          tester.getCenter(find.byIcon(LucideIcons.search)).dy,
+          field.center.dy,
+        );
+        final x = tester.getTopLeft(find.text('Folder')).dx;
+        expect(tester.getTopLeft(find.text('Path')).dx, x);
+        expect(tester.getTopLeft(find.byType(EditableText).last).dx, x);
+      }
+    },
+  );
+  testWidgets('custom breadcrumb separators stay outside links', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        TRBreadcrumbs(
+          separator: const Icon(LucideIcons.chevronRight),
+          items: const [
+            TRBreadcrumbsItem(label: 'Home', onTap: _noop),
+            TRBreadcrumbsItem(label: 'Folder'),
+          ],
+        ),
+      ),
+    );
+    expect(
+      tester.getRect(find.byIcon(LucideIcons.chevronRight)).left,
+      greaterThan(tester.getRect(find.byType(TRLink)).right),
+    );
+  });
+  testWidgets(
     'row groups separate selected and hovered surfaces from peers and rules',
     (tester) async {
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);

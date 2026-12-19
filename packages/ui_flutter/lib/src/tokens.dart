@@ -126,6 +126,15 @@ abstract final class TRControlMetrics {
   };
 
   /// Space between adjacent pieces of content inside one control.
+  static double iconInsetOf(TRUiSize size) =>
+      (heightOf(size) - iconSizeOf(size)) / 2;
+
+  static double labelGapOf(TRUiSize size) => switch (size) {
+    TRUiSize.sm => TRSpacing.extraSmall,
+    TRUiSize.md => TRSpacing.small,
+    TRUiSize.lg || TRUiSize.xl => TRSpacing.medium,
+  };
+
   static double gapOf(TRUiSize size) => switch (size) {
     TRUiSize.sm => TRGeneratedControlMetrics.smGap,
     TRUiSize.md => TRGeneratedControlMetrics.mdGap,
