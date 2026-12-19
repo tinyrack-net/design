@@ -596,6 +596,7 @@ abstract final class TRGeneratedMotion {
   static const Duration previewCloseDelay = Duration(milliseconds: 300);
   static const Duration typeaheadDelay = Duration(milliseconds: 500);
   static const Duration feedback = Duration(milliseconds: 2000);
+  static const Duration toastShort = Duration(milliseconds: 3000);
   static const Duration toast = Duration(milliseconds: 5000);
   static const Curve standard = Curves.ease;
   static const Curve easeOut = Curves.easeOut;

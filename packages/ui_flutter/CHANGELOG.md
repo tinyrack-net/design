@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Follow token aliases across files without interpreting measured object properties as literal breakpoints. Expose TRMotion.toastShort for brief confirmations.
+
 - Align TRListCard headings, empty states and navigation content with large cards. Share TRSectionHeader, TRCard.header and the card-alignment preview.
 - Add strict application checks, rule discovery, category reports and diagnostics for manual adjustments, raw actions, aliases and suppression. Expose page/overlay surfaces, selectable text and layout measurements.
 

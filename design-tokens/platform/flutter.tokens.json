@@ -193,6 +193,10 @@
         "$type": "duration",
         "$value": { "value": 2, "unit": "s" }
       },
+      "toast-short": {
+        "$type": "duration",
+        "$value": { "value": 3, "unit": "s" }
+      },
       "toast": {
         "$type": "duration",
         "$value": { "value": 5, "unit": "s" }

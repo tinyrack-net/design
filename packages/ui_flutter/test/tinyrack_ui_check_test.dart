@@ -23,12 +23,19 @@ void main() {
   test(
     'strict follows aliases and rejects ignored styles but not data',
     () async {
+      File('${root.path}/lib/z_tokens.dart').writeAsStringSync(
+        "import 'package:tinyrack_ui/tinyrack_ui.dart'; const page=TRMeasurements.pageWidth; const fake=33.0;",
+      );
       File('${root.path}/lib/main.dart').writeAsStringSync('''
 import 'package:flutter/widgets.dart' as f;
+import 'z_tokens.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
 final light = ui.TinyrackTheme.light();
 final dark = ui.TinyrackTheme.dark();
-class Local { static const gap = 13.0; }
+class Local { static const gap = 13.0; static const height=ui.TRSpacing.large; }
+final good=f.SizedBox(width:page,height:Local.height);
+final forged=f.SizedBox(width:fake);
+bool fits(f.BoxConstraints box){final text=f.TextPainter(maxLines:1);return text.width<=box.maxWidth;}
 final data = List.generate(17, (i) => i);
 final ok = f.Row(spacing:ui.TRSpacing.medium, children:[]);
 final icon = f.Icon(null, size:Local.gap);
@@ -47,6 +54,7 @@ bool compact(f.BoxConstraints c) => c.maxWidth < 600;
       expect(
         result.violations.map((v) => v.ruleId),
         unorderedEquals([
+          'tokens/no-literal',
           'tokens/no-literal',
           'tokens/no-literal',
           'architecture/suppression',

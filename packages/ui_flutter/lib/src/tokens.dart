@@ -40,6 +40,9 @@ abstract final class TRMotion {
   /// A test that waits out a toast, or a surface that schedules work alongside
   /// one, needs the same dwell time the component uses.
   static const toast = TRGeneratedMotion.toast;
+
+  /// Short-lived confirmation without an error or required action.
+  static const toastShort = TRGeneratedMotion.toastShort;
   static const standard = TRGeneratedMotion.standard;
   static const easeOut = TRGeneratedMotion.easeOut;
   static const linear = TRGeneratedMotion.linear;

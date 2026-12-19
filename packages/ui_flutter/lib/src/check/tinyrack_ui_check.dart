@@ -334,6 +334,11 @@ final class _LiteralVisitor extends RecursiveAstVisitor<void> {
     if (_isAllowedStructuralConstant(node, element)) return;
     final variable = _variableElement(element);
     if (variable is VariableElement) {
+      final initializer = variables[variable];
+      if (initializer != null) {
+        if (visited.add(variable)) initializer.accept(this);
+        return;
+      }
       final value = variable.computeConstantValue();
       if (value?.toDoubleValue() != null || value?.toIntValue() != null) {
         forbidden = true;
@@ -361,8 +366,9 @@ final class _LiteralVisitor extends RecursiveAstVisitor<void> {
         _isAllowedStructuralConstant(node, node.element)) {
       return;
     }
+    // Follow the resolved member, not the object that produced it. A
+    // TextPainter's maxLines, for example, is not its measured width.
     _checkElement(node, node.element);
-    if (!forbidden) super.visitPrefixedIdentifier(node);
   }
 
   @override
@@ -372,7 +378,6 @@ final class _LiteralVisitor extends RecursiveAstVisitor<void> {
       return;
     }
     _checkElement(node, node.propertyName.element);
-    if (!forbidden) super.visitPropertyAccess(node);
   }
 
   @override
@@ -698,6 +703,10 @@ Future<TinyrackCheckResult> checkTinyrackProject([
   final violations = <TinyrackCheckViolation>[];
   final configuredThemes = <String>{};
   try {
+    // Collect all resolved declarations before checking references. An alias
+    // in another file must not depend on lexical file order.
+    final declarations = _VariableVisitor();
+    final units = <(String, String, ResolvedUnitResult)>[];
     for (final file in files) {
       final source = file.readAsStringSync();
       final path = _pathKey(file.path.substring(root.path.length + 1));
@@ -723,14 +732,16 @@ Future<TinyrackCheckResult> checkTinyrackProject([
           '${first.message}',
         );
       }
-      final variableVisitor = _VariableVisitor();
-      resolved.unit.accept(variableVisitor);
+      resolved.unit.accept(declarations);
+      units.add((path, source, resolved));
+    }
+    for (final (path, source, resolved) in units) {
       final visitor = _CheckVisitor(
         strict: options.strict,
         lineInfo: resolved.lineInfo,
         path: path,
         source: source,
-        variables: variableVisitor.variables,
+        variables: declarations.variables,
       );
       if (options.strict) resolved.unit.accept(_StrictVisitor(visitor));
       resolved.unit.accept(visitor);
