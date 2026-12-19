@@ -65,6 +65,18 @@ class TRDropOverlay extends StatelessWidget {
                         ),
                       ),
                       if (description != null)
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: RadialGradient(
+                              colors: [
+                                colors.surface,
+                                colors.surface,
+                                colors.surface.withValues(alpha: 0),
+                              ],
+                            ),
+                          ),
+                        ),
+                      if (description != null)
                         Padding(
                           padding: const EdgeInsets.all(TRSpacing.large),
                           child: CustomPaint(
