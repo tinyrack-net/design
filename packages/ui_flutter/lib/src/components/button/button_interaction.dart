@@ -158,6 +158,14 @@ class _TRButtonInteractionFrameState extends State<_TRButtonInteractionFrame>
       child: Listener(
         onPointerCancel: widget.disabled ? null : _handlePointerEnd,
         onPointerDown: widget.disabled ? null : _handlePointerDown,
+        onPointerMove: (event) {
+          if (_touchPress.dragged(
+            event,
+            MediaQuery.maybeGestureSettingsOf(context),
+          )) {
+            _handlePointerEnd(event);
+          }
+        },
         onPointerUp: widget.disabled ? null : _handlePointerEnd,
         child: Transform.translate(
           offset: Offset(

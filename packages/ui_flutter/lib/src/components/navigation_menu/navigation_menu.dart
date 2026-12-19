@@ -273,10 +273,10 @@ class _TRNavigationMenuEntryState<T> extends State<_TRNavigationMenuEntry<T>> {
                     ),
                     backgroundBuilder: (context, states, child) {
                       final colors = context.tinyrackTheme;
-                      final color = open
-                          ? colors.surfaceHover
-                          : states.contains(WidgetState.pressed)
+                      final color = states.contains(WidgetState.pressed)
                           ? colors.surfacePressed
+                          : open
+                          ? colors.surfaceHover
                           : states.contains(WidgetState.focused) ||
                                 states.contains(WidgetState.hovered)
                           ? colors.surfaceHover

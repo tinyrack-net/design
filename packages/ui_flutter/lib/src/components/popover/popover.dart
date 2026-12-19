@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../generated/tokens.g.dart';
 import '../../internal/layer.dart';
+import '../../internal/press_interaction.dart';
 import '../../layer_size.dart';
 import '../../types.dart';
 
@@ -157,11 +158,7 @@ class _TRPopoverTrigger extends StatelessWidget {
           },
         ),
       },
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onActivate,
-        child: child,
-      ),
+      child: TRPressTarget(onTap: onActivate, child: child),
     ),
   );
 }

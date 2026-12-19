@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../../ui_density.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/focus_source.dart';
+import '../../internal/press_interaction.dart';
 import '../../internal/form_registry.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
@@ -50,7 +51,8 @@ class TRCheckbox extends StatefulWidget {
   State<TRCheckbox> createState() => _TRCheckboxState();
 }
 
-class _TRCheckboxState extends State<TRCheckbox> with TRFocusSourceMixin {
+class _TRCheckboxState extends State<TRCheckbox>
+    with TRFocusSourceMixin, TRTouchPressStateMixin<TRCheckbox> {
   late bool _uncontrolledChecked = widget.defaultChecked;
   FocusNode? _internalFocusNode;
   bool _focused = false;
@@ -110,6 +112,7 @@ class _TRCheckboxState extends State<TRCheckbox> with TRFocusSourceMixin {
     }
 
     final showFocusRing = focusVisible(hasFocus: _focused);
+    final down = touchPressed && interactive;
     final filled = checked || widget.indeterminate;
     final generated = Theme.of(context).brightness == Brightness.light
         ? TRGeneratedColors.light
@@ -133,9 +136,7 @@ class _TRCheckboxState extends State<TRCheckbox> with TRFocusSourceMixin {
       TRUiSize.lg => TRGeneratedTypographySizes.xs,
       TRUiSize.xl => TRGeneratedTypographySizes.sm,
     };
-    final motionDuration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : TRMotion.fast;
+    final motionDuration = trPressedMotionDuration(context, pressed: down);
 
     return Focus(
       autofocus: widget.autofocus,
@@ -144,8 +145,7 @@ class _TRCheckboxState extends State<TRCheckbox> with TRFocusSourceMixin {
       onKeyEvent: interactive
           ? (node, event) => _handleSpace(event, toggle)
           : null,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: touchTarget(
         onTap: interactive ? toggle : null,
         child: Semantics(
           checked: checked,
@@ -174,7 +174,13 @@ class _TRCheckboxState extends State<TRCheckbox> with TRFocusSourceMixin {
                       color: borderColor,
                       width: TRGeneratedBorders.strongWidth,
                     ),
-                    color: filled ? colors.primary : colors.surface,
+                    color: down
+                        ? (filled
+                              ? generated.primaryPressed
+                              : colors.surfacePressed)
+                        : filled
+                        ? colors.primary
+                        : colors.surface,
                   ),
                   child: filled
                       ? Center(

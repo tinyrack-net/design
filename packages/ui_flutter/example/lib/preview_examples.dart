@@ -910,6 +910,7 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
           TRChatAttachment(
             name: 'report.pdf',
             detail: '1.2 MB',
+            onOpen: () {},
             onRemove: () {},
           ),
           const TRChatAttachment(

@@ -46,6 +46,8 @@ final offset = f.Transform.translate(offset:f.Offset.zero,child:button);
 final header = f.Padding(padding:f.EdgeInsets.zero,child:f.Text('hi'));
 final card = ui.TRListCard(header:header,children:[]);
 final bad = f.GestureDetector(onTap:(){},child:f.Icon(null));
+final badPress = ui.TRPressTarget(onTap:(){},child:f.Text('Save'));
+final artwork = ui.TRPressTarget(onTap:(){},child:f.CustomPaint());
 bool compact(f.BoxConstraints c) => c.maxWidth < 600;
 ''');
       final result = await checkTinyrackProject(
@@ -61,6 +63,7 @@ bool compact(f.BoxConstraints c) => c.maxWidth < 600;
           'a11y/action-label',
           'layout/control-transform',
           'layout/card-inset',
+          'interaction/raw-action',
           'interaction/raw-action',
           'tokens/breakpoint',
         ]),

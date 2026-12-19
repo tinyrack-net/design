@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Show touch feedback before release on select triggers, choice controls and custom tap targets. Share drag cancellation and expose TRPressTarget for tappable artwork.
+
 - Reduce stacked TRChatComposer toolbar controls by one size while preserving the editor's padding and typography.
 
 - Share adaptive page navigation with showTRViewer and showTRImageViewer. Compact image viewers reserve the area below the header for pan and zoom.

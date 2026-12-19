@@ -98,7 +98,7 @@ extension _StrictContracts on _CheckVisitor {
         );
       }
     }
-    if (kind == 'GestureDetector' &&
+    if ((kind == 'GestureDetector' || kind == 'TRPressTarget') &&
         _arg(node, 'onTap') != null &&
         {'Icon', 'Text', 'TRText', ..._actions}.contains(child)) {
       _add(

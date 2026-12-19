@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../ui_density.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/focus_source.dart';
+import '../../internal/press_interaction.dart';
 import '../../internal/form_registry.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
@@ -50,7 +51,8 @@ class TRRadio extends StatefulWidget {
   State<TRRadio> createState() => _TRRadioState();
 }
 
-class _TRRadioState extends State<TRRadio> with TRFocusSourceMixin {
+class _TRRadioState extends State<TRRadio>
+    with TRFocusSourceMixin, TRTouchPressStateMixin<TRRadio> {
   FocusNode? _internalFocusNode;
   bool _hovered = false;
   bool _focused = false;
@@ -119,7 +121,10 @@ class _TRRadioState extends State<TRRadio> with TRFocusSourceMixin {
         : checked
         ? (_hovered && interactive ? generated.primaryHover : colors.primary)
         : generated.controlBorder;
-    final background = checked || !interactive || !_hovered
+    final down = touchPressed && interactive;
+    final background = down
+        ? colors.surfacePressed
+        : checked || !interactive || !_hovered
         ? colors.surface
         : colors.surfaceHover;
     final size = switch (uiSize) {
@@ -134,9 +139,7 @@ class _TRRadioState extends State<TRRadio> with TRFocusSourceMixin {
       TRUiSize.lg => TRGeneratedSpacing.sm,
       TRUiSize.xl => TRGeneratedSpacing.md,
     };
-    final motionDuration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : TRMotion.fast;
+    final motionDuration = trPressedMotionDuration(context, pressed: down);
 
     final glyph = CustomPaint(
       foregroundPainter: _TRRadioFocusRingPainter(
@@ -201,8 +204,7 @@ class _TRRadioState extends State<TRRadio> with TRFocusSourceMixin {
         onKeyEvent: interactive
             ? (node, event) => _handleSpace(event, select)
             : null,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: touchTarget(
           onTap: interactive ? select : null,
           child: MergeSemantics(
             child: Semantics(

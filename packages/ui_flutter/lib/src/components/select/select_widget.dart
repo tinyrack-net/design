@@ -848,8 +848,11 @@ class _TRSelectState<T> extends State<TRSelect<T>>
 
     final triggerStyle = ButtonStyle(
       alignment: AlignmentDirectional.centerStart,
+      animationDuration: Duration.zero,
       backgroundColor: WidgetStateProperty.resolveWith(
-        (states) => triggerChrome(states).fill,
+        (states) => interactive && states.contains(WidgetState.pressed)
+            ? colors.surfacePressed
+            : triggerChrome(states).fill,
       ),
       // Material paints its own focus and hover overlay on top of the
       // background. The chrome above already answers both, and the web trigger
@@ -991,12 +994,16 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                 key: _anchorKey,
                 height: controlHeight,
                 width: widget.width,
-                child: TextButton(
-                  autofocus: widget.autofocus,
-                  focusNode: _focusNode,
-                  onPressed: interactive ? _toggleMenu : null,
-                  style: triggerStyle,
-                  child: triggerContent,
+                child: TRMaterialPressable(
+                  enabled: interactive,
+                  builder: (context, states) => TextButton(
+                    statesController: states,
+                    autofocus: widget.autofocus,
+                    focusNode: _focusNode,
+                    onPressed: interactive ? _toggleMenu : null,
+                    style: triggerStyle,
+                    child: triggerContent,
+                  ),
                 ),
               ),
             ),

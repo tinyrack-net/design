@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../internal/focus_source.dart';
+import '../../internal/press_interaction.dart';
 
 import '../../ui_density.dart';
 import '../../generated/tokens.g.dart';
@@ -49,7 +50,8 @@ class TRSwitch extends StatefulWidget {
   State<TRSwitch> createState() => _TRSwitchState();
 }
 
-class _TRSwitchState extends State<TRSwitch> with TRFocusSourceMixin {
+class _TRSwitchState extends State<TRSwitch>
+    with TRFocusSourceMixin, TRTouchPressStateMixin<TRSwitch> {
   late bool _uncontrolledChecked = widget.defaultChecked;
   FocusNode? _internalFocusNode;
   bool _hovered = false;
@@ -129,8 +131,11 @@ class _TRSwitchState extends State<TRSwitch> with TRFocusSourceMixin {
     final showFocusRing = focusVisible(hasFocus: _focused);
     // Only an interactive switch answers the pointer, so a disabled or
     // read-only one keeps its resting colors while the cursor is over it.
+    final down = touchPressed && interactive;
     final hovered = _hovered && interactive;
-    final background = checked
+    final background = down
+        ? (checked ? generated.primaryPressed : colors.surfacePressed)
+        : checked
         ? (hovered ? generated.primaryHover : colors.primary)
         : (hovered ? colors.surfaceHover : colors.surfaceMuted);
     final borderColor = widget.invalid
@@ -140,7 +145,7 @@ class _TRSwitchState extends State<TRSwitch> with TRFocusSourceMixin {
         : generated.controlBorder;
     final thumbColor = checked ? colors.onPrimary : colors.text;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final motionDuration = disableAnimations ? Duration.zero : TRMotion.fast;
+    final motionDuration = trPressedMotionDuration(context, pressed: down);
     final travelDuration = disableAnimations ? Duration.zero : TRMotion.normal;
 
     return MouseRegion(
@@ -154,8 +159,7 @@ class _TRSwitchState extends State<TRSwitch> with TRFocusSourceMixin {
         onKeyEvent: interactive
             ? (node, event) => _handleSpace(event, toggle)
             : null,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: touchTarget(
           onTap: interactive ? toggle : null,
           child: Semantics(
             enabled: !disabled,

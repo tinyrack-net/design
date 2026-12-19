@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../internal/focus_source.dart';
+import '../../internal/press_interaction.dart';
 
 import '../../ui_density.dart';
 import '../../generated/tokens.g.dart';
@@ -43,7 +44,8 @@ class TRToggle extends StatefulWidget {
   State<TRToggle> createState() => _TRToggleState();
 }
 
-class _TRToggleState extends State<TRToggle> with TRFocusSourceMixin {
+class _TRToggleState extends State<TRToggle>
+    with TRFocusSourceMixin, TRTouchPressStateMixin<TRToggle> {
   late bool _uncontrolledPressed = widget.defaultPressed;
   FocusNode? _internalFocusNode;
   bool _hovered = false;
@@ -115,7 +117,10 @@ class _TRToggleState extends State<TRToggle> with TRFocusSourceMixin {
     final showFocusRing = focusVisible(hasFocus: _focused);
     // The web hover rule outranks the pressed rule by selector specificity,
     // so a hovered toggle shows the hover fill even while pressed.
-    final background = _hovered && !disabled
+    final down = touchPressed && !disabled;
+    final background = down
+        ? colors.surfacePressed
+        : _hovered && !disabled
         ? colors.surfaceHover
         : pressed
         ? generated.surfaceSelected
@@ -147,9 +152,7 @@ class _TRToggleState extends State<TRToggle> with TRFocusSourceMixin {
       TRUiSize.lg => TRGeneratedControlMetrics.lgLineHeight,
       TRUiSize.xl => TRGeneratedControlMetrics.xlLineHeight,
     };
-    final motionDuration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : TRMotion.fast;
+    final motionDuration = trPressedMotionDuration(context, pressed: down);
     final childText = widget.child is Text ? (widget.child as Text).data : null;
     final usesCjkFallback =
         childText != null &&
@@ -183,8 +186,7 @@ class _TRToggleState extends State<TRToggle> with TRFocusSourceMixin {
           onKeyEvent: disabled
               ? null
               : (node, event) => _handleSpace(event, toggle),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          child: touchTarget(
             onTap: disabled ? null : toggle,
             child: Semantics(
               button: true,

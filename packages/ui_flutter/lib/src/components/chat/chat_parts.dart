@@ -166,7 +166,7 @@ class TRChatAttachment extends StatelessWidget {
       ),
     );
     if (onOpen != null) {
-      tile = GestureDetector(onTap: onOpen, child: tile);
+      tile = TRPressTarget(onTap: onOpen, child: tile);
     }
     if (failed) tile = TRTooltip(message: error!, child: tile);
     final remove = onRemove;

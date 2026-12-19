@@ -120,8 +120,7 @@ class _PaneActionRow extends StatelessWidget {
               );
         if (!touch) return control;
         // The inner control wins the gesture arena inside its painted bounds.
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        return TRPressTarget(
           excludeFromSemantics: true,
           onTap: action.loading ? null : action.onPressed,
           child: ConstrainedBox(

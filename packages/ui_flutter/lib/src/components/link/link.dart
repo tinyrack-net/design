@@ -99,43 +99,36 @@ class _TRLinkState extends State<TRLink>
               event.logicalKey == LogicalKeyboardKey.space
               ? KeyEventResult.handled
               : KeyEventResult.ignored,
-          child: Listener(
-            onPointerDown: disabled ? null : beginTouchPress,
-            onPointerUp: disabled ? null : endTouchPress,
-            onPointerCancel: disabled ? null : endTouchPress,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapCancel: disabled ? null : cancelTouchPress,
-              onTap: disabled ? null : widget.onTap,
-              child: Semantics(
-                enabled: !disabled,
-                link: true,
-                // The web hover fade applies to the anchor's outline too, so
-                // the focus ring paints inside the faded layer.
-                child: AnimatedOpacity(
-                  curve: motionCurve,
-                  duration: motionDuration,
-                  opacity: opacity,
-                  child: CustomPaint(
-                    foregroundPainter: _TRLinkFocusRingPainter(
-                      color: colors.focus,
-                      visible: showFocusRing,
-                    ),
-                    child: AnimatedDefaultTextStyle(
-                      curve: motionCurve,
-                      duration: motionDuration,
-                      style: DefaultTextStyle.of(context).style.merge(
-                        TextStyle(
-                          color: color,
-                          fontWeight: TRGeneratedFontWeights.medium,
-                          decoration: underlineVisible
-                              ? TextDecoration.underline
-                              : TextDecoration.none,
-                          decorationColor: color,
-                        ),
+          child: touchTarget(
+            onTap: disabled ? null : widget.onTap,
+            child: Semantics(
+              enabled: !disabled,
+              link: true,
+              // The web hover fade applies to the anchor's outline too, so
+              // the focus ring paints inside the faded layer.
+              child: AnimatedOpacity(
+                curve: motionCurve,
+                duration: motionDuration,
+                opacity: opacity,
+                child: CustomPaint(
+                  foregroundPainter: _TRLinkFocusRingPainter(
+                    color: colors.focus,
+                    visible: showFocusRing,
+                  ),
+                  child: AnimatedDefaultTextStyle(
+                    curve: motionCurve,
+                    duration: motionDuration,
+                    style: DefaultTextStyle.of(context).style.merge(
+                      TextStyle(
+                        color: color,
+                        fontWeight: TRGeneratedFontWeights.medium,
+                        decoration: underlineVisible
+                            ? TextDecoration.underline
+                            : TextDecoration.none,
+                        decorationColor: color,
                       ),
-                      child: widget.child,
                     ),
+                    child: widget.child,
                   ),
                 ),
               ),

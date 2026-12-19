@@ -662,17 +662,10 @@ class _TRTabItemState extends State<_TRTabItem>
     // The close control sits deeper in the tree and still wins the arena.
     // The pointer surface stays out of the semantics tree so it cannot absorb
     // the close control's node; the tab reports its own tap action below.
-    final selection = Listener(
-      onPointerDown: interactive ? beginTouchPress : null,
-      onPointerUp: interactive ? endTouchPress : null,
-      onPointerCancel: interactive ? endTouchPress : null,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTapCancel: interactive ? cancelTouchPress : null,
-        onTap: interactive ? widget.onSelect : null,
-        child: tabContent,
-      ),
+    final selection = touchTarget(
+      excludeFromSemantics: true,
+      onTap: interactive ? widget.onSelect : null,
+      child: tabContent,
     );
     final tabSurface = widget.dragConfiguration == null || !interactive
         ? selection

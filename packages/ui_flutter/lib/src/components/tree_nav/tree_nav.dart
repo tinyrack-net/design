@@ -675,6 +675,14 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
           child: Listener(
             onPointerCancel: widget.enabled ? _handlePointerEnd : null,
             onPointerDown: widget.enabled ? _handlePointerDown : null,
+            onPointerMove: (event) {
+              if (_touchPress.dragged(
+                event,
+                MediaQuery.maybeGestureSettingsOf(context),
+              )) {
+                _handlePointerEnd(event);
+              }
+            },
             onPointerUp: widget.enabled ? _handlePointerEnd : null,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
