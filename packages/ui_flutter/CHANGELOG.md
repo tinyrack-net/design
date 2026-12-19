@@ -1,6 +1,6 @@
 ## Unreleased
 
-- Place the stacked chat editor scrollbar against the inside of its frame, outside the text padding and above the toolbar.
+- Place the stacked chat editor scrollbar one extra-small gap inside the frame, outside the text padding and above the toolbar.
 
 - Add compact navigation rows and optional hover/focus action reveal without moving labels.
 

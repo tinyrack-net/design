@@ -377,6 +377,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
                         RawScrollbar(
                           controller: _editorScroll,
                           padding: EdgeInsets.zero,
+                          crossAxisMargin: TRSpacing.extraSmall,
                           thickness: TRSpacing.extraSmall,
                           radius: TRRadii.full,
                           thumbColor: colors.borderStrong,

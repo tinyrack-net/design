@@ -140,7 +140,8 @@ void main() {
           );
           final thumb = find.byType(RawScrollbar);
           expect(thumb, findsOneWidget);
-          final scroll = tester.widget<RawScrollbar>(thumb).controller!;
+          final scrollbar = tester.widget<RawScrollbar>(thumb);
+          final scroll = scrollbar.controller!;
           expect(scroll.position.maxScrollExtent, 0);
           controller.text = List.filled(24, 'message').join('\n');
           await tester.pumpAndSettle();
@@ -151,6 +152,13 @@ void main() {
           expectEqualGaps([rail.left - frame.left, frame.right - rail.right]);
           expect(rail.left, lessThan(field.left));
           expect(rail.right, greaterThan(field.right));
+          // The thumb sits in the frame gutter, separated from the border
+          // by its own width. The editor keeps its full content width.
+          expect(scrollbar.crossAxisMargin, scrollbar.thickness);
+          expect(
+            scrollbar.crossAxisMargin + scrollbar.thickness!,
+            closeTo(rail.right - field.right, .01),
+          );
           expect(rail.top, field.top);
           expect(rail.bottom, send.top);
           expect(scroll.position.maxScrollExtent, greaterThan(0));
