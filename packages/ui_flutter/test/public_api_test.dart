@@ -171,6 +171,7 @@ const publicTypes = <Type>[
   TRPageTransitionsBuilder,
   TRPagination,
   TRPaneHeader,
+  TRPaneHeaderLeadingAlignment,
   TRPopover,
   TRPopoverController,
   TRPreviewCard,

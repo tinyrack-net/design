@@ -2,23 +2,60 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../generated/tokens.g.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 import '../../ui_density.dart';
 import '../separator/separator.dart';
 
+/// How [TRPaneHeader] places its leading content against the inline inset.
+enum TRPaneHeaderLeadingAlignment {
+  /// The leading content is an icon control of the scope's size (a menu or
+  /// Back button). Its glyph, not its touch target, lines up with the inset,
+  /// so the icon shares the leading edge of the pane's content below.
+  glyph,
+
+  /// The leading content's box starts at the inset (an avatar or a logo).
+  box,
+}
+
 /// Shared title, description, and action chrome for one application pane.
+///
+/// The inline inset follows the pane's width: a compact pane (a phone) uses
+/// [TRSpacing.large], the inset its content uses, and wider panes use
+/// [TRSpacing.extraLarge]. A leading icon control is aligned by its glyph
+/// (see [TRPaneHeaderLeadingAlignment]).
 class TRPaneHeader extends StatelessWidget {
   const TRPaneHeader({
     required this.title,
     this.description,
     this.leading,
+    this.leadingAlignment = TRPaneHeaderLeadingAlignment.glyph,
     this.actions = const <Widget>[],
     this.contentMaxWidth,
     this.divider = true,
     super.key,
   });
+
+  /// Below this pane width the header uses the compact inline inset.
+  static const double compactWidth = TRGeneratedBreakpoints.adaptiveCompact;
+
+  /// Inline inset of a header (and of content that shares its leading edge)
+  /// in a pane [width] wide.
+  static double inlineInsetFor(double width) =>
+      width < compactWidth ? TRSpacing.large : TRSpacing.extraLarge;
+
+  /// Distance between an icon control's box and its glyph in [context].
+  static double glyphInsetOf(BuildContext context) {
+    final size = TRUiDensityScope.resolveSize(context, null);
+    return (TRControlMetrics.heightOf(size) -
+            TRControlMetrics.iconSizeOf(size)) /
+        2;
+  }
+
+  /// How [leading] meets the inline inset.
+  final TRPaneHeaderLeadingAlignment leadingAlignment;
 
   /// The pane's primary heading.
   final Widget title;
@@ -70,6 +107,21 @@ class TRPaneHeader extends StatelessWidget {
     // rules on different lines. The inset that remains is breathing room for
     // content that outgrows the resting height, not the thing that sets it.
     final minHeight = TRPaneHeader.restingHeightOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          _build(context, minHeight, constraints.maxWidth),
+    );
+  }
+
+  Widget _build(BuildContext context, double minHeight, double width) {
+    final inset = inlineInsetFor(width);
+    // Pull a leading icon control outward so its glyph meets the inset. The
+    // touch target keeps its full size and may extend into the inset.
+    final pull =
+        leading != null &&
+            leadingAlignment == TRPaneHeaderLeadingAlignment.glyph
+        ? math.min(glyphInsetOf(context), inset)
+        : 0.0;
     final content = Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -99,10 +151,10 @@ class TRPaneHeader extends StatelessWidget {
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: minHeight),
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              TRSpacing.extraLarge,
+            padding: EdgeInsetsDirectional.fromSTEB(
+              inset - pull,
               TRSpacing.small,
-              TRSpacing.extraLarge,
+              inset,
               TRSpacing.small,
             ),
             child: contentMaxWidth == null

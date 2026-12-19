@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `TRPaneHeader` uses the content inset of its pane (`TRSpacing.large` below `TRPaneHeader.compactWidth`, `TRSpacing.extraLarge` above) and aligns a leading icon control by its glyph, so a menu or Back icon shares the leading edge of the content below. `leadingAlignment: TRPaneHeaderLeadingAlignment.box` keeps the previous box alignment for non-icon leading content.
+
 - Keep keyboard focus on touch actions and avoid reopening the keyboard after sending a chat message.
 
 - Expose `TRTextField.onEditingComplete` to keep focus during asynchronous validation.
