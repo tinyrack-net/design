@@ -189,17 +189,12 @@ class _TRAppShellState extends State<TRAppShell> {
     controller.jumpTo(target.clamp(0, controller.position.maxScrollExtent));
   }
 
-  double get _breakpointWidth => switch (widget.breakpoint) {
-    TRAppShellBreakpoint.sm => TRGeneratedLayerMetrics.appShellSmBreakpoint,
-    TRAppShellBreakpoint.lg => TRGeneratedLayerMetrics.appShellLgBreakpoint,
-  };
-
   @override
   Widget build(BuildContext context) {
     final viewportWidth = MediaQuery.sizeOf(context).width;
     var bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     if (!widget.resizeToAvoidBottomInset) bottomInset = 0;
-    final mobile = viewportWidth < _breakpointWidth;
+    final mobile = widget.breakpoint.isMobile(viewportWidth);
     final drawerActive =
         mobile &&
         widget.mobileSidebar == TRAppShellMobileSidebar.drawer &&

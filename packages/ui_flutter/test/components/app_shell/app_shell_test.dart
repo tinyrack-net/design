@@ -5,6 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
 
 void main() {
+  test('shell navigation changes at the exact viewport boundary', () {
+    for (final (point, width) in [
+      (TRAppShellBreakpoint.sm, 768.0),
+      (TRAppShellBreakpoint.lg, 1024.0),
+    ]) {
+      expect(point.isMobile(width - 1), isTrue);
+      expect(point.isMobile(width), isFalse);
+    }
+  });
   const headerKey = Key('header');
   const sidebarKey = Key('sidebar');
   const mainKey = Key('main');

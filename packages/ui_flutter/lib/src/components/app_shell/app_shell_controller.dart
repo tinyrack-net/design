@@ -1,7 +1,18 @@
 part of 'app_shell_widget.dart';
 
 /// Viewport boundary used by [TRAppShell].
-enum TRAppShellBreakpoint { sm, lg }
+enum TRAppShellBreakpoint {
+  sm,
+  lg;
+
+  /// True exactly when the shell uses its mobile navigation layout.
+  bool isMobile(double viewportWidth) =>
+      viewportWidth <
+      switch (this) {
+        sm => TRGeneratedLayerMetrics.appShellSmBreakpoint,
+        lg => TRGeneratedLayerMetrics.appShellLgBreakpoint,
+      };
+}
 
 /// Content posture used by [TRAppShell].
 enum TRAppShellChrome { app, docs, splash, standalone }
