@@ -12,10 +12,14 @@ void expectEqualGaps(Iterable<double> gaps, {double tolerance = 0.01}) {
 
 void expectEqualInsets(Rect interior, List<Rect> rows, List<Rect> dividers) {
   expect(dividers, hasLength(rows.length - 1));
+  for (final line in dividers) {
+    expect(line.left, closeTo(interior.left, .01));
+    expect(line.right, closeTo(interior.right, .01));
+  }
   expectEqualGaps([
     rows.first.top - interior.top,
     interior.bottom - rows.last.bottom,
-    for (final surface in [...rows, ...dividers]) ...[
+    for (final surface in rows) ...[
       surface.left - interior.left,
       interior.right - surface.right,
     ],

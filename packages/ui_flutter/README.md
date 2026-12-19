@@ -371,7 +371,9 @@ are not.
 
 Use `TRListCard` for a bordered list and `TRSectionHeader` for shared titles.
 The title, description and empty state follow the large card content inset.
-Navigation surfaces extend past that edge; the list owns divider clearance.
+Navigation surfaces extend past that edge; the list owns vertical clearance.
+Horizontal dividers span the inner frame. Narrow embedded columns and vertical
+separators keep their local bounds.
 Set `navigation: true` for wrapped navigation rows, including loading rows.
 Use the example routes `?component=card-alignment` and `?component=field-alignment`
 to inspect the actual widgets with guides.

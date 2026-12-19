@@ -6,6 +6,65 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import '../support/geometry.dart';
 
 void main() {
+  testWidgets(
+    'horizontal dividers reach only the nearest full-width card frame',
+    (t) async {
+      await t.pumpWidget(
+        MaterialApp(
+          theme: TinyrackTheme.light(),
+          home: const Scaffold(
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TRListCard(
+                  header: Text('Heading'),
+                  children: [Text('One'), Text('Two')],
+                ),
+                TRCard(
+                  child: Column(
+                    children: [Text('Three'), TRSeparator(), Text('Four')],
+                  ),
+                ),
+                TRListCard(
+                  children: [
+                    TRDividedRows(children: [Text('Loading'), Text('Loading')]),
+                  ],
+                ),
+                TRCard(
+                  child: Center(
+                    child: SizedBox(width: 100, child: TRSeparator()),
+                  ),
+                ),
+                SizedBox(
+                  width: 100,
+                  child: Center(
+                    child: SizedBox(width: 100, child: TRSeparator()),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      for (var i = 0; i < 5; i++) {
+        final rule = find.descendant(
+          of: find.byType(TRSeparator).at(i),
+          matching: find.byType(ColoredBox),
+        );
+        final rect = t.getRect(rule);
+        if (i >= 3) {
+          expect(rect.width, 100);
+          continue;
+        }
+        final inner = t
+            .getRect(find.byType(TRCard).at(i))
+            .deflate(TRControlMetrics.borderWidth);
+        expect(rect.left, inner.left);
+        expect(rect.right, inner.right);
+      }
+      expect(t.takeException(), isNull);
+    },
+  );
   for (final density in TRUiDensity.values) {
     for (final direction in TextDirection.values) {
       testWidgets('shared content rail $density $direction', (t) async {

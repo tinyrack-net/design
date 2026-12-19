@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Extend horizontal dividers to the inside edges of cards without changing row padding, hit areas or separator clearance.
+
 - Follow token aliases across files without interpreting measured object properties as literal breakpoints. Expose TRMotion.toastShort for brief confirmations.
 
 - Align TRListCard headings, empty states and navigation content with large cards. Share TRSectionHeader, TRCard.header and the card-alignment preview.

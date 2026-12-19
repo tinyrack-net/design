@@ -45,9 +45,9 @@ class TRListCard extends StatelessWidget {
           if (heading != null)
             Padding(
               padding: EdgeInsets.fromLTRB(
+                CardRowLayout.content,
                 extra,
-                extra,
-                extra,
+                CardRowLayout.content,
                 children.isEmpty ? extra : CardRowLayout.content,
               ),
               child: heading,
@@ -56,17 +56,18 @@ class TRListCard extends StatelessWidget {
             if (isNavigation)
               CardRowLayout(
                 inset: extra,
-                child: TRDividedRows(children: children),
+                child: TRDividedRows._card(inset, children: children),
               )
             else
               Padding(
-                padding: EdgeInsets.fromLTRB(
-                  extra,
-                  heading == null ? extra : 0,
-                  extra,
-                  extra,
+                padding: EdgeInsets.only(
+                  top: heading == null ? extra : 0,
+                  bottom: extra,
                 ),
-                child: TRDividedRows(children: children),
+                child: TRDividedRows._card(
+                  CardRowLayout.content,
+                  children: children,
+                ),
               ),
         ],
       ),
@@ -77,7 +78,9 @@ class TRListCard extends StatelessWidget {
 /// A divided list embedded in a section that already owns its heading and
 /// surface. Prefer [TRListCard] for a standalone list.
 class TRDividedRows extends StatelessWidget {
-  const TRDividedRows({required this.children, super.key});
+  const TRDividedRows({required this.children, super.key}) : _inset = null;
+  const TRDividedRows._card(this._inset, {required this.children});
+  final double? _inset;
   final List<Widget> children;
 
   @override
@@ -88,7 +91,13 @@ class TRDividedRows extends StatelessWidget {
     children: [
       for (var i = 0; i < children.length; i++) ...[
         if (i > 0) const TRSeparator(),
-        children[i],
+        if (_inset case final inset?)
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: inset),
+            child: CardContentBoundary(inset: inset, child: children[i]),
+          )
+        else
+          children[i],
       ],
     ],
   );
@@ -241,7 +250,9 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
           ),
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: inset + TRGeneratedBorders.defaultWidth,
+              horizontal:
+                  (widget._listInset == null ? inset : 0) +
+                  TRGeneratedBorders.defaultWidth,
               // CSS line boxes retain their 1/64 px layout precision. Split
               // the residual block-size fraction across both card edges.
               vertical:
@@ -253,14 +264,17 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
                       ? TRGeneratedFlutterRendering.cardBlockInsetCorrection
                       : 0),
             ),
-            child: widget.header == null
-                ? widget.child
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: CardRowLayout.content,
-                    children: [widget.header!, widget.child],
-                  ),
+            child: CardContentBoundary(
+              inset: widget._listInset == null ? inset : 0,
+              child: widget.header == null
+                  ? widget.child
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: CardRowLayout.content,
+                      children: [widget.header!, widget.child],
+                    ),
+            ),
           ),
         ),
       ),

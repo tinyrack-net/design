@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
 import '../../theme.dart';
+import '../../internal/card_layout.dart';
 import '../../types.dart';
 
 // @tinyrack-preview separator
@@ -30,9 +31,11 @@ class TRSeparator extends StatelessWidget {
     };
     return Semantics(
       child: switch (orientation) {
-        TRSeparatorOrientation.horizontal => ColoredBox(
-          color: color,
-          child: SizedBox(height: thickness, width: double.infinity),
+        TRSeparatorOrientation.horizontal => CardRule(
+          child: ColoredBox(
+            color: color,
+            child: SizedBox(height: thickness, width: double.infinity),
+          ),
         ),
         TRSeparatorOrientation.vertical => ConstrainedBox(
           constraints: BoxConstraints(
