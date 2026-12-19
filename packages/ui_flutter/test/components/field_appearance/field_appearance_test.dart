@@ -40,10 +40,7 @@ void main() {
     expect(submitted, 'server');
   });
   group('resolveFieldChrome', () {
-    // Distinctive stand-ins so a passthrough is unambiguous.
     const solidFill = Color(0xFF010203);
-    const solidBorder = Color(0xFF040506);
-    const solidWidth = 7.0;
 
     TRFieldChrome resolve(
       TRFieldAppearance appearance, {
@@ -57,8 +54,7 @@ void main() {
       appearance: appearance,
       colors: _colors,
       solidFill: solidFill,
-      solidBorderColor: solidBorder,
-      solidBorderWidth: solidWidth,
+      brightness: Brightness.light,
       enabled: enabled,
       error: error,
       focused: focused,
@@ -67,31 +63,33 @@ void main() {
       readOnly: readOnly,
     );
 
-    test('solid returns the caller values for every state', () {
-      for (final state in <Map<String, bool>>[
-        {},
-        {'focused': true},
-        {'hovered': true},
-        {'error': true},
-        {'open': true},
-        {'enabled': false},
-        {'readOnly': true},
-        {'error': true, 'focused': true},
-      ]) {
-        final chrome = resolve(
-          TRFieldAppearance.solid,
-          enabled: state['enabled'] ?? true,
-          error: state['error'] ?? false,
-          focused: state['focused'] ?? false,
-          hovered: state['hovered'] ?? false,
-          open: state['open'] ?? false,
-          readOnly: state['readOnly'] ?? false,
+    test(
+      'solid frames prioritize invalid, focus, interactive hover, then rest',
+      () {
+        const solid = TRFieldAppearance.solid;
+        for (final chrome in [
+          resolve(solid),
+          resolve(solid, open: true),
+          resolve(solid, hovered: true, readOnly: true),
+          resolve(solid, hovered: true, focused: true, enabled: false),
+        ]) {
+          expect(chrome.fill, solidFill);
+          expect(chrome.borderColor, TRGeneratedColors.light.controlBorder);
+          expect(chrome.borderWidth, TRGeneratedBorders.defaultWidth);
+        }
+        expect(resolve(solid, hovered: true).borderColor, _colors.borderStrong);
+        final focus = resolve(solid, hovered: true, focused: true);
+        expect(focus.borderColor, _colors.focus);
+        expect(focus.borderWidth, TRGeneratedBorders.focusWidth);
+        expect(
+          resolve(solid, error: true, hovered: true).borderColor,
+          _colors.dangerBorder,
         );
-        expect(chrome.fill, solidFill, reason: '$state');
-        expect(chrome.borderColor, solidBorder, reason: '$state');
-        expect(chrome.borderWidth, solidWidth, reason: '$state');
-      }
-    });
+        final invalid = resolve(solid, error: true, focused: true);
+        expect(invalid.borderColor, _colors.dangerForeground);
+        expect(invalid.borderWidth, TRGeneratedBorders.focusWidth);
+      },
+    );
 
     test('ghost is flat at rest and when disabled or read-only', () {
       for (final chrome in [
@@ -215,6 +213,51 @@ void main() {
     );
   });
 
+  for (final brightness in Brightness.values) {
+    testWidgets('solid select and input share frame tokens in $brightness', (
+      tester,
+    ) async {
+      final light = brightness == Brightness.light;
+      final tokens = light ? TRGeneratedColors.light : TRGeneratedColors.dark;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: light ? TinyrackTheme.light() : TinyrackTheme.dark(),
+          home: const Scaffold(
+            body: Column(
+              children: [
+                TRSelect<String>(
+                  width: 320,
+                  items: [TRSelectItem(value: 'a', label: 'Alpha')],
+                ),
+                TRTextField(initialValue: 'design'),
+              ],
+            ),
+          ),
+        ),
+      );
+      final style = tester.widget<TextButton>(find.byType(TextButton)).style!;
+      final frame = tester
+          .widgetList<AnimatedContainer>(
+            find.descendant(
+              of: find.byType(TRTextField),
+              matching: find.byType(AnimatedContainer),
+            ),
+          )
+          .map((c) => c.foregroundDecoration)
+          .whereType<BoxDecoration>()
+          .first;
+      final side = style.side!.resolve({})!;
+      expect(side.color, tokens.controlBorder);
+      expect(side, frame.border!.top);
+      expect(side.width, TRGeneratedBorders.defaultWidth);
+      final shape = style.shape!.resolve({})! as RoundedRectangleBorder;
+      expect(shape.borderRadius, frame.borderRadius);
+      expect(
+        style.side!.resolve({WidgetState.hovered})!.color,
+        tokens.borderStrong,
+      );
+    });
+  }
   testWidgets('a solid select trigger keeps its resting chrome', (
     tester,
   ) async {
@@ -228,7 +271,10 @@ void main() {
     final style = tester.widget<TextButton>(find.byType(TextButton)).style!;
 
     expect(style.backgroundColor!.resolve(<WidgetState>{}), _colors.surface);
-    expect(style.side!.resolve(<WidgetState>{})!.color, _colors.border);
+    expect(
+      style.side!.resolve(<WidgetState>{})!.color,
+      TRGeneratedColors.light.controlBorder,
+    );
   });
 
   testWidgets('a focused plain text field leaves the frame to its group', (

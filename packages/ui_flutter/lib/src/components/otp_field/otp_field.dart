@@ -190,9 +190,6 @@ class _TROtpFieldState extends State<TROtpField> with TRFocusSourceMixin {
   Widget build(BuildContext context) {
     final uiSize = TRUiDensityScope.resolveSize(context, widget.uiSize);
     final colors = context.tinyrackTheme;
-    final generated = Theme.of(context).brightness == Brightness.light
-        ? TRGeneratedColors.light
-        : TRGeneratedColors.dark;
     final characters = _value.characters.toList(growable: false);
     final activeIndex = math.min(characters.length, widget.length - 1);
     // Square slots track the shared control height scale, so an OTP field lines
@@ -250,14 +247,7 @@ class _TROtpFieldState extends State<TROtpField> with TRFocusSourceMixin {
                           solidFill: widget.enabled
                               ? colors.surface
                               : colors.surfaceMuted,
-                          solidBorderColor: widget.errorText != null
-                              ? colors.dangerBorder
-                              : active
-                              ? colors.focus
-                              : generated.controlBorder,
-                          solidBorderWidth: active
-                              ? TRGeneratedBorders.focusWidth
-                              : TRGeneratedBorders.defaultWidth,
+                          brightness: Theme.of(context).brightness,
                           enabled: widget.enabled,
                           error: widget.errorText != null,
                           focused: active,

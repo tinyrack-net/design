@@ -833,16 +833,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
             : hovered
             ? colors.surfaceHover
             : colors.surface,
-        solidBorderColor: focused
-            ? error
-                  ? colors.dangerForeground
-                  : colors.focus
-            : error
-            ? colors.dangerBorder
-            : colors.border,
-        solidBorderWidth: focused
-            ? TRGeneratedBorders.focusWidth
-            : TRGeneratedBorders.defaultWidth,
+        brightness: Theme.of(context).brightness,
         enabled: widget.enabled,
         error: error,
         focused: focused,

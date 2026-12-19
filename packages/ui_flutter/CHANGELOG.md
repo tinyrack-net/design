@@ -2,6 +2,7 @@
 
 - Add TRListCard and TRDividedRows with shared density-aware edge and divider clearance. Deprecate divided navigation groups.
 - Check Flutter list composition, duplicate gaps and forced control heights; add a --layout-only mode for existing apps.
+- Share solid field border states across selects, text inputs, textareas and OTP slots so adjacent controls use the same outline.
 
 - Align prefixed fields and static or actionable navigation rows with toolbar icons across control densities. Honor custom breadcrumb separators.
 

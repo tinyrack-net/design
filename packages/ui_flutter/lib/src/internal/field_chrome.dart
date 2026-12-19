@@ -20,14 +20,9 @@ class TRFieldChrome {
 
 /// Resolves the chrome a field paints for the current interaction state.
 ///
-/// Each control computes its own [solidFill], [solidBorderColor], and
-/// [solidBorderWidth]; those are returned unchanged for
-/// [TRFieldAppearance.solid] so every control keeps the state mapping it
-/// already had. [TRFieldAppearance.ghost] ignores them and resolves from shared
-/// tokens instead, dropping only the resting fill and border while keeping
-/// hover, focus, and invalid emphasis. [TRFieldAppearance.plain] keeps only the
-/// invalid emphasis, because the surface framing the group paints its fill,
-/// hover, and focus for it.
+/// Controls supply their fill and interaction state, never their own border
+/// tokens. Ghost fields hide the resting frame; plain fields defer to their
+/// enclosing group except when invalid.
 ///
 /// Every appearance returns a border at a real width, transparent when it
 /// should not be seen, so switching appearance never changes a field's
@@ -36,8 +31,7 @@ TRFieldChrome resolveFieldChrome({
   required TRFieldAppearance appearance,
   required TinyrackThemeData colors,
   required Color solidFill,
-  required Color solidBorderColor,
-  required double solidBorderWidth,
+  required Brightness brightness,
   bool enabled = true,
   bool error = false,
   bool focused = false,
@@ -46,10 +40,22 @@ TRFieldChrome resolveFieldChrome({
   bool readOnly = false,
 }) {
   if (appearance == TRFieldAppearance.solid) {
+    final tokens = brightness == Brightness.light
+        ? TRGeneratedColors.light
+        : TRGeneratedColors.dark;
+    final emphasized = enabled && focused;
     return TRFieldChrome(
       fill: solidFill,
-      borderColor: solidBorderColor,
-      borderWidth: solidBorderWidth,
+      borderColor: error
+          ? (emphasized ? colors.dangerForeground : colors.dangerBorder)
+          : emphasized
+          ? colors.focus
+          : enabled && !readOnly && hovered
+          ? colors.borderStrong
+          : tokens.controlBorder,
+      borderWidth: emphasized
+          ? TRGeneratedBorders.focusWidth
+          : TRGeneratedBorders.defaultWidth,
     );
   }
   if (appearance == TRFieldAppearance.plain) {

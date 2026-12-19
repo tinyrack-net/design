@@ -364,9 +364,6 @@ class _TRTextFieldInteractionFrameState
   @override
   Widget build(BuildContext context) {
     final theme = context.tinyrackTheme;
-    final generated = Theme.of(context).brightness == Brightness.light
-        ? TRGeneratedColors.light
-        : TRGeneratedColors.dark;
     // A field focused by a click paints no emphasis: `resolveFieldChrome`
     // takes the focus-visible state, not raw focus ownership.
     final focused = focusVisible(
@@ -377,16 +374,7 @@ class _TRTextFieldInteractionFrameState
       appearance: widget.appearance,
       colors: theme,
       solidFill: widget.fillColor,
-      solidBorderColor: widget.error
-          ? theme.dangerBorder
-          : focused
-          ? theme.focus
-          : _hovered && interactive
-          ? generated.borderStrong
-          : generated.controlBorder,
-      solidBorderWidth: focused
-          ? TRGeneratedBorders.focusWidth
-          : TRGeneratedBorders.defaultWidth,
+      brightness: Theme.of(context).brightness,
       enabled: widget.enabled,
       error: widget.error,
       focused: focused,

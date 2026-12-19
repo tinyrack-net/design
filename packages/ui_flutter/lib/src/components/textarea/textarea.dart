@@ -93,9 +93,6 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
   Widget build(BuildContext context) {
     final uiSize = TRUiDensityScope.resolveSize(context, widget.uiSize);
     final colors = context.tinyrackTheme;
-    final generated = Theme.of(context).brightness == Brightness.light
-        ? TRGeneratedColors.light
-        : TRGeneratedColors.dark;
     final controlHeight = switch (uiSize) {
       TRUiSize.sm => TRGeneratedControlMetrics.smHeight,
       TRUiSize.md => TRGeneratedControlMetrics.mdHeight,
@@ -124,14 +121,7 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
       solidFill: widget.readOnly || !widget.enabled
           ? colors.surfaceMuted
           : colors.surface,
-      solidBorderColor: focused
-          ? colors.focus
-          : _hovered && interactive
-          ? generated.borderStrong
-          : generated.controlBorder,
-      solidBorderWidth: focused
-          ? TRGeneratedBorders.focusWidth
-          : TRGeneratedBorders.defaultWidth,
+      brightness: Theme.of(context).brightness,
       enabled: widget.enabled,
       focused: focused,
       hovered: _hovered,
