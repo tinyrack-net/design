@@ -137,6 +137,9 @@ class TRTextField extends StatelessWidget {
     final horizontalPadding =
         layout.inline -
         TRGeneratedFlutterRendering.textFieldPaddingInlineCorrection;
+    final start = context
+        .dependOnInheritedWidgetOfExactType<FieldStartInset>()
+        ?.inset;
     final leading = leadingIcon == null ? prefix : Icon(leadingIcon);
     final action = trailingAction;
     final fontSize = switch (effectiveUiSize) {
@@ -166,10 +169,12 @@ class TRTextField extends StatelessWidget {
         decoration: InputDecoration(
           border: InputBorder.none,
           constraints: BoxConstraints(minHeight: controlHeight),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: horizontalPadding,
-            vertical: verticalPadding,
-          ),
+          contentPadding: EdgeInsetsDirectional.only(
+            start: start ?? horizontalPadding,
+            end: horizontalPadding,
+            top: verticalPadding,
+            bottom: verticalPadding,
+          ).resolve(Directionality.of(context)),
           disabledBorder: InputBorder.none,
           enabledBorder: InputBorder.none,
           errorBorder: InputBorder.none,

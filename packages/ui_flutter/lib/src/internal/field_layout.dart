@@ -3,6 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import '../tokens.dart';
 import '../types.dart';
 
+/// Aligns an embedded editor with an adjacent control without changing its
+/// height, trailing padding or typography.
+class FieldStartInset extends InheritedWidget {
+  const FieldStartInset({required this.inset, required super.child, super.key});
+  final double? inset;
+
+  @override
+  bool updateShouldNotify(FieldStartInset oldWidget) =>
+      inset != oldWidget.inset;
+}
+
 /// Shared directional rails for field decorations. Both glyph centres are
 /// half a control height from the frame. An action occupies the full square
 /// instead of adding a second inset around its own target.

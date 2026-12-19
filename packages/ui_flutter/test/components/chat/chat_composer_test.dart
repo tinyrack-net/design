@@ -83,7 +83,17 @@ void main() {
             final height = TRControlMetrics.heightOf(smaller);
             final field = tester.getRect(find.byType(TRTextField));
             expect(editor.top, greaterThan(field.top));
-            expect(editor.left, greaterThan(field.left));
+            final glyph = tester.getRect(find.byIcon(Icons.add));
+            final ltr = direction == TextDirection.ltr;
+            expect(
+              ltr ? editor.left - glyph.left : glyph.right - editor.right,
+              closeTo(glyph.width / 6, 1),
+            );
+            expect(
+              ltr ? field.right - editor.right : editor.left - field.left,
+              closeTo(TRControlMetrics.inlinePaddingOf(size), .01),
+            );
+            expect(editor.center.dy, closeTo(field.center.dy, 1));
             expect(
               field.height,
               greaterThanOrEqualTo(TRControlMetrics.heightOf(size)),

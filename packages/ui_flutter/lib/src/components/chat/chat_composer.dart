@@ -4,6 +4,7 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/field_layout.dart';
 import '../../theme.dart';
 import '../../ui_density.dart';
 import '../../tokens.dart';
@@ -25,8 +26,8 @@ bool trChatComposerEnterSends(TargetPlatform platform) => switch (platform) {
 
 /// A multi-line chat message input with a send button in one frame.
 ///
-/// Toolbar controls step down one size while the editor keeps its normal
-/// text size and padding.
+/// Toolbar controls step down one size. The editor keeps its normal height
+/// and aligns its start with the visible leading icon, not the hit target.
 /// In the inline layout the field and the button are each one control
 /// tall and sit an equal inset from the frame on every side, so a single line
 /// of text, the placeholder and the button share one center line. Extra
@@ -308,7 +309,17 @@ class _TRChatComposerState extends State<TRChatComposer> {
                       children: [
                         if (widget.attachments.isNotEmpty)
                           _TRChatAttachmentStrip(children: widget.attachments),
-                        field,
+                        // The plus stroke starts four units into a 24-unit
+                        // Lucide view box. Snap toward the outside edge.
+                        FieldStartInset(
+                          inset: widget.leading == null
+                              ? null
+                              : TRControlMetrics.iconInsetOf(toolbarSize) +
+                                    (TRControlMetrics.iconSizeOf(toolbarSize) /
+                                            6)
+                                        .floorToDouble(),
+                          child: field,
+                        ),
                         TRUiDensityScope(
                           density: TRUiDensityScope.of(context),
                           controlSize: toolbarSize,
