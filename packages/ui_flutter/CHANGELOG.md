@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Align TRListCard headings, empty states and navigation content with large cards. Share TRSectionHeader, TRCard.header and the card-alignment preview.
+- Add strict application checks, rule discovery, category reports and diagnostics for manual adjustments, raw actions, aliases and suppression. Expose page/overlay surfaces, selectable text and layout measurements.
+
 - Align select, text and combobox icons on shared field rails, use a Lucide disclosure and size number steppers with their field. Use leadingIcon and TRFieldAction for field-owned geometry. Add the field-alignment preview and layout/field-slot consumer check.
 
 - Add TRListCard and TRDividedRows with shared density-aware edge and divider clearance. Deprecate divided navigation groups.

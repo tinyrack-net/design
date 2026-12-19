@@ -1,46 +1,77 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:tinyrack_ui/tinyrack_ui_check.dart';
 
-String? _valueAfter(List<String> arguments, String flag) {
-  for (final argument in arguments) {
-    if (argument.startsWith('$flag=')) {
-      return argument.substring(flag.length + 1);
-    }
-  }
-  final index = arguments.indexOf(flag);
-  return index == -1 || index + 1 >= arguments.length
-      ? null
-      : arguments[index + 1];
-}
-
 Future<void> main(List<String> arguments) async {
   try {
-    final formatName = _valueAfter(arguments, '--format') ?? 'pretty';
-    final format = TinyrackCheckFormat.values.where(
-      (candidate) => candidate.name == formatName,
+    final flags = <String, String>{};
+    final args = arguments.iterator;
+    while (args.moveNext()) {
+      final parts = args.current.split('=');
+      final key = parts.first;
+      if (flags.containsKey(key)) throw FormatException('Duplicate flag: $key');
+      if (const {'--strict', '--list-rules', '--layout-only'}.contains(key) &&
+          parts.length == 1) {
+        flags[key] = 'true';
+        continue;
+      }
+      if (!const {'--config', '--category', '--format', '--root'}.contains(key)) {
+        throw FormatException('Unknown flag: $key');
+      }
+      final value = parts.length > 1
+          ? parts.skip(1).join('=')
+          : args.moveNext()
+          ? args.current
+          : '';
+      if (value.isEmpty || value.startsWith('--')) {
+        throw FormatException('Missing value for $key');
+      }
+      flags[key] = value;
+    }
+    final strict = flags.containsKey('--strict');
+    final layout = flags.containsKey('--layout-only');
+    final category = layout ? 'layout' : flags['--category'];
+    if ((strict && category != null) ||
+        (layout && flags.containsKey('--category'))) {
+      throw const FormatException('Cannot combine strict and filtered checks.');
+    }
+    final format = TinyrackCheckFormat.values.byName(
+      flags['--format'] ?? 'pretty',
     );
-    if (format.isEmpty) {
-      throw FormatException('Unknown output format: $formatName');
+    final rules = Map.fromEntries(
+      tinyrackRules.entries.where(
+        (r) => category == null || r.key.split('/').first == category,
+      ),
+    );
+    if (rules.isEmpty) throw FormatException('Unknown category: $category');
+    if (flags.containsKey('--list-rules')) {
+      stdout.writeln(
+        format == TinyrackCheckFormat.json
+            ? jsonEncode(rules)
+            : rules.entries.map((r) => '${r.key}: ${r.value}').join('\n'),
+      );
+      return;
     }
     final result = await checkTinyrackProject(
       TinyrackCheckOptions(
-        configPath: _valueAfter(arguments, '--config'),
-        root: _valueAfter(arguments, '--root') ?? Directory.current.path,
+        configPath: flags['--config'],
+        root: flags['--root'] ?? Directory.current.path,
+        strict: strict || flags.containsKey('--category'),
       ),
     );
-    final report = arguments.contains('--layout-only')
-        ? TinyrackCheckResult(
+    if (result.checkedFiles == 0) {
+      throw const FormatException('No application sources found.');
+    }
+    final report = category == null
+        ? result
+        : TinyrackCheckResult(
             checkedFiles: result.checkedFiles,
             violations: result.violations
-                .where((v) => v.ruleId.startsWith('layout/'))
+                .where((v) => rules.containsKey(v.ruleId))
                 .toList(),
-          )
-        : result;
-    if (arguments.contains('--layout-only') && report.checkedFiles == 0) {
-      throw const FormatException('No layout sources found.');
-    }
-    stdout.writeln(formatTinyrackCheckResult(report, format.single));
+          );
+    stdout.writeln(formatTinyrackCheckResult(report, format));
     exitCode = report.violations.isEmpty ? 0 : 1;
   } on Object catch (error) {
     stderr.writeln('tinyrack_ui_check: $error');

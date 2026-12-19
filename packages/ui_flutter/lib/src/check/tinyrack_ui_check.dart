@@ -5,11 +5,13 @@ import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/source/line_info.dart';
 
 part 'layout.dart';
+part 'strict.dart';
 
 enum TinyrackCheckFormat { github, json, pretty }
 
@@ -91,8 +93,13 @@ final class TinyrackCheckConfig {
 }
 
 final class TinyrackCheckOptions {
-  const TinyrackCheckOptions({this.configPath, this.root = '.'});
+  const TinyrackCheckOptions({
+    this.configPath,
+    this.root = '.',
+    this.strict = false,
+  });
 
+  final bool strict;
   final String? configPath;
   final String root;
 }
@@ -115,6 +122,7 @@ const _styleConstructors = <String>{
   'BoxShadow',
   'Color',
   'EdgeInsets',
+  'EdgeInsetsDirectional',
   'IconData',
   'Opacity',
   'Offset',
@@ -204,10 +212,10 @@ const _materialComponents = <String, String>{
   'PopupMenuButton': 'TRMenu',
   'PopupMenuItem': 'TRMenu',
   'Radio': 'TRRadio',
-  'Scaffold': 'TRAppShell',
+  'Scaffold': 'TRSurface.page or TRAppShell',
   'Scrollbar': 'TRScrollArea',
   'SegmentedButton': 'TRToggleGroup',
-  'SelectableText': 'TRText or a Tinyrack text component',
+  'SelectableText': 'TRText.selectable',
   'SimpleDialog': 'TRDialog',
   'SnackBar': 'TRToastRegion',
   'Switch': 'TRSwitch',
@@ -324,12 +332,21 @@ final class _LiteralVisitor extends RecursiveAstVisitor<void> {
   void _checkElement(AstNode node, Element? element) {
     if (forbidden || element == null || _isTinyrackToken(element)) return;
     if (_isAllowedStructuralConstant(node, element)) return;
-    if (element is VariableElement) {
-      final value = element.computeConstantValue();
+    final variable = _variableElement(element);
+    if (variable is VariableElement) {
+      final value = variable.computeConstantValue();
       if (value?.toDoubleValue() != null || value?.toIntValue() != null) {
         forbidden = true;
       }
     }
+  }
+
+  // Conditions and data arguments are not dimensions. Walk only the values
+  // selected by a conditional, not indexes, counts or comparison thresholds.
+  @override
+  void visitConditionalExpression(ConditionalExpression node) {
+    node.thenExpression.accept(this);
+    node.elseExpression.accept(this);
   }
 
   @override
@@ -362,11 +379,18 @@ final class _LiteralVisitor extends RecursiveAstVisitor<void> {
   void visitSimpleIdentifier(SimpleIdentifier node) {
     if (node.parent is Label) return;
     final element = _variableElement(node.element);
+    if (element is VariableElement &&
+        !(node.staticType?.isDartCoreNum == true ||
+            node.staticType?.isDartCoreDouble == true ||
+            node.staticType?.isDartCoreInt == true) &&
+        node.parent is ArgumentList) {
+      return;
+    }
     final initializer = element == null ? null : variables[element];
     if (initializer != null && visited.add(element!)) {
       final visitor = _LiteralVisitor(variables, visited);
       initializer.accept(visitor);
-      forbidden = visitor.forbidden;
+      forbidden = forbidden || visitor.forbidden;
       return;
     }
     _checkElement(node, node.element);
@@ -401,12 +425,14 @@ final class _VariableVisitor extends RecursiveAstVisitor<void> {
 
 final class _CheckVisitor extends RecursiveAstVisitor<void> {
   _CheckVisitor({
+    required this.strict,
     required this.lineInfo,
     required this.path,
     required this.source,
     required this.variables,
   });
 
+  final bool strict;
   final LineInfo lineInfo;
   final String path;
   final String source;
@@ -416,9 +442,14 @@ final class _CheckVisitor extends RecursiveAstVisitor<void> {
   final _seen = <String>{};
 
   void _add(AstNode node, String ruleId, String message, String replacement) {
-    final location = lineInfo.getLocation(node.offset);
-    final key = '$ruleId:${node.offset}';
-    if (!_seen.add(key) || _ignored(source, location.lineNumber, ruleId)) {
+    _addAt(node.offset, ruleId, message, replacement);
+  }
+
+  void _addAt(int offset, String ruleId, String message, String replacement) {
+    final location = lineInfo.getLocation(offset);
+    final key = '$ruleId:$offset';
+    if (!_seen.add(key) ||
+        (!strict && _ignored(source, location.lineNumber, ruleId))) {
       return;
     }
     violations.add(
@@ -439,6 +470,10 @@ final class _CheckVisitor extends RecursiveAstVisitor<void> {
         _styleConstructors.contains(
           _ownerName(expression.constructorName.element),
         )) {
+      return;
+    }
+    if (expression is IntegerLiteral && expression.value == 0 ||
+        expression is DoubleLiteral && expression.value == 0) {
       return;
     }
     if (!_containsVisualLiteral(expression, variables)) return;
@@ -521,6 +556,7 @@ final class _CheckVisitor extends RecursiveAstVisitor<void> {
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final element = node.constructorName.element;
     _checkLayout(node);
+    if (strict) _strictWidget(node);
     _checkComponent(node, element, _materialComponents);
     _checkComponent(node, element, _cupertinoComponents);
     final constructor = _ownerName(element);
@@ -641,8 +677,20 @@ Future<TinyrackCheckResult> checkTinyrackProject([
     );
   }
   final root = Directory(requestedRoot.resolveSymbolicLinksSync());
-  final files = _sourceFiles(root, _config(root, options.configPath)).toList()
+  final config = _config(root, options.configPath);
+  if (options.strict &&
+      (config.include != null ||
+          config.exclude != null ||
+          options.configPath != null)) {
+    throw const FormatException(
+      'Strict checks require the entire application without custom filters.',
+    );
+  }
+  final files = _sourceFiles(root, config).toList()
     ..sort((left, right) => left.path.compareTo(right.path));
+  if (options.strict && files.isEmpty) {
+    throw const FormatException('No application sources found.');
+  }
   final contexts = AnalysisContextCollection(
     includedPaths: <String>[root.path],
     sdkPath: _dartSdkPath(),
@@ -662,7 +710,10 @@ Future<TinyrackCheckResult> checkTinyrackProject([
       }
       final errors = resolved.diagnostics.where(
         (diagnostic) =>
-            diagnostic.diagnosticCode.type == DiagnosticType.SYNTACTIC_ERROR,
+            diagnostic.diagnosticCode.type == DiagnosticType.SYNTACTIC_ERROR ||
+            options.strict &&
+                diagnostic.diagnosticCode.type ==
+                    DiagnosticType.COMPILE_TIME_ERROR,
       );
       if (errors.isNotEmpty) {
         final first = errors.first;
@@ -675,11 +726,13 @@ Future<TinyrackCheckResult> checkTinyrackProject([
       final variableVisitor = _VariableVisitor();
       resolved.unit.accept(variableVisitor);
       final visitor = _CheckVisitor(
+        strict: options.strict,
         lineInfo: resolved.lineInfo,
         path: path,
         source: source,
         variables: variableVisitor.variables,
       );
+      if (options.strict) resolved.unit.accept(_StrictVisitor(visitor));
       resolved.unit.accept(visitor);
       configuredThemes.addAll(visitor.configuredThemes);
       violations.addAll(visitor.violations);

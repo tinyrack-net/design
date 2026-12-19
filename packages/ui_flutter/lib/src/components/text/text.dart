@@ -40,6 +40,16 @@ class TRText extends StatelessWidget {
     super.key,
   }) : variant = null;
 
+  /// Selectable read-only text with the same role as ordinary text.
+  static Widget selectable(
+    String data, {
+    TRTextVariant variant = TRTextVariant.body,
+    Key? key,
+  }) => SelectionArea(
+    key: key,
+    child: TRText(data, variant: variant),
+  );
+
   final String data;
 
   /// The typography role, or `null` to inherit the ambient text style.

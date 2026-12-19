@@ -458,6 +458,15 @@ abstract final class TRGeneratedBorders {
 abstract final class TRGeneratedMeasurements {
   static const double controlPressDistance = 1.0;
   static const double skeletonRectangleHeight = 64.0;
+  static const double overlayWidthLg = 580.0;
+  static const double sidebarCompactWidth = 272.0;
+  static const double previewStatusHeight = 44.0;
+  static const double previewGestureHeight = 34.0;
+  static const double previewGestureWidth = 134.0;
+  static const double previewGestureThickness = 5.0;
+  static const double compactPickerWidth = 168.0;
+  static const double readingWidth = 560.0;
+  static const double inlinePanelWidth = 480.0;
   static const double measureXs = 64.0;
   static const double measureSm = 128.0;
   static const double measureMd = 192.0;

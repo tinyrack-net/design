@@ -2,6 +2,13 @@
 
 ## Flutter geometry contracts
 
+- For every new Flutter component or public layout contract, add a rendered
+  relationship test against its neighbors and a representative example.
+  Document ownership of spacing, interaction and accessibility. When misuse
+  is statically identifiable, ship a registered checker rule with failing
+  and passing fixtures. Verify both strict and compatibility modes. Never
+  suppress a diagnostic to ship an example or consumer.
+
 - Describe the relationship before choosing tokens. Controls own their internal
   layout; a single parent owns related outer insets, gaps and dividers. Promote
   repeated compositions to components instead of layering padding in consumers.

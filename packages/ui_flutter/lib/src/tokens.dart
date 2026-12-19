@@ -63,12 +63,28 @@ abstract final class TRShadows {
 /// threshold. Reading it here keeps every surface reflowing at the same width
 /// instead of at whichever literal each one happened to pick.
 abstract final class TRBreakpoints {
+  static const compact = TRGeneratedBreakpoints.adaptiveCompact;
   static const small = TRGeneratedBreakpoints.sm;
   static const extraLarge = TRGeneratedBreakpoints.xl;
 }
 
 /// Platform-resolved measurements used by Tinyrack surfaces and overlays.
 abstract final class TRMeasurements {
+  static const pageWidth = TRGeneratedLayerMetrics.appShellLgBreakpoint;
+  static const overlayWidthLg = TRGeneratedMeasurements.overlayWidthLg;
+  static const sidebarCompactWidth =
+      TRGeneratedMeasurements.sidebarCompactWidth;
+  static const previewStatusHeight =
+      TRGeneratedMeasurements.previewStatusHeight;
+  static const previewGestureHeight =
+      TRGeneratedMeasurements.previewGestureHeight;
+  static const previewGestureWidth =
+      TRGeneratedMeasurements.previewGestureWidth;
+  static const previewGestureThickness =
+      TRGeneratedMeasurements.previewGestureThickness;
+  static const compactPickerWidth = TRGeneratedMeasurements.compactPickerWidth;
+  static const readingWidth = TRGeneratedMeasurements.readingWidth;
+  static const inlinePanelWidth = TRGeneratedMeasurements.inlinePanelWidth;
   static const measureXs = TRGeneratedMeasurements.measureXs;
   static const measureSm = TRGeneratedMeasurements.measureSm;
   static const measureMd = TRGeneratedMeasurements.measureMd;
@@ -109,6 +125,15 @@ abstract final class TRMeasurements {
 /// Reading them here keeps that arithmetic on the design system instead of on
 /// a measurement or a copied literal.
 abstract final class TRControlMetrics {
+  static const accentWidth = TRGeneratedBorders.accentWidth;
+  static const compactIcon = TRGeneratedControlMetrics.mdIconSize;
+  static const largeIcon = TRGeneratedControlMetrics.lgIconSize;
+  static const inlineIcon = TRGeneratedTypographySizes.lg;
+  static const emblemIcon = TRGeneratedTypographySizes.size4xl;
+  static const largeHeight = TRGeneratedControlMetrics.lgHeight;
+  static double multilineHeightOf(TRUiSize size, int lines) =>
+      heightOf(size) + (lines - 1) * lineHeightOf(size);
+
   /// Outer height, and the side of a square icon control.
   static double heightOf(TRUiSize size) => switch (size) {
     TRUiSize.sm => TRGeneratedControlMetrics.smHeight,
@@ -196,6 +221,9 @@ abstract final class TRControlMetrics {
 
 /// Platform-resolved typography roles without semantic foreground colors.
 abstract final class TRTypography {
+  static const bold = TRGeneratedFontWeights.bold;
+  static const medium = TRGeneratedFontWeights.medium;
+  static const labelSize = TRGeneratedTypographySizes.sm;
   static const caption = TRGeneratedTextStyles.caption;
   static const label = TRGeneratedTextStyles.label;
   static const body = TRGeneratedTextStyles.body;

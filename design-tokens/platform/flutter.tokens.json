@@ -83,6 +83,51 @@
     }
   },
   "measurements": {
+    "overlay-width-lg": {
+      "$type": "dimension",
+      "$value": { "value": 36.25, "unit": "rem" },
+      "$extensions": { "net.tinyrack": { "output": "36.25rem" } }
+    },
+    "sidebar-compact-width": {
+      "$type": "dimension",
+      "$value": { "value": 17, "unit": "rem" },
+      "$extensions": { "net.tinyrack": { "output": "17rem" } }
+    },
+    "preview-status-height": {
+      "$type": "dimension",
+      "$value": { "value": 2.75, "unit": "rem" },
+      "$extensions": { "net.tinyrack": { "output": "2.75rem" } }
+    },
+    "preview-gesture-height": {
+      "$type": "dimension",
+      "$value": { "value": 2.125, "unit": "rem" },
+      "$extensions": { "net.tinyrack": { "output": "2.125rem" } }
+    },
+    "preview-gesture-width": {
+      "$type": "dimension",
+      "$value": { "value": 8.375, "unit": "rem" },
+      "$extensions": { "net.tinyrack": { "output": "8.375rem" } }
+    },
+    "preview-gesture-thickness": {
+      "$type": "dimension",
+      "$value": { "value": 0.3125, "unit": "rem" },
+      "$extensions": { "net.tinyrack": { "output": "0.3125rem" } }
+    },
+    "compact-picker-width": {
+      "$type": "dimension",
+      "$value": { "value": 10.5, "unit": "rem" },
+      "$extensions": { "net.tinyrack": { "output": "10.5rem" } }
+    },
+    "reading-width": {
+      "$type": "dimension",
+      "$value": { "value": 35, "unit": "rem" },
+      "$extensions": { "net.tinyrack": { "output": "35rem" } }
+    },
+    "inline-panel-width": {
+      "$type": "dimension",
+      "$value": { "value": 30, "unit": "rem" },
+      "$extensions": { "net.tinyrack": { "output": "30rem" } }
+    },
     "split-pane-min-extent": {
       "$type": "dimension",
       "$value": {

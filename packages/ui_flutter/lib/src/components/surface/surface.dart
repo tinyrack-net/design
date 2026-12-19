@@ -13,12 +13,32 @@ import '../../theme.dart';
 /// The fill takes the size of [child]; place it around a child that already
 /// expands to the region it should cover.
 class TRSurface extends StatelessWidget {
-  const TRSurface({required this.child, super.key});
+  const TRSurface({required this.child, super.key}) : _kind = _SurfaceKind.fill;
+
+  /// A full route with keyboard avoidance and the regular ambient text style.
+  const TRSurface.page({required this.child, super.key})
+    : _kind = _SurfaceKind.page;
+
+  /// A transparent material host for focus, ink and inherited text in overlays.
+  const TRSurface.overlay({required this.child, super.key})
+    : _kind = _SurfaceKind.overlay;
+  final _SurfaceKind _kind;
 
   /// Content painted over the surface.
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      ColoredBox(color: context.tinyrackTheme.surface, child: child);
+  Widget build(BuildContext context) => switch (_kind) {
+    _SurfaceKind.fill => ColoredBox(
+      color: context.tinyrackTheme.surface,
+      child: child,
+    ),
+    _SurfaceKind.page => Scaffold(body: child),
+    _SurfaceKind.overlay => Material(
+      type: MaterialType.transparency,
+      child: child,
+    ),
+  };
 }
+
+enum _SurfaceKind { fill, page, overlay }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
+import '../../internal/card_layout.dart';
 import '../../internal/focus_source.dart';
 import '../../internal/press_interaction.dart';
 
@@ -134,6 +135,7 @@ class TRNavigationRow extends StatelessWidget {
       active: selected,
       staticContent: _static,
       alignToControl: alignToControl,
+      cardInset: CardRowLayout.of(context),
       enabled: actionable,
       showDisclosureIndicator: actionable && disclosure,
       kind: _TRNavigationRowKind.leaf,
@@ -494,6 +496,7 @@ class _TRNavigationRowSurface extends StatefulWidget {
     this.trailing,
     this.selected = false,
     this.expanded = false,
+    this.cardInset,
     this.staticContent = false,
     this.alignToControl = false,
     this.showDisclosureIndicator = false,
@@ -506,6 +509,7 @@ class _TRNavigationRowSurface extends StatefulWidget {
   final Widget? trailing;
   final bool selected;
   final bool active;
+  final double? cardInset;
   final bool staticContent, alignToControl;
   final bool enabled;
   final bool expanded;
@@ -701,7 +705,7 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                   padding: EdgeInsets.symmetric(
                     horizontal: widget.alignToControl
                         ? TRControlMetrics.iconInsetOf(widget.uiSize)
-                        : TRGeneratedSpacing.md,
+                        : widget.cardInset ?? TRGeneratedSpacing.md,
                     vertical: _treeNavVerticalPadding(widget.uiSize),
                   ),
                   // Keep the ring layer mounted so focus changes do not re-inflate

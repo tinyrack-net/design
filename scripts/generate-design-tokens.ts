@@ -692,6 +692,15 @@ function dartOutput() {
     return value;
   };
   const layerMeasurements = {
+    overlayWidthLg: requiredLayerMeasurement('overlay-width-lg'),
+    sidebarCompactWidth: requiredLayerMeasurement('sidebar-compact-width'),
+    previewStatusHeight: requiredLayerMeasurement('preview-status-height'),
+    previewGestureHeight: requiredLayerMeasurement('preview-gesture-height'),
+    previewGestureWidth: requiredLayerMeasurement('preview-gesture-width'),
+    previewGestureThickness: requiredLayerMeasurement('preview-gesture-thickness'),
+    compactPickerWidth: requiredLayerMeasurement('compact-picker-width'),
+    readingWidth: requiredLayerMeasurement('reading-width'),
+    inlinePanelWidth: requiredLayerMeasurement('inline-panel-width'),
     measureXs: requiredLayerMeasurement('measure-xs'),
     measureSm: requiredLayerMeasurement('measure-sm'),
     measureMd: requiredLayerMeasurement('measure-md'),

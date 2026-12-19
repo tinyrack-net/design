@@ -336,7 +336,24 @@ not ship a terminal engine or compatibility adapter.
 
 ## Enforce the design system in an application
 
-Run the package-owned analyzer check from the application root:
+Run the package-owned analyzer check from the application root. New applications
+should gate CI with both Flutter analysis and the full strict check:
+
+```sh
+flutter analyze
+flutter pub run tinyrack_ui:tinyrack_ui_check --strict
+```
+
+Strict mode scans the default lib tree (excluding generated/build paths), rejects
+custom source filters, compilation errors, empty runs and inline suppressions.
+Use --list-rules to discover diagnostic IDs, --category layout to investigate
+one group, and --format json or --format github for automation. Category filters
+cannot be combined with --strict. Exit codes: 0 clean, 1 violations, 2 invalid
+invocation or analysis failure. Strict checks cover statically identifiable
+patterns, not runtime layout, dynamic values or every possible wrapper. Use
+rendered tests for semantics, interaction, and geometry.
+
+The original compatibility mode remains available:
 
 ```sh
 dart run tinyrack_ui:tinyrack_ui_check --root .
@@ -352,8 +369,12 @@ are not.
 
 ### List geometry
 
-Use `TRListCard` for a bordered list. Its single density-resolved inset
-applies to the frame, optional header gap, and **both** sides of each rule.
+Use `TRListCard` for a bordered list and `TRSectionHeader` for shared titles.
+The title, description and empty state follow the large card content inset.
+Navigation surfaces extend past that edge; the list owns divider clearance.
+Set `navigation: true` for wrapped navigation rows, including loading rows.
+Use the example routes `?component=card-alignment` and `?component=field-alignment`
+to inspect the actual widgets with guides.
 Pass the rows directly; no padding, spacers or manual separators. Put conditional
 rows in the collection rather than returning empty widgets from a row builder.
 Use `TRNavigationGroup` for undivided peers and `TRDividedRows` inside an

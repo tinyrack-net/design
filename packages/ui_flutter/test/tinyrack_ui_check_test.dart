@@ -20,6 +20,46 @@ void main() {
 
   tearDown(() => root.deleteSync(recursive: true));
 
+  test(
+    'strict follows aliases and rejects ignored styles but not data',
+    () async {
+      File('${root.path}/lib/main.dart').writeAsStringSync('''
+import 'package:flutter/widgets.dart' as f;
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+final light = ui.TinyrackTheme.light();
+final dark = ui.TinyrackTheme.dark();
+class Local { static const gap = 13.0; }
+final data = List.generate(17, (i) => i);
+final ok = f.Row(spacing:ui.TRSpacing.medium, children:[]);
+final icon = f.Icon(null, size:Local.gap);
+// tinyrack-check-ignore-next-line tokens/no-literal -- manual gap
+final row = f.Column(spacing:13, children:[]);
+final button = ui.TRIconButton(icon: f.Icon(null),label:' ',onPressed:(){});
+final offset = f.Transform.translate(offset:f.Offset.zero,child:button);
+final header = f.Padding(padding:f.EdgeInsets.zero,child:f.Text('hi'));
+final card = ui.TRListCard(header:header,children:[]);
+final bad = f.GestureDetector(onTap:(){},child:f.Icon(null));
+bool compact(f.BoxConstraints c) => c.maxWidth < 600;
+''');
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path, strict: true),
+      );
+      expect(
+        result.violations.map((v) => v.ruleId),
+        unorderedEquals([
+          'tokens/no-literal',
+          'tokens/no-literal',
+          'architecture/suppression',
+          'a11y/action-label',
+          'layout/control-transform',
+          'layout/card-inset',
+          'interaction/raw-action',
+          'tokens/breakpoint',
+        ]),
+      );
+    },
+  );
+
   void source(String value) =>
       File('${root.path}/lib/main.dart').writeAsStringSync(value);
 

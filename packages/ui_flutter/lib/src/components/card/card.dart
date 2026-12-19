@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/card_layout.dart';
 import '../../internal/focus_source.dart';
+import '../text/text.dart';
+import '../tree_nav/tree_nav.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
@@ -11,23 +14,60 @@ import '../separator/separator.dart';
 /// A list owns both the inset inside its border and the clearance on each
 /// side of a separator. Rows own only the content inside their hit surface.
 class TRListCard extends StatelessWidget {
-  const TRListCard({required this.children, this.header, super.key});
+  const TRListCard({
+    required this.children,
+    this.header,
+    this.navigation = false,
+    super.key,
+  });
+
+  /// Set for navigation rows built through application-specific wrappers.
+  /// Direct TRNavigationRow children are recognized automatically.
+  final bool navigation;
 
   final List<Widget> children;
   final Widget? header;
 
   @override
   Widget build(BuildContext context) {
-    final inset = TRDividedRows._inset(context);
+    final inset = CardRowLayout.surface(context);
+    final extra = CardRowLayout.content - inset;
+    final isNavigation =
+        navigation ||
+        children.isNotEmpty && children.every((row) => row is TRNavigationRow);
+    final heading = header;
     return TRCard._list(
       inset: inset,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: inset,
         children: [
-          ?header,
-          if (children.isNotEmpty) TRDividedRows(children: children),
+          if (heading != null)
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                extra,
+                extra,
+                extra,
+                children.isEmpty ? extra : CardRowLayout.content,
+              ),
+              child: heading,
+            ),
+          if (children.isNotEmpty)
+            if (isNavigation)
+              CardRowLayout(
+                inset: extra,
+                child: TRDividedRows(children: children),
+              )
+            else
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  extra,
+                  heading == null ? extra : 0,
+                  extra,
+                  extra,
+                ),
+                child: TRDividedRows(children: children),
+              ),
         ],
       ),
     );
@@ -40,17 +80,11 @@ class TRDividedRows extends StatelessWidget {
   const TRDividedRows({required this.children, super.key});
   final List<Widget> children;
 
-  static double _inset(BuildContext context) =>
-      switch (TRUiDensityScope.of(context)) {
-        TRUiDensity.standard => TRSpacing.small,
-        TRUiDensity.comfortable => TRSpacing.medium,
-      };
-
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: _inset(context),
+    spacing: CardRowLayout.surface(context),
     children: [
       for (var i = 0; i < children.length; i++) ...[
         if (i > 0) const TRSeparator(),
@@ -60,11 +94,48 @@ class TRDividedRows extends StatelessWidget {
   );
 }
 
+/// A heading shared by settings cards, lists and forms. Its parent owns insets.
+class TRSectionHeader extends StatelessWidget {
+  const TRSectionHeader({
+    required this.title,
+    this.description,
+    this.trailing,
+    super.key,
+  });
+  final String title;
+  final String? description;
+  final Widget? trailing;
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: TRSpacing.medium,
+    children: [
+      Expanded(
+        child: TRCardHeader(
+          children: [
+            Semantics(
+              header: true,
+              child: TRText(title, variant: TRTextVariant.headingSm),
+            ),
+            if (description case final subtitle?)
+              TRText(
+                subtitle,
+                variant: TRTextVariant.bodySm,
+                color: TRTextColor.muted,
+              ),
+          ],
+        ),
+      ),
+      if (trailing != null) Semantics(container: true, child: trailing),
+    ],
+  );
+}
+
 // @tinyrack-preview card
 /// A structured Tinyrack content surface.
 class TRCard extends StatefulWidget {
   const TRCard({
     required this.child,
+    this.header,
     this.focused = false,
     this.padding,
     this.semanticContainer = true,
@@ -74,11 +145,13 @@ class TRCard extends StatefulWidget {
 
   const TRCard._list({required this.child, required double inset})
     : _listInset = inset,
+      header = null,
       focused = false,
       padding = null,
       semanticContainer = true,
       variant = TRCardVariant.defaultVariant;
 
+  final Widget? header;
   final double? _listInset;
   final Widget child;
 
@@ -120,7 +193,7 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
     final colors = context.tinyrackTheme;
     final padding = TRUiDensityScope.resolveCardPadding(
       context,
-      widget.padding,
+      widget.padding ?? (widget.header != null ? TRCardPadding.lg : null),
     );
     final inset =
         widget._listInset ??
@@ -128,7 +201,7 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
           TRCardPadding.none => 0.0,
           TRCardPadding.sm => TRGeneratedSpacing.sm,
           TRCardPadding.md => TRGeneratedSpacing.md,
-          TRCardPadding.lg => TRGeneratedSpacing.lg,
+          TRCardPadding.lg => CardRowLayout.content,
         };
     final decoration = BoxDecoration(
       color: switch (widget.variant) {
@@ -180,7 +253,14 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
                       ? TRGeneratedFlutterRendering.cardBlockInsetCorrection
                       : 0),
             ),
-            child: widget.child,
+            child: widget.header == null
+                ? widget.child
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: CardRowLayout.content,
+                    children: [widget.header!, widget.child],
+                  ),
           ),
         ),
       ),

@@ -6,6 +6,87 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import '../support/geometry.dart';
 
 void main() {
+  for (final density in TRUiDensity.values) {
+    for (final direction in TextDirection.values) {
+      testWidgets('shared content rail $density $direction', (t) async {
+        for (final dark in [false, true]) {
+          await t.pumpWidget(
+            MaterialApp(
+              theme: dark ? TinyrackTheme.dark() : TinyrackTheme.light(),
+              home: Scaffold(
+                body: TRUiDensityScope(
+                  density: density,
+                  child: Directionality(
+                    textDirection: direction,
+                    child: MediaQuery(
+                      data: MediaQueryData(
+                        textScaler: TextScaler.linear(dark ? 1.4 : 1),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const TRCard(
+                            padding: TRCardPadding.lg,
+                            child: TRSectionHeader(
+                              title: 'Regular',
+                              description: 'Description',
+                              trailing: TRSwitch(semanticLabel: 'Setting'),
+                            ),
+                          ),
+                          const TRListCard(
+                            header: TRSectionHeader(title: 'Servers'),
+                            children: [Text('Empty')],
+                          ),
+                          TRListCard(
+                            header: const TRSectionHeader(
+                              title: 'Skills',
+                              description: 'Description',
+                            ),
+                            children: [
+                              TRNavigationRow(
+                                leading: const Icon(Icons.book),
+                                label: const Text('runtime'),
+                                onPressed: () {},
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          final rtl = direction == TextDirection.rtl;
+          double start(Rect r) => rtl ? r.right : r.left;
+          final regular = t.getRect(find.text('Regular'));
+          for (final item in [
+            find.text('Servers'),
+            find.text('Description').last,
+            find.text('Empty'),
+            find.text('Skills'),
+            find.byIcon(Icons.book),
+          ]) {
+            expect(
+              start(t.getRect(item)),
+              closeTo(start(regular), .01),
+              reason: item.toString(),
+            );
+          }
+          for (final (i, label) in ['Regular', 'Servers', 'Skills'].indexed) {
+            final frame = t.getRect(find.byType(TRCard).at(i));
+            final heading = t.getRect(find.text(label));
+            expect(
+              heading.top - frame.top,
+              closeTo((start(heading) - start(frame)).abs(), .5),
+            );
+          }
+          expect(t.takeException(), isNull);
+        }
+      });
+    }
+  }
   testWidgets(
     'empty and titled lists never add a leading or trailing divider',
     (t) async {
