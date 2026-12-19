@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -284,6 +287,55 @@ void main() {
           reason: '$size',
         );
       }
+    });
+
+    testWidgets('open icon trigger paints no extra ink at the corners', (
+      tester,
+    ) async {
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: TinyrackTheme.dark(),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => RepaintBoundary(
+                key: key,
+                // Match the open fill so any extra corner highlight is visible.
+                child: ColoredBox(
+                  color: context.tinyrackTheme.surfaceHover,
+                  child: TRMenu.icon(
+                    icon: const SizedBox.shrink(),
+                    label: 'Options',
+                    menuChildren: [
+                      TRMenuItem(onPressed: () {}, child: const Text('Delete')),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer();
+      addTearDown(mouse.removePointer);
+      final center = tester.getCenter(find.byType(TextButton));
+      await mouse.moveTo(center);
+      await mouse.down(center);
+      await mouse.up();
+      await tester.pumpAndSettle();
+      expect(find.text('Delete'), findsOneWidget);
+      final boundary =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final image = await boundary.toImage();
+        final bytes = await image.toByteData(
+          format: ui.ImageByteFormat.rawRgba,
+        );
+        image.dispose();
+        final pixels = bytes!.buffer.asUint32List();
+        expect(pixels.toSet(), hasLength(1));
+      });
     });
 
     testWidgets('squares an icon trigger at every size', (tester) async {

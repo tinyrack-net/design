@@ -3,13 +3,13 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 
 import '../../ui_density.dart';
 import '../../generated/tokens.g.dart';
-import '../../internal/focus_source.dart';
 import '../../internal/layer.dart';
 import '../../internal/press_interaction.dart';
 import '../../layer_size.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
+import '../focus_ring/focus_ring.dart';
 
 const _defaultMenuLayerSize = TRLayerSize(
   width: TRLayerWidth.content(
@@ -167,12 +167,20 @@ class _TRMenuState extends State<TRMenu> {
     final triggerStyle = ButtonStyle(
       animationDuration: Duration.zero,
       backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
-      backgroundBuilder: (context, states, child) => trAnimatedPressBackground(
-        context,
-        states,
-        child,
-        color: triggerBackground(states),
-        borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+      // The animated fill already handles pointer states. Material ink would
+      // otherwise show through its rounded corners.
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      // A Material side is behind the fill. Paint keyboard focus above the
+      // whole trigger, not just its padded label.
+      backgroundBuilder: (context, states, child) => TRFocusRing(
+        focused: states.contains(WidgetState.focused),
+        child: trAnimatedPressBackground(
+          context,
+          states,
+          child,
+          color: triggerBackground(states),
+          borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+        ),
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled)
@@ -193,22 +201,10 @@ class _TRMenuState extends State<TRMenu> {
       ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
+          borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
         ),
       ),
-      side: WidgetStateProperty.resolveWith((states) {
-        // Material focuses rows on hover, and a menu opened with the mouse
-        // focuses its trigger, so raw focus would emphasise on pointer input.
-        final focused =
-            states.contains(WidgetState.focused) &&
-            TRFocusSource.instance.isKeyboardFocus;
-        return BorderSide(
-          color: focused ? colors.focus : Colors.transparent,
-          width: focused
-              ? TRGeneratedBorders.focusWidth
-              : TRGeneratedBorders.defaultWidth,
-        );
-      }),
+      side: const WidgetStatePropertyAll(BorderSide.none),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       textStyle: WidgetStatePropertyAll(
         TextStyle(

@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Fix stray highlights at the corners of `TRMenu` triggers when opened with a pointer.
+
 - Add `TRNavigationGroup` to separate navigation row surfaces and optional dividers.
 
 - `TRPaneHeader.paneActions` keeps compact `TRPaneAction` commands on one line, collapsing labels and grouping secondary actions as space runs out.
