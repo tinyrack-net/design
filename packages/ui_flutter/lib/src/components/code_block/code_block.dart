@@ -17,6 +17,7 @@ class TRCodeBlock extends StatefulWidget {
     this.language,
     this.onHighlightFailure,
     this.trailing,
+    this.footer,
     this.wrap = false,
     super.key,
   });
@@ -28,6 +29,9 @@ class TRCodeBlock extends StatefulWidget {
 
   /// Action pinned to the block's top-trailing corner, clear of the code.
   final Widget? trailing;
+
+  /// Actions below the code, without reserving an inline gutter.
+  final Widget? footer;
 
   final bool wrap;
 
@@ -264,6 +268,16 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
             ),
           );
     final trailing = widget.trailing;
+    final body = trailing == null
+        ? code
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: code),
+              const SizedBox(width: TRGeneratedSpacing.sm),
+              trailing,
+            ],
+          );
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -281,15 +295,13 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
           horizontal: TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
           vertical: TRGeneratedSpacing.md + TRGeneratedBorders.defaultWidth,
         ),
-        child: trailing == null
-            ? code
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: code),
-                  const SizedBox(width: TRGeneratedSpacing.sm),
-                  trailing,
-                ],
+        child: widget.footer == null
+            ? body
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: TRGeneratedSpacing.xs,
+                children: [body, widget.footer!],
               ),
       ),
     );

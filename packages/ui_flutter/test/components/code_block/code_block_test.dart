@@ -384,6 +384,35 @@ void main() {
     expect(find.byType(Scrollable), findsNothing);
   });
 
+  testWidgets('footer actions preserve full code width without overlap', (
+    tester,
+  ) async {
+    Widget block(Widget? footer) => _app(
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 320,
+          child: TRCodeBlock(code: 'command', footer: footer),
+        ),
+      ),
+    );
+    await tester.pumpWidget(block(null));
+    final before = tester.getRect(find.byType(SingleChildScrollView));
+    await tester.pumpWidget(
+      block(
+        const Align(
+          alignment: Alignment.centerRight,
+          child: TRCopyButton(value: 'command'),
+        ),
+      ),
+    );
+    final after = tester.getRect(find.byType(SingleChildScrollView));
+    final action = tester.getRect(find.byType(TRCopyButton));
+    expect(after, before);
+    expect(action.top, greaterThanOrEqualTo(after.bottom));
+    expect(action.right, after.right);
+  });
+
   testWidgets('a trailing action sits in the top-trailing corner', (
     tester,
   ) async {

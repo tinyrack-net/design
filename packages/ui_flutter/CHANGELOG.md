@@ -4,6 +4,8 @@
 - Check Flutter list composition, duplicate gaps and forced control heights; add a --layout-only mode for existing apps.
 - Share solid field border states across selects, text inputs, textareas and OTP slots so adjacent controls use the same outline.
 
+- Add a `TRCodeBlock.footer` slot for actions below full-width code.
+
 - Align prefixed fields and static or actionable navigation rows with toolbar icons across control densities. Honor custom breadcrumb separators.
 
 - Keep empty toast regions out of initial keyboard focus traversal.
