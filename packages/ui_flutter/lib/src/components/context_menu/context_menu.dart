@@ -268,7 +268,25 @@ class _TRContextMenuState extends State<TRContextMenu> {
             PointerDeviceKind.stylus,
           },
           onLongPressStart: widget.enabled
-              ? (details) => _openAt(details.globalPosition)
+              ? (details) {
+                  if (widget.controller == null &&
+                      widget.menuController == null &&
+                      TRAdaptiveActions.supports(
+                        context,
+                        widget.menuChildren,
+                      )) {
+                    unawaited(
+                      TRAdaptiveActions.show(
+                        context,
+                        widget.menuChildren,
+                        onOpen: widget.onOpen,
+                        onClose: widget.onClose,
+                      ),
+                    );
+                  } else {
+                    _openAt(details.globalPosition);
+                  }
+                }
               : null,
           child: host,
         ),

@@ -18,6 +18,7 @@ import '../../layer_size.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
+import '../adaptive_pane/adaptive_pane.dart';
 import '../drawer/drawer.dart';
 import '../separator/separator.dart';
 import '../text_field/text_field.dart';
@@ -31,6 +32,17 @@ part 'select_sheet.dart';
 /// How a [TRSelect] presents its shared search and options panel.
 sealed class TRSelectPresentation {
   const TRSelectPresentation._();
+
+  /// Use a bottom sheet on compact screens and preserve the requested anchor
+  /// geometry elsewhere. An open select keeps its current presentation.
+  static TRSelectPresentation adaptive(
+    BuildContext context, {
+    TRSelectLayerPresentation layer = const TRSelectLayerPresentation(),
+  }) =>
+      TRAdaptiveWidthClass.fromWidth(MediaQuery.sizeOf(context).width) ==
+          TRAdaptiveWidthClass.compact
+      ? const TRSelectPresentation.sheet(maxExtent: .85)
+      : layer;
 
   /// Presents the panel in a collision-aware layer anchored to the trigger.
   const factory TRSelectPresentation.layer({

@@ -146,6 +146,7 @@ const publicTypes = <Type>[
   TRLinkUnderline,
   TRLinkVariant,
   TRMeasurements,
+  TRAdaptiveActions,
   TRMenu,
   TRMenuActionElement,
   TRMenuCheckboxItem,

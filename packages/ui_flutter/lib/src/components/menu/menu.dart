@@ -10,6 +10,8 @@ import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 import '../focus_ring/focus_ring.dart';
+import '../adaptive_pane/adaptive_pane.dart';
+import '../drawer/drawer.dart';
 
 const _defaultMenuLayerSize = TRLayerSize(
   width: TRLayerWidth.content(
@@ -18,6 +20,60 @@ const _defaultMenuLayerSize = TRLayerSize(
   ),
   height: TRLayerHeight.content(max: TRGeneratedMeasurements.measureXl),
 );
+
+/// Opt in to bottom sheets for flat action menus on compact viewports.
+/// Controlled menus, cascading menus and persistent choices stay anchored.
+class TRAdaptiveActions extends InheritedWidget {
+  const TRAdaptiveActions({required super.child, super.key});
+  @override
+  bool updateShouldNotify(TRAdaptiveActions oldWidget) => false;
+
+  static bool supports(BuildContext context, List<Widget> actions) =>
+      context.getInheritedWidgetOfExactType<TRAdaptiveActions>() != null &&
+      TRAdaptiveWidthClass.fromWidth(MediaQuery.sizeOf(context).width) ==
+          TRAdaptiveWidthClass.compact &&
+      actions.isNotEmpty &&
+      actions.every((item) => item is TRMenuItem && item.closeOnActivate);
+
+  /// Dispatch only after the sheet is popped so commands can push another route.
+  static Future<void> show(
+    BuildContext context,
+    List<Widget> actions, {
+    String? label,
+    VoidCallback? onOpen,
+    VoidCallback? onClose,
+  }) async {
+    final items = actions.cast<TRMenuItem>();
+    onOpen?.call();
+    final run = await showTRDrawer<VoidCallback>(
+      context: context,
+      builder: (sheet) => TRDrawer(
+        semanticLabel: label,
+        maxExtent: .85,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final item in items)
+              TRMenuItem(
+                leadingIcon: item.leadingIcon,
+                trailingIcon: item.trailingIcon,
+                semanticLabel: item.semanticLabel,
+                autofocus: item.autofocus,
+                onPressed: item.onPressed == null
+                    ? null
+                    : () => Navigator.pop(sheet, item.onPressed),
+                child: item.child,
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!context.mounted) return;
+    onClose?.call();
+    if (context.mounted) run?.call();
+  }
+}
 
 // @tinyrack-preview menu
 /// A Material menu anchor with Tinyrack layer styling.
@@ -101,6 +157,33 @@ class _TRMenuState extends State<TRMenu> {
   FocusNode? _internalFocusNode;
   final GlobalKey _triggerKey = GlobalKey(debugLabel: 'TRMenu trigger');
   Size _anchorSize = Size.zero;
+  bool _sheetOpen = false;
+
+  void _toggle(MenuController controller) {
+    if (controller.isOpen) {
+      controller.close();
+      return;
+    }
+    if (widget.controller == null &&
+        TRAdaptiveActions.supports(context, widget.menuChildren)) {
+      if (_sheetOpen) return;
+      TRAdaptiveActions.show(
+        context,
+        widget.menuChildren,
+        label: widget.label,
+        onOpen: () {
+          _sheetOpen = true;
+          _handleOpen();
+        },
+        onClose: () {
+          _sheetOpen = false;
+          _handleClose();
+        },
+      );
+    } else {
+      controller.open();
+    }
+  }
 
   MenuController get _controller =>
       widget.controller ?? (_internalController ??= MenuController());
@@ -267,18 +350,14 @@ class _TRMenuState extends State<TRMenu> {
           container: true,
           button: true,
           enabled: widget.enabled,
-          expanded: menuController.isOpen,
+          expanded: menuController.isOpen || _sheetOpen,
           label: iconLabel,
           child: TRMaterialPressable(
             enabled: widget.enabled,
             builder: (context, states) => TextButton(
               autofocus: widget.autofocus,
               focusNode: _focusNode,
-              onPressed: widget.enabled
-                  ? () => menuController.isOpen
-                        ? menuController.close()
-                        : menuController.open()
-                  : null,
+              onPressed: widget.enabled ? () => _toggle(menuController) : null,
               statesController: states,
               style: triggerStyle,
               child: square

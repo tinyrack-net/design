@@ -2,6 +2,8 @@
 
 - Expose TRAppShellBreakpoint.isMobile so gestures and shell navigation share a viewport boundary.
 
+- Add opt-in TRAdaptiveActions for compact command sheets and TRSelectPresentation.adaptive for anchored pickers that become sheets on phones.
+
 - Add showTREditor and TREditor for compact page navigation with a pinned primary action, returning the same typed result as a wide dialog.
 
 - Extend horizontal dividers to the inside edges of cards without changing row padding, hit areas or separator clearance.
