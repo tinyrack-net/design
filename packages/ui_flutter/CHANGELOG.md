@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Expose `TRTextField.onEditingComplete` to keep focus during asynchronous validation.
+
 - Keep app shell controls clear of system bars and cutouts while painting the main and navigation surfaces edge to edge.
 
 - Centre pane header titles containing inline controls alongside the leading button.

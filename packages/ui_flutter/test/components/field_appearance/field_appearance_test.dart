@@ -18,6 +18,27 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
+  testWidgets('editing completion can keep focus while submitting', (
+    tester,
+  ) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    String? submitted;
+    await tester.pumpWidget(
+      _app(
+        TRTextField(
+          focusNode: node,
+          onEditingComplete: () {},
+          onSubmitted: (value) => submitted = value,
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), 'server');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(node.hasFocus, isTrue);
+    expect(submitted, 'server');
+  });
   group('resolveFieldChrome', () {
     // Distinctive stand-ins so a passthrough is unambiguous.
     const solidFill = Color(0xFF010203);

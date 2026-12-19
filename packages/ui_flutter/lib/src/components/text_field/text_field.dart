@@ -33,6 +33,7 @@ class TRTextField extends StatelessWidget {
     this.onChanged,
     this.onReset,
     this.onSaved,
+    this.onEditingComplete,
     this.onSubmitted,
     this.placeholder,
     this.readOnly = false,
@@ -87,6 +88,9 @@ class TRTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final VoidCallback? onReset;
   final FormFieldSetter<String>? onSaved;
+
+  /// Overrides Flutter's default focus change when an editing action completes.
+  final VoidCallback? onEditingComplete;
   final ValueChanged<String>? onSubmitted;
   final String? placeholder;
   final bool readOnly;
@@ -184,6 +188,7 @@ class TRTextField extends StatelessWidget {
           onChanged?.call(value);
         },
         onSaved: onSaved,
+        onEditingComplete: onEditingComplete,
         onFieldSubmitted: onSubmitted,
         readOnly: readOnly,
         restorationId: restorationId,
