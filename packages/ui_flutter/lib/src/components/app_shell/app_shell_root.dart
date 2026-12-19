@@ -28,6 +28,7 @@ class TRAppShell extends StatefulWidget {
     this.railWidth = TRGeneratedLayerMetrics.appShellRailWidth,
     this.resizeToAvoidBottomInset = true,
     this.sidebar,
+    this.swipeMobileDrawer = false,
     this.sidebarWidth = TRGeneratedLayerMetrics.appShellSidebarWidth,
     this.useRootNavigator = true,
     super.key,
@@ -64,6 +65,10 @@ class TRAppShell extends StatefulWidget {
   final bool resizeToAvoidBottomInset;
 
   final TRAppShellSidebar? sidebar;
+
+  /// Allow touch drags across the mobile surface. Horizontal descendants get
+  /// first refusal. Only a committed opening creates a modal history entry.
+  final bool swipeMobileDrawer;
   final double sidebarWidth;
   final bool useRootNavigator;
 
@@ -71,11 +76,18 @@ class TRAppShell extends StatefulWidget {
   State<TRAppShell> createState() => _TRAppShellState();
 }
 
-class _TRAppShellState extends State<TRAppShell> {
+class _TRAppShellState extends State<TRAppShell>
+    with SingleTickerProviderStateMixin {
+  late final _preview = AnimationController(vsync: this);
+  bool _tracking = false;
+  double _sign = 1;
+  double _extent = 1;
+  _SwipeDrawerRoute? _dragRoute;
+  AnimationController get _progress => _dragRoute?.progress ?? _preview;
   TRAppShellController? _internalController;
   final ScrollController _mainScrollController = ScrollController();
   final Map<String, double> _scrollPositions = {};
-  RawDialogRoute<void>? _drawerRoute;
+  _SwipeDrawerRoute? _drawerRoute;
   bool _drawerCloseUpdatesController = true;
   late bool _lastMobileOpen;
   late TRAppShellSidebarMode _lastSidebarMode;
@@ -135,6 +147,7 @@ class _TRAppShellState extends State<TRAppShell> {
     _controller.removeListener(_handleControllerChanged);
     _internalController?.dispose();
     _mainScrollController.dispose();
+    _preview.dispose();
     final route = _drawerRoute;
     if (route != null && route.isActive) route.navigator?.removeRoute(route);
     super.dispose();
@@ -254,7 +267,46 @@ class _TRAppShellState extends State<TRAppShell> {
         ),
       ),
     );
-    return scope;
+    if (!widget.swipeMobileDrawer || !drawerActive) return scope;
+    final left = _fromLeft(Directionality.of(context));
+    return _gesture(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          scope,
+          AnimatedBuilder(
+            animation: _preview,
+            child: Builder(
+              builder: (context) => _drawerPage(context, widget.sidebar!),
+            ),
+            builder: (context, drawer) {
+              if (_preview.value == 0) return const SizedBox.shrink();
+              return IgnorePointer(
+                child: ExcludeSemantics(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ColoredBox(
+                        color: context.tinyrackTheme.scrim.withValues(
+                          alpha: context.tinyrackTheme.scrim.a * _preview.value,
+                        ),
+                      ),
+                      Transform.translate(
+                        offset: Offset(
+                          (left ? -1 : 1) * _extent * (1 - _preview.value),
+                          0,
+                        ),
+                        child: drawer,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildLayout({required bool mobile}) {
@@ -339,6 +391,13 @@ class _TRAppShellState extends State<TRAppShell> {
   }
 
   void _syncDrawer(bool drawerActive) {
+    if (!drawerActive || !widget.swipeMobileDrawer || _controller.mobileOpen) {
+      if (_preview.isAnimating || _preview.value != 0) _preview.reset();
+      if (!drawerActive) {
+        _tracking = false;
+        _dragRoute = null;
+      }
+    }
     final shouldOpen = drawerActive && _controller.mobileOpen;
     if (shouldOpen && _drawerRoute == null) {
       _openDrawerRoute();
@@ -349,7 +408,55 @@ class _TRAppShellState extends State<TRAppShell> {
     }
   }
 
-  void _openDrawerRoute() {
+  bool _fromLeft(TextDirection direction) =>
+      (direction == TextDirection.ltr) ==
+      (widget.mobileDrawerSide == TRAppShellMobileDrawerSide.start);
+
+  Widget _drawerPage(BuildContext routeContext, Widget sidebar) {
+    final direction = Directionality.of(context);
+    final colors = context.tinyrackTheme;
+    final page = Directionality(
+      textDirection: direction,
+      child: _TRAppShellScope(
+        controller: _controller,
+        drawerActive: true,
+        isDrawerSurface: true,
+        isPending: _isPending,
+        mainScrollController: null,
+        mobile: true,
+        mobileDrawerSide: widget.mobileDrawerSide,
+        onMainScroll: _recordScroll,
+        pageScroll: widget.pageScroll,
+        railWidth: widget.railWidth,
+        sidebarMode: TRAppShellSidebarMode.expanded,
+        sidebarWidth: widget.sidebarWidth,
+        shellChrome: widget.chrome,
+        child: Align(
+          alignment: widget.mobileDrawerSide == TRAppShellMobileDrawerSide.start
+              ? AlignmentDirectional.centerStart
+              : AlignmentDirectional.centerEnd,
+          child: Material(
+            color: colors.surface,
+            elevation: 0,
+            child: TRLayerPartBoundary(
+              name: 'drawerSurface',
+              child: SizedBox(
+                width: math.min(
+                  widget.sidebarWidth,
+                  MediaQuery.sizeOf(routeContext).width,
+                ),
+                height: MediaQuery.sizeOf(routeContext).height,
+                child: sidebar,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return page;
+  }
+
+  void _openDrawerRoute({bool settled = false}) {
     final sidebar = widget.sidebar;
     if (sidebar == null || _drawerRoute != null) return;
     final navigator = Navigator.of(
@@ -360,68 +467,46 @@ class _TRAppShellState extends State<TRAppShell> {
     final direction = Directionality.of(context);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final colors = context.tinyrackTheme;
-    late final RawDialogRoute<void> route;
-    route = RawDialogRoute<void>(
+    late final _SwipeDrawerRoute route;
+    route = _SwipeDrawerRoute(
+      settled: settled,
       barrierColor: colors.scrim,
       barrierDismissible: true,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       pageBuilder: (routeContext, animation, secondaryAnimation) {
-        final page = Directionality(
-          textDirection: direction,
-          child: _TRAppShellScope(
-            controller: _controller,
-            drawerActive: true,
-            isDrawerSurface: true,
-            isPending: _isPending,
-            mainScrollController: null,
-            mobile: true,
-            mobileDrawerSide: widget.mobileDrawerSide,
-            onMainScroll: _recordScroll,
-            pageScroll: widget.pageScroll,
-            railWidth: widget.railWidth,
-            sidebarMode: TRAppShellSidebarMode.expanded,
-            sidebarWidth: widget.sidebarWidth,
-            shellChrome: widget.chrome,
-            child: Align(
-              alignment:
-                  widget.mobileDrawerSide == TRAppShellMobileDrawerSide.start
-                  ? AlignmentDirectional.centerStart
-                  : AlignmentDirectional.centerEnd,
-              child: Material(
-                color: colors.surface,
-                elevation: 0,
-                child: TRLayerPartBoundary(
-                  name: 'drawerSurface',
-                  child: SizedBox(
-                    width: math.min(
-                      widget.sidebarWidth,
-                      MediaQuery.sizeOf(routeContext).width,
-                    ),
-                    height: MediaQuery.sizeOf(routeContext).height,
-                    child: sidebar,
-                  ),
-                ),
-              ),
-            ),
+        return themes.wrap(
+          _drawerPage(
+            routeContext,
+            widget.swipeMobileDrawer
+                ? _gesture(route: route, child: sidebar)
+                : sidebar,
           ),
         );
-        return themes.wrap(page);
       },
       transitionBuilder: (context, animation, secondaryAnimation, child) {
-        if (disableAnimations) return child;
+        if (disableAnimations && !widget.swipeMobileDrawer) return child;
         final logicalStart =
             widget.mobileDrawerSide == TRAppShellMobileDrawerSide.start;
         final fromLeft = direction == TextDirection.ltr
             ? logicalStart
             : !logicalStart;
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: TRMotion.easeOut,
-          reverseCurve: TRMotion.standard,
-        );
+        final curved = widget.swipeMobileDrawer
+            ? animation
+            : CurvedAnimation(
+                parent: animation,
+                curve: TRMotion.easeOut,
+                reverseCurve: TRMotion.standard,
+              );
         return SlideTransition(
           position: Tween<Offset>(
-            begin: Offset(fromLeft ? -1 : 1, 0),
+            begin: Offset(
+              (fromLeft ? -1 : 1) *
+                  math.min(
+                    1.0,
+                    widget.sidebarWidth / MediaQuery.sizeOf(context).width,
+                  ),
+              0,
+            ),
             end: Offset.zero,
           ).animate(curved),
           child: child,
@@ -434,6 +519,8 @@ class _TRAppShellState extends State<TRAppShell> {
     _drawerCloseUpdatesController = true;
     navigator.push<void>(route).whenComplete(() {
       if (!mounted || !identical(_drawerRoute, route)) return;
+      _tracking = false;
+      _dragRoute = null;
       _drawerRoute = null;
       if (_drawerCloseUpdatesController && _controller.mobileOpen) {
         _controller.closeMobileNavigation();

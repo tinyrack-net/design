@@ -2878,6 +2878,7 @@ class _PreviewAppShellState extends State<_PreviewAppShell> {
       width: math.min(720, viewport.width),
       height: math.min(360, viewport.height),
       child: TRAppShell(
+        swipeMobileDrawer: true,
         breakpoint: widget.args['breakpoint'] == 'sm'
             ? TRAppShellBreakpoint.sm
             : TRAppShellBreakpoint.lg,

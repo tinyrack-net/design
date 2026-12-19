@@ -112,7 +112,16 @@ void main() {
     await tester.pump();
     await tester.pump(TRMotion.slow ~/ 2);
 
-    final midFlight = tester.getRect(find.text('second')).size;
+    final page = find.text('second');
+    expect(tester.getRect(page).left, greaterThan(settled.left));
+    final fades = tester.widgetList<FadeTransition>(
+      find.ancestor(of: page, matching: find.byType(FadeTransition)),
+    );
+    expect(
+      fades.any((f) => f.opacity.value > 0 && f.opacity.value < 1),
+      isTrue,
+    );
+    final midFlight = tester.getRect(page).size;
     expect(midFlight.width, closeTo(settled.width, 0.001));
     expect(midFlight.height, closeTo(settled.height, 0.001));
   });

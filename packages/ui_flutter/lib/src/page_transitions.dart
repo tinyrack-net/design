@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,14 +7,9 @@ import 'tokens.dart';
 
 /// The page transition every Tinyrack surface uses.
 ///
-/// Tinyrack installs one public builder for every [TargetPlatform], then uses
-/// the platform capability that matters for navigation: Android receives its
-/// predictive Back transition and other platforms receive Material forward
-/// fade motion.
-///
-/// Android delegates to Flutter's predictive Back transition so the routed
-/// page follows the system gesture. Other platforms use the Material forward
-/// fade. Overlay scale motion remains owned by dialogs and drawers.
+/// Preserve Android predictive Back and iOS edge gestures. Other targets
+/// use one reversible slide and fade, including when popping onto a dialog
+/// route that cannot provide a delegated secondary animation.
 class TRPageTransitionsBuilder extends PageTransitionsBuilder {
   /// Creates the shared Tinyrack page transition.
   const TRPageTransitionsBuilder() : _enabled = true;
@@ -23,7 +20,8 @@ class TRPageTransitionsBuilder extends PageTransitionsBuilder {
   final bool _enabled;
 
   @override
-  Duration get transitionDuration => _enabled ? TRMotion.slow : Duration.zero;
+  Duration get transitionDuration =>
+      _enabled ? TRMotion.normal + TRMotion.fast : Duration.zero;
 
   @override
   Widget buildTransitions<T>(
@@ -38,16 +36,32 @@ class TRPageTransitionsBuilder extends PageTransitionsBuilder {
       return child;
     }
     if (context == null || route == null) return child;
-    final builder = Theme.of(context).platform == TargetPlatform.android
-        ? const PredictiveBackPageTransitionsBuilder()
-        : const FadeForwardsPageTransitionsBuilder();
-    final transition = builder.buildTransitions<T>(
-      route,
-      context,
-      animation,
-      secondaryAnimation,
-      child,
-    );
+    final platform = Theme.of(context).platform;
+    final Widget transition;
+    if (platform == TargetPlatform.android || platform == TargetPlatform.iOS) {
+      final PageTransitionsBuilder builder = platform == TargetPlatform.android
+          ? const PredictiveBackPageTransitionsBuilder()
+          : const CupertinoPageTransitionsBuilder();
+      transition = builder.buildTransitions<T>(
+        route,
+        context,
+        animation,
+        secondaryAnimation,
+        child,
+      );
+    } else {
+      // Material's forward fade hides a popped page in the first quarter
+      // of its duration. Spread the exit across the full route instead.
+      final position = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+      transition = SlideTransition(
+        textDirection: Directionality.of(context),
+        position: Tween(
+          begin: const Offset(.16, 0),
+          end: Offset.zero,
+        ).animate(position),
+        child: FadeTransition(opacity: animation, child: child),
+      );
+    }
     return _CoveredBackGuard(route: route, child: transition);
   }
 }

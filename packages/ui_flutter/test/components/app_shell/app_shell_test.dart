@@ -312,6 +312,57 @@ void main() {
   });
 
   testWidgets(
+    'touch drawer follows, reverses and only commits a completed swipe',
+    (t) async {
+      await _setViewport(t, const Size(480, 320));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      final controller = TRAppShellController();
+      addTearDown(controller.dispose);
+      await t.pumpWidget(
+        _app(
+          TRAppShell(
+            swipeMobileDrawer: true,
+            controller: controller,
+            sidebar: const TRAppShellSidebar(
+              key: sidebarKey,
+              child: Text('Drawer'),
+            ),
+            main: const TRAppShellMain(child: Text('Content')),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final drawer = find.byKey(sidebarKey);
+      final drag = await t.startGesture(const Offset(50, 160));
+      await drag.moveBy(const Offset(110, 0));
+      await t.pump();
+      expect(t.getRect(drawer).right, closeTo(110, 1));
+      await drag.moveBy(const Offset(-45, 0));
+      await t.pump();
+      expect(t.getRect(drawer).right, closeTo(65, 1));
+      await drag.up();
+      await t.pumpAndSettle();
+      expect(drawer, findsNothing);
+      expect(controller.mobileOpen, isFalse);
+      await t.dragFrom(const Offset(50, 160), const Offset(210, 0));
+      await t.pumpAndSettle();
+      expect(controller.mobileOpen, isTrue);
+      expect(t.getRect(drawer).left, 0);
+      final close = await t.startGesture(const Offset(260, 160));
+      await close.moveBy(const Offset(-90, 0));
+      await t.pump();
+      expect(t.getRect(drawer).left, closeTo(-90, 1));
+      await close.cancel();
+      await t.pumpAndSettle();
+      expect(t.getRect(drawer).left, 0);
+      await t.flingFrom(const Offset(260, 160), const Offset(-90, 0), 1200);
+      await t.pumpAndSettle();
+      expect(controller.mobileOpen, isFalse);
+      expect(drawer, findsNothing);
+    },
+  );
+
+  testWidgets(
     'mobile drawer is a full-height 288px modal and Escape closes it',
     (tester) async {
       await _setViewport(tester, const Size(480, 320));
