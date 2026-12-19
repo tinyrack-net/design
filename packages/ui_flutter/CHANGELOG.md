@@ -2,6 +2,8 @@
 
 - Keep empty toast regions out of initial keyboard focus traversal.
 
+- Add compact, muted transcript rows to `TRChatToolDisclosure` with larger touch targets on narrow screens.
+
 - Fix stray highlights at the corners of `TRMenu` triggers when opened with a pointer.
 
 - Add `TRNavigationGroup` to separate navigation row surfaces and optional dividers.

@@ -8,7 +8,7 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 Widget _app(Widget child, {double width = 390}) => MaterialApp(
   theme: TinyrackTheme.dark(),
   home: MediaQuery(
-    data: const MediaQueryData(disableAnimations: true),
+    data: MediaQueryData(size: Size(width, 800), disableAnimations: true),
     child: Scaffold(
       body: Center(
         child: SizedBox(width: width, child: child),
@@ -37,6 +37,29 @@ final _png = Uint8List.fromList(const [
 ]);
 
 void main() {
+  testWidgets('compact transcript keeps the same height across states', (
+    tester,
+  ) async {
+    for (final status in TRChatToolStatus.values) {
+      await tester.pumpWidget(
+        _app(
+          width: 800,
+          TRChatToolDisclosure(
+            icon: LucideIcons.layers,
+            label: 'Read',
+            status: status,
+            statusLabel: 'Done',
+            compact: true,
+            details: const SizedBox(),
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(TRChatToolDisclosure)).height,
+        TRControlMetrics.heightOf(TRUiSize.md),
+      );
+    }
+  });
   group('TRChatComposer slots', () {
     testWidgets('leading, toolbar, accessory and send share one line, in '
         'order, inside the frame', (tester) async {

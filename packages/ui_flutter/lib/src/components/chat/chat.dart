@@ -219,6 +219,7 @@ class TRChatToolDisclosure extends StatefulWidget {
     required this.details,
     this.secondaryLabel,
     this.compactSuccess = false,
+    this.compact = false,
     this.open,
     this.defaultOpen = false,
     this.onOpenChange,
@@ -237,6 +238,9 @@ class TRChatToolDisclosure extends StatefulWidget {
   /// Replace repeated success labels with a check in lists of steps.
   /// The accessible name always includes the full status.
   final bool compactSuccess;
+
+  /// Dense, low-emphasis row for transcript history.
+  final bool compact;
   final Widget details;
   final bool? open;
   final bool defaultOpen;
@@ -330,8 +334,12 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                 child: AnimatedContainer(
                   duration: trPressedMotionDuration(context, pressed: pressed),
                   curve: trPressedMotionCurve(pressed: pressed),
-                  constraints: const BoxConstraints(
-                    minHeight: TRGeneratedControlMetrics.lgHeight,
+                  constraints: BoxConstraints(
+                    minHeight:
+                        widget.compact &&
+                            MediaQuery.sizeOf(context).width >= 600
+                        ? TRGeneratedControlMetrics.mdHeight
+                        : TRGeneratedControlMetrics.lgHeight,
                   ),
                   decoration: BoxDecoration(
                     color: pressed
@@ -357,7 +365,16 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                       ),
                       const SizedBox(width: TRGeneratedSpacing.sm),
                       Expanded(
-                        child: widget.status == TRChatToolStatus.running
+                        child: widget.compact
+                            ? TRText(
+                                displayLabel,
+                                variant: TRTextVariant.bodySm,
+                                truncate: true,
+                                color: widget.status == TRChatToolStatus.failed
+                                    ? TRTextColor.danger
+                                    : TRTextColor.muted,
+                              )
+                            : widget.status == TRChatToolStatus.running
                             ? _TRChatRunningText(
                                 child: TRText(displayLabel, truncate: true),
                               )
