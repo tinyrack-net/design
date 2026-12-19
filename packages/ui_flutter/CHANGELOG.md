@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Align stacked TRChatComposer text with the frame inset and reduce toolbar controls by one size without shrinking the editor text.
+
 - Share adaptive page navigation with showTRViewer and showTRImageViewer. Compact image viewers reserve the area below the header for pan and zoom.
 
 - Expose TRAppShellBreakpoint.isMobile so gestures and shell navigation share a viewport boundary.

@@ -4,7 +4,9 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/field_layout.dart';
 import '../../theme.dart';
+import '../../ui_density.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 import '../button/button.dart';
@@ -24,7 +26,9 @@ bool trChatComposerEnterSends(TargetPlatform platform) => switch (platform) {
 
 /// A multi-line chat message input with a send button in one frame.
 ///
-/// The frame owns the spacing: the field and the button are each one control
+/// With a toolbar, the frame directly insets the text and the control row.
+/// Row controls step down one size without shrinking the input typography.
+/// In the inline layout the field and the button are each one control
 /// tall and sit an equal inset from the frame on every side, so a single line
 /// of text, the placeholder and the button share one center line. Extra
 /// lines grow the field upward while the button stays on the last line.
@@ -230,6 +234,17 @@ class _TRChatComposerState extends State<TRChatComposer> {
           );
     // Flutter web dismisses the keyboard even on outside touch events.
     final button = TextFieldTapRegion(child: action);
+    final inline =
+        widget.scope == null &&
+        widget.toolbar == null &&
+        widget.leading == null &&
+        widget.accessory == null &&
+        widget.attachments.isEmpty;
+    final toolbarSize = switch (TRUiDensityScope.resolveSize(context, null)) {
+      TRUiSize.xl => TRUiSize.lg,
+      TRUiSize.lg => TRUiSize.md,
+      TRUiSize.md || TRUiSize.sm => TRUiSize.sm,
+    };
     final field = TRTextField(
       controller: _controller,
       focusNode: _focus,
@@ -278,15 +293,8 @@ class _TRChatComposerState extends State<TRChatComposer> {
                   width: TRGeneratedBorders.defaultWidth,
                 ),
               ),
-              // One inset on every side. The field adds its own inline
-              // padding at the start, which is where text needs it.
               padding: const EdgeInsets.all(TRSpacing.small),
-              child:
-                  scope == null &&
-                      widget.toolbar == null &&
-                      widget.leading == null &&
-                      widget.accessory == null &&
-                      widget.attachments.isEmpty
+              child: inline
                   ? Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       spacing: TRSpacing.small,
@@ -301,46 +309,53 @@ class _TRChatComposerState extends State<TRChatComposer> {
                       children: [
                         if (widget.attachments.isNotEmpty)
                           _TRChatAttachmentStrip(children: widget.attachments),
-                        field,
-                        Row(
-                          spacing: TRSpacing.small,
-                          children: [
-                            ?widget.leading,
-                            if (widget.toolbar != null)
-                              Expanded(
-                                flex: 2,
-                                child: Align(
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: widget.toolbar!,
-                                ),
-                              )
-                            else if (widget.leading == null)
-                              const SizedBox(width: TRSpacing.extraSmall),
-                            if (widget.toolbar == null && scope == null)
-                              const Spacer(),
-                            if (scope != null) ...[
-                              if (widget.scopeIcon != null)
-                                Icon(
-                                  widget.scopeIcon,
-                                  size: TRSpacing.large,
-                                  color: colors.textMuted,
-                                ),
-                              Expanded(
-                                child: Tooltip(
-                                  message: scope,
-                                  child: Text(
-                                    scope,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(color: colors.textMuted),
+                        FramedTextArea(child: field),
+                        const SizedBox(height: TRSpacing.small),
+                        TRUiDensityScope(
+                          density: TRUiDensityScope.of(context),
+                          controlSize: toolbarSize,
+                          child: Row(
+                            spacing: TRSpacing.small,
+                            children: [
+                              ?widget.leading,
+                              if (widget.toolbar != null)
+                                Expanded(
+                                  flex: 2,
+                                  child: Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: widget.toolbar!,
+                                  ),
+                                )
+                              else if (widget.leading == null)
+                                const SizedBox(width: TRSpacing.extraSmall),
+                              if (widget.toolbar == null && scope == null)
+                                const Spacer(),
+                              if (scope != null) ...[
+                                if (widget.scopeIcon != null)
+                                  Icon(
+                                    widget.scopeIcon,
+                                    size: TRSpacing.large,
+                                    color: colors.textMuted,
+                                  ),
+                                Expanded(
+                                  child: Tooltip(
+                                    message: scope,
+                                    child: Text(
+                                      scope,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(color: colors.textMuted),
+                                    ),
                                   ),
                                 ),
-                              ),
+                              ],
+                              ?widget.accessory,
+                              button,
                             ],
-                            ?widget.accessory,
-                            button,
-                          ],
+                          ),
                         ),
                       ],
                     ),
@@ -367,8 +382,7 @@ class _TRChatAttachmentStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    // Attachments start where the text starts and leave room for their
-    // remove badges, which overhang the corner.
+    // Leave room for remove badges that overhang the corner.
     padding: const EdgeInsetsDirectional.only(
       start: TRSpacing.small,
       top: TRSpacing.small,

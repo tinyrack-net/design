@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
 
+import '../../support/geometry.dart';
+
 /// Real fonts: the default test font gives a different line box, and the
 /// geometry below is what a reader sees with the shipped font.
 Future<void> _loadFonts() async {
@@ -34,6 +36,73 @@ void main() {
   setUpAll(_loadFonts);
 
   group('geometry', () {
+    testWidgets('stacked text and smaller controls share one frame inset', (
+      tester,
+    ) async {
+      for (final (size, smaller) in [
+        (TRUiSize.lg, TRUiSize.md),
+        (TRUiSize.xl, TRUiSize.lg),
+      ]) {
+        for (final direction in TextDirection.values) {
+          await tester.pumpWidget(
+            _app(
+              Directionality(
+                textDirection: direction,
+                child: TRUiDensityScope(
+                  density: size == TRUiSize.xl
+                      ? TRUiDensity.comfortable
+                      : TRUiDensity.standard,
+                  controlSize: size,
+                  child: TRChatComposer(
+                    onSend: (_) {},
+                    placeholder: 'Message',
+                    leading: TRIconButton(
+                      label: 'Attach',
+                      icon: const Icon(Icons.add),
+                      onPressed: () {},
+                    ),
+                    toolbar: TRButton(
+                      onPressed: () {},
+                      child: const Text('Model'),
+                    ),
+                    accessory: const TRChatUsageMeter(
+                      value: .3,
+                      label: 'Context',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          for (final value in ['', '현재', 'first\nsecond']) {
+            await tester.enterText(find.byType(EditableText), value);
+            await tester.pumpAndSettle();
+            final frame = _frame(tester);
+            final editor = tester.getRect(find.byType(EditableText));
+            final send = tester.getRect(find.byType(TRIconButton).last);
+            final height = TRControlMetrics.heightOf(smaller);
+            expectEqualGaps([
+              editor.top - frame.top,
+              editor.left - frame.left,
+              frame.right - editor.right,
+              frame.bottom - send.bottom,
+              direction == TextDirection.ltr
+                  ? frame.right - send.right
+                  : send.left - frame.left,
+            ]);
+            for (final control in [
+              ...tester.widgetList(find.byType(TRIconButton)),
+              tester.widget<TRButton>(find.widgetWithText(TRButton, 'Model')),
+            ]) {
+              final bounds = tester.getRect(find.byWidget(control));
+              expect(bounds.height, height);
+              expect(bounds.center.dy, send.center.dy);
+              expect(bounds.top, greaterThan(editor.bottom));
+            }
+          }
+        }
+      }
+    });
     testWidgets('toolbar stays inside frame and clear of Send', (tester) async {
       var tapped = false;
       for (final scope in [null, 'Workspace ' * 30]) {
