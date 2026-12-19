@@ -88,9 +88,8 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('downward content drag scrolls to top before collapsing drawer', (
-    tester,
-  ) async {
+  testWidgets('a downward drag stops at the top of the content; the next '
+      'drag collapses the drawer', (tester) async {
     await _setViewport(tester);
     await tester.pumpWidget(
       _host(
@@ -106,17 +105,88 @@ void main() {
     final viewportHeight = MediaQuery.sizeOf(tester.element(drawer)).height;
     final position = _scrollPosition(tester, drawer)..jumpTo(120);
     await tester.pump();
-    final gesture = await tester.startGesture(
+    var gesture = await tester.startGesture(
       tester.getCenter(find.text('Item 5')),
     );
-
     await gesture.moveBy(const Offset(0, 20));
     await gesture.moveBy(const Offset(0, 300));
     await tester.pump();
 
     expect(position.pixels, 0);
-    expect(tester.getSize(drawer).height, lessThan(viewportHeight));
+    expect(tester.getSize(drawer).height, viewportHeight);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(tester.getSize(drawer).height, viewportHeight);
 
+    gesture = await tester.startGesture(tester.getCenter(find.text('Item 3')));
+    await gesture.moveBy(const Offset(0, 20));
+    await gesture.moveBy(const Offset(0, 200));
+    await tester.pump();
+    expect(tester.getSize(drawer).height, lessThan(viewportHeight));
+    expect(position.pixels, 0);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('nested vertical lists: the inner list owns a gesture until '
+      'it ends; the outer one moves only on a new gesture', (tester) async {
+    await _setViewport(tester);
+    final inner = ScrollController();
+    addTearDown(inner.dispose);
+    await tester.pumpWidget(
+      _host(
+        TRDrawer(
+          initialSnapIndex: 1,
+          snapPoints: const <double>[0.5, 1],
+          content: Column(
+            children: [
+              SizedBox(
+                height: 200,
+                child: ListView(
+                  controller: inner,
+                  children: [
+                    for (var i = 0; i < 20; i++)
+                      SizedBox(height: 40, child: Text('Inner $i')),
+                  ],
+                ),
+              ),
+              _longContent(),
+            ],
+          ),
+        ),
+      ),
+    );
+    final drawer = find.byType(TRDrawer);
+    final outer = tester
+        .state<ScrollableState>(
+          find.descendant(of: drawer, matching: find.byType(Scrollable)).first,
+        )
+        .position;
+    inner.jumpTo(inner.position.maxScrollExtent - 40);
+    await tester.pump();
+
+    // Upward: the inner list reaches its end and the gesture stops there.
+    var gesture = await tester.startGesture(
+      tester.getCenter(find.byType(ListView)),
+    );
+    await gesture.moveBy(const Offset(0, -20));
+    await gesture.moveBy(const Offset(0, -300));
+    await tester.pump();
+    expect(inner.position.pixels, inner.position.maxScrollExtent);
+    expect(outer.pixels, 0);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(outer.pixels, 0);
+
+    // A new gesture at the end moves the outer content.
+    gesture = await tester.startGesture(
+      tester.getCenter(find.byType(ListView)),
+    );
+    await gesture.moveBy(const Offset(0, -20));
+    await gesture.moveBy(const Offset(0, -100));
+    await tester.pump();
+    expect(outer.pixels, greaterThan(0));
     await gesture.up();
     await tester.pumpAndSettle();
   });

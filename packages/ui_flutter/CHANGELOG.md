@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Android: a page in a nested navigator no longer takes the system back gesture while a sheet, dialog or drawer from an enclosing navigator covers it, so Back closes the overlay instead of the page underneath.
+
+- `TRDrawer` arbitrates every drag on its surface once per gesture: an upward drag grows the drawer first, otherwise the innermost scroll view that can move owns the whole gesture and stops at its end, and only a new gesture moves the next scroll view out or resizes the drawer. Scroll views inside the content need no wiring. Sheet presentations of `TRSelect` drag from their whole surface.
+
+- `TRChatComposer` gains `leading` (an attach button on the action row), `attachments` (a strip of pending attachments above the field), `accessory` (a compact control before Send) and `canSendEmpty`. Adds `TRChatAttachment` (image preview or file tile with remove, upload and error states), `TRChatJumpButton` (a floating jump-to-latest control above the composer), `TRChatUsageMeter` (a ring with a tooltip that opens details) and `TRChatConnectionDot`.
+
 - `TRPaneHeader` uses the content inset of its pane (`TRSpacing.large` below `TRPaneHeader.compactWidth`, `TRSpacing.extraLarge` above) and aligns a leading icon control by its glyph, so a menu or Back icon shares the leading edge of the content below. `leadingAlignment: TRPaneHeaderLeadingAlignment.box` keeps the previous box alignment for non-icon leading content.
 
 - Keep keyboard focus on touch actions and avoid reopening the keyboard after sending a chat message.

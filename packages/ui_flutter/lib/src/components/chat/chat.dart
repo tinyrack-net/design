@@ -15,6 +15,7 @@ import '../spinner/spinner.dart';
 import '../text/text.dart';
 
 export 'chat_composer.dart';
+export 'chat_parts.dart';
 export 'chat_request_card.dart';
 
 /// One assistant response. Progress and small actions share a single rail.

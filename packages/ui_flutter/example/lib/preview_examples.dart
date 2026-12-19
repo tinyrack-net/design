@@ -894,7 +894,35 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
         ],
       ),
       const SizedBox(height: TRSpacing.medium),
+      TRChatJumpButton(
+        visible: true,
+        label: _pick(locale, 'Jump to latest', '최신 메시지로', '最新へ'),
+        onPressed: () {},
+      ),
       TRChatComposer(
+        leading: TRIconButton(
+          label: _pick(locale, 'Attach', '첨부', '添付'),
+          appearance: TRAppearance.ghost,
+          icon: const Icon(LucideIcons.plus),
+          onPressed: () {},
+        ),
+        attachments: [
+          TRChatAttachment(
+            name: 'report.pdf',
+            detail: '1.2 MB',
+            onRemove: () {},
+          ),
+          const TRChatAttachment(
+            name: 'notes.txt',
+            uploading: true,
+            progress: .4,
+          ),
+        ],
+        accessory: TRChatUsageMeter(
+          value: .42,
+          label: _pick(locale, 'Context 42%', '컨텍스트 42%', 'コンテキスト 42%'),
+          onPressed: () {},
+        ),
         toolbar: TRButton(
           uiSize: TRUiSize.sm,
           appearance: TRAppearance.ghost,

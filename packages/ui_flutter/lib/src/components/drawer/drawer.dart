@@ -124,7 +124,8 @@ class TRDrawer extends StatefulWidget {
 }
 
 class _TRDrawerState extends State<TRDrawer>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin
+    implements TRInternalDrawerDragTarget {
   late final AnimationController _extentController;
   late final ScrollController _contentScrollController = ScrollController();
 
@@ -209,6 +210,16 @@ class _TRDrawerState extends State<TRDrawer>
     };
     return primaryDelta - consumedPhysical;
   }
+
+  @override
+  bool shouldDragBeforeScroll(double primaryDelta) =>
+      _dragBeforeScroll(primaryDelta);
+
+  @override
+  double dragDrawer(double primaryDelta) => _dragBy(primaryDelta);
+
+  @override
+  void endDrawerDrag(DragEndDetails details) => _endDrag(details);
 
   bool _dragBeforeScroll(double primaryDelta) {
     if (_fitsContent) return false;
@@ -426,14 +437,11 @@ class _TRDrawerState extends State<TRDrawer>
                           TRGeneratedTypographySizes.md,
                     ),
                     child: widget.scrollContent
-                        ? TRInternalDrawerScrollRegion(
+                        ? SingleChildScrollView(
                             controller: _contentScrollController,
-                            child: SingleChildScrollView(
-                              controller: _contentScrollController,
-                              child: TRLayerPartBoundary(
-                                name: 'content',
-                                child: widget.content,
-                              ),
+                            child: TRLayerPartBoundary(
+                              name: 'content',
+                              child: widget.content,
                             ),
                           )
                         : TRLayerPartBoundary(
@@ -453,20 +461,17 @@ class _TRDrawerState extends State<TRDrawer>
         ),
       ),
     );
+    // One region owns every drag on the surface and gives each gesture to a
+    // scroll view inside it or to the drawer, decided when the gesture
+    // starts (see TRInternalDrawerGestureRegion). Content scroll views never
+    // fight the drawer or each other.
+    final dragsSurface =
+        _draggable && widget.dragBehavior == TRDrawerDragBehavior.surface;
     Widget interactiveBody = _horizontal
-        ? _draggable && widget.dragBehavior == TRDrawerDragBehavior.surface
-              ? TRInternalDrawerDragScope(
-                  onDragEnd: _endDrag,
-                  onDragUpdate: _dragBy,
-                  shouldDragBeforeScroll: _dragBeforeScroll,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onVerticalDragEnd: _endDrag,
-                    onVerticalDragUpdate: _drag,
-                    child: body,
-                  ),
-                )
-              : body
+        ? TRInternalDrawerGestureRegion(
+            drawer: dragsSurface ? this : null,
+            child: body,
+          )
         : GestureDetector(
             behavior: HitTestBehavior.opaque,
             onHorizontalDragEnd: !_draggable ? null : _endDrag,

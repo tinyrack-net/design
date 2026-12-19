@@ -173,7 +173,8 @@ void main() {
     );
   }
 
-  testWidgets('sheet options scroll while only the drag handle moves drawer', (
+  testWidgets('the whole sheet drags; its options scroll once it is at '
+      'full height, and pulling down past the top collapses it', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -194,22 +195,35 @@ void main() {
     final drawer = find.byType(TRDrawer);
     final initialDrawerRect = tester.getRect(drawer);
 
+    // From the options: grows the sheet first.
     await tester.drag(find.text('Option 0'), const Offset(0, -120));
     await tester.pumpAndSettle();
+    final expanded = tester.getRect(drawer);
+    expect(expanded.height, greaterThan(initialDrawerRect.height));
 
+    // At full height the same drag scrolls the options.
+    await tester.drag(find.text('Option 2'), const Offset(0, -120));
+    await tester.pumpAndSettle();
     expect(position.pixels, greaterThan(0));
-    expect(tester.getRect(drawer), initialDrawerRect);
+    expect(tester.getRect(drawer), expanded);
 
+    // Back to the top in one gesture, then a new one collapses the sheet.
+    await tester.drag(find.text('Option 4'), const Offset(0, 400));
+    await tester.pumpAndSettle();
+    expect(position.pixels, 0);
+    expect(tester.getRect(drawer), expanded);
+    await tester.drag(find.text('Option 2'), const Offset(0, 140));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(drawer).height, lessThan(expanded.height));
+
+    // Outside the options too (the handle area). A text field keeps its own
+    // drag for text selection.
     await tester.drag(
       find.byKey(const ValueKey<String>('tr-drawer-drag-handle')),
-      const Offset(0, -120),
+      const Offset(0, -200),
     );
     await tester.pumpAndSettle();
-
-    expect(
-      tester.getRect(drawer).height,
-      greaterThan(initialDrawerRect.height),
-    );
+    expect(tester.getRect(drawer).height, expanded.height);
   });
 
   testWidgets('open sheet keeps its height while tracking viewport width', (

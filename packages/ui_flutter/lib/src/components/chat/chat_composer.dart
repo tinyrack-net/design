@@ -41,6 +41,10 @@ class TRChatComposer extends StatefulWidget {
     this.enabled = true,
     this.focusNode,
     this.hint,
+    this.leading,
+    this.attachments = const <Widget>[],
+    this.accessory,
+    this.canSendEmpty = false,
     this.scope,
     this.scopeIcon,
     this.toolbar,
@@ -84,6 +88,23 @@ class TRChatComposer extends StatefulWidget {
   /// A single line of context below the input. Omit for the compact layout.
   final String? scope;
   final IconData? scopeIcon;
+
+  /// A control at the start of the action row, such as an attach button.
+  ///
+  /// Sits on the same line as the send button, before [toolbar].
+  final Widget? leading;
+
+  /// Pending attachments shown above the field until the message is sent,
+  /// usually [TRChatAttachment]s. The strip scrolls sideways when it
+  /// overflows.
+  final List<Widget> attachments;
+
+  /// A compact control just before the send button, such as a usage meter.
+  final Widget? accessory;
+
+  /// Whether a message with no text can be sent, for example when it carries
+  /// [attachments].
+  final bool canSendEmpty;
 
   /// Optional inline controls below the field, before the scope and send button.
   /// Receives bounded width, including on narrow screens.
@@ -157,7 +178,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
       widget.enabled &&
       widget.sendEnabled &&
       !widget.running &&
-      _controller.text.trim().isNotEmpty;
+      (_controller.text.trim().isNotEmpty || widget.canSendEmpty);
 
   void _send() {
     if (!_canSend) return;
@@ -260,7 +281,12 @@ class _TRChatComposerState extends State<TRChatComposer> {
               // One inset on every side. The field adds its own inline
               // padding at the start, which is where text needs it.
               padding: const EdgeInsets.all(TRSpacing.small),
-              child: scope == null && widget.toolbar == null
+              child:
+                  scope == null &&
+                      widget.toolbar == null &&
+                      widget.leading == null &&
+                      widget.accessory == null &&
+                      widget.attachments.isEmpty
                   ? Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       spacing: TRSpacing.small,
@@ -273,10 +299,13 @@ class _TRChatComposerState extends State<TRChatComposer> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (widget.attachments.isNotEmpty)
+                          _TRChatAttachmentStrip(children: widget.attachments),
                         field,
                         Row(
                           spacing: TRSpacing.small,
                           children: [
+                            ?widget.leading,
                             if (widget.toolbar != null)
                               Expanded(
                                 flex: 2,
@@ -285,8 +314,10 @@ class _TRChatComposerState extends State<TRChatComposer> {
                                   child: widget.toolbar!,
                                 ),
                               )
-                            else
+                            else if (widget.leading == null)
                               const SizedBox(width: TRSpacing.extraSmall),
+                            if (widget.toolbar == null && scope == null)
+                              const Spacer(),
                             if (scope != null) ...[
                               if (widget.scopeIcon != null)
                                 Icon(
@@ -307,6 +338,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
                                 ),
                               ),
                             ],
+                            ?widget.accessory,
                             button,
                           ],
                         ),
@@ -325,4 +357,27 @@ class _TRChatComposerState extends State<TRChatComposer> {
       ],
     );
   }
+}
+
+/// The horizontally scrolling row of pending attachments above the field.
+class _TRChatAttachmentStrip extends StatelessWidget {
+  const _TRChatAttachmentStrip({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    // Attachments start where the text starts and leave room for their
+    // remove badges, which overhang the corner.
+    padding: const EdgeInsetsDirectional.only(
+      start: TRSpacing.small,
+      top: TRSpacing.small,
+      bottom: TRSpacing.small,
+    ),
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(spacing: TRSpacing.medium, children: children),
+    ),
+  );
 }

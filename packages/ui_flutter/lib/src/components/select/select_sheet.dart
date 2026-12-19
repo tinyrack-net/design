@@ -122,7 +122,6 @@ class _TRSelectSheetState<T> extends State<_TRSelectSheet<T>> {
     final visible = _visible;
     return TRDrawer(
       title: label == null ? null : Text(label),
-      dragBehavior: TRDrawerDragBehavior.handleOnly,
       scrollContent: false,
       maxExtent: widget.maxExtent,
       snapPoints: widget.snapPoints.isEmpty ? null : widget.snapPoints,
