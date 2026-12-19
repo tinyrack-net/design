@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add `TRNavigationRow.toggle` for controlled full-row settings with a single focus and accessibility target. Flag nested cards inside divided lists.
+
 - Add opt-in touch tracking and velocity-aware settling to the mobile app shell drawer. Keep page content visible throughout reverse navigation and restore native iOS edge swipes.
 
 - Add opt-in divider gutters to `TRSplitView`, list-embedded disclosures, and document layout and search rails, and adaptive document toolbars with shared touch and overflow behavior.

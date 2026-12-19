@@ -171,6 +171,15 @@ extension _LayoutContracts on _CheckVisitor {
       }
       if (kind == 'TRSeparator') manualDivider |= (previous & row) != 0;
       if (group) {
+        if ((owner == 'TRListCard' || owner == 'TRDividedRows') &&
+            (kind == 'TRCard' || kind == 'TRListCard')) {
+          _add(
+            part,
+            'layout/nested-card',
+            'A divided list already owns its surface.',
+            'Use a row here or move the card outside the group.',
+          );
+        }
         if (kind == 'Padding' &&
             _widget(_resolve(_arg(item, 'child'))) == 'TRNavigationRow') {
           _add(

@@ -1777,16 +1777,13 @@ Widget _switchControlled(BuildContext context, Locale locale) {
       mainAxisSize: MainAxisSize.min,
       spacing: TRSpacing.small,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: TRSpacing.small,
+        TRListCard(
           children: [
-            TRSwitch(
+            TRNavigationRow.toggle(
+              label: Text(label),
               checked: enabled,
-              onCheckedChange: (next) => setState(() => enabled = next),
-              semanticLabel: label,
+              onChanged: (next) => setState(() => enabled = next),
             ),
-            TRText(label, variant: TRTextVariant.bodySm),
           ],
         ),
         TRText(

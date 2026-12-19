@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import '../../internal/card_layout.dart';
+import '../switch/switch.dart';
 import '../../internal/focus_source.dart';
 import '../../internal/press_interaction.dart';
 
@@ -87,7 +88,34 @@ class TRNavigationRow extends StatelessWidget {
     this.compact = false,
     this.revealActions = false,
     super.key,
-  }) : _static = false;
+  }) : _static = false,
+       checked = null,
+       _onChanged = null;
+
+  /// Controlled, full-row setting. The row owns the only focus and semantics
+  /// target; the switch is a visual indicator. Use noninteractive labels and
+  /// icons. The surrounding TRListCard owns the insets and dividers.
+  const TRNavigationRow.toggle({
+    required this.label,
+    required bool this.checked,
+    required ValueChanged<bool>? onChanged,
+    this.description,
+    this.leading,
+    super.key,
+  }) : _onChanged = onChanged,
+       _static = false,
+       enabled = onChanged != null,
+       onPressed = null,
+       selected = false,
+       disclosure = false,
+       compact = false,
+       revealActions = false,
+       alignToControl = false,
+       trailing = null,
+       uiSize = null;
+
+  final bool? checked;
+  final ValueChanged<bool>? _onChanged;
 
   final Widget label;
   final Widget? description;
@@ -124,6 +152,8 @@ class TRNavigationRow extends StatelessWidget {
     super.key,
   }) : compact = false,
        revealActions = false,
+       checked = null,
+       _onChanged = null,
        _static = true,
        alignToControl = true,
        onPressed = null,
@@ -137,12 +167,25 @@ class TRNavigationRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveUiSize = TRUiDensityScope.resolveSize(context, uiSize);
-    final actionable = enabled && onPressed != null;
+    final checked = this.checked;
+    final activate = checked == null
+        ? onPressed
+        : () => _onChanged?.call(!checked);
+    final actionable = enabled && activate != null;
     return _TRNavigationRowSurface(
       label: label,
       description: description,
       leading: leading,
-      trailing: trailing,
+      toggled: checked,
+      trailing: checked == null
+          ? trailing
+          : ExcludeSemantics(
+              child: ExcludeFocus(
+                child: IgnorePointer(
+                  child: TRSwitch(checked: checked, readOnly: true),
+                ),
+              ),
+            ),
       selected: selected,
       active: selected,
       staticContent: _static,
@@ -153,7 +196,7 @@ class TRNavigationRow extends StatelessWidget {
       enabled: actionable,
       showDisclosureIndicator: actionable && disclosure,
       kind: _TRNavigationRowKind.leaf,
-      onPressed: actionable ? onPressed : null,
+      onPressed: actionable ? activate : null,
       uiSize: effectiveUiSize,
     );
   }
@@ -511,6 +554,7 @@ class _TRNavigationRowSurface extends StatefulWidget {
     this.selected = false,
     this.expanded = false,
     this.cardInset,
+    this.toggled,
     this.staticContent = false,
     this.compact = false,
     this.revealActions = false,
@@ -526,6 +570,7 @@ class _TRNavigationRowSurface extends StatefulWidget {
   final bool selected;
   final bool active;
   final double? cardInset;
+  final bool? toggled;
   final bool staticContent, alignToControl, compact, revealActions;
   final bool enabled;
   final bool expanded;
@@ -686,9 +731,12 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
       onEnter: widget.enabled ? (_) => _handlePointerEnter() : null,
       onExit: widget.enabled ? (_) => _handlePointerExit() : null,
       child: Semantics(
-        button: widget.staticContent ? null : true,
+        toggled: widget.toggled,
+        button: widget.staticContent || widget.toggled != null ? null : true,
         enabled: widget.staticContent ? null : widget.enabled,
-        selected: isGroup || widget.staticContent ? null : widget.selected,
+        selected: isGroup || widget.staticContent || widget.toggled != null
+            ? null
+            : widget.selected,
         expanded: isGroup ? widget.expanded : null,
         child: Focus(
           focusNode: _focusNode,

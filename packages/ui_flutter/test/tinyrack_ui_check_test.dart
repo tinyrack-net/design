@@ -45,6 +45,8 @@ final button = ui.TRIconButton(icon: f.Icon(null),label:' ',onPressed:(){});
 final offset = f.Transform.translate(offset:f.Offset.zero,child:button);
 final header = f.Padding(padding:f.EdgeInsets.zero,child:f.Text('hi'));
 final card = ui.TRListCard(header:header,children:[]);
+final invalidGroup = ui.TRListCard(children:[card]);
+final validGroup = ui.TRListCard(children:[ui.TRNavigationRow.toggle(label:f.Text('Sync'),checked:true,onChanged:null)]);
 final bad = f.GestureDetector(onTap:(){},child:f.Icon(null));
 final badPress = ui.TRPressTarget(onTap:(){},child:f.Text('Save'));
 final artwork = ui.TRPressTarget(onTap:(){},child:f.CustomPaint());
@@ -63,6 +65,7 @@ bool compact(f.BoxConstraints c) => c.maxWidth < 600;
           'a11y/action-label',
           'layout/control-transform',
           'layout/card-inset',
+          'layout/nested-card',
           'interaction/raw-action',
           'interaction/raw-action',
           'tokens/breakpoint',
@@ -93,6 +96,9 @@ bool compact(f.BoxConstraints c) => c.maxWidth < 600;
       final legacy = ui.TRCard(child:ui.TRNavigationGroup(divided:true,children:rows));
       final nested = ui.TRCard(child:ui.TRDividedRows(children:rows));
       final valid = ui.TRListCard(children:rows);
+      final toggles = ui.TRListCard(children:[ui.TRNavigationRow.toggle(label:Text('Sync'), checked:true, onChanged:null)]);
+      final doubleCard = ui.TRListCard(children:[if(true) valid]);
+      final embeddedCard = ui.TRDividedRows(children:[ui.TRCard(child:Text('Bad'))]);
       final sections = ListView(children:[row, Text('Footer'), ui.TRSeparator(), Text('Next')]);
       final mixed = Column(children:[if(true) row else ui.TRSeparator()]);
       final spaced = Column(spacing:ui.TRSpacing.small,children:[row,row]);
@@ -122,6 +128,8 @@ bool compact(f.BoxConstraints c) => c.maxWidth < 600;
           'layout/manual-divider',
           'layout/ungrouped-rows',
           'layout/ungrouped-rows',
+          'layout/nested-card',
+          'layout/nested-card',
           'layout/row-padding',
           'layout/control-height',
           'layout/field-slot',
