@@ -111,6 +111,7 @@ const publicTypes = <Type>[
   TRCopyButtonStatus,
   TRDialog,
   TRDialogPlacement,
+  TREditor,
   TRDrawer,
   TRDrawerController,
   TRDrawerDragBehavior,

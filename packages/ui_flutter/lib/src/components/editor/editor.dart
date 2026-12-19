@@ -1,0 +1,143 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../theme.dart';
+import '../../tokens.dart';
+import '../../types.dart';
+import '../adaptive_pane/adaptive_pane.dart';
+import '../button/button.dart';
+import '../pane_header/pane_header.dart';
+import '../scroll_area/scroll_area.dart';
+import '../dialog/dialog.dart';
+
+/// Push a native page on compact viewports, otherwise present a dialog.
+/// Keep the route kind stable while rotating or resizing an open editor.
+/// Builders with their own bounded chrome may also use this route directly.
+Future<T?> showTREditor<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  RouteSettings? routeSettings,
+}) {
+  if (TRAdaptiveWidthClass.fromWidth(MediaQuery.sizeOf(context).width) !=
+      TRAdaptiveWidthClass.compact) {
+    return showTRDialog<T>(
+      context: context,
+      builder: builder,
+      routeSettings: routeSettings,
+    );
+  }
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  return navigator.push<T>(
+    MaterialPageRoute<T>(
+      settings: routeSettings,
+      builder: (context) => themes.wrap(
+        Scaffold(
+          backgroundColor: context.tinyrackTheme.surface,
+          body: SafeArea(
+            child: _Page(child: Builder(builder: builder)),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _Page extends InheritedWidget {
+  const _Page({required super.child});
+  @override
+  bool updateShouldNotify(_Page oldWidget) => false;
+}
+
+/// Owns the scroll viewport, safe content insets and accessible back/cancel.
+/// Supply an unpadded form and a primary button that pops a typed result.
+/// Set [confirmDiscard] only while dirty. Successful saves use Navigator.pop;
+/// dismissal attempts go through maybePop, including the system back action.
+class TREditor extends StatefulWidget {
+  const TREditor({
+    required this.title,
+    required this.content,
+    required this.primaryAction,
+    this.cancelLabel,
+    this.busy = false,
+    this.confirmDiscard,
+    super.key,
+  });
+  final Widget title, content, primaryAction;
+  final String? cancelLabel;
+  final bool busy;
+  final Future<bool> Function()? confirmDiscard;
+  @override
+  State<TREditor> createState() => _TREditorState();
+}
+
+class _TREditorState extends State<TREditor> {
+  bool confirming = false;
+  Future<void> _dismiss(bool popped, Object? result) async {
+    final confirm = widget.confirmDiscard;
+    if (popped || confirming || widget.busy || confirm == null) return;
+    confirming = true;
+    try {
+      if (await confirm() &&
+          mounted &&
+          !widget.busy &&
+          ModalRoute.of(context)!.isCurrent) {
+        Navigator.pop(context);
+      }
+    } finally {
+      confirming = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = MaterialLocalizations.of(context);
+    final page = context.dependOnInheritedWidgetOfExactType<_Page>() != null;
+    final cancel = widget.busy ? null : () => Navigator.maybePop(context);
+    return PopScope<Object?>(
+      canPop: !widget.busy && widget.confirmDiscard == null,
+      onPopInvokedWithResult: _dismiss,
+      child: page
+          ? Column(
+              children: [
+                TRPaneHeader(
+                  title: widget.title,
+                  leading: TRIconButton(
+                    label: labels.backButtonTooltip,
+                    icon: const BackButtonIcon(),
+                    appearance: TRAppearance.ghost,
+                    onPressed: cancel,
+                  ),
+                  actions: [widget.primaryAction],
+                ),
+                Expanded(
+                  child: TRScrollArea(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: TRPaneHeader.inlineInsetFor(
+                        MediaQuery.sizeOf(context).width,
+                      ),
+                      vertical: TRSpacing.large,
+                    ),
+                    child: widget.content,
+                  ),
+                ),
+              ],
+            )
+          : TRDialog(
+              title: widget.title,
+              content: widget.content,
+              actions: Wrap(
+                spacing: TRSpacing.small,
+                alignment: WrapAlignment.end,
+                children: [
+                  TRButton(
+                    appearance: TRAppearance.ghost,
+                    onPressed: cancel,
+                    child: Text(widget.cancelLabel ?? labels.cancelButtonLabel),
+                  ),
+                  widget.primaryAction,
+                ],
+              ),
+            ),
+    );
+  }
+}

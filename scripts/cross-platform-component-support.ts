@@ -689,6 +689,9 @@ export const flutterPlatformOnlyComponents = {
   drop_overlay: { reason: 'Flutter owns pane-wide file-drop targets.' },
   focus_ring: { reason: 'Flutter composites own a modality-aware painter.' },
   inline_suggestions: { reason: 'Inline suggestions are Flutter-only.' },
+  editor: {
+    reason: 'Flutter editors adapt native page routes and system back to dialog forms.',
+  },
   pane_header: { reason: 'Flutter adaptive panes own native header chrome.' },
   qr_code: { reason: 'Flutter renders native pairing QR codes.' },
   radial_meter: { reason: 'Flutter owns the compact radial meter.' },
