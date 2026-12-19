@@ -74,6 +74,88 @@ void main() {
     );
   });
 
+  testWidgets(
+    'shell and drawer paint through system bars but inset controls once',
+    (tester) async {
+      await _setViewport(tester, const Size(400, 600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.view.padding = const FakeViewPadding(
+        left: 16,
+        top: 42,
+        right: 8,
+        bottom: 24,
+      );
+      addTearDown(tester.view.resetPadding);
+      final controller = TRAppShellController();
+      addTearDown(controller.dispose);
+      for (final chrome in [
+        TRAppShellChrome.standalone,
+        TRAppShellChrome.app,
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: TinyrackTheme.dark(),
+            home: TRAppShell(
+              chrome: chrome,
+              controller: controller,
+              sidebar: const TRAppShellSidebar(
+                key: sidebarKey,
+                muted: true,
+                scroll: false,
+                child: SizedBox.expand(key: Key('navigation')),
+              ),
+              main: const TRAppShellMain(child: SizedBox.expand(key: mainKey)),
+            ),
+          ),
+        );
+        expect(
+          tester.getRect(find.byType(TRAppShell)),
+          const Rect.fromLTWH(0, 0, 400, 600),
+        );
+        expect(
+          tester.getRect(find.byKey(mainKey)),
+          const Rect.fromLTRB(16, 42, 392, 576),
+        );
+        expect(
+          MediaQuery.paddingOf(tester.element(find.byKey(mainKey))),
+          EdgeInsets.zero,
+        );
+      }
+      controller.openMobileNavigation();
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byKey(sidebarKey)),
+        const Rect.fromLTWH(0, 0, 288, 600),
+      );
+      final surface = find
+          .descendant(
+            of: find.byKey(sidebarKey),
+            matching: find.byType(DecoratedBox),
+          )
+          .first;
+      expect(tester.getRect(surface), tester.getRect(find.byKey(sidebarKey)));
+      final decoration =
+          tester.widget<DecoratedBox>(surface).decoration as BoxDecoration;
+      expect(
+        decoration.color,
+        tester.element(surface).tinyrackTheme.surfaceMuted,
+      );
+      final nav = tester.getRect(find.byKey(const Key('navigation')));
+      expect(nav.topLeft, const Offset(16, 42));
+      expect(nav.bottom, 576);
+      controller.closeMobileNavigation();
+      await tester.pumpAndSettle();
+      tester.view.padding = const FakeViewPadding(top: 42);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 240);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.byKey(mainKey)),
+        const Rect.fromLTRB(0, 42, 400, 360),
+      );
+    },
+  );
+
   testWidgets('keeps main content above the software keyboard', (tester) async {
     await _setViewport(tester, const Size(400, 600));
     addTearDown(() => tester.binding.setSurfaceSize(null));

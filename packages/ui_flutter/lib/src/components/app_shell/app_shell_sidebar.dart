@@ -113,18 +113,33 @@ class TRAppShellSidebar extends StatelessWidget {
           ? TRGeneratedBorders.defaultWidth
           : 0,
     );
+    final start =
+        !scope.isDrawerSurface ||
+        scope.mobileDrawerSide == TRAppShellMobileDrawerSide.start;
+    final left = start == (Directionality.of(context) == TextDirection.ltr);
+    final fullWidth =
+        scope.isDrawerSurface &&
+        MediaQuery.sizeOf(context).width <= scope.sidebarWidth;
     return DecoratedBox(
       decoration: borderDecoration,
-      child: Padding(
-        padding: borderInset,
-        child: scroll
-            ? TRScrollArea(
-                semanticLabel: semanticLabel,
-                thumbVisibility: false,
-                verticalController: scrollController,
-                child: content,
-              )
-            : Semantics(container: true, label: semanticLabel, child: content),
+      child: SafeArea(
+        left: left || fullWidth,
+        right: !left || fullWidth,
+        child: Padding(
+          padding: borderInset,
+          child: scroll
+              ? TRScrollArea(
+                  semanticLabel: semanticLabel,
+                  thumbVisibility: false,
+                  verticalController: scrollController,
+                  child: content,
+                )
+              : Semantics(
+                  container: true,
+                  label: semanticLabel,
+                  child: content,
+                ),
+        ),
       ),
     );
   }

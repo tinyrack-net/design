@@ -242,7 +242,7 @@ class _TRAppShellState extends State<TRAppShell> {
               PositionedDirectional(
                 start: 0,
                 end: 0,
-                top: _appShellOrigin,
+                top: MediaQuery.paddingOf(context).top,
                 child: Semantics(
                   label: widget.loadingLabel,
                   liveRegion: true,
@@ -263,59 +263,54 @@ class _TRAppShellState extends State<TRAppShell> {
   }
 
   Widget _buildLayout({required bool mobile}) {
-    if (widget.chrome == TRAppShellChrome.standalone) return widget.main;
+    if (widget.chrome == TRAppShellChrome.standalone) {
+      return SafeArea(child: widget.main);
+    }
 
-    // The sidebar sizes itself from the scope, so the layout only decides
-    // whether it participates at all.
+    // Inset each column inside its painted surface, not the entire shell.
     final sidebar = widget.sidebar;
     final showSidebar =
         sidebar != null &&
         widget.chrome != TRAppShellChrome.splash &&
         (!mobile || widget.mobileSidebar == TRAppShellMobileSidebar.rail);
-    final main = _mainWithOutline();
     final header = widget.header;
-
-    if (!showSidebar) {
-      return Column(
+    final sharedHeader =
+        showSidebar &&
+        widget.layout == TRAppShellLayout.headerFirst &&
+        header != null;
+    final insetStart = !showSidebar || sidebar.collapsed;
+    final ltr = Directionality.of(context) == TextDirection.ltr;
+    final content = SafeArea(
+      left: !ltr || insetStart,
+      right: ltr || insetStart,
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ?header,
-          Expanded(child: main),
+          if (!sharedHeader) ?header,
+          Expanded(child: _mainWithOutline()),
         ],
-      );
-    }
-
-    if (widget.layout == TRAppShellLayout.sidebarFirst) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          sidebar,
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ?header,
-                Expanded(child: main),
-              ],
-            ),
-          ),
-        ],
-      );
-    }
-    return Column(
+      ),
+    );
+    if (!showSidebar) return content;
+    final columns = Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ?header,
-        Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              sidebar,
-              Expanded(child: main),
-            ],
-          ),
-        ),
+        sidebar,
+        Expanded(child: content),
       ],
+    );
+    if (!sharedHeader) return columns;
+    return SafeArea(
+      bottom: false,
+      left: false,
+      right: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SafeArea(bottom: false, child: header),
+          Expanded(child: columns),
+        ],
+      ),
     );
   }
 

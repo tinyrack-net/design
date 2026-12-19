@@ -1,7 +1,5 @@
 part of 'app_shell_widget.dart';
 
-const _appShellOrigin = 0.0;
-
 /// Viewport boundary used by [TRAppShell].
 enum TRAppShellBreakpoint { sm, lg }
 
