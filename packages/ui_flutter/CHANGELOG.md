@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Show autocomplete and inline suggestion descriptions beside the label on wide layers and below it on narrow layers or with enlarged text. Bound long hints and tags without displacing the label.
+
 - Keep settings inputs borderless with a stable fill and more space around labels, separate full-width radio rows, blend embedded disclosures and give dialog titles more room.
 
 - Keep settings actions separate from surrounding descriptions and announce each inline choice only once.

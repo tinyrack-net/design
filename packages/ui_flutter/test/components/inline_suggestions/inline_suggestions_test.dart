@@ -137,6 +137,56 @@ Finder _row(String label) => find.descendant(
 );
 
 void main() {
+  testWidgets('description follows available anchor width, not window width', (
+    tester,
+  ) async {
+    const items = [
+      TRInlineSuggestionItem(
+        value: 'help',
+        label: '/help',
+        description: 'Show help',
+        hint: '[topic]',
+      ),
+    ];
+    await _pump(tester, const _Host(width: 720, items: items));
+    expect(
+      tester.getCenter(_row('Show help')).dy,
+      closeTo(tester.getCenter(_row('/help')).dy, 1),
+    );
+    expect(
+      tester.getRect(_row('Show help')).left,
+      greaterThan(tester.getRect(_row('[topic]')).right),
+    );
+    await tester.pumpWidget(_app(const _Host(width: 320, items: items)));
+    await tester.pumpAndSettle();
+    final label = tester.getRect(_row('/help'));
+    final description = tester.getRect(_row('Show help'));
+    expect(description.top, greaterThanOrEqualTo(label.bottom));
+    expect(description.left, label.left);
+  });
+  testWidgets('long metadata stays inside the narrow row', (tester) async {
+    final long = 'instructions' * 12;
+    await _pump(
+      tester,
+      _Host(
+        width: 240,
+        items: [
+          TRInlineSuggestionItem(
+            value: 'help',
+            label: '/help',
+            description: 'Show help',
+            hint: long,
+            tag: 'project',
+          ),
+        ],
+      ),
+    );
+    expect(
+      tester.getRect(_row(long)).right,
+      lessThanOrEqualTo(tester.getRect(find.byType(TRTextField)).right),
+    );
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('rows inherit comfortable density from the anchored field', (
     tester,
   ) async {

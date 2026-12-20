@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/layer.dart';
 import '../../internal/press_interaction.dart';
+import '../../internal/suggestion_content.dart';
 import '../../layer_size.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
@@ -37,10 +38,10 @@ class TRInlineSuggestionItem<T extends Object> {
   /// Primary row text; [matchedIndices] addresses this string.
   final String label;
 
-  /// Muted second line.
+  /// Secondary text, moved below the label when space is limited.
   final String? description;
 
-  /// Trailing affordance, such as the arguments a row expects.
+  /// Short metadata following the label, such as command arguments.
   final String? hint;
 
   /// Leading adornment, such as an icon or avatar.
@@ -443,19 +444,24 @@ class _TRInlineSuggestionsState<T extends Object>
           requestFocus: false,
           triggerBuilder: (context, open, openLayer, closeLayer, toggleLayer) =>
               widget.child,
-          layerBuilder: (context) => _surface(context),
+          layerBuilder: (context) => TextFieldTapRegion(
+            child: LayoutBuilder(
+              builder: (context, constraints) =>
+                  _surface(context, stackSuggestions(context, constraints)),
+            ),
+          ),
         );
       },
     );
   }
 
-  Widget _surface(BuildContext context) {
+  Widget _surface(BuildContext context, bool stacked) {
     final surface = IntrinsicWidth(
       child: TRLayerSurface(
         kind: TRLayerBoundaryKind.inlineSuggestions,
         minWidth: 0,
         maxWidth: double.infinity,
-        child: ExcludeFocus(child: _rows(context)),
+        child: ExcludeFocus(child: _rows(context, stacked)),
       ),
     );
     return Semantics(
@@ -466,9 +472,14 @@ class _TRInlineSuggestionsState<T extends Object>
     );
   }
 
-  Widget _rows(BuildContext context) {
+  Widget _rows(BuildContext context, bool stacked) {
     final rowSize = TRLayerStyles.rowSizeOf(context);
-    final rowExtent = TRControlMetrics.heightOf(rowSize);
+    final rowExtent =
+        stacked &&
+            widget.items.any((item) => item.description?.isNotEmpty ?? false)
+        ? TRControlMetrics.heightOf(TRUiSize.xl) +
+              TRControlMetrics.gapOf(rowSize)
+        : TRControlMetrics.heightOf(rowSize);
     final maxHeight =
         MediaQuery.textScalerOf(context).scale(rowExtent) *
         widget.maxVisibleItems;
@@ -478,16 +489,21 @@ class _TRInlineSuggestionsState<T extends Object>
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: TRScrollArea(
         verticalController: _scrollController,
-        child: _list(context, loading: loading),
+        child: _list(context, loading: loading, stacked: stacked),
       ),
     );
   }
 
-  Widget _list(BuildContext context, {required bool loading}) {
+  Widget _list(
+    BuildContext context, {
+    required bool loading,
+    required bool stacked,
+  }) {
     final children = <Widget>[
       for (var index = 0; index < widget.items.length; index += 1)
         _TRInlineSuggestionRow<T>(
           key: _rowKeys[index],
+          stacked: stacked,
           item: widget.items[index],
           highlighted: index == _controller.highlightIndex,
           onPressed: widget.items[index].enabled
@@ -520,6 +536,7 @@ class _TRInlineSuggestionRow<T extends Object> extends StatelessWidget {
   const _TRInlineSuggestionRow({
     required this.item,
     required this.highlighted,
+    required this.stacked,
     required this.onPressed,
     required this.index,
     super.key,
@@ -527,12 +544,12 @@ class _TRInlineSuggestionRow<T extends Object> extends StatelessWidget {
 
   final TRInlineSuggestionItem<T> item;
   final bool highlighted;
+  final bool stacked;
   final VoidCallback? onPressed;
   final int index;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.tinyrackTheme;
     final enabled = item.enabled;
     final rowSize = TRLayerStyles.rowSizeOf(context);
     final rowHeight = TRControlMetrics.heightOf(rowSize);
@@ -560,7 +577,7 @@ class _TRInlineSuggestionRow<T extends Object> extends StatelessWidget {
                   padding: WidgetStatePropertyAll(
                     EdgeInsets.symmetric(
                       horizontal: TRControlMetrics.inlinePaddingOf(rowSize),
-                      vertical: item.description == null
+                      vertical: !stacked || item.description == null
                           ? 0
                           : TRControlMetrics.gapOf(rowSize),
                     ),
@@ -579,48 +596,16 @@ class _TRInlineSuggestionRow<T extends Object> extends StatelessWidget {
                   SizedBox(width: TRControlMetrics.gapOf(rowSize)),
                 ],
                 Flexible(
-                  fit: FlexFit.loose,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(child: label),
-                          if (item.tag != null) ...[
-                            const SizedBox(width: TRGeneratedSpacing.xs),
-                            _TRInlineSuggestionTag(label: item.tag!),
-                          ],
-                        ],
-                      ),
-                      if (item.description != null &&
-                          item.description!.isNotEmpty)
-                        Text(
-                          item.description!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TRGeneratedTextStyles.caption.copyWith(
-                            color: colors.textMuted,
-                            fontFamilyFallback:
-                                TRGeneratedFontFamilies.fallback,
-                          ),
-                        ),
-                    ],
+                  child: TRSuggestionContent(
+                    label: label,
+                    stacked: stacked,
+                    description: item.description,
+                    hint: item.hint,
+                    tag: item.tag == null
+                        ? null
+                        : _TRInlineSuggestionTag(label: item.tag!),
                   ),
                 ),
-                if (item.hint != null) ...[
-                  const SizedBox(width: TRGeneratedSpacing.sm),
-                  Text(
-                    item.hint!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TRGeneratedTextStyles.caption.copyWith(
-                      color: colors.textPlaceholder,
-                      fontFamilyFallback: TRGeneratedFontFamilies.fallback,
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
