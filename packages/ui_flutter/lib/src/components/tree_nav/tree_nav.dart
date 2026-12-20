@@ -73,7 +73,7 @@ final class TRTreeNavLeaf<T extends Object> extends TRTreeNavItem<T> {
 }
 
 /// A quiet settings surface. Only rows are accepted: the group owns the
-/// background, clipping, icon rail and inset dividers. Rows own activation,
+/// background, clipping, icon rail and edge-to-edge dividers. Rows own activation,
 /// semantics and focus. Use a separate heading above the group when needed.
 class TRSettingsGroup extends StatelessWidget {
   const TRSettingsGroup({required this.children, super.key});
@@ -90,7 +90,6 @@ class TRSettingsGroup extends StatelessWidget {
     if (children.isEmpty) return const SizedBox.shrink();
     final colors = context.tinyrackTheme;
     final icons = children.any((row) => row.leading != null);
-    final start = _inset + (icons ? _icon + _gap : 0);
     return ClipRRect(
       borderRadius: BorderRadius.circular(TRSpacing.large),
       child: ColoredBox(
@@ -103,18 +102,12 @@ class TRSettingsGroup extends StatelessWidget {
             children: [
               for (final (i, row) in children.indexed) ...[
                 if (i > 0)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: start,
-                      end: _inset,
+                  ColoredBox(
+                    color: colors.borderStrong.withValues(
+                      alpha: TRGeneratedOpacity.disabled,
                     ),
-                    child: ColoredBox(
-                      color: colors.borderStrong.withValues(
-                        alpha: TRGeneratedOpacity.disabled,
-                      ),
-                      child: const SizedBox(
-                        height: TRGeneratedBorders.defaultWidth,
-                      ),
+                    child: const SizedBox(
+                      height: TRGeneratedBorders.defaultWidth,
                     ),
                   ),
                 row,

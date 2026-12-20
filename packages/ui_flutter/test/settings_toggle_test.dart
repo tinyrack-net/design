@@ -72,13 +72,14 @@ void main() {
             );
             expect(rule.top, boxes.first.bottom);
             expect(rule.bottom, boxes.last.top);
-            for (final name in ['Sync', 'Backups']) {
-              final label = tester.getRect(find.text(name));
-              expect(
-                direction == TextDirection.ltr ? rule.left : rule.right,
-                direction == TextDirection.ltr ? label.left : label.right,
-              );
-            }
+            expect(rule.left, group.left);
+            expect(rule.right, group.right);
+            final first = tester.getRect(find.text('Sync'));
+            final second = tester.getRect(find.text('Backups'));
+            expect(
+              direction == TextDirection.ltr ? first.left : first.right,
+              direction == TextDirection.ltr ? second.left : second.right,
+            );
             expect(group.top, boxes.first.top);
             expect(group.bottom, boxes.last.bottom);
             for (var i = 0; i < 2; i++) {

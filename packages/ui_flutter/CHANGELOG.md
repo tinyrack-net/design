@@ -2,7 +2,7 @@
 
 - Align chat tool icons and labels with thought and progress rows, including nested disclosures and right-to-left layouts.
 
-- Add `TRSettingsGroup` with shared leading rails, inset dividers, multiline support and full-width 52/64 logical pixel minimum targets.
+- Add `TRSettingsGroup` with shared leading rails, edge-to-edge dividers, multiline support and full-width 52/64 logical pixel minimum targets.
 
 - Add `TRNavigationRow.toggle` for controlled full-row settings with a single focus and accessibility target. Flag nested cards inside divided lists.
 
