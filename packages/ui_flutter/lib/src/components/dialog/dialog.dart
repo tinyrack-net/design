@@ -213,8 +213,11 @@ class TRDialog extends StatelessWidget {
                             child: SizedBox(
                               width: double.infinity,
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: TRGeneratedSpacing.sm,
+                                padding: EdgeInsets.only(
+                                  top: title != null && description == null
+                                      ? TRGeneratedSpacing.md
+                                      : TRGeneratedSpacing.sm,
+                                  bottom: TRGeneratedSpacing.sm,
                                 ),
                                 child: TRLayerPartBoundary(
                                   name: 'body',

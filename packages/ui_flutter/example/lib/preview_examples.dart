@@ -1783,6 +1783,19 @@ Widget _switchControlled(BuildContext context, Locale locale) {
               label: _pick(locale, 'Backup folder', '백업 폴더', 'バックアップ先'),
               initialValue: 'Documents',
             ),
+            TRRadioGroup(
+              defaultValue: 'local',
+              children: [
+                TRRadio(
+                  value: 'local',
+                  label: Text(_pick(locale, 'Local', '로컬', 'ローカル')),
+                ),
+                TRRadio(
+                  value: 'remote',
+                  label: Text(_pick(locale, 'Remote', '원격', 'リモート')),
+                ),
+              ],
+            ),
             TRNavigationRow.toggle(
               label: Text(label),
               checked: enabled,

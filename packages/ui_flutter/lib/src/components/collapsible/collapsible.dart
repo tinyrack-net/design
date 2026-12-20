@@ -5,6 +5,7 @@ import '../../internal/press_interaction.dart';
 
 import '../../generated/tokens.g.dart';
 import '../../theme.dart';
+import '../../internal/settings_field.dart';
 import '../../tokens.dart';
 
 /// The edge of an adjacent surface a [TRCollapsible] visually attaches to.
@@ -156,7 +157,9 @@ class _TRCollapsibleState extends State<TRCollapsible>
         widget.attachedEdge == TRCollapsibleAttachedEdge.bottom;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surface,
+        color: widget.embedded && SettingsFieldScope.of(context)
+            ? Colors.transparent
+            : colors.surface,
         border: widget.embedded
             ? null
             : Border(

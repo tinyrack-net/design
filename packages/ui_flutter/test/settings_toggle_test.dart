@@ -8,6 +8,117 @@ import 'support/geometry.dart';
 
 void main() {
   testWidgets(
+    'settings fields keep a stable fill and radios own the whole divided row',
+    (t) async {
+      String? choice;
+      await t.pumpWidget(
+        MaterialApp(
+          theme: TinyrackTheme.dark(),
+          home: Scaffold(
+            body: ListView(
+              children: [
+                TRSettingsForm(
+                  children: [
+                    const TRTextField(label: 'Name', helperText: 'Hint'),
+                    const TRTextarea(),
+                    TRRadioGroup(
+                      onValueChange: (v) => choice = v,
+                      children: const [
+                        TRRadio(
+                          value: 'one',
+                          label: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [TRText('One'), TRText('Description')],
+                          ),
+                        ),
+                        TRRadio(value: 'two', label: TRText('Two')),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final group = t.getRect(find.byType(TRSettingsForm));
+      expect(
+        t.getTopLeft(find.text('Name')).dy - group.top,
+        greaterThanOrEqualTo(12),
+      );
+      final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer();
+      addTearDown(mouse.removePointer);
+      for (final type in [TRTextField, TRTextarea]) {
+        final field = find.byType(type);
+        final frame = find
+            .descendant(of: field, matching: find.byType(AnimatedContainer))
+            .first;
+        BoxDecoration box() =>
+            t.widget<AnimatedContainer>(frame).decoration! as BoxDecoration;
+        expect(box().color, Colors.transparent);
+        await mouse.moveTo(t.getCenter(field));
+        await t.pumpAndSettle();
+        expect(box().color, Colors.transparent);
+        await t.tap(
+          find.descendant(of: field, matching: find.byType(EditableText)),
+        );
+        await t.pumpAndSettle();
+        expect(box().color, Colors.transparent);
+      }
+      final radios = find.byType(TRRadio);
+      final a = t.getRect(radios.first), b = t.getRect(radios.last);
+      expect(a.width, group.width);
+      expect(b.top - a.bottom, 1);
+      final glyph = find
+          .descendant(
+            of: radios.first,
+            matching: find.byType(AnimatedContainer),
+          )
+          .first;
+      expect(
+        t.getCenter(glyph).dy,
+        closeTo(t.getCenter(find.text('One')).dy, 1),
+      );
+      final edge = Offset(a.right - 4, a.center.dy);
+      await mouse.moveTo(edge);
+      await t.pumpAndSettle();
+      expect(
+        t
+            .widget<Container>(
+              find
+                  .descendant(
+                    of: radios.first,
+                    matching: find.byType(Container),
+                  )
+                  .first,
+            )
+            .color,
+        isNot(Colors.transparent),
+      );
+      await t.tapAt(edge);
+      await t.pumpAndSettle();
+      expect(choice, 'one');
+    },
+  );
+  testWidgets('titled dialog separates the heading from its first control', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: TinyrackTheme.light(),
+        home: const Scaffold(
+          body: TRDialog(title: Text('Add'), content: Text('Fields')),
+        ),
+      ),
+    );
+    expect(
+      t.getTopLeft(find.text('Fields')).dy -
+          t.getBottomLeft(find.text('Add')).dy,
+      greaterThanOrEqualTo(12),
+    );
+  });
+  testWidgets(
     'a lone settings switch does not absorb neighboring field labels or bounds',
     (tester) async {
       await tester.pumpWidget(

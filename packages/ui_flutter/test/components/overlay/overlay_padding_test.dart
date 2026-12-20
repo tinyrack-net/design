@@ -51,31 +51,35 @@ void main() {
       );
     });
 
-    testWidgets('TRDialog separates its content block by TRSpacing.small', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          const TRDialog(
-            title: Text('Rename workspace'),
-            content: SizedBox(key: Key('body'), height: 40),
+    testWidgets(
+      'TRDialog separates title and body without enlarging the footer',
+      (tester) async {
+        await tester.pumpWidget(
+          _app(
+            const TRDialog(
+              title: Text('Rename workspace'),
+              content: SizedBox(key: Key('body'), height: 40),
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(
-        find.ancestor(
-          of: find.byKey(const Key('body')),
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is Padding &&
-                widget.padding ==
-                    const EdgeInsets.symmetric(vertical: TRSpacing.small),
+        expect(
+          find.ancestor(
+            of: find.byKey(const Key('body')),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is Padding &&
+                  widget.padding ==
+                      const EdgeInsets.only(
+                        top: TRSpacing.medium,
+                        bottom: TRSpacing.small,
+                      ),
+            ),
           ),
-        ),
-        findsOneWidget,
-      );
-    });
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('TRAlertDialog keeps its slots at the compact inline inset', (
       tester,

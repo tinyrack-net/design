@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Inherited only by controls in a mixed settings row, never by popups.
-abstract interface class SettingsChoice {}
+abstract interface class SettingsFullRow {}
+
+abstract interface class SettingsChoice implements SettingsFullRow {}
 
 class SettingsFieldScope extends InheritedWidget {
   const SettingsFieldScope({

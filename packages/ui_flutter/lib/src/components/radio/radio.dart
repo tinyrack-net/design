@@ -7,6 +7,7 @@ import '../../internal/focus_source.dart';
 import '../../internal/press_interaction.dart';
 import '../../internal/form_registry.dart';
 import '../../theme.dart';
+import '../../internal/settings_field.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 
@@ -174,11 +175,10 @@ class _TRRadioState extends State<TRRadio>
       ),
     );
     final label = widget.label;
+    final settings = SettingsFieldScope.of(context);
+    final body = TRTypography.resolve(context, TRTextVariant.body);
     final lineExtent =
-        MediaQuery.textScalerOf(
-          context,
-        ).scale(TRGeneratedTextStyles.body.fontSize!) *
-        TRGeneratedTextStyles.body.height!;
+        MediaQuery.textScalerOf(context).scale(body.fontSize!) * body.height!;
     final firstLine = widget.labelAlignment == TRRadioLabelAlignment.firstLine;
     final glyphInset = firstLine && lineExtent > size
         ? (lineExtent - size) / 2
@@ -206,37 +206,52 @@ class _TRRadioState extends State<TRRadio>
             : null,
         child: touchTarget(
           onTap: interactive ? select : null,
-          child: MergeSemantics(
-            child: Semantics(
-              checked: checked,
-              enabled: !disabled,
-              inMutuallyExclusiveGroup: true,
-              child: AnimatedOpacity(
-                curve: TRMotion.standard,
-                duration: motionDuration,
-                opacity: disabled ? TRGeneratedOpacity.disabled : 1,
-                child: label == null
-                    ? glyph
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: firstLine
-                            ? CrossAxisAlignment.start
-                            : CrossAxisAlignment.center,
-                        spacing: TRGeneratedSpacing.sm,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.only(top: glyphInset),
-                            child: glyph,
-                          ),
-                          // A long label wraps within the width it is given
-                          // instead of running past it. A caller that already
-                          // passes a Flexible keeps it as is.
-                          if (label is Flexible)
-                            label
-                          else
-                            Flexible(child: label),
-                        ],
-                      ),
+          child: Container(
+            padding: settings
+                ? const EdgeInsets.symmetric(
+                    horizontal: TRSpacing.large,
+                    vertical: TRSpacing.medium,
+                  )
+                : null,
+            color: !settings
+                ? null
+                : down
+                ? colors.surfacePressed
+                : interactive && _hovered
+                ? colors.surfaceHover
+                : Colors.transparent,
+            child: MergeSemantics(
+              child: Semantics(
+                checked: checked,
+                enabled: !disabled,
+                inMutuallyExclusiveGroup: true,
+                child: AnimatedOpacity(
+                  curve: TRMotion.standard,
+                  duration: motionDuration,
+                  opacity: disabled ? TRGeneratedOpacity.disabled : 1,
+                  child: label == null
+                      ? glyph
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: firstLine
+                              ? CrossAxisAlignment.start
+                              : CrossAxisAlignment.center,
+                          spacing: TRGeneratedSpacing.sm,
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.only(top: glyphInset),
+                              child: glyph,
+                            ),
+                            // A long label wraps within the width it is given
+                            // instead of running past it. A caller that already
+                            // passes a Flexible keeps it as is.
+                            if (label is Flexible)
+                              label
+                            else
+                              Flexible(child: label),
+                          ],
+                        ),
+                ),
               ),
             ),
           ),
@@ -274,7 +289,7 @@ class _TRRadioFocusRingPainter extends CustomPainter {
 
 // @tinyrack-preview radio-group
 /// Coordinates the mutually exclusive selection of [TRRadio] children.
-class TRRadioGroup extends StatefulWidget {
+class TRRadioGroup extends StatefulWidget implements SettingsFullRow {
   const TRRadioGroup({
     required this.children,
     this.value,
@@ -427,6 +442,7 @@ class _TRRadioGroupState extends State<TRRadioGroup> {
     final selected = widget.value ?? _uncontrolledValue;
     _syncFocusNodes();
     final activeIndex = _resolveActiveIndex(selected);
+    final settings = SettingsFieldScope.of(context);
     return TRFormRegistration(
       name: widget.name,
       value: () => selected,
@@ -447,12 +463,24 @@ class _TRRadioGroupState extends State<TRRadioGroup> {
             skipTraversal: true,
             onKeyEvent: (node, event) => _handleKey(event, activeIndex),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: settings
+                  ? CrossAxisAlignment.stretch
+                  : CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
-              spacing: TRGeneratedSpacing.sm,
+              spacing: settings ? 0 : TRGeneratedSpacing.sm,
               children: [
-                for (final (index, child) in widget.children.indexed)
+                for (final (index, child) in widget.children.indexed) ...[
+                  if (settings && index > 0)
+                    ColoredBox(
+                      color: context.tinyrackTheme.borderStrong.withValues(
+                        alpha: TRGeneratedOpacity.disabled,
+                      ),
+                      child: const SizedBox(
+                        height: TRGeneratedBorders.defaultWidth,
+                      ),
+                    ),
                   _TRRadioGroupItemScope(index: index, child: child),
+                ],
               ],
             ),
           ),

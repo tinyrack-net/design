@@ -111,12 +111,12 @@ class TRSettingsForm extends StatelessWidget {
             container: true,
             child: SettingsFieldScope(
               select: child is SettingsChoice,
-              child: child is SettingsChoice
+              child: child is SettingsFullRow
                   ? child
                   : Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: TRSettingsGroup._inset,
-                        vertical: TRSpacing.small,
+                        vertical: TRSpacing.medium,
                       ),
                       child: child,
                     ),

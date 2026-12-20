@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Frame settings inputs without changing their fill, separate full-width radio rows, blend embedded disclosures and give dialog titles more room.
+
 - Keep settings actions separate from surrounding descriptions and announce each inline choice only once.
 
 - Add `TRSettingsForm` for mixed settings rows, with shared dividers, inline inputs and full-row labeled selects.
