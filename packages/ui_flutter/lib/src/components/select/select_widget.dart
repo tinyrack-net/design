@@ -1060,7 +1060,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-      spacing: TRGeneratedControlMetrics.mdGap,
+      spacing: settings ? 0 : TRGeneratedControlMetrics.mdGap,
       children: [
         if (!settings && widget.label != null)
           Text(
@@ -1079,16 +1079,27 @@ class _TRSelectState<T> extends State<TRSelect<T>>
           ),
         select,
         if (supportingText case final supportingText?)
-          Text(
-            supportingText,
-            style: TextStyle(
-              color: widget.errorText == null
-                  ? colors.textMuted
-                  : colors.dangerForeground,
-              fontFamily: TRGeneratedFontFamilies.body,
-              fontFamilyFallback: TRGeneratedFontFamilies.fallback,
-              fontSize: TRGeneratedTypographySizes.xs,
-              height: TRGeneratedTypographyLineHeights.md,
+          Padding(
+            // A full-row settings trigger owns its own insets. Align the
+            // supporting line with that rail and clear the next divider.
+            padding: settings
+                ? const EdgeInsets.only(
+                    left: TRSpacing.large,
+                    right: TRSpacing.large,
+                    bottom: TRSpacing.medium,
+                  )
+                : EdgeInsets.zero,
+            child: Text(
+              supportingText,
+              style: TextStyle(
+                color: widget.errorText == null
+                    ? colors.textMuted
+                    : colors.dangerForeground,
+                fontFamily: TRGeneratedFontFamilies.body,
+                fontFamilyFallback: TRGeneratedFontFamilies.fallback,
+                fontSize: TRGeneratedTypographySizes.xs,
+                height: TRGeneratedTypographyLineHeights.md,
+              ),
             ),
           ),
       ],

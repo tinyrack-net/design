@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Align settings select help and error text with the label and preserve space above the next divider.
+
 - Add `TRChatTypography` for reading responses, round user bubbles and the composer, and soften activity updates. Composer resizing and send/stop transitions respect reduced motion.
 
 - Align trailing switch tracks with settings icons at the logical end of each row without shrinking touch targets.
