@@ -3505,7 +3505,7 @@ class _PreviewInlineSuggestionsState extends State<_PreviewInlineSuggestions> {
       ],
     };
     return SizedBox(
-      width: 720,
+      width: TRGeneratedBreakpoints.adaptiveMedium,
       child: TRInlineSuggestions<String>(
         open: args['open'] == true,
         status: status,

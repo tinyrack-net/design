@@ -618,10 +618,9 @@ class _TRInlineSuggestionRow<T extends Object> extends StatelessWidget {
   /// cue survives every theme and contrast setting.
   TextSpan _highlightedLabel(BuildContext context, {required bool enabled}) {
     final colors = context.tinyrackTheme;
-    final base = TRGeneratedTextStyles.bodySm.copyWith(
-      color: enabled ? colors.text : colors.textMuted,
-      fontFamilyFallback: TRGeneratedFontFamilies.fallback,
-    );
+    final base = TRControlMetrics.labelStyleOf(
+      TRLayerStyles.rowSizeOf(context),
+    ).copyWith(color: enabled ? colors.text : colors.textMuted);
     final matched = <int>{
       for (final index in item.matchedIndices)
         if (index >= 0 && index < item.label.length) index,
@@ -630,7 +629,7 @@ class _TRInlineSuggestionRow<T extends Object> extends StatelessWidget {
       return TextSpan(text: item.label, style: base);
     }
 
-    final emphasis = base.copyWith(fontWeight: TRGeneratedFontWeights.medium);
+    final emphasis = base.copyWith(fontWeight: TRGeneratedFontWeights.strong);
     final spans = <TextSpan>[];
     final buffer = StringBuffer();
     var run = matched.contains(0);

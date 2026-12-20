@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
 
+import '../../support/geometry.dart';
+
 const _paths = [
   TRInlineSuggestionItem(value: 'lib/app.dart', label: 'lib/app.dart'),
   TRInlineSuggestionItem(value: 'lib/main.dart', label: 'lib/main.dart'),
@@ -137,6 +139,72 @@ Finder _row(String label) => find.descendant(
 );
 
 void main() {
+  for (final direction in TextDirection.values) {
+    for (final density in TRUiDensity.values) {
+      testWidgets(
+        'scaled descriptions keep label alignment and selection geometry: $direction $density',
+        (tester) async {
+          final controller = TRInlineSuggestionsController<String>();
+          addTearDown(controller.dispose);
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: TinyrackTheme.light(),
+              builder: (context, child) => Directionality(
+                textDirection: direction,
+                child: MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: const TextScaler.linear(2)),
+                  child: child!,
+                ),
+              ),
+              home: Scaffold(
+                body: Center(
+                  child: TRUiDensityScope(
+                    density: density,
+                    child: _Host(
+                      width: 720,
+                      controller: controller,
+                      items: const [
+                        TRInlineSuggestionItem(
+                          value: 'a',
+                          label: '/help',
+                          description: 'Commands',
+                        ),
+                        TRInlineSuggestionItem(
+                          value: 'b',
+                          label: '/files',
+                          description: 'Files',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final label = tester.getRect(_row('/help'));
+          final subtitle = tester.getRect(_row('Commands'));
+          expect(subtitle.top, greaterThanOrEqualTo(label.bottom));
+          expect(
+            direction == TextDirection.rtl ? subtitle.right : subtitle.left,
+            direction == TextDirection.rtl ? label.right : label.left,
+          );
+          final row = find.ancestor(
+            of: _row('/help'),
+            matching: find.byType(TextButton),
+          );
+          final before = tester.getRect(row);
+          expectVerticallyCentered(before, label.expandToInclude(subtitle));
+          controller.highlightNext();
+          await tester.pumpAndSettle();
+          expect(tester.getRect(row), before);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
   testWidgets('description follows available anchor width, not window width', (
     tester,
   ) async {
