@@ -205,7 +205,12 @@ class _TRRadioState extends State<TRRadio>
         child: touchTarget(
           onTap: interactive ? select : null,
           child: Container(
-            padding: settings ? const EdgeInsets.all(TRSpacing.large) : null,
+            padding: settings
+                ? const EdgeInsets.symmetric(
+                    horizontal: TRSpacing.large,
+                    vertical: TRSpacing.medium,
+                  )
+                : null,
             color: !settings
                 ? null
                 : down

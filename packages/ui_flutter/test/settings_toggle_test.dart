@@ -350,18 +350,11 @@ void main() {
             final first = tester.getRect(find.text('Sync'));
             final second = tester.getRect(find.text('Backups'));
             final description = tester.getRect(find.text('Save a copy'));
-            final icon = tester.getRect(find.byIcon(Icons.backup));
-            final inset = direction == TextDirection.ltr
-                ? icon.left - group.left
-                : group.right - icon.right;
-            expect(
-              second.top - boxes.last.top,
-              greaterThanOrEqualTo(inset - .01),
-            );
-            expect(
-              boxes.last.bottom - description.bottom,
-              greaterThanOrEqualTo(inset - .01),
-            );
+            final blockInset = second.top - boxes.last.top;
+            expect(blockInset, greaterThanOrEqualTo(TRSpacing.small - .01));
+            if (boxes.last.height > 64) {
+              expect(blockInset, closeTo(TRSpacing.small, .01));
+            }
             expectVerticallyCentered(
               boxes.last,
               Rect.fromLTRB(
@@ -388,8 +381,8 @@ void main() {
           }
 
           aligned();
-          expect(tester.getSize(rows.first).height, greaterThanOrEqualTo(52));
-          expect(tester.getSize(rows.last).height, greaterThanOrEqualTo(64));
+          expect(tester.getSize(rows.first).height, 52);
+          expect(tester.getSize(rows.last).height, 64);
           expect(
             tester.getSemantics(find.text('Sync')),
             matchesSemantics(

@@ -75,7 +75,7 @@ final class TRTreeNavLeaf<T extends Object> extends TRTreeNavItem<T> {
 
 /// A quiet settings surface. Only rows are accepted: the group owns the
 /// background, clipping, icon rail and edge-to-edge dividers. Rows own activation,
-/// semantics and focus. Text keeps at least the group inset on all sides;
+/// semantics and focus. Text keeps a compact vertical inset when it wraps;
 /// trailing hit targets share that vertical space rather than adding to it.
 class TRSettingsGroup extends StatelessWidget {
   const TRSettingsGroup({required this.children, super.key});
@@ -115,7 +115,10 @@ class TRSettingsForm extends StatelessWidget {
               child: child is SettingsFullRow
                   ? child
                   : Padding(
-                      padding: const EdgeInsets.all(TRSettingsGroup._inset),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: TRSettingsGroup._inset,
+                        vertical: TRSpacing.medium,
+                      ),
                       child: child,
                     ),
             ),
@@ -962,7 +965,7 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                               : widget.settings
                               ? Padding(
                                   padding: const EdgeInsets.symmetric(
-                                    vertical: TRSettingsGroup._inset,
+                                    vertical: TRSpacing.small,
                                   ),
                                   child: content,
                                 )
