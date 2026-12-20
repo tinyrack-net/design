@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Keep settings actions separate from surrounding descriptions and announce each inline choice only once.
+
 - Add `TRSettingsForm` for mixed settings rows, with shared dividers, inline inputs and full-row labeled selects.
 
 - Isolate navigation switch semantics so a lone switch cannot absorb adjacent form labels and hit targets.

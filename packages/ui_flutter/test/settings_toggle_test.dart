@@ -43,6 +43,40 @@ void main() {
     },
   );
 
+  testWidgets('a single settings action owns only its own label and bounds', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: TinyrackTheme.light(),
+        home: Scaffold(
+          body: ListView(
+            children: [
+              Column(
+                children: [
+                  const Text('Connect tools'),
+                  TRSettingsGroup(
+                    children: [
+                      TRNavigationRow(
+                        label: const Text('Add server'),
+                        description: const Text('None yet'),
+                        onPressed: () {},
+                      ),
+                    ],
+                  ),
+                  const Text('Local tools'),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final node = t.getSemantics(find.text('Add server'));
+    expect(node.label, 'Add server\nNone yet');
+    expect(node.rect.size, t.getSize(find.byType(TRNavigationRow)));
+  });
+
   for (final density in TRUiDensity.values) {
     for (final direction in TextDirection.values) {
       testWidgets(
@@ -99,6 +133,10 @@ void main() {
             final group = t.getRect(find.byType(TRSettingsForm));
             final select = t.getRect(find.byType(TRSelect<int>));
             final toggle = t.getRect(find.byType(TRNavigationRow));
+            final choice = t.getSemantics(find.text('Limit'));
+            expect(choice.label, 'Limit\nOne');
+            expect(choice.rect.width, closeTo(select.width, .001));
+            expect(choice.rect.height, closeTo(select.height, .001));
             expect(select.width, group.width);
             expect(toggle.top - select.bottom, 1);
             expect(select.height, greaterThanOrEqualTo(64 - .001));

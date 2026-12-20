@@ -1014,13 +1014,15 @@ class _TRSelectState<T> extends State<TRSelect<T>>
           Focus(
             onKeyEvent: _handleTriggerKey,
             child: Semantics(
-              button: true,
+              // The settings button already exposes the label and value
+              // together. Do not announce a second, value-only button.
+              button: settings ? null : true,
               enabled: widget.enabled,
               // Both surfaces answer this, so it tracks the select's own open
               // state rather than the menu controller the sheet never uses.
               expanded: _reportedOpen,
               readOnly: widget.readOnly,
-              value: selectedLabel.isEmpty ? null : selectedLabel,
+              value: settings || selectedLabel.isEmpty ? null : selectedLabel,
               child: SizedBox(
                 key: _anchorKey,
                 height: settings ? null : controlHeight,
