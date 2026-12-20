@@ -799,6 +799,9 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
       onEnter: widget.enabled ? (_) => _handlePointerEnter() : null,
       onExit: widget.enabled ? (_) => _handlePointerExit() : null,
       child: Semantics(
+        // A lone switch must not merge with sibling field labels and inherit
+        // the entire form's hit area in Flutter web semantics.
+        container: widget.toggled != null,
         toggled: widget.toggled,
         button: widget.staticContent || widget.toggled != null ? null : true,
         enabled: widget.staticContent ? null : widget.enabled,

@@ -7,6 +7,42 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import 'support/geometry.dart';
 
 void main() {
+  testWidgets(
+    'a lone settings switch does not absorb neighboring field labels or bounds',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: TinyrackTheme.light(),
+          home: Scaffold(
+            body: ListView(
+              children: [
+                Column(
+                  children: [
+                    TRSettingsGroup(
+                      children: [
+                        TRNavigationRow.toggle(
+                          label: const Text('Sync'),
+                          description: const Text('Save a copy'),
+                          checked: true,
+                          onChanged: (_) {},
+                        ),
+                      ],
+                    ),
+                    const Text('Maximum tasks'),
+                    TRButton(onPressed: () {}, child: const Text('Choose')),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final node = tester.getSemantics(find.text('Sync'));
+      expect(node.label, 'Sync\nSave a copy');
+      expect(node.rect.size, tester.getSize(find.byType(TRNavigationRow)));
+    },
+  );
+
   for (final density in TRUiDensity.values) {
     for (final direction in TextDirection.values) {
       testWidgets(

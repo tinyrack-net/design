@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Isolate navigation switch semantics so a lone switch cannot absorb adjacent form labels and hit targets.
+
 - Align chat tool icons and labels with thought and progress rows, including nested disclosures and right-to-left layouts.
 
 - Add `TRSettingsGroup` with shared leading rails, edge-to-edge dividers, multiline support and full-width 52/64 logical pixel minimum targets.
