@@ -11,7 +11,7 @@ import '../button/button.dart';
 
 // @tinyrack-preview toast
 // @tinyrack-preview snackbar
-/// A brief, pointer-transparent confirmation. No controls or secondary text.
+/// A brief confirmation. Tap the surface or swipe horizontally to dismiss.
 abstract final class TRToast {
   static void show(
     BuildContext context, {
@@ -24,7 +24,8 @@ abstract final class TRToast {
   }
 }
 
-/// One recoverable action. The bar dismisses before the callback runs.
+/// Only the action button invokes the callback, after dismissal. A body tap
+/// or horizontal swipe dismisses without invoking it.
 abstract final class TRSnackbar {
   static void show(
     BuildContext context, {
@@ -50,7 +51,7 @@ class _Message {
   bool get urgent =>
       variant == TRStatusVariant.danger || variant == TRStatusVariant.warning;
   Duration get duration => action != null
-      ? TRGeneratedMotion.toast * 2
+      ? TRGeneratedMotion.toastShort * 2
       : urgent
       ? TRGeneratedMotion.toast
       : TRGeneratedMotion.toastShort;
@@ -108,6 +109,8 @@ class _Region extends State<TRFeedbackRegion>
   );
   _Message? current;
   Timer? timer;
+  final elapsed = Stopwatch();
+  late Duration lifetime;
   Rect? anchor;
   bool watching = false, hovered = false, focused = false;
 
@@ -150,6 +153,12 @@ class _Region extends State<TRFeedbackRegion>
       current = next;
       anchor = measure();
     });
+    // The region outlives routes. Accessibility gets extra reading time,
+    // never a timerless message blocking the queue after navigation.
+    elapsed.reset();
+    lifetime = next.action != null && MediaQuery.accessibleNavigationOf(context)
+        ? TRGeneratedMotion.toast * 4
+        : next.duration;
     watch();
     motion.forward(from: fresh ? 0 : motion.value);
     schedule();
@@ -159,20 +168,19 @@ class _Region extends State<TRFeedbackRegion>
     timer?.cancel();
     if (current == null) return;
     if (hovered || focused) {
+      elapsed.stop();
       if (motion.status == AnimationStatus.reverse) motion.forward();
       return;
     }
-    if (current!.action != null &&
-        MediaQuery.of(context).accessibleNavigation) {
-      return;
-    }
+    elapsed.start();
     timer = Timer(
-      current!.duration,
+      lifetime - elapsed.elapsed,
       () => motion.reverse().whenComplete(finish),
     );
   }
 
   void finish() {
+    elapsed.stop();
     motion.stop();
     timer?.cancel();
     hovered = focused = false;
@@ -240,6 +248,21 @@ class _Region extends State<TRFeedbackRegion>
                     action.run();
                   },
                 );
+                void dismiss() {
+                  if (mounted && current == message) finish();
+                }
+
+                surface = Dismissible(
+                  key: ObjectKey(message),
+                  resizeDuration: null,
+                  onDismissed: (_) => dismiss(),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onTap: dismiss,
+                    child: surface,
+                  ),
+                );
                 if (action != null) {
                   surface = MouseRegion(
                     key: ObjectKey(message),
@@ -279,34 +302,31 @@ class _Region extends State<TRFeedbackRegion>
                       ),
                       child: Align(
                         alignment: Alignment.bottomCenter,
-                        child: IgnorePointer(
-                          ignoring: action == null,
-                          child: Semantics(
-                            container: true,
-                            liveRegion: true,
-                            label: widget.semanticLabel,
-                            onDismiss: action == null ? null : finish,
-                            child: AnimatedBuilder(
-                              animation: motion,
-                              child: surface,
-                              builder: (_, child) {
-                                final t = reduced
-                                    ? 1.0
-                                    : TRGeneratedMotion.easeOut.transform(
-                                        motion.value,
-                                      );
-                                return Opacity(
-                                  opacity: t,
-                                  child: Transform.translate(
-                                    offset: Offset(
-                                      0,
-                                      TRGeneratedSpacing.sm * (1 - t),
-                                    ),
-                                    child: child,
+                        child: Semantics(
+                          container: true,
+                          liveRegion: true,
+                          label: widget.semanticLabel,
+                          onDismiss: dismiss,
+                          child: AnimatedBuilder(
+                            animation: motion,
+                            child: surface,
+                            builder: (_, child) {
+                              final t = reduced
+                                  ? 1.0
+                                  : TRGeneratedMotion.easeOut.transform(
+                                      motion.value,
+                                    );
+                              return Opacity(
+                                opacity: t,
+                                child: Transform.translate(
+                                  offset: Offset(
+                                    0,
+                                    TRGeneratedSpacing.sm * (1 - t),
                                   ),
-                                );
-                              },
-                            ),
+                                  child: child,
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ),

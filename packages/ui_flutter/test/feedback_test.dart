@@ -70,7 +70,7 @@ void main() {
         expect(first.width, lessThan(250));
         expect(first.height, greaterThanOrEqualTo(44));
         expect(target.top - first.bottom, mobile ? 16 : 20);
-        await t.tapAt(first.center);
+        await t.tapAt(first.topLeft - const Offset(8, 8));
         expect(taps, 1);
         await t.pumpWidget(app(mobile: mobile, height: 140, keyboard: 200));
         await t.pumpAndSettle();
@@ -144,5 +144,75 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Undo'), findsNothing);
     await mouse.removePointer();
+  });
+  for (final accessible in [false, true]) {
+    testWidgets(
+      'archive expires across page replacement (accessible: $accessible)',
+      (t) async {
+        await t.pumpWidget(
+          MaterialApp(
+            theme: TinyrackTheme.dark(),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(accessibleNavigation: accessible),
+              child: TRFeedbackRegion(semanticLabel: 'Feedback', child: child!),
+            ),
+            home: Builder(
+              builder: (context) {
+                host = context;
+                return const TRFeedbackAnchor(child: SizedBox());
+              },
+            ),
+          ),
+        );
+        TRSnackbar.show(
+          host,
+          message: 'Archived',
+          actionLabel: 'Undo',
+          onAction: () => fail('unexpected undo'),
+        );
+        await t.pumpAndSettle();
+        Navigator.of(host).pushReplacement(
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: Text('Next')),
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(find.text('Next'), findsOneWidget);
+        expect(find.text('Undo'), findsOneWidget);
+        await t.pump(Duration(seconds: accessible ? 21 : 7));
+        await t.pumpAndSettle();
+        expect(find.text('Undo'), findsNothing);
+      },
+    );
+  }
+  testWidgets('tap and horizontal drags dismiss without undo or pass-through', (
+    t,
+  ) async {
+    taps = 0;
+    await t.pumpWidget(app());
+    TRToast.show(host, message: 'Saved');
+    await t.pumpAndSettle();
+    await t.tap(find.text('Saved'));
+    await t.pumpAndSettle();
+    expect(find.text('Saved'), findsNothing);
+    for (final dx in [0.0, -300.0, 300.0]) {
+      TRSnackbar.show(
+        host,
+        message: 'Archived',
+        actionLabel: 'Undo',
+        onAction: () => taps++,
+      );
+      await t.pumpAndSettle();
+      if (dx == 0) {
+        await t.tap(find.text('Archived'));
+      } else {
+        await t.drag(surface, Offset(dx, 0));
+      }
+      await t.pumpAndSettle();
+      expect(find.text('Undo'), findsNothing);
+    }
+    expect(taps, 0);
   });
 }
