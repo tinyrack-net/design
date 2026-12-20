@@ -77,6 +77,8 @@ final class TRTreeNavLeaf<T extends Object> extends TRTreeNavItem<T> {
 /// background, clipping, icon rail and edge-to-edge dividers. Rows own activation,
 /// semantics and focus. Text keeps a compact vertical inset when it wraps;
 /// trailing hit targets share that vertical space rather than adding to it.
+/// A trailing switch track ends at the same inset as a static icon, in either
+/// direction. The unused hit area extends inward, toward the label.
 class TRSettingsGroup extends StatelessWidget {
   const TRSettingsGroup({required this.children, super.key});
   final List<TRNavigationRow> children;
@@ -817,6 +819,10 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
       color: foreground,
       motionDuration: motionDuration,
     );
+    final trailing = widget.trailing;
+    final accessory = widget.settings && indicator == null && trailing != null
+        ? SettingsTrailingScope(child: trailing)
+        : trailing;
     final content = _TRTreeNavItemContent(
       settings: widget.settings,
       description: widget.description,
@@ -971,16 +977,16 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                                 )
                               : content,
                         ),
-                        if (widget.trailing != null) ...[
+                        if (accessory != null) ...[
                           SizedBox(width: contentGap),
                           if (widget.revealActions)
                             Opacity(
                               opacity: _hovered || _focusWithin ? 1 : 0,
                               alwaysIncludeSemantics: true,
-                              child: widget.trailing!,
+                              child: accessory,
                             )
                           else
-                            widget.trailing!,
+                            accessory,
                         ],
                         if (indicator != null) ...[
                           if (widget.trailing != null)

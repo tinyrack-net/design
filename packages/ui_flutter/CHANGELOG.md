@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Align trailing switch tracks with settings icons at the logical end of each row without shrinking touch targets.
+
 - Give wrapping settings text a compact minimum vertical inset, lighten supporting text and compact switch and radio indicators independently of their tap targets.
 
 - Match pane and document commands, including overflow, to the painted height and icon size of standalone header controls.

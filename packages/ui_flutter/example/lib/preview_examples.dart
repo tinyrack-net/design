@@ -1796,6 +1796,10 @@ Widget _switchControlled(BuildContext context, Locale locale) {
                 ),
               ],
             ),
+            TRNavigationRow.staticContent(
+              label: Text(_pick(locale, 'Read only', '읽기 전용', '読み取り専用')),
+              trailing: const Icon(Icons.lock_outline),
+            ),
             TRNavigationRow.toggle(
               label: Text(label),
               checked: enabled,

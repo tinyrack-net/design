@@ -7,6 +7,77 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import 'support/geometry.dart';
 
 void main() {
+  for (final direction in TextDirection.values) {
+    for (final density in TRUiDensity.values) {
+      testWidgets(
+        'settings trailing paint shares the lock edge: $direction $density',
+        (t) async {
+          var changes = 0;
+          await t.pumpWidget(
+            MaterialApp(
+              theme: TinyrackTheme.light(),
+              home: Scaffold(
+                body: Directionality(
+                  textDirection: direction,
+                  child: TRUiDensityScope(
+                    density: density,
+                    child: TRSettingsGroup(
+                      children: [
+                        const TRNavigationRow.staticContent(
+                          label: Text('Locked'),
+                          trailing: TRTooltip(
+                            message: 'Read only',
+                            child: Icon(Icons.lock),
+                          ),
+                        ),
+                        TRNavigationRow.toggle(
+                          label: const Text('Enabled'),
+                          checked: true,
+                          onChanged: (_) => changes++,
+                        ),
+                        TRNavigationRow.staticContent(
+                          label: const Text('Other'),
+                          trailing: TRSwitch(onCheckedChange: (_) => changes++),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await t.pumpAndSettle();
+          double end(Rect rect) =>
+              direction == TextDirection.ltr ? rect.right : rect.left;
+          final lock = t.getRect(find.byIcon(Icons.lock));
+          final switches = find.byType(TRSwitch);
+          for (var i = 0; i < 2; i++) {
+            final hit = t.getRect(switches.at(i));
+            final track = t.getRect(
+              find
+                  .descendant(
+                    of: switches.at(i),
+                    matching: find.byType(AnimatedContainer),
+                  )
+                  .first,
+            );
+            expectVerticallyCentered(hit, track);
+            expect(end(track), end(lock));
+            expect(end(hit), end(track));
+            expect(hit.width, greaterThan(track.width));
+            await t.tapAt(
+              Offset(
+                direction == TextDirection.ltr ? hit.left + 1 : hit.right - 1,
+                hit.center.dy,
+              ),
+            );
+            await t.pumpAndSettle();
+          }
+          expect(changes, 2);
+        },
+      );
+    }
+  }
   testWidgets(
     'settings fields keep a stable fill and radios own the whole divided row',
     (t) async {

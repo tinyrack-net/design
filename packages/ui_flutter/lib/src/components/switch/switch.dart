@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../internal/focus_source.dart';
+import '../../internal/settings_field.dart';
 import '../../internal/press_interaction.dart';
 
 import '../../ui_density.dart';
@@ -169,7 +170,10 @@ class _TRSwitchState extends State<TRSwitch>
               opacity: disabled ? TRGeneratedOpacity.disabled : 1,
               child: SizedBox.square(
                 dimension: target,
-                child: Center(
+                child: Align(
+                  alignment: SettingsTrailingScope.of(context)
+                      ? AlignmentDirectional.centerEnd
+                      : Alignment.center,
                   child: CustomPaint(
                     foregroundPainter: _TRSwitchFocusRingPainter(
                       color: colors.focus,
