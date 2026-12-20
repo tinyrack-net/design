@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Match pane and document commands, including overflow, to the painted height and icon size of standalone header controls.
+
 - Measure floating headers only after layout, including lazily activated routes.
 
 - Add scroll-linked floating pane controls and persistent compact titles. Round button and focus surfaces and show icon labels on hover or long press.

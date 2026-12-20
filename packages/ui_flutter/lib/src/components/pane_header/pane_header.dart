@@ -37,9 +37,7 @@ class TRDocumentToolbar extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: TRControlMetrics.heightOf(
-          TRUiDensityScope.of(context) == TRUiDensity.comfortable
-              ? TRUiSize.xl
-              : TRUiSize.sm,
+          TRUiDensityScope.resolveSize(context, null),
         ),
       ),
       child: actions.isEmpty
@@ -117,7 +115,8 @@ class TRPaneHeader extends StatelessWidget {
   /// Actions wrap onto additional rows when they do not fit the pane width.
   final List<Widget> actions;
 
-  /// Single-line alternative to [actions]. The last action stays visible
+  /// Single-line alternative to [actions]. Buttons and overflow use the same
+  /// scoped size as standalone header controls. The last action stays visible
   /// when secondary commands move into the overflow menu.
   final List<TRPaneAction> paneActions;
 

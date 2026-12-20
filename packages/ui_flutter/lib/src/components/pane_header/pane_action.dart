@@ -34,7 +34,7 @@ class _PaneActionRow extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final touch = TRUiDensityScope.of(context) == TRUiDensity.comfortable;
-      final target = touch ? TRUiSize.xl : TRUiSize.sm;
+      final target = TRUiDensityScope.resolveSize(context, null);
       final side = TRControlMetrics.heightOf(target);
       final gap = touch ? 0.0 : TRSpacing.small;
       final compact = constraints.maxWidth < TRPaneHeader.compactWidth;
@@ -59,21 +59,20 @@ class _PaneActionRow extends StatelessWidget {
           : TRPaneHeader.compactWidth / 3;
       final budget =
           constraints.maxWidth - leadingWidth - titleWidth - TRSpacing.medium;
-      const small = TRUiSize.sm;
       double width(TRPaneAction action, bool collapse) {
         if (action.iconOnly || (collapse && action.icon != null)) return side;
         return math.max(
           side,
-          measure(action.label, TRControlMetrics.labelStyleOf(small)) +
+          measure(action.label, TRControlMetrics.labelStyleOf(target)) +
               2 *
-                  (TRControlMetrics.inlinePaddingOf(small) +
+                  (TRControlMetrics.inlinePaddingOf(target) +
                       TRGeneratedBorders.defaultWidth) +
               (action.icon == null && !action.loading
                   ? 0
                   : TRControlMetrics.iconSizeOf(
-                          action.loading ? TRUiSize.md : small,
+                          action.loading ? TRUiSize.md : target,
                         ) +
-                        TRControlMetrics.gapOf(small)),
+                        TRControlMetrics.gapOf(target)),
         );
       }
 
@@ -91,9 +90,9 @@ class _PaneActionRow extends StatelessWidget {
         final icon = action.icon;
         final primary = action.intent == TRIntent.primary;
         final iconOnly = icon != null && (collapse || action.iconOnly);
-        final control = iconOnly
+        return iconOnly
             ? TRIconButton(
-                uiSize: small,
+                uiSize: target,
                 icon: Icon(icon),
                 label: action.label,
                 intent: action.intent,
@@ -102,7 +101,7 @@ class _PaneActionRow extends StatelessWidget {
                 onPressed: action.onPressed,
               )
             : TRButton(
-                uiSize: small,
+                uiSize: target,
                 intent: action.intent,
                 appearance: primary ? TRAppearance.solid : TRAppearance.outline,
                 leading: icon == null ? null : Icon(icon),
@@ -114,16 +113,6 @@ class _PaneActionRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               );
-        if (!touch) return control;
-        // The inner control wins the gesture arena inside its painted bounds.
-        return TRPressTarget(
-          excludeFromSemantics: true,
-          onTap: action.loading ? null : action.onPressed,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minWidth: side, minHeight: side),
-            child: Center(widthFactor: 1, heightFactor: 1, child: control),
-          ),
-        );
       }
 
       final secondary = actions.take(actions.length - 1);

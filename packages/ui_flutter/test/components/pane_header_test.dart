@@ -28,6 +28,80 @@ Widget _app(
 );
 
 void main() {
+  for (final size in [TRUiSize.lg, TRUiSize.xl]) {
+    testWidgets('header actions match the search control at $size', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          TRUiDensityScope(
+            density: size == TRUiSize.xl
+                ? TRUiDensity.comfortable
+                : TRUiDensity.standard,
+            controlSize: size,
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TRPaneHeader(
+                  title: Text('Settings'),
+                  actions: [
+                    TRIconButton(
+                      icon: Icon(Icons.search),
+                      label: 'Search',
+                      onPressed: null,
+                    ),
+                  ],
+                ),
+                TRPaneHeader(
+                  title: Text('Skills'),
+                  paneActions: [
+                    TRPaneAction(
+                      label: 'Import',
+                      icon: Icons.upload,
+                      iconOnly: true,
+                      onPressed: null,
+                    ),
+                    TRPaneAction(
+                      label: 'Add',
+                      icon: Icons.add,
+                      iconOnly: true,
+                      intent: TRIntent.primary,
+                      onPressed: null,
+                    ),
+                  ],
+                ),
+                TRPaneHeader(
+                  title: Text('Edit'),
+                  paneActions: [TRPaneAction(label: 'Save', onPressed: null)],
+                ),
+                TRDocumentToolbar(
+                  title: Text('Files'),
+                  actions: [
+                    TRPaneAction(
+                      label: 'Create',
+                      icon: Icons.create_new_folder,
+                      iconOnly: true,
+                      onPressed: null,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final search = tester.getSize(
+        find.widgetWithIcon(TRIconButton, Icons.search),
+      );
+      for (final icon in [Icons.upload, Icons.add, Icons.create_new_folder]) {
+        expect(tester.getSize(find.widgetWithIcon(TRIconButton, icon)), search);
+      }
+      expect(
+        tester.getSize(find.widgetWithText(TRButton, 'Save')).height,
+        search.height,
+      );
+    });
+  }
   testWidgets(
     'pane commands collapse without wrapping and retain touch targets',
     (tester) async {
@@ -50,7 +124,7 @@ void main() {
       expect(find.text('Import'), findsOneWidget);
       expect(
         tester.getSize(find.byType(TRButton).last).height,
-        TRControlMetrics.heightOf(TRUiSize.sm),
+        TRControlMetrics.heightOf(TRUiSize.md),
       );
       await tester.pumpWidget(
         _app(header, width: 320, density: TRUiDensity.comfortable),
