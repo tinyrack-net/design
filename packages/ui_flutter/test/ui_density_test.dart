@@ -89,26 +89,47 @@ void main() {
     );
   });
 
-  testWidgets('comfortable density enlarges switch geometry', (tester) async {
-    await tester.pumpWidget(
-      const _DensityHarness(
-        density: TRUiDensity.comfortable,
-        child: TRSwitch(),
-      ),
-    );
-
-    expect(tester.getSize(find.byType(TRSwitch)), const Size(56, 36));
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(
-      const _DensityHarness(
-        density: TRUiDensity.comfortable,
-        child: TRSwitch(uiSize: TRUiSize.md),
-      ),
-    );
-
-    expect(tester.getSize(find.byType(TRSwitch)), const Size(40, 24));
-  });
+  testWidgets(
+    'compact switch paint keeps a full touch target and even thumb insets',
+    (tester) async {
+      const thumb = ValueKey('thumb');
+      var changes = 0;
+      await tester.pumpWidget(
+        _DensityHarness(
+          density: TRUiDensity.comfortable,
+          child: TRSwitch(thumbKey: thumb, onCheckedChange: (_) => changes++),
+        ),
+      );
+      final target = find.byType(TRSwitch);
+      final track = find
+          .descendant(of: target, matching: find.byType(AnimatedContainer))
+          .first;
+      final hit = tester.getRect(target);
+      expect(hit.size, const Size.square(48));
+      for (final checked in [false, true]) {
+        final paint = tester.getRect(track);
+        final dot = tester.getRect(find.byKey(thumb));
+        expect(paint.size, const Size(32, 20));
+        expect(dot.size, const Size.square(16));
+        expect(dot.top - paint.top, paint.bottom - dot.bottom);
+        expect(
+          checked ? paint.right - dot.right : dot.left - paint.left,
+          dot.top - paint.top,
+        );
+        await tester.tapAt(hit.topLeft + const Offset(3, 3));
+        await tester.pumpAndSettle();
+      }
+      expect(changes, 2);
+      await tester.pumpWidget(
+        const _DensityHarness(
+          density: TRUiDensity.comfortable,
+          child: TRSwitch(uiSize: TRUiSize.md),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getSize(track), const Size(28, 18));
+    },
+  );
 
   testWidgets('comfortable density reaches field and selection controls', (
     tester,
@@ -141,7 +162,16 @@ void main() {
       TRControlMetrics.heightOf(TRUiSize.xl),
     );
     expect(tester.getSize(find.byType(TRCheckbox)), const Size.square(20));
-    expect(tester.getSize(find.byType(TRRadio)), const Size.square(20));
+    expect(tester.getSize(find.byType(TRRadio)), const Size.square(48));
+    expect(
+      tester.getSize(
+        find.descendant(
+          of: find.byType(TRRadio),
+          matching: find.byType(AnimatedContainer),
+        ),
+      ),
+      const Size.square(16),
+    );
     expect(
       tester.getSize(find.byType(TRToggle)).height,
       TRControlMetrics.heightOf(TRUiSize.xl),

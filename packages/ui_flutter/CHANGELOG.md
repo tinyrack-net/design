@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Give wrapping settings text equal minimum insets, lighten supporting text and compact switch and radio indicators independently of their tap targets.
+
 - Match pane and document commands, including overflow, to the painted height and icon size of standalone header controls.
 
 - Measure floating headers only after layout, including lazily activated routes.

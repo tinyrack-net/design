@@ -10,7 +10,8 @@ import '../../tokens.dart';
 import '../../types.dart';
 
 // @tinyrack-preview switch
-/// A binary on/off Tinyrack control.
+/// A binary on/off Tinyrack control. Track size is independent of the
+/// interactive area, which follows the surrounding control density.
 class TRSwitch extends StatefulWidget {
   const TRSwitch({
     this.checked,
@@ -91,28 +92,23 @@ class _TRSwitchState extends State<TRSwitch>
   @override
   Widget build(BuildContext context) {
     final uiSize = TRUiDensityScope.resolveSize(context, widget.uiSize);
-    final width = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedSpacing.size2xl,
-      TRUiSize.md => TRGeneratedSpacing.size2xl + TRGeneratedSpacing.sm,
-      TRUiSize.lg => TRGeneratedSpacing.size3xl,
-      TRUiSize.xl => TRGeneratedSpacing.size3xl + TRGeneratedSpacing.sm,
+    final target = TRControlMetrics.heightOf(
+      TRUiDensityScope.resolveSize(context, null),
+    );
+    final (width, height) = switch (uiSize) {
+      TRUiSize.sm => (TRSpacing.extraLarge, TRSpacing.large),
+      TRUiSize.md => (
+        TRSpacing.extraLarge + TRSpacing.extraSmall,
+        TRSpacing.large + TRGeneratedSpacing.size2xs,
+      ),
+      TRUiSize.lg || TRUiSize.xl => (
+        TRSpacing.twoExtraLarge,
+        TRSpacing.large + TRSpacing.extraSmall,
+      ),
     };
-    final height = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedSpacing.lg + TRGeneratedSpacing.xs,
-      TRUiSize.md => TRGeneratedSpacing.xl,
-      TRUiSize.lg => TRGeneratedSpacing.size2xl,
-      TRUiSize.xl => TRGeneratedSpacing.size2xl + TRGeneratedSpacing.xs,
-    };
-    final padding = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedSpacing.size3xs * 2,
-      TRUiSize.md || TRUiSize.lg || TRUiSize.xl => TRGeneratedSpacing.xs,
-    };
-    final thumbSize = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smIconSize,
-      TRUiSize.md => TRGeneratedSpacing.lg,
-      TRUiSize.lg => TRGeneratedSpacing.xl,
-      TRUiSize.xl => TRGeneratedSpacing.xl + TRGeneratedSpacing.xs,
-    };
+    const padding =
+        TRGeneratedSpacing.size2xs - TRGeneratedBorders.defaultWidth;
+    final thumbSize = height - TRGeneratedSpacing.size2xs * 2;
     final colors = context.tinyrackTheme;
     final generated = Theme.of(context).brightness == Brightness.light
         ? TRGeneratedColors.light
@@ -171,42 +167,36 @@ class _TRSwitchState extends State<TRSwitch>
               curve: TRMotion.standard,
               duration: motionDuration,
               opacity: disabled ? TRGeneratedOpacity.disabled : 1,
-              child: CustomPaint(
-                foregroundPainter: _TRSwitchFocusRingPainter(
-                  color: colors.focus,
-                  visible: showFocusRing,
-                ),
-                child: AnimatedContainer(
-                  curve: TRMotion.standard,
-                  duration: motionDuration,
-                  width: width,
-                  height: height,
-                  padding: EdgeInsets.all(padding),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(TRGeneratedRadii.full),
-                    border: Border.all(
-                      color: borderColor,
-                      width: TRGeneratedBorders.defaultWidth,
+              child: SizedBox.square(
+                dimension: target,
+                child: Center(
+                  child: CustomPaint(
+                    foregroundPainter: _TRSwitchFocusRingPainter(
+                      color: colors.focus,
+                      visible: showFocusRing,
                     ),
-                    color: background,
-                  ),
-                  child: AnimatedAlign(
-                    curve: TRMotion.easeOut,
-                    duration: travelDuration,
-                    alignment: checked
-                        ? Alignment.centerRight
-                        : Alignment.centerLeft,
-                    child: SizedBox(
-                      width: thumbSize,
-                      height:
-                          height -
-                          (padding * 2) -
-                          (TRGeneratedBorders.defaultWidth * 2),
-                      child: OverflowBox(
-                        minWidth: thumbSize,
-                        maxWidth: thumbSize,
-                        minHeight: thumbSize,
-                        maxHeight: thumbSize,
+                    child: AnimatedContainer(
+                      curve: TRMotion.standard,
+                      duration: motionDuration,
+                      width: width,
+                      height: height,
+                      padding: EdgeInsets.all(padding),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(
+                          TRGeneratedRadii.full,
+                        ),
+                        border: Border.all(
+                          color: borderColor,
+                          width: TRGeneratedBorders.defaultWidth,
+                        ),
+                        color: background,
+                      ),
+                      child: AnimatedAlign(
+                        curve: TRMotion.easeOut,
+                        duration: travelDuration,
+                        alignment: checked
+                            ? Alignment.centerRight
+                            : Alignment.centerLeft,
                         child: AnimatedContainer(
                           key: widget.thumbKey,
                           curve: TRMotion.standard,
@@ -214,7 +204,6 @@ class _TRSwitchState extends State<TRSwitch>
                           decoration: BoxDecoration(
                             color: thumbColor,
                             shape: BoxShape.circle,
-                            boxShadow: const [TRGeneratedShadows.raised],
                           ),
                           width: thumbSize,
                           height: thumbSize,

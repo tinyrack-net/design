@@ -75,7 +75,8 @@ final class TRTreeNavLeaf<T extends Object> extends TRTreeNavItem<T> {
 
 /// A quiet settings surface. Only rows are accepted: the group owns the
 /// background, clipping, icon rail and edge-to-edge dividers. Rows own activation,
-/// semantics and focus. Use a separate heading above the group when needed.
+/// semantics and focus. Text keeps at least the group inset on all sides;
+/// trailing hit targets share that vertical space rather than adding to it.
 class TRSettingsGroup extends StatelessWidget {
   const TRSettingsGroup({required this.children, super.key});
   final List<TRNavigationRow> children;
@@ -114,10 +115,7 @@ class TRSettingsForm extends StatelessWidget {
               child: child is SettingsFullRow
                   ? child
                   : Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: TRSettingsGroup._inset,
-                        vertical: TRSpacing.medium,
-                      ),
+                      padding: const EdgeInsets.all(TRSettingsGroup._inset),
                       child: child,
                     ),
             ),
@@ -819,10 +817,14 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
     final content = _TRTreeNavItemContent(
       settings: widget.settings,
       description: widget.description,
-      descriptionStyle: _treeNavDescriptionStyle(widget.uiSize).copyWith(
-        color: colors.textMuted,
-        fontFamilyFallback: TRGeneratedFontFamilies.fallback,
-      ),
+      descriptionStyle:
+          _treeNavDescriptionStyle(
+            widget.uiSize,
+            settings: widget.settings,
+          ).copyWith(
+            color: colors.textMuted,
+            fontFamilyFallback: TRGeneratedFontFamilies.fallback,
+          ),
       label: widget.label,
       labelStyle:
           (isGroup
@@ -910,7 +912,9 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                         : widget.alignToControl
                         ? TRControlMetrics.iconInsetOf(widget.uiSize)
                         : widget.cardInset ?? TRGeneratedSpacing.md,
-                    vertical: widget.settings || widget.compact
+                    vertical: widget.settings
+                        ? 0
+                        : widget.compact
                         ? TRSpacing.extraSmall
                         : _treeNavVerticalPadding(widget.uiSize),
                   ),
@@ -952,6 +956,13 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                                   offset: const Offset(
                                     0,
                                     -TRGeneratedBorders.defaultWidth / 2,
+                                  ),
+                                  child: content,
+                                )
+                              : widget.settings
+                              ? Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: TRSettingsGroup._inset,
                                   ),
                                   child: content,
                                 )
@@ -1042,11 +1053,11 @@ TextStyle _treeNavGroupLabelStyle(TRUiSize uiSize) {
   );
 }
 
-TextStyle _treeNavDescriptionStyle(TRUiSize uiSize) {
+TextStyle _treeNavDescriptionStyle(TRUiSize uiSize, {required bool settings}) {
   final supportingSize = switch (uiSize) {
     TRUiSize.sm || TRUiSize.md => TRUiSize.sm,
     TRUiSize.lg => TRUiSize.md,
-    TRUiSize.xl => TRUiSize.lg,
+    TRUiSize.xl => settings ? TRUiSize.md : TRUiSize.lg,
   };
   return TRGeneratedTextStyles.caption.copyWith(
     fontSize: TRControlMetrics.fontSizeOf(supportingSize),
@@ -1100,6 +1111,7 @@ class _TRTreeNavItemContent extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         DefaultTextStyle.merge(style: labelStyle, child: label),
+        if (settings) const SizedBox(height: TRGeneratedSpacing.size2xs),
         DefaultTextStyle.merge(
           maxLines: settings ? null : 1,
           overflow: settings ? TextOverflow.clip : TextOverflow.ellipsis,

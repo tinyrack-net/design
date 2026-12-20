@@ -868,10 +868,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       maximumSize: const WidgetStatePropertyAll(Size.infinite),
       padding: WidgetStatePropertyAll(
         settings
-            ? const EdgeInsets.symmetric(
-                horizontal: TRSpacing.large,
-                vertical: TRSpacing.small,
-              )
+            ? const EdgeInsets.all(TRSpacing.large)
             : EdgeInsetsDirectional.only(
                 start: flush || leading != null ? 0 : layout.inline,
               ),
@@ -1039,9 +1036,8 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                         ? ConstrainedBox(
                             constraints: BoxConstraints(
                               minHeight: widget.label == null
-                                  ? TRSpacing.twoExtraLarge +
-                                        TRSpacing.extraSmall
-                                  : TRSpacing.threeExtraLarge,
+                                  ? TRSpacing.large + TRSpacing.extraSmall
+                                  : TRSpacing.twoExtraLarge,
                             ),
                             child: triggerContent,
                           )

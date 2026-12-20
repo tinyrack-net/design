@@ -131,14 +131,12 @@ class _TRRadioState extends State<TRRadio>
     final size = switch (uiSize) {
       TRUiSize.sm => TRGeneratedSpacing.sm,
       TRUiSize.md => TRGeneratedSpacing.md,
-      TRUiSize.lg => TRGeneratedSpacing.lg,
-      TRUiSize.xl => TRGeneratedControlMetrics.xlIconSize,
+      TRUiSize.lg || TRUiSize.xl => TRGeneratedSpacing.lg,
     };
     final indicatorSize = switch (uiSize) {
       TRUiSize.sm => TRGeneratedSpacing.size3xs * 2,
       TRUiSize.md => TRGeneratedSpacing.xs,
-      TRUiSize.lg => TRGeneratedSpacing.sm,
-      TRUiSize.xl => TRGeneratedSpacing.md,
+      TRUiSize.lg || TRUiSize.xl => TRGeneratedSpacing.sm,
     };
     final motionDuration = trPressedMotionDuration(context, pressed: down);
 
@@ -207,12 +205,7 @@ class _TRRadioState extends State<TRRadio>
         child: touchTarget(
           onTap: interactive ? select : null,
           child: Container(
-            padding: settings
-                ? const EdgeInsets.symmetric(
-                    horizontal: TRSpacing.large,
-                    vertical: TRSpacing.medium,
-                  )
-                : null,
+            padding: settings ? const EdgeInsets.all(TRSpacing.large) : null,
             color: !settings
                 ? null
                 : down
@@ -230,7 +223,14 @@ class _TRRadioState extends State<TRRadio>
                   duration: motionDuration,
                   opacity: disabled ? TRGeneratedOpacity.disabled : 1,
                   child: label == null
-                      ? glyph
+                      ? settings
+                            ? glyph
+                            : SizedBox.square(
+                                dimension: TRControlMetrics.heightOf(
+                                  TRUiDensityScope.resolveSize(context, null),
+                                ),
+                                child: Center(child: glyph),
+                              )
                       : Row(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: firstLine
