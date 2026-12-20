@@ -22,7 +22,12 @@ Expression? _arg(Expression? widget, String name) {
   return null;
 }
 
-const _groups = {'TRListCard', 'TRNavigationGroup', 'TRDividedRows'};
+const _groups = {
+  'TRListCard',
+  'TRNavigationGroup',
+  'TRDividedRows',
+  'TRSettingsForm',
+};
 const _controls = {
   'TRNavigationRow',
   'TRTextField',
@@ -171,10 +176,13 @@ extension _LayoutContracts on _CheckVisitor {
       }
       if (kind == 'TRSeparator') manualDivider |= (previous & row) != 0;
       if (group) {
-        if ((owner == 'TRListCard' || owner == 'TRDividedRows') &&
+        if ((owner == 'TRListCard' ||
+                owner == 'TRDividedRows' ||
+                owner == 'TRSettingsForm') &&
             (kind == 'TRCard' ||
                 kind == 'TRListCard' ||
-                kind == 'TRSettingsGroup')) {
+                kind == 'TRSettingsGroup' ||
+                kind == 'TRSettingsForm')) {
           _add(
             part,
             'layout/nested-card',

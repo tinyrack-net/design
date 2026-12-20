@@ -1777,8 +1777,12 @@ Widget _switchControlled(BuildContext context, Locale locale) {
       mainAxisSize: MainAxisSize.min,
       spacing: TRSpacing.small,
       children: [
-        TRSettingsGroup(
+        TRSettingsForm(
           children: [
+            TRTextField(
+              label: _pick(locale, 'Backup folder', '백업 폴더', 'バックアップ先'),
+              initialValue: 'Documents',
+            ),
             TRNavigationRow.toggle(
               label: Text(label),
               checked: enabled,

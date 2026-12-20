@@ -8,6 +8,7 @@ import '../../internal/form_registry.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
+import '../../internal/settings_field.dart';
 
 // @tinyrack-preview textarea
 /// A themed multi-line text input.
@@ -99,7 +100,10 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
       TRUiSize.lg => TRGeneratedControlMetrics.lgHeight,
       TRUiSize.xl => TRGeneratedControlMetrics.xlHeight,
     };
-    final horizontalPadding = TRControlMetrics.inlinePaddingOf(uiSize);
+    final settings = SettingsFieldScope.of(context);
+    final horizontalPadding = settings
+        ? 0.0
+        : TRControlMetrics.inlinePaddingOf(uiSize);
     final fontSize = switch (uiSize) {
       TRUiSize.sm => TRGeneratedControlMetrics.smFontSize,
       TRUiSize.md => TRGeneratedControlMetrics.mdFontSize,
@@ -111,7 +115,7 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
     // the focus-visible state, not raw focus ownership.
     final focused = focusVisible(hasFocus: _focused);
     final chrome = resolveFieldChrome(
-      appearance: widget.appearance,
+      appearance: settings ? TRFieldAppearance.ghost : widget.appearance,
       colors: colors,
       solidFill: widget.readOnly || !widget.enabled
           ? colors.surfaceMuted

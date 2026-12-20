@@ -18,6 +18,7 @@ import '../../layer_size.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
+import '../../internal/settings_field.dart';
 import '../adaptive_pane/adaptive_pane.dart';
 import '../drawer/drawer.dart';
 import '../separator/separator.dart';
@@ -164,7 +165,7 @@ typedef TRSelectFilter<T> = bool Function(TRSelectItem<T> item, String query);
 
 // @tinyrack-preview select
 /// A Material-native, single-value select with controlled and uncontrolled APIs.
-class TRSelect<T> extends StatefulWidget {
+class TRSelect<T> extends StatefulWidget implements SettingsChoice {
   const TRSelect({
     required this.items,
     this.defaultValue,
@@ -810,7 +811,8 @@ class _TRSelectState<T> extends State<TRSelect<T>>
     final leading = widget.leadingIcon == null
         ? widget.leading
         : Icon(widget.leadingIcon);
-    final flush = widget.padding == TRFieldPadding.none;
+    final settings = SettingsFieldScope.selectOf(context);
+    final flush = settings || widget.padding == TRFieldPadding.none;
     final selectedValue = _selectedValue;
     final interactive = widget.enabled && !widget.readOnly;
     final selectedLabel = _labelFor(selectedValue);
@@ -827,7 +829,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       final hovered = states.contains(WidgetState.hovered);
       final error = widget.errorText != null;
       return resolveFieldChrome(
-        appearance: widget.appearance,
+        appearance: settings ? TRFieldAppearance.ghost : widget.appearance,
         colors: colors,
         solidFill: !interactive
             ? colors.surfaceMuted
@@ -865,9 +867,14 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       minimumSize: const WidgetStatePropertyAll(Size.zero),
       maximumSize: const WidgetStatePropertyAll(Size.infinite),
       padding: WidgetStatePropertyAll(
-        EdgeInsetsDirectional.only(
-          start: flush || leading != null ? 0 : layout.inline,
-        ),
+        settings
+            ? const EdgeInsets.symmetric(
+                horizontal: TRSpacing.large,
+                vertical: TRSpacing.small,
+              )
+            : EdgeInsetsDirectional.only(
+                start: flush || leading != null ? 0 : layout.inline,
+              ),
       ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
@@ -890,7 +897,9 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       visualDensity: VisualDensity.standard,
     );
     final triggerContent = Row(
-      mainAxisSize: widget.width == null ? MainAxisSize.min : MainAxisSize.max,
+      mainAxisSize: !settings && widget.width == null
+          ? MainAxisSize.min
+          : MainAxisSize.max,
       children: [
         if (leading != null)
           layout.slot(
@@ -899,16 +908,38 @@ class _TRSelectState<T> extends State<TRSelect<T>>
             flush: flush,
           ),
         Flexible(
-          fit: widget.width == null ? FlexFit.loose : FlexFit.tight,
+          fit: !settings && widget.width == null
+              ? FlexFit.loose
+              : FlexFit.tight,
           child: TRLayerPartBoundary(
             name: 'triggerLabel',
-            child: Text(
-              selectedLabel.isEmpty ? widget.placeholder ?? '' : selectedLabel,
-              overflow: TextOverflow.ellipsis,
-              style: selectedLabel.isEmpty
-                  ? TextStyle(color: colors.textPlaceholder)
-                  : null,
-            ),
+            child: settings
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (widget.label case final label?) Text(label),
+                      Text(
+                        selectedLabel.isEmpty
+                            ? widget.placeholder ?? ''
+                            : selectedLabel,
+                        style: TRGeneratedTextStyles.caption.copyWith(
+                          color: widget.enabled
+                              ? colors.textMuted
+                              : colors.textPlaceholder,
+                        ),
+                      ),
+                    ],
+                  )
+                : Text(
+                    selectedLabel.isEmpty
+                        ? widget.placeholder ?? ''
+                        : selectedLabel,
+                    overflow: TextOverflow.ellipsis,
+                    style: selectedLabel.isEmpty
+                        ? TextStyle(color: colors.textPlaceholder)
+                        : null,
+                  ),
           ),
         ),
         layout.slot(
@@ -992,8 +1023,8 @@ class _TRSelectState<T> extends State<TRSelect<T>>
               value: selectedLabel.isEmpty ? null : selectedLabel,
               child: SizedBox(
                 key: _anchorKey,
-                height: controlHeight,
-                width: widget.width,
+                height: settings ? null : controlHeight,
+                width: settings ? double.infinity : widget.width,
                 child: TRMaterialPressable(
                   enabled: interactive,
                   builder: (context, states) => TextButton(
@@ -1002,7 +1033,17 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                     focusNode: _focusNode,
                     onPressed: interactive ? _toggleMenu : null,
                     style: triggerStyle,
-                    child: triggerContent,
+                    child: settings
+                        ? ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: widget.label == null
+                                  ? TRSpacing.twoExtraLarge +
+                                        TRSpacing.extraSmall
+                                  : TRSpacing.threeExtraLarge,
+                            ),
+                            child: triggerContent,
+                          )
+                        : triggerContent,
                   ),
                 ),
               ),
@@ -1010,16 +1051,18 @@ class _TRSelectState<T> extends State<TRSelect<T>>
           ),
     );
     final supportingText = widget.errorText ?? widget.helperText;
-    if (widget.label == null && supportingText == null) return select;
+    if ((settings || widget.label == null) && supportingText == null) {
+      return select;
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       spacing: TRGeneratedControlMetrics.mdGap,
       children: [
-        if (widget.label case final label?)
+        if (!settings && widget.label != null)
           Text(
-            label,
+            widget.label!,
             style: TextStyle(
               color: widget.enabled ? colors.text : colors.textMuted,
               fontFamily: TRGeneratedFontFamilies.body,

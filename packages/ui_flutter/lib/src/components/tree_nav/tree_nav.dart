@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import '../../internal/card_layout.dart';
+import '../../internal/settings_field.dart';
 import '../switch/switch.dart';
 import '../../internal/focus_source.dart';
 import '../../internal/press_interaction.dart';
@@ -87,9 +88,54 @@ class TRSettingsGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return _SettingsSurface(children: children);
+  }
+}
+
+/// Mixed settings rows. Each direct child is one logical row, not a card.
+/// The group owns spacing, clipping and rules. Fields retain validation,
+/// focus and semantics; labeled selects activate across the entire row.
+/// Use [TRSettingsGroup] for navigation-only lists.
+class TRSettingsForm extends StatelessWidget {
+  const TRSettingsForm({required this.children, super.key});
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => _SettingsSurface(
+    children: [
+      for (final child in children)
+        if (child is TRNavigationRow)
+          child
+        else
+          Semantics(
+            key: child.key is ValueKey ? child.key : null,
+            container: true,
+            child: SettingsFieldScope(
+              select: child is SettingsChoice,
+              child: child is SettingsChoice
+                  ? child
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: TRSettingsGroup._inset,
+                        vertical: TRSpacing.small,
+                      ),
+                      child: child,
+                    ),
+            ),
+          ),
+    ],
+  );
+}
+
+class _SettingsSurface extends StatelessWidget {
+  const _SettingsSurface({required this.children});
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) {
     if (children.isEmpty) return const SizedBox.shrink();
     final colors = context.tinyrackTheme;
-    final icons = children.any((row) => row.leading != null);
+    final icons = children.whereType<TRNavigationRow>().any(
+      (row) => row.leading != null,
+    );
     return ClipRRect(
       borderRadius: BorderRadius.circular(TRSpacing.large),
       child: ColoredBox(

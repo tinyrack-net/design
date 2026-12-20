@@ -46,6 +46,85 @@ void main() {
   for (final density in TRUiDensity.values) {
     for (final direction in TextDirection.values) {
       testWidgets(
+        'mixed settings align fields and open from the label: $density $direction',
+        (t) async {
+          int? selected;
+          for (final scale in [1.0, 2.0]) {
+            await t.pumpWidget(
+              MaterialApp(
+                theme: TinyrackTheme.light(),
+                home: Scaffold(
+                  body: Directionality(
+                    textDirection: direction,
+                    child: MediaQuery(
+                      data: MediaQueryData(
+                        textScaler: TextScaler.linear(scale),
+                      ),
+                      child: TRUiDensityScope(
+                        density: density,
+                        child: SizedBox(
+                          width: 320,
+                          child: SingleChildScrollView(
+                            child: TRSettingsForm(
+                              children: [
+                                const TRTextField(
+                                  label: 'Name',
+                                  initialValue: 'Example',
+                                ),
+                                TRSelect<int>.controlled(
+                                  label: 'Limit',
+                                  value: 1,
+                                  items: const [
+                                    TRSelectItem(value: 1, label: 'One'),
+                                    TRSelectItem(value: 2, label: 'Two'),
+                                  ],
+                                  onValueChange: (v) => selected = v,
+                                ),
+                                TRNavigationRow.toggle(
+                                  label: const Text('Sync'),
+                                  checked: true,
+                                  onChanged: (_) {},
+                                ),
+                                const TRTextarea(minLines: 2),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            final group = t.getRect(find.byType(TRSettingsForm));
+            final select = t.getRect(find.byType(TRSelect<int>));
+            final toggle = t.getRect(find.byType(TRNavigationRow));
+            expect(select.width, group.width);
+            expect(toggle.top - select.bottom, 1);
+            expect(select.height, greaterThanOrEqualTo(64 - .001));
+            double start(Finder f) => direction == TextDirection.ltr
+                ? t.getRect(f).left
+                : t.getRect(f).right;
+            for (final label in ['Name', 'Limit', 'One']) {
+              expect(
+                start(find.text(label)),
+                closeTo(start(find.text('Sync')), 1),
+              );
+            }
+            expect(t.takeException(), isNull);
+            if (scale == 1) {
+              await t.tap(find.text('Limit'));
+              await t.pumpAndSettle();
+              await t.tap(find.text('Two').last);
+              await t.pumpAndSettle();
+              expect(selected, 2);
+            }
+          }
+        },
+      );
+    }
+    for (final direction in TextDirection.values) {
+      testWidgets(
         'setting row owns activation and aligns in $density $direction',
         (tester) async {
           final changes = <bool>[];

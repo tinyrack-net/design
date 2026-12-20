@@ -10,6 +10,7 @@ import '../../tokens.dart';
 import '../../internal/field_layout.dart';
 import '../button/button.dart';
 import '../../types.dart';
+import '../../internal/settings_field.dart';
 
 /// An action whose target, icon size and edge inset are owned by the field.
 @immutable
@@ -134,9 +135,11 @@ class TRTextField extends StatelessWidget {
     var registeredValue = controller?.text ?? initialValue ?? '';
     final layout = TRFieldLayout(effectiveUiSize);
     final controlHeight = layout.height;
-    final horizontalPadding =
-        layout.inline -
-        TRGeneratedFlutterRendering.textFieldPaddingInlineCorrection;
+    final settings = SettingsFieldScope.of(context);
+    final horizontalPadding = settings
+        ? 0.0
+        : layout.inline -
+              TRGeneratedFlutterRendering.textFieldPaddingInlineCorrection;
     final editor = context
         .dependOnInheritedWidgetOfExactType<EmbeddedEditorScope>();
     final leading = leadingIcon == null ? prefix : Icon(leadingIcon);
@@ -154,7 +157,7 @@ class TRTextField extends StatelessWidget {
         ? context.tinyrackTheme.surfaceMuted
         : context.tinyrackTheme.surface;
     final textField = _TRTextFieldInteractionFrame(
-      appearance: appearance,
+      appearance: settings ? TRFieldAppearance.ghost : appearance,
       enabled: enabled != false,
       error: errorText != null || invalid,
       fillColor: fillColor,
@@ -256,7 +259,7 @@ class TRTextField extends StatelessWidget {
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            spacing: TRGeneratedControlMetrics.mdGap,
+            spacing: settings ? 0 : TRGeneratedControlMetrics.mdGap,
             children: [
               if (label case final label?)
                 Text(

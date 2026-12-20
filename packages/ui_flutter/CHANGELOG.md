@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add `TRSettingsForm` for mixed settings rows, with shared dividers, inline inputs and full-row labeled selects.
+
 - Isolate navigation switch semantics so a lone switch cannot absorb adjacent form labels and hit targets.
 
 - Align chat tool icons and labels with thought and progress rows, including nested disclosures and right-to-left layouts.
