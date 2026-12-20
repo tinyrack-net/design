@@ -101,7 +101,9 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
       TRUiSize.xl => TRGeneratedControlMetrics.xlHeight,
     };
     final settings = SettingsFieldScope.of(context);
-    final horizontalPadding = TRControlMetrics.inlinePaddingOf(uiSize);
+    final horizontalPadding = settings
+        ? 0.0
+        : TRControlMetrics.inlinePaddingOf(uiSize);
     final fontSize = switch (uiSize) {
       TRUiSize.sm => TRGeneratedControlMetrics.smFontSize,
       TRUiSize.md => TRGeneratedControlMetrics.mdFontSize,
@@ -113,16 +115,14 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
     // the focus-visible state, not raw focus ownership.
     final focused = focusVisible(hasFocus: _focused);
     final chrome = resolveFieldChrome(
-      appearance: settings ? TRFieldAppearance.solid : widget.appearance,
+      appearance: settings ? TRFieldAppearance.plain : widget.appearance,
       colors: colors,
-      solidFill: settings
-          ? Colors.transparent
-          : widget.readOnly || !widget.enabled
+      solidFill: widget.readOnly || !widget.enabled
           ? colors.surfaceMuted
           : colors.surface,
       brightness: Theme.of(context).brightness,
       enabled: widget.enabled,
-      focused: settings ? _focused : focused,
+      focused: focused,
       hovered: _hovered,
       readOnly: widget.readOnly,
     );

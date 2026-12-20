@@ -56,15 +56,24 @@ void main() {
             .first;
         BoxDecoration box() =>
             t.widget<AnimatedContainer>(frame).decoration! as BoxDecoration;
-        expect(box().color, Colors.transparent);
+        void expectFlat() {
+          final chrome =
+              t.widget<AnimatedContainer>(frame).foregroundDecoration
+                  as BoxDecoration? ??
+              box();
+          expect(box().color, Colors.transparent);
+          expect((chrome.border! as Border).top.color, Colors.transparent);
+        }
+
+        expectFlat();
         await mouse.moveTo(t.getCenter(field));
         await t.pumpAndSettle();
-        expect(box().color, Colors.transparent);
+        expectFlat();
         await t.tap(
           find.descendant(of: field, matching: find.byType(EditableText)),
         );
         await t.pumpAndSettle();
-        expect(box().color, Colors.transparent);
+        expectFlat();
       }
       final radios = find.byType(TRRadio);
       final a = t.getRect(radios.first), b = t.getRect(radios.last);

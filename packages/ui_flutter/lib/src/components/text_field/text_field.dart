@@ -136,9 +136,10 @@ class TRTextField extends StatelessWidget {
     final layout = TRFieldLayout(effectiveUiSize);
     final controlHeight = layout.height;
     final settings = SettingsFieldScope.of(context);
-    final horizontalPadding =
-        layout.inline -
-        TRGeneratedFlutterRendering.textFieldPaddingInlineCorrection;
+    final horizontalPadding = settings
+        ? 0.0
+        : layout.inline -
+              TRGeneratedFlutterRendering.textFieldPaddingInlineCorrection;
     final editor = context
         .dependOnInheritedWidgetOfExactType<EmbeddedEditorScope>();
     final leading = leadingIcon == null ? prefix : Icon(leadingIcon);
@@ -156,10 +157,10 @@ class TRTextField extends StatelessWidget {
         ? context.tinyrackTheme.surfaceMuted
         : context.tinyrackTheme.surface;
     final textField = _TRTextFieldInteractionFrame(
-      appearance: settings ? TRFieldAppearance.solid : appearance,
+      appearance: settings ? TRFieldAppearance.plain : appearance,
       enabled: enabled != false,
       error: errorText != null || invalid,
-      fillColor: settings ? Colors.transparent : fillColor,
+      fillColor: fillColor,
       focusNode: focusNode,
       readOnly: readOnly,
       childBuilder: (resolvedFocusNode) => TextFormField(
@@ -397,7 +398,7 @@ class _TRTextFieldInteractionFrameState
       brightness: Theme.of(context).brightness,
       enabled: widget.enabled,
       error: widget.error,
-      focused: SettingsFieldScope.of(context) ? _focusNode.hasFocus : focused,
+      focused: focused,
       hovered: _hovered,
       readOnly: widget.readOnly,
     );

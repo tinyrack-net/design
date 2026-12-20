@@ -1,6 +1,6 @@
 ## Unreleased
 
-- Frame settings inputs without changing their fill, separate full-width radio rows, blend embedded disclosures and give dialog titles more room.
+- Keep settings inputs borderless with a stable fill and more space around labels, separate full-width radio rows, blend embedded disclosures and give dialog titles more room.
 
 - Keep settings actions separate from surrounding descriptions and announce each inline choice only once.
 
