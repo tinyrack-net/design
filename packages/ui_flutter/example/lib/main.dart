@@ -136,7 +136,7 @@ class _PreviewAppState extends State<PreviewApp> {
             'popover' => TRLayerBoundaryKind.popover,
             'preview-card' => TRLayerBoundaryKind.previewCard,
             'select' => TRLayerBoundaryKind.select,
-            'toast' => TRLayerBoundaryKind.toast,
+            'notification' => TRLayerBoundaryKind.notification,
             'tooltip' => TRLayerBoundaryKind.tooltip,
             _ => null,
           }
@@ -175,14 +175,14 @@ class _PreviewAppState extends State<PreviewApp> {
       if (_component == 'drawer' && ancestor is RenderFractionalTranslation) {
         motionTranslateX = ancestor.translation.dx * renderObject.size.width;
         motionTranslateY = ancestor.translation.dy * renderObject.size.height;
-      } else if (_component == 'toast' && ancestor is RenderTransform) {
+      } else if (_component == 'notification' && ancestor is RenderTransform) {
         final transform = ancestor.getTransformTo(ancestor.parent).storage;
         motionTranslateX ??= transform[12];
         motionTranslateY ??= transform[13];
       }
       ancestor = ancestor.parent;
     }
-    if (_component == 'toast' && motionOpacity != null) {
+    if (_component == 'notification' && motionOpacity != null) {
       motionTranslateX = 0;
       motionTranslateY = TRGeneratedSpacing.sm * (1 - motionOpacity);
     }
@@ -827,7 +827,7 @@ List<String> _supportedArgs(String component) => switch (component) {
   'navigation-menu' ||
   'popover' ||
   'preview-card' ||
-  'toast' ||
+  'notification' ||
   'tooltip' => ['open'],
   'app-shell' => [
     'breakpoint',
@@ -1681,10 +1681,82 @@ class PreviewComponent extends StatelessWidget {
           vertical: args['orientation'] == 'vertical',
         ),
       ),
-      'toast' => SizedBox(
+      'toast' || 'snackbar' => SizedBox(
         width: 416,
         height: 220,
-        child: _PreviewToast(
+        child: TRFeedbackRegion(
+          semanticLabel: switch (locale) {
+            'ko' => '알림',
+            'ja' => '通知',
+            _ => 'Feedback',
+          },
+          child: Builder(
+            builder: (context) {
+              final passive = component == 'toast';
+              final copied = switch (locale) {
+                'ko' => '복사했습니다',
+                'ja' => 'コピーしました',
+                _ => 'Copied',
+              };
+              final archived = switch (locale) {
+                'ko' => '보관했습니다',
+                'ja' => 'アーカイブしました',
+                _ => 'Archived',
+              };
+              return Align(
+                alignment: Alignment.topCenter,
+                child: TRButton(
+                  key: measureKey,
+                  onPressed: () {
+                    if (passive) {
+                      TRToast.show(
+                        context,
+                        message: copied,
+                        variant: TRStatusVariant.success,
+                      );
+                    } else {
+                      TRSnackbar.show(
+                        context,
+                        message: archived,
+                        actionLabel: switch (locale) {
+                          'ko' => '실행 취소',
+                          'ja' => '元に戻す',
+                          _ => 'Undo',
+                        },
+                        onAction: () => TRToast.show(
+                          context,
+                          message: switch (locale) {
+                            'ko' => '복원했습니다',
+                            'ja' => '復元しました',
+                            _ => 'Restored',
+                          },
+                        ),
+                      );
+                    }
+                  },
+                  child: Text(
+                    passive
+                        ? switch (locale) {
+                            'ko' => '복사',
+                            'ja' => 'コピー',
+                            _ => 'Copy',
+                          }
+                        : switch (locale) {
+                            'ko' => '보관',
+                            'ja' => 'アーカイブ',
+                            _ => 'Archive',
+                          },
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+      'notification' => SizedBox(
+        width: 416,
+        height: 220,
+        child: _PreviewNotification(
           locale: locale,
           measureKey: measureKey,
           open: args['open'] == true,
@@ -3970,8 +4042,8 @@ class _PreviewTooltip extends StatelessWidget {
   );
 }
 
-class _PreviewToast extends StatefulWidget {
-  const _PreviewToast({
+class _PreviewNotification extends StatefulWidget {
+  const _PreviewNotification({
     required this.locale,
     required this.measureKey,
     required this.open,
@@ -3982,11 +4054,11 @@ class _PreviewToast extends StatefulWidget {
   final bool open;
 
   @override
-  State<_PreviewToast> createState() => _PreviewToastState();
+  State<_PreviewNotification> createState() => _PreviewNotificationState();
 }
 
-class _PreviewToastState extends State<_PreviewToast> {
-  late final TRToastController _controller = TRToastController();
+class _PreviewNotificationState extends State<_PreviewNotification> {
+  late final TRNotificationController _controller = TRNotificationController();
 
   @override
   void initState() {
@@ -3995,7 +4067,7 @@ class _PreviewToastState extends State<_PreviewToast> {
   }
 
   @override
-  void didUpdateWidget(_PreviewToast oldWidget) {
+  void didUpdateWidget(_PreviewNotification oldWidget) {
     super.didUpdateWidget(oldWidget);
     _sync();
   }
@@ -4003,9 +4075,9 @@ class _PreviewToastState extends State<_PreviewToast> {
   void _sync() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (widget.open && _controller.toasts.isEmpty) {
+      if (widget.open && _controller.notifications.isEmpty) {
         _controller.show(
-          TRToastData(
+          TRNotificationData(
             title: Text(switch (widget.locale) {
               'ko' => '변경 사항을 저장했어요',
               'ja' => '変更を保存しました',
@@ -4029,7 +4101,7 @@ class _PreviewToastState extends State<_PreviewToast> {
   }
 
   @override
-  Widget build(BuildContext context) => TRToastRegion(
+  Widget build(BuildContext context) => TRNotificationRegion(
     controller: _controller,
     child: Center(
       child: SizedBox(
@@ -4037,12 +4109,12 @@ class _PreviewToastState extends State<_PreviewToast> {
         width: 128,
         child: TRButton(
           onPressed: () => _controller.show(
-            const TRToastData(
+            const TRNotificationData(
               title: Text('Deployment started'),
               description: Text('Stable channel is updating.'),
             ),
           ),
-          child: const Text('Show toast'),
+          child: const Text('Show notification'),
         ),
       ),
     ),

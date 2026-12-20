@@ -2644,12 +2644,32 @@ class _RackFormState extends State<RackForm> {
   toast: {
     title: 'Toast',
     description: {
+      en: 'Show a short confirmation without blocking taps. Wrap the composer in TRFeedbackAnchor to keep the message above it.',
+      ko: '탭을 막지 않고 짧은 결과를 알려요. 입력창을 TRFeedbackAnchor로 감싸면 그 위에 표시돼요.',
+      ja: 'タップを妨げずに短い結果を伝えます。入力欄を TRFeedbackAnchor で囲むと、その上に表示されます。',
+    },
+    usage:
+      "TRFeedbackRegion(\n  semanticLabel: 'Feedback',\n  child: Builder(builder: (context) => TRButton(\n    onPressed: () => TRToast.show(context, message: 'Copied', variant: TRStatusVariant.success),\n    child: const Text('Copy'),\n  )),\n)",
+  },
+  snackbar: {
+    title: 'Snackbar',
+    description: {
+      en: 'Offer one action such as Undo. Hover or focus pauses dismissal.',
+      ko: '실행 취소처럼 한 가지 동작을 제공해요. 마우스를 올리거나 포커스를 두면 자동으로 닫히지 않아요.',
+      ja: '元に戻すなどの操作を一つだけ提示します。ホバー中やフォーカス中は自動で閉じません。',
+    },
+    usage:
+      "TRFeedbackRegion(\n  semanticLabel: 'Feedback',\n  child: Builder(builder: (context) => TRButton(\n    onPressed: () => TRSnackbar.show(context, message: 'Archived', actionLabel: 'Undo', onAction: restore),\n    child: const Text('Archive'),\n  )),\n)",
+  },
+  notification: {
+    title: 'Notification',
+    description: {
       en: 'Queue live notifications that can be updated, swiped away, or tied to a Future.',
       ko: '업데이트하거나 스와이프로 닫고 Future에 연결할 수 있는 실시간 알림을 대기열로 표시해요.',
       ja: '更新、スワイプでの終了、Future との連携に対応したライブ通知をキュー表示します。',
     },
     usage:
-      "toastController.show(\n  const TRToastData(title: Text('Changes saved')),\n)",
+      "notificationController.show(\n  const TRNotificationData(title: Text('Changes saved')),\n)",
   },
   toolbar: {
     title: 'Toolbar',

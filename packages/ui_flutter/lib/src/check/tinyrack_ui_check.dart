@@ -217,7 +217,7 @@ const _materialComponents = <String, String>{
   'SegmentedButton': 'TRToggleGroup',
   'SelectableText': 'TRText.selectable',
   'SimpleDialog': 'TRDialog',
-  'SnackBar': 'TRToastRegion',
+  'SnackBar': 'TRSnackbar',
   'Switch': 'TRSwitch',
   'TabBar': 'TRTabs',
   'TextButton': 'TRButton',

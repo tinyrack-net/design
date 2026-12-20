@@ -1,5 +1,6 @@
 ## Unreleased
 
+- **Breaking:** Move stacked cards and progress handles from `TRToast*` to `TRNotification*`. Use `TRFeedbackRegion` with `TRToast.show` for passive confirmations and `TRSnackbar.show` for actions. `TRFeedbackAnchor` keeps both above the composer.
 - Fix desktop `TRChatComposer` sending the draft instead of inserting a line break on Shift+Enter.
 
 - Align settings select help and error text with the label and preserve space above the next divider.

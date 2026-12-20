@@ -41,7 +41,7 @@ Widget _app(
 /// [DefaultTextStyle] of its own. A shell that wants a report to outlive the
 /// route that produced it has to mount the region above the navigator instead,
 /// where the only ambient style left is the one [MaterialApp] paints unstyled
-/// text with. Only this placement can show whether the toast styles its own
+/// text with. Only this placement can show whether the notification styles its own
 /// text completely.
 Widget _shellApp(Widget Function(Widget child) region) => MaterialApp(
   debugShowCheckedModeBanner: false,
@@ -53,21 +53,21 @@ Widget _shellApp(Widget Function(Widget child) region) => MaterialApp(
 /// Mounts a full-size region and returns the controller driving it.
 ///
 /// The controller is returned rather than torn down here because the binding
-/// checks for pending timers before `addTearDown` callbacks run, so a toast left
+/// checks for pending timers before `addTearDown` callbacks run, so a notification left
 /// on screen has to be disposed from inside the test body.
-Future<TRToastController> _mount(
+Future<TRNotificationController> _mount(
   WidgetTester tester, {
   Size size = const Size(900, 640),
   TextDirection direction = TextDirection.ltr,
   double textScale = 1,
-  TRToastController? controller,
+  TRNotificationController? controller,
 }) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  final resolved = controller ?? TRToastController();
+  final resolved = controller ?? TRNotificationController();
   await tester.pumpWidget(
     _app(
-      TRToastRegion(
+      TRNotificationRegion(
         controller: resolved,
         child: const Center(child: Text('Page')),
       ),
@@ -85,7 +85,7 @@ double _cardHeight(WidgetTester tester) =>
 double _entryProgress(WidgetTester tester) => tester
     .widgetList<Opacity>(
       find.descendant(
-        of: find.byType(TRToastRegion),
+        of: find.byType(TRNotificationRegion),
         matching: find.byType(Opacity),
       ),
     )
@@ -100,7 +100,7 @@ void main() {
       for (final variant in TRStatusVariant.values) {
         final controller = await _mount(tester);
         controller.show(
-          TRToastData(title: const Text('Saved'), variant: variant),
+          TRNotificationData(title: const Text('Saved'), variant: variant),
         );
         // The card is transparent on its first frame, so only a settled entry
         // animation actually paints the decoration.
@@ -108,7 +108,7 @@ void main() {
         expect(
           tester.takeException(),
           isNull,
-          reason: 'painting a $variant toast must not throw',
+          reason: 'painting a $variant notification must not throw',
         );
         controller.dismissAll();
         await tester.pumpAndSettle();
@@ -121,7 +121,7 @@ void main() {
     ) async {
       final controller = await _mount(tester);
       controller.show(
-        const TRToastData(
+        const TRNotificationData(
           title: Text('Could not save'),
           description: Text(_longDescription),
           variant: TRStatusVariant.danger,
@@ -133,7 +133,7 @@ void main() {
       final bar = tester.getRect(
         find
             .descendant(
-              of: find.byType(TRToastRegion),
+              of: find.byType(TRNotificationRegion),
               matching: find.byType(ColoredBox),
             )
             .first,
@@ -155,16 +155,16 @@ void main() {
     testWidgets('a card above the navigator still styles its own text', (
       tester,
     ) async {
-      final controller = TRToastController();
+      final controller = TRNotificationController();
       await tester.binding.setSurfaceSize(const Size(900, 640));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         _shellApp(
-          (child) => TRToastRegion(controller: controller, child: child),
+          (child) => TRNotificationRegion(controller: controller, child: child),
         ),
       );
       controller.show(
-        const TRToastData(
+        const TRNotificationData(
           title: Text('Saved'),
           description: Text('The workspace was written to disk.'),
         ),
@@ -197,7 +197,7 @@ void main() {
 
     testWidgets('a rounded card keeps its border uniform', (tester) async {
       final controller = await _mount(tester);
-      controller.show(const TRToastData(title: Text('Saved')));
+      controller.show(const TRNotificationData(title: Text('Saved')));
       await tester.pumpAndSettle();
 
       // Flutter can only stroke a rounded rectangle when every side matches, so
@@ -205,7 +205,7 @@ void main() {
       final rounded = tester
           .widgetList<Container>(
             find.descendant(
-              of: find.byType(TRToastRegion),
+              of: find.byType(TRNotificationRegion),
               matching: find.byType(Container),
             ),
           )
@@ -229,7 +229,7 @@ void main() {
       tester,
     ) async {
       final controller = await _mount(tester);
-      controller.show(const TRToastData(title: Text('Saved')));
+      controller.show(const TRNotificationData(title: Text('Saved')));
       await tester.pumpAndSettle();
 
       // The dismiss button is the tallest thing in the row, so a report of a
@@ -254,14 +254,14 @@ void main() {
       tester,
     ) async {
       final controller = await _mount(tester);
-      controller.show(const TRToastData(title: Text('Short')));
+      controller.show(const TRNotificationData(title: Text('Short')));
       await tester.pumpAndSettle();
       final short = _cardHeight(tester);
 
       controller.dismissAll();
       await tester.pumpAndSettle();
       controller.show(
-        const TRToastData(
+        const TRNotificationData(
           title: Text('Could not save the server'),
           description: Text(_longDescription),
           variant: TRStatusVariant.danger,
@@ -289,7 +289,7 @@ void main() {
       final controller = await _mount(tester, size: viewport);
       for (var index = 0; index < controller.maxVisible; index += 1) {
         controller.show(
-          TRToastData(
+          TRNotificationData(
             title: Text('Failure $index'),
             description: const Text(_longDescription),
             variant: TRStatusVariant.danger,
@@ -320,7 +320,7 @@ void main() {
       const viewport = Size(390, 760);
       final controller = await _mount(tester, size: viewport, textScale: 2);
       controller.show(
-        const TRToastData(
+        const TRNotificationData(
           title: Text('Could not disconnect'),
           description: Text(_longDescription),
           variant: TRStatusVariant.danger,
@@ -342,8 +342,8 @@ void main() {
       tester,
     ) async {
       final controller = await _mount(tester);
-      controller.show(const TRToastData(id: 'a', title: Text('Alpha')));
-      controller.show(const TRToastData(id: 'b', title: Text('Bravo')));
+      controller.show(const TRNotificationData(id: 'a', title: Text('Alpha')));
+      controller.show(const TRNotificationData(id: 'b', title: Text('Bravo')));
       await tester.pumpAndSettle();
 
       controller.dismiss('a');
@@ -366,9 +366,11 @@ void main() {
       tester,
     ) async {
       final controller = await _mount(tester);
-      controller.show(const TRToastData(id: 'a', title: Text('Alpha')));
-      controller.show(const TRToastData(id: 'b', title: Text('Bravo')));
-      controller.show(const TRToastData(id: 'c', title: Text('Charlie')));
+      controller.show(const TRNotificationData(id: 'a', title: Text('Alpha')));
+      controller.show(const TRNotificationData(id: 'b', title: Text('Bravo')));
+      controller.show(
+        const TRNotificationData(id: 'c', title: Text('Charlie')),
+      );
       await tester.pumpAndSettle();
 
       final before = tester.getRect(find.text('Charlie'));
@@ -385,12 +387,16 @@ void main() {
       tester,
     ) async {
       final controller = await _mount(tester);
-      controller.show(const TRToastData(id: 'save', title: Text('Saved')));
+      controller.show(
+        const TRNotificationData(id: 'save', title: Text('Saved')),
+      );
       await tester.pumpAndSettle();
 
       controller.dismiss('save');
       await tester.pump();
-      controller.show(const TRToastData(id: 'save', title: Text('Saved')));
+      controller.show(
+        const TRNotificationData(id: 'save', title: Text('Saved')),
+      );
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull, reason: 'no duplicate keys');
@@ -401,19 +407,19 @@ void main() {
       controller.dispose();
     });
 
-    testWidgets('track holds the loading toast until its future settles', (
+    testWidgets('track holds the loading notification until its future settles', (
       tester,
     ) async {
       final controller = await _mount(tester);
       final completer = Completer<void>();
       controller.track<void>(
         completer.future,
-        loading: const TRToastData(title: Text('Deploying')),
-        success: (_) => const TRToastData(
+        loading: const TRNotificationData(title: Text('Deploying')),
+        success: (_) => const TRNotificationData(
           title: Text('Deployed'),
           variant: TRStatusVariant.success,
         ),
-        error: (_, _) => const TRToastData(
+        error: (_, _) => const TRNotificationData(
           title: Text('Failed'),
           variant: TRStatusVariant.danger,
         ),
@@ -444,11 +450,15 @@ void main() {
       tester,
     ) async {
       final controller = await _mount(tester);
-      controller.show(const TRToastData(id: 'save', title: Text('Saved')));
+      controller.show(
+        const TRNotificationData(id: 'save', title: Text('Saved')),
+      );
       await tester.pumpAndSettle();
       expect(_entryProgress(tester), 1, reason: 'the first report has settled');
 
-      controller.show(const TRToastData(id: 'save', title: Text('Saved')));
+      controller.show(
+        const TRNotificationData(id: 'save', title: Text('Saved')),
+      );
       await tester.pump();
       await tester.pump(TRMotion.fast ~/ 2);
       // Replacing a report in place looks exactly like ignoring the action that
@@ -469,14 +479,19 @@ void main() {
       tester,
     ) async {
       final controller = await _mount(tester);
-      controller.show(const TRToastData(id: 'a', title: Text('Alpha')));
-      controller.show(const TRToastData(id: 'b', title: Text('Bravo')));
+      controller.show(const TRNotificationData(id: 'a', title: Text('Alpha')));
+      controller.show(const TRNotificationData(id: 'b', title: Text('Bravo')));
       await tester.pumpAndSettle();
 
-      controller.show(const TRToastData(id: 'a', title: Text('Alpha again')));
+      controller.show(
+        const TRNotificationData(id: 'a', title: Text('Alpha again')),
+      );
       await tester.pumpAndSettle();
 
-      expect(controller.toasts.map((toast) => toast.id), <String>['b', 'a']);
+      expect(
+        controller.notifications.map((notification) => notification.id),
+        <String>['b', 'a'],
+      );
       expect(find.text('Alpha again'), findsOneWidget);
       // The newest report leads a bottom-anchored stack, so a refreshed one has
       // to travel there rather than keeping the place it first took.
@@ -495,12 +510,16 @@ void main() {
     ) async {
       final semantics = tester.ensureSemantics();
       final controller = await _mount(tester);
-      controller.show(const TRToastData(id: 'save', title: Text('Saved')));
+      controller.show(
+        const TRNotificationData(id: 'save', title: Text('Saved')),
+      );
       await tester.pumpAndSettle();
       final announced = tester.getSemantics(find.text('Saved')).id;
 
       await tester.pump(TRMotion.toast ~/ 2);
-      controller.show(const TRToastData(id: 'save', title: Text('Saved')));
+      controller.show(
+        const TRNotificationData(id: 'save', title: Text('Saved')),
+      );
       await tester.pumpAndSettle();
 
       // A live region only reports a label that changed, and a repeat says the
@@ -524,34 +543,37 @@ void main() {
   });
 
   group('dwell', () {
-    testWidgets('a resting pointer holds the toast open, leaving resumes it', (
-      tester,
-    ) async {
-      final controller = await _mount(tester);
-      controller.show(const TRToastData(title: Text('Read me')));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'a resting pointer holds the notification open, leaving resumes it',
+      (tester) async {
+        final controller = await _mount(tester);
+        controller.show(const TRNotificationData(title: Text('Read me')));
+        await tester.pumpAndSettle();
 
-      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await gesture.addPointer(location: Offset.zero);
-      addTearDown(gesture.removePointer);
-      await gesture.moveTo(tester.getCenter(find.text('Read me')));
-      await tester.pump();
+        final gesture = await tester.createGesture(
+          kind: PointerDeviceKind.mouse,
+        );
+        await gesture.addPointer(location: Offset.zero);
+        addTearDown(gesture.removePointer);
+        await gesture.moveTo(tester.getCenter(find.text('Read me')));
+        await tester.pump();
 
-      await tester.pump(TRMotion.toast * 2);
-      await tester.pumpAndSettle();
-      expect(find.text('Read me'), findsOneWidget);
-      expect(controller.isPaused, isTrue);
+        await tester.pump(TRMotion.toast * 2);
+        await tester.pumpAndSettle();
+        expect(find.text('Read me'), findsOneWidget);
+        expect(controller.isPaused, isTrue);
 
-      await gesture.moveTo(Offset.zero);
-      await tester.pump();
-      expect(controller.isPaused, isFalse);
+        await gesture.moveTo(Offset.zero);
+        await tester.pump();
+        expect(controller.isPaused, isFalse);
 
-      await tester.pump(TRMotion.toast);
-      await tester.pumpAndSettle();
-      expect(find.text('Read me'), findsNothing);
+        await tester.pump(TRMotion.toast);
+        await tester.pumpAndSettle();
+        expect(find.text('Read me'), findsNothing);
 
-      controller.dispose();
-    });
+        controller.dispose();
+      },
+    );
   });
 
   group('keyboard', () {
@@ -559,7 +581,7 @@ void main() {
       tester,
     ) async {
       var pageSawEscape = false;
-      final controller = TRToastController();
+      final controller = TRNotificationController();
       await tester.binding.setSurfaceSize(const Size(900, 640));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
@@ -573,7 +595,7 @@ void main() {
               }
               return KeyEventResult.ignored;
             },
-            child: TRToastRegion(
+            child: TRNotificationRegion(
               controller: controller,
               child: const Focus(
                 autofocus: true,
@@ -599,10 +621,12 @@ void main() {
     testWidgets('an empty region adds no focus target above the navigator', (
       tester,
     ) async {
-      await tester.pumpWidget(_app(const TRToastRegion(child: Text('Page'))));
+      await tester.pumpWidget(
+        _app(const TRNotificationRegion(child: Text('Page'))),
+      );
       expect(
         FocusManager.instance.rootScope.traversalDescendants.where(
-          (n) => n.debugLabel == 'TRToastRegion',
+          (n) => n.debugLabel == 'TRNotificationRegion',
         ),
         isEmpty,
       );
@@ -610,7 +634,7 @@ void main() {
         find.byWidgetPredicate(
           (widget) =>
               widget is Focus &&
-              widget.focusNode?.debugLabel == 'TRToastRegion',
+              widget.focusNode?.debugLabel == 'TRNotificationRegion',
         ),
         findsNothing,
       );
@@ -619,12 +643,12 @@ void main() {
     testWidgets('f6 focuses the stack and escape then dismisses it', (
       tester,
     ) async {
-      final controller = TRToastController();
+      final controller = TRNotificationController();
       await tester.binding.setSurfaceSize(const Size(900, 640));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         _app(
-          TRToastRegion(
+          TRNotificationRegion(
             controller: controller,
             // Shortcuts only see a key event that travels up from the focused
             // node, so the page has to hold focus for the region to reach it.
@@ -635,7 +659,7 @@ void main() {
           ),
         ),
       );
-      controller.show(const TRToastData(title: Text('Saved')));
+      controller.show(const TRNotificationData(title: Text('Saved')));
       await tester.pumpAndSettle();
 
       await tester.sendKeyEvent(LogicalKeyboardKey.f6);
@@ -655,7 +679,7 @@ void main() {
       final insets = <TextDirection, double>{};
       for (final direction in TextDirection.values) {
         final controller = await _mount(tester, direction: direction);
-        controller.show(const TRToastData(title: Text('Saved')));
+        controller.show(const TRNotificationData(title: Text('Saved')));
         await tester.pumpAndSettle();
 
         final card = tester.getRect(find.byType(Dismissible).first);
@@ -674,14 +698,16 @@ void main() {
   });
 
   group('semantics', () {
-    testWidgets('each toast announces itself as a live region', (tester) async {
+    testWidgets('each notification announces itself as a live region', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       final controller = await _mount(tester);
-      controller.show(const TRToastData(title: Text('Saved')));
+      controller.show(const TRNotificationData(title: Text('Saved')));
       await tester.pumpAndSettle();
 
       // The region's own label never changes, so a reader watching only the
-      // container would have nothing to announce when a toast arrives.
+      // container would have nothing to announce when a notification arrives.
       expect(
         tester
             .getSemantics(find.text('Saved'))

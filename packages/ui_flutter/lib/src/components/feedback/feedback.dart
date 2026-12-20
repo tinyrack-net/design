@@ -1,0 +1,412 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:lucide_flutter/lucide_flutter.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../generated/tokens.g.dart';
+import '../../theme.dart';
+import '../../types.dart';
+import '../button/button.dart';
+
+// @tinyrack-preview toast
+// @tinyrack-preview snackbar
+/// A brief, pointer-transparent confirmation. No controls or secondary text.
+abstract final class TRToast {
+  static void show(
+    BuildContext context, {
+    required String message,
+    TRStatusVariant variant = TRStatusVariant.neutral,
+  }) {
+    context.findAncestorStateOfType<_Region>()?.show(
+      _Message(message, variant),
+    );
+  }
+}
+
+/// One recoverable action. The bar dismisses before the callback runs.
+abstract final class TRSnackbar {
+  static void show(
+    BuildContext context, {
+    required String message,
+    required String actionLabel,
+    required VoidCallback onAction,
+  }) {
+    context.findAncestorStateOfType<_Region>()?.show(
+      _Message(
+        message,
+        TRStatusVariant.neutral,
+        action: (label: actionLabel, run: onAction),
+      ),
+    );
+  }
+}
+
+class _Message {
+  const _Message(this.text, this.variant, {this.action});
+  final String text;
+  final TRStatusVariant variant;
+  final ({String label, VoidCallback run})? action;
+  bool get urgent =>
+      variant == TRStatusVariant.danger || variant == TRStatusVariant.warning;
+  Duration get duration => action != null
+      ? TRGeneratedMotion.toast * 2
+      : urgent
+      ? TRGeneratedMotion.toast
+      : TRGeneratedMotion.toastShort;
+}
+
+/// Wrap the active composer, not its outer margin. The region owns the gap.
+class TRFeedbackAnchor extends StatefulWidget {
+  const TRFeedbackAnchor({super.key, required this.child});
+  final Widget child;
+  @override
+  State<TRFeedbackAnchor> createState() => _Anchor();
+}
+
+class _Anchor extends State<TRFeedbackAnchor> {
+  _Region? region;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    region = context.findAncestorStateOfType<_Region>();
+    region?.anchors.add(this);
+  }
+
+  @override
+  void deactivate() {
+    region?.anchors.remove(this);
+    super.deactivate();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Install above the navigator. Announcements share one slot; independent
+/// background events belong in a TRNotificationRegion instead.
+class TRFeedbackRegion extends StatefulWidget {
+  const TRFeedbackRegion({
+    super.key,
+    required this.semanticLabel,
+    required this.child,
+  });
+  final String semanticLabel;
+  final Widget child;
+  @override
+  State<TRFeedbackRegion> createState() => _Region();
+}
+
+class _Region extends State<TRFeedbackRegion>
+    with SingleTickerProviderStateMixin {
+  final anchors = <_Anchor>{};
+  final pending = <_Message>[];
+  late final motion = AnimationController(
+    vsync: this,
+    duration: TRGeneratedMotion.slow,
+    reverseDuration: TRGeneratedMotion.fast,
+  );
+  _Message? current;
+  Timer? timer;
+  Rect? anchor;
+  bool watching = false, hovered = false, focused = false;
+
+  // Sample only frames that already exist (e.g. keyboard or composer resizing).
+  // No polling ticker and no rebuild while the measured rectangle is stable.
+  void watch() {
+    if (watching) return;
+    watching = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      watching = false;
+      if (!mounted || current == null) return;
+      final next = measure();
+      if (next != anchor) setState(() => anchor = next);
+      watch();
+    });
+  }
+
+  Rect? measure() {
+    if (anchors.isEmpty) return null;
+    final box = anchors.last.context.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return null;
+    return box.localToGlobal(
+          Offset.zero,
+          ancestor: context.findRenderObject(),
+        ) &
+        box.size;
+  }
+
+  void show(_Message next) {
+    final visible = current;
+    if (visible != null &&
+        (visible.action != null ||
+            visible.urgent && !next.urgent && next.action == null)) {
+      if (next.action == null && !next.urgent) return;
+      pending.add(next);
+      return;
+    }
+    final fresh = visible == null;
+    setState(() {
+      current = next;
+      anchor = measure();
+    });
+    watch();
+    motion.forward(from: fresh ? 0 : motion.value);
+    schedule();
+  }
+
+  void schedule() {
+    timer?.cancel();
+    if (current == null) return;
+    if (hovered || focused) {
+      if (motion.status == AnimationStatus.reverse) motion.forward();
+      return;
+    }
+    if (current!.action != null &&
+        MediaQuery.of(context).accessibleNavigation) {
+      return;
+    }
+    timer = Timer(
+      current!.duration,
+      () => motion.reverse().whenComplete(finish),
+    );
+  }
+
+  void finish() {
+    motion.stop();
+    timer?.cancel();
+    hovered = focused = false;
+    setState(() => current = null);
+    if (pending.isNotEmpty) show(pending.removeAt(0));
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final message = current;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        widget.child,
+        if (message != null)
+          Positioned.fill(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final media = MediaQuery.of(context);
+                final compact =
+                    constraints.maxWidth <
+                    TRGeneratedBreakpoints.adaptiveCompact;
+                const edge = TRGeneratedSpacing.lg;
+                final safe = media.padding;
+                final floor = math.max(media.viewInsets.bottom, safe.bottom);
+                final target = anchor;
+                final bottom = target == null
+                    ? floor +
+                          (compact
+                              ? TRGeneratedSpacing.size3xl
+                              : TRGeneratedSpacing.size4xl)
+                    : math.max(
+                        floor + edge,
+                        constraints.maxHeight -
+                            target.top +
+                            (compact
+                                ? edge
+                                : TRGeneratedSpacing.lg +
+                                      TRGeneratedSpacing.xs),
+                      );
+                final left = safe.left + edge,
+                    right = constraints.maxWidth - safe.right - edge;
+                final width = math.min(
+                  TRGeneratedLayerMetrics.toastWidth,
+                  math.max(0.0, right - left),
+                );
+                final center = (target?.center.dx ?? (left + right) / 2).clamp(
+                  left + width / 2,
+                  math.max(left + width / 2, right - width / 2),
+                );
+                final reduced = media.disableAnimations;
+                final action = message.action;
+                Widget surface = _Surface(
+                  message: message,
+                  activate: () {
+                    if (current != message || action == null) return;
+                    finish();
+                    action.run();
+                  },
+                );
+                if (action != null) {
+                  surface = MouseRegion(
+                    key: ObjectKey(message),
+                    onEnter: (_) {
+                      hovered = true;
+                      schedule();
+                    },
+                    onExit: (_) {
+                      hovered = false;
+                      schedule();
+                    },
+                    child: Focus(
+                      canRequestFocus: false,
+                      onFocusChange: (value) {
+                        if (mounted && current == message) {
+                          focused = value;
+                          schedule();
+                        }
+                      },
+                      child: surface,
+                    ),
+                  );
+                }
+                return Stack(
+                  children: [
+                    Positioned(
+                      left: center - width / 2,
+                      width: width,
+                      bottom: math.min(
+                        bottom,
+                        math.max(
+                          floor,
+                          constraints.maxHeight -
+                              safe.top -
+                              TRGeneratedSpacing.size4xl,
+                        ),
+                      ),
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: IgnorePointer(
+                          ignoring: action == null,
+                          child: Semantics(
+                            container: true,
+                            liveRegion: true,
+                            label: widget.semanticLabel,
+                            onDismiss: action == null ? null : finish,
+                            child: AnimatedBuilder(
+                              animation: motion,
+                              child: surface,
+                              builder: (_, child) {
+                                final t = reduced
+                                    ? 1.0
+                                    : TRGeneratedMotion.easeOut.transform(
+                                        motion.value,
+                                      );
+                                return Opacity(
+                                  opacity: t,
+                                  child: Transform.translate(
+                                    offset: Offset(
+                                      0,
+                                      TRGeneratedSpacing.sm * (1 - t),
+                                    ),
+                                    child: child,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Surface extends StatelessWidget {
+  const _Surface({required this.message, required this.activate});
+  final _Message message;
+  final VoidCallback activate;
+  @override
+  Widget build(BuildContext context) {
+    final light = Theme.of(context).brightness == Brightness.light;
+    final colors = light ? TRGeneratedColors.light : TRGeneratedColors.dark;
+    final inverse = light ? TRGeneratedColors.dark : TRGeneratedColors.light;
+    final icon = switch (message.variant) {
+      TRStatusVariant.neutral => null,
+      TRStatusVariant.info => (LucideIcons.info, inverse.infoForeground),
+      TRStatusVariant.success => (
+        LucideIcons.circleCheck,
+        inverse.successForeground,
+      ),
+      TRStatusVariant.warning => (
+        LucideIcons.triangleAlert,
+        inverse.warningForeground,
+      ),
+      TRStatusVariant.danger => (LucideIcons.circleX, inverse.dangerForeground),
+    };
+    final action = message.action;
+    final text = Text(
+      message.text,
+      maxLines: action == null ? 3 : null,
+      overflow: action == null ? TextOverflow.ellipsis : null,
+      style: TextStyle(
+        inherit: false,
+        fontFamily: TRGeneratedFontFamilies.body,
+        fontFamilyFallback: TRGeneratedFontFamilies.fallback,
+        fontSize: TRGeneratedTypographySizes.sm,
+        fontWeight: TRGeneratedFontWeights.medium,
+        height:
+            TRGeneratedFlutterRendering.normalLineMd /
+            TRGeneratedTypographySizes.sm,
+        color: colors.textInverse,
+      ),
+    );
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surfaceInverse,
+        borderRadius: BorderRadius.circular(TRGeneratedRadii.xl),
+        boxShadow: const [TRGeneratedShadows.raised],
+      ),
+      padding: action == null
+          ? const EdgeInsets.symmetric(
+              horizontal: TRGeneratedSpacing.lg,
+              vertical: TRGeneratedSpacing.md,
+            )
+          : const EdgeInsetsDirectional.fromSTEB(
+              TRGeneratedSpacing.lg,
+              TRGeneratedSpacing.sm,
+              TRGeneratedSpacing.sm,
+              TRGeneratedSpacing.sm,
+            ),
+      child: action == null
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: TRGeneratedSpacing.sm,
+              children: [
+                if (icon case (final glyph, final foreground))
+                  Icon(
+                    glyph,
+                    color: foreground,
+                    size: TRGeneratedControlMetrics.lgIconSize,
+                  ),
+                Flexible(child: text),
+              ],
+            )
+          : OverflowBar(
+              spacing: TRGeneratedSpacing.sm,
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.end,
+              children: [
+                text,
+                Theme(
+                  data: light ? TinyrackTheme.dark() : TinyrackTheme.light(),
+                  child: TRButton(
+                    appearance: TRAppearance.ghost,
+                    onPressed: activate,
+                    child: Text(action.label),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}

@@ -141,7 +141,7 @@ const previewExampleScenarios = <String, PreviewExampleBuilder>{
   'tree-nav-navigation': _treeNavNavigation,
   'window-frame-browser': _windowFrameBrowser,
   'window-frame-title-bar-actions': _windowFrameTitleBarActions,
-  'toast-track': _toastTrack,
+  'notification-track': _notificationTrack,
 };
 
 String _pick(Locale locale, String en, String ko, String ja) =>
@@ -4727,20 +4727,21 @@ Widget _windowFrameTitleBarActions(BuildContext context, Locale locale) =>
       ),
     );
 
-Widget _toastTrack(BuildContext context, Locale locale) =>
-    _ToastTrackExample(locale: locale);
+Widget _notificationTrack(BuildContext context, Locale locale) =>
+    _NotificationTrackExample(locale: locale);
 
-class _ToastTrackExample extends StatefulWidget {
-  const _ToastTrackExample({required this.locale});
+class _NotificationTrackExample extends StatefulWidget {
+  const _NotificationTrackExample({required this.locale});
 
   final Locale locale;
 
   @override
-  State<_ToastTrackExample> createState() => _ToastTrackExampleState();
+  State<_NotificationTrackExample> createState() =>
+      _NotificationTrackExampleState();
 }
 
-class _ToastTrackExampleState extends State<_ToastTrackExample> {
-  late final TRToastController _controller = TRToastController();
+class _NotificationTrackExampleState extends State<_NotificationTrackExample> {
+  late final TRNotificationController _controller = TRNotificationController();
 
   @override
   void dispose() {
@@ -4752,22 +4753,22 @@ class _ToastTrackExampleState extends State<_ToastTrackExample> {
   Widget build(BuildContext context) => SizedBox(
     width: 420,
     height: 220,
-    child: TRToastRegion(
+    child: TRNotificationRegion(
       controller: _controller,
       child: Center(
         child: TRButton(
           onPressed: () => _controller.track<void>(
             Future<void>.delayed(const Duration(milliseconds: 800)),
-            loading: TRToastData(
+            loading: TRNotificationData(
               title: Text(_pick(widget.locale, 'Deploying', '배포 중', 'デプロイ中')),
             ),
-            success: (_) => TRToastData(
+            success: (_) => TRNotificationData(
               title: Text(
                 _pick(widget.locale, 'Deployment complete', '배포 완료', 'デプロイ完了'),
               ),
               variant: TRStatusVariant.success,
             ),
-            error: (_, _) => TRToastData(
+            error: (_, _) => TRNotificationData(
               title: Text(
                 _pick(widget.locale, 'Deployment failed', '배포 실패', 'デプロイ失敗'),
               ),

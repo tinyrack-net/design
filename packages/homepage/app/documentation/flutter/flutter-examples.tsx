@@ -4841,27 +4841,27 @@ class _DocumentationNavigationState
 )`,
     },
   ],
-  toast: [
+  notification: [
     {
-      id: 'toast-track',
+      id: 'notification-track',
       title: {
         en: 'Track asynchronous work',
         ja: '非同期処理を追跡',
         ko: '비동기 작업 추적',
       },
       description: {
-        en: 'A stable toast handle updates the loading notification in place when its Future succeeds or fails.',
-        ja: '安定した toast handle が、Future の成功または失敗時に loading 通知をその場で更新します。',
-        ko: '안정적인 toast handle이 Future 성공 또는 실패 시 loading 알림을 제자리에서 업데이트해요.',
+        en: 'A stable handle updates the loading notification in place when its Future succeeds or fails.',
+        ja: 'Future が成功または失敗すると、同じハンドルで処理中の通知を更新します。',
+        ko: 'Future가 성공하거나 실패하면 같은 핸들로 진행 중인 알림을 업데이트해요.',
       },
-      dart: String.raw`toastController.track(
+      dart: String.raw`notificationController.track(
   deployRack(),
-  loading: const TRToastData(title: Text('Deploying')),
-  success: (_) => const TRToastData(
+  loading: const TRNotificationData(title: Text('Deploying')),
+  success: (_) => const TRNotificationData(
     title: Text('Deployment complete'),
     variant: TRStatusVariant.success,
   ),
-  error: (_, _) => const TRToastData(
+  error: (_, _) => const TRNotificationData(
     title: Text('Deployment failed'),
     variant: TRStatusVariant.danger,
   ),

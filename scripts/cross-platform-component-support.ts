@@ -75,6 +75,10 @@ export const reactComponentAdaptations = {
     reason:
       'Flutter composes rich document typography from its text and text-span primitives.',
   },
+  toast: {
+    flutter: 'notification',
+    reason: 'React toast stores correspond to Flutter notification stacks.',
+  },
   'toggle-group': {
     flutter: 'toggle',
     reason: 'Flutter composes toggle groups from the toggle component.',
@@ -683,6 +687,10 @@ export const reactComponentParity = {
 } as const satisfies Record<string, CrossPlatformParitySupport>;
 
 export const flutterPlatformOnlyComponents = {
+  feedback: {
+    reason:
+      'Flutter separates passive confirmations and one-action snackbars from stacked notifications.',
+  },
   adaptive_pane: { reason: 'Flutter owns adaptive navigation panes.' },
   chat: { reason: 'Flutter owns native chat transcript composition.' },
   code_block_highlighter: { reason: 'Flutter owns code highlighting.' },

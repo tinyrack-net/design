@@ -31,7 +31,7 @@ enum TRLayerBoundaryKind {
   menubar,
   navigationMenu,
   drawer,
-  toast,
+  notification,
 }
 
 class TRLayerBoundary extends SingleChildRenderObjectWidget {

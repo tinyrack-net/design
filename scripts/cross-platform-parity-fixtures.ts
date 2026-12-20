@@ -34,6 +34,7 @@ const orientations = ['horizontal', 'vertical'] as const;
 const fixtureOverrides: Partial<
   Record<string, Partial<Omit<CrossPlatformParityFixture, 'component' | 'level'>>>
 > = {
+  toast: { flutterPreview: 'notification' },
   alert: { sharedOptions: { variant: statusVariants } },
   avatar: { sharedOptions: { shape: ['circle', 'square'], uiSize: controlSizes } },
   badge: { sharedOptions: { uiSize: controlSizes, variant: statusVariants } },

@@ -54,7 +54,7 @@ class TRIconButton extends StatelessWidget {
         ),
       ),
     );
-    // Toast layers can live above the navigator.
+    // Notification layers can live above the navigator.
     if (Overlay.maybeOf(context) == null ||
         context.findAncestorWidgetOfExactType<Tooltip>() != null) {
       return button;

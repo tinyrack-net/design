@@ -421,6 +421,8 @@ export const sliderPlayground = flutterPlayground(
   { ja: { label: 'トラフィック' }, ko: { label: '트래픽' } },
 );
 export const toastPlayground = flutterPlayground('toast', {}, {});
+export const snackbarPlayground = flutterPlayground('snackbar', {}, {});
+export const notificationPlayground = flutterPlayground('notification', {}, {});
 export const toolbarPlayground = flutterPlayground('toolbar', {}, {});
 export const tooltipPlayground = flutterPlayground('tooltip', {}, {});
 export const treeNavPlayground = flutterPlayground('tree-nav', {}, {});
@@ -824,6 +826,8 @@ export const flutterPlaygrounds = {
   'text-field': textFieldPlayground,
   textarea: textareaPlayground,
   toast: toastPlayground,
+  snackbar: snackbarPlayground,
+  notification: notificationPlayground,
   toggle: togglePlayground,
   'toggle-group': toggleGroupPlayground,
   toolbar: toolbarPlayground,
