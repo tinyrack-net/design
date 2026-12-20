@@ -18,6 +18,25 @@ export 'chat_composer.dart';
 export 'chat_parts.dart';
 export 'chat_request_card.dart';
 
+/// Reading styles stay independent of toolbar density. Renderers own block
+/// layout and links, and should let MediaQuery scale the text exactly once.
+/// These roles inherit the transcript foreground unless explicitly colored.
+abstract final class TRChatTypography {
+  static final body = TRTypography.body.copyWith(
+    height: TRGeneratedTypographyLineHeights.reading,
+  );
+  static final h1 = TRTypography.headingSm.copyWith(
+    fontSize: TRGeneratedTypographySizes.readingTitle,
+    height: TRGeneratedTypographyLineHeights.md,
+  );
+  static final h2 = h1.copyWith(fontSize: TRGeneratedTypographySizes.lg);
+  static final h3 = h1.copyWith(fontSize: TRGeneratedTypographySizes.md);
+  static const code = TRTypography.code;
+  static const blockSpacing = TRGeneratedSpacing.lg;
+  static const listIndent = TRGeneratedSpacing.xl;
+  static const columnWidth = TRGeneratedLayerMetrics.appShellSmBreakpoint;
+}
+
 /// One assistant response. Progress and small actions share a single rail.
 /// Allow wrapped or scaled status text to grow rather than clipping it.
 class TRChatResponse extends StatelessWidget {
@@ -31,9 +50,10 @@ class TRChatResponse extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: TRSpacing.small,
+    spacing: TRSpacing.extraSmall,
     children: [
-      ?body,
+      if (body case final content?)
+        DefaultTextStyle.merge(style: TRChatTypography.body, child: content),
       if (footer case final child?)
         ConstrainedBox(
           constraints: const BoxConstraints(
@@ -182,19 +202,21 @@ class TRChatUserBubble extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: context.tinyrackTheme.surfaceMuted,
-            borderRadius: const BorderRadiusDirectional.only(
-              topStart: TRRadii.extraLarge,
-              topEnd: TRRadii.small,
-              bottomStart: TRRadii.extraLarge,
-              bottomEnd: TRRadii.extraLarge,
+            borderRadius: const BorderRadius.all(
+              Radius.circular(TRGeneratedRadii.chat),
             ),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: TRGeneratedSpacing.lg,
-              vertical: TRGeneratedSpacing.md,
+              horizontal: TRGeneratedSpacing.bubbleInline,
+              vertical: TRGeneratedSpacing.bubbleBlock,
             ),
-            child: child,
+            child: DefaultTextStyle.merge(
+              style: TRTypography.body.copyWith(
+                color: context.tinyrackTheme.text,
+              ),
+              child: child,
+            ),
           ),
         ),
       ),
@@ -368,20 +390,12 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                       ),
                       const SizedBox(width: TRGeneratedSpacing.sm),
                       Expanded(
-                        child: widget.compact
-                            ? TRText(
-                                displayLabel,
-                                variant: TRTextVariant.bodySm,
-                                truncate: true,
-                                color: widget.status == TRChatToolStatus.failed
-                                    ? TRTextColor.danger
-                                    : TRTextColor.muted,
-                              )
-                            : widget.status == TRChatToolStatus.running
-                            ? _TRChatRunningText(
-                                child: TRText(displayLabel, truncate: true),
-                              )
-                            : TRText(displayLabel, truncate: true),
+                        child: _ActivityLabel(
+                          label: displayLabel,
+                          status: widget.status,
+                          truncate: true,
+                          animate: !widget.compact,
+                        ),
                       ),
                       const SizedBox(width: TRGeneratedSpacing.sm),
                       if (widget.status != TRChatToolStatus.running) ...[
@@ -393,12 +407,9 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                             color: statusColor,
                           )
                         else
-                          TRText(
-                            widget.statusLabel,
-                            variant: TRTextVariant.bodySm,
-                            color: widget.status == TRChatToolStatus.failed
-                                ? TRTextColor.danger
-                                : TRTextColor.muted,
+                          _ActivityLabel(
+                            label: widget.statusLabel,
+                            status: widget.status,
                           ),
                         const SizedBox(width: TRGeneratedSpacing.xs),
                       ],
@@ -495,21 +506,7 @@ class TRChatStatusRow extends StatelessWidget {
           ),
           const SizedBox(width: TRGeneratedSpacing.sm),
           Expanded(
-            child: this.status == TRChatToolStatus.running
-                ? _TRChatRunningText(
-                    child: TRText(
-                      label,
-                      variant: TRTextVariant.bodySm,
-                      color: TRTextColor.muted,
-                    ),
-                  )
-                : TRText(
-                    label,
-                    variant: TRTextVariant.bodySm,
-                    color: this.status == TRChatToolStatus.failed
-                        ? TRTextColor.danger
-                        : TRTextColor.muted,
-                  ),
+            child: _ActivityLabel(label: label, status: this.status),
           ),
         ],
       ),
@@ -534,6 +531,52 @@ class TRChatStatusRow extends StatelessWidget {
   }
 }
 
+// Keep the text rail fixed when a short activity replaces a long one.
+// The enclosing header/status owns the accessible name, including during fades.
+class _ActivityLabel extends StatelessWidget {
+  const _ActivityLabel({
+    required this.label,
+    required this.status,
+    this.truncate = false,
+    this.animate = true,
+  });
+  final String label;
+  final TRChatToolStatus status;
+  final bool truncate;
+  final bool animate;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.tinyrackTheme;
+    final text = Text(
+      label,
+      key: ValueKey(label),
+      style: TRTypography.bodySm.copyWith(
+        color: status == TRChatToolStatus.failed
+            ? colors.dangerForeground
+            : colors.textMuted,
+      ),
+      maxLines: truncate ? 1 : null,
+      overflow: truncate ? TextOverflow.ellipsis : null,
+    );
+    if (!animate ||
+        status != TRChatToolStatus.running ||
+        MediaQuery.disableAnimationsOf(context)) {
+      return text;
+    }
+    return _TRChatRunningText(
+      child: AnimatedSwitcher(
+        duration: TRMotion.normal,
+        layoutBuilder: (current, previous) => Stack(
+          alignment: AlignmentDirectional.centerStart,
+          children: [...previous, ?current],
+        ),
+        child: text,
+      ),
+    );
+  }
+}
+
 /// Leading glyph of a status row.
 ///
 /// A running status without a caller icon shows a spinning [TRSpinner]. A
@@ -552,7 +595,7 @@ class _TRChatStatusGlyph extends StatelessWidget {
         !MediaQuery.disableAnimationsOf(context)) {
       return const TRSpinner(
         uiSize: TRUiSize.sm,
-        variant: TRSpinnerVariant.primary,
+        variant: TRSpinnerVariant.muted,
       );
     }
     return Icon(
@@ -619,7 +662,15 @@ class _TRChatRunningTextState extends State<_TRChatRunningText>
                 : 1 - _controller.value;
             final center = bounds.width * (-1 + 3 * progress);
             return LinearGradient(
-              colors: <Color>[colors.textMuted, colors.text, colors.textMuted],
+              colors: <Color>[
+                colors.textMuted,
+                Color.lerp(
+                  colors.textMuted,
+                  colors.text,
+                  TRGeneratedOpacity.disabled,
+                )!,
+                colors.textMuted,
+              ],
             ).createShader(
               Rect.fromLTWH(
                 center - bounds.width,
@@ -638,8 +689,8 @@ class _TRChatRunningTextState extends State<_TRChatRunningText>
 
 Color _statusColor(TinyrackThemeData colors, TRChatToolStatus status) =>
     switch (status) {
-      TRChatToolStatus.running => colors.primaryForeground,
-      TRChatToolStatus.succeeded => colors.successForeground,
+      TRChatToolStatus.running ||
+      TRChatToolStatus.succeeded => colors.textMuted,
       TRChatToolStatus.failed => colors.dangerForeground,
       TRChatToolStatus.denied => colors.textMuted,
     };

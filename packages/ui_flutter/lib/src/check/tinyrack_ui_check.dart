@@ -246,6 +246,7 @@ const _overlayMethods = <String, String>{
 };
 const _tinyrackTokenOwners = <String>{
   'TRBreakpoints',
+  'TRChatTypography',
   'TRControlMetrics',
   'TRMeasurements',
   'TRMotion',

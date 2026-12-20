@@ -215,25 +215,24 @@ class _TRChatComposerState extends State<TRChatComposer> {
     final colors = context.tinyrackTheme;
     final focused = _focus.hasFocus;
     final stop = widget.running ? widget.onStop : null;
-    final Widget action = stop != null
-        ? TRIconButton(
-            label: widget.stopLabel,
-            intent: TRIntent.primary,
-            icon: const Icon(LucideIcons.square),
-            onPressed: stop,
-          )
-        : TRIconButton(
-            label: widget.sendLabel,
-            intent: _canSend || widget.running
-                ? TRIntent.primary
-                : TRIntent.neutral,
-            appearance: _canSend || widget.running
-                ? TRAppearance.solid
-                : TRAppearance.ghost,
-            loading: widget.running,
-            icon: const Icon(LucideIcons.arrowUp),
-            onPressed: _canSend ? _send : null,
-          );
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final active = _canSend || widget.running;
+    final glyph = Icon(
+      stop == null ? LucideIcons.arrowUp : LucideIcons.square,
+      key: ValueKey(stop != null),
+    );
+    // A single focus and hit target switches commands immediately. Only the
+    // decorative glyph fades, never a second live button or tooltip.
+    final action = TRIconButton(
+      label: stop == null ? widget.sendLabel : widget.stopLabel,
+      intent: active ? TRIntent.primary : TRIntent.neutral,
+      appearance: active ? TRAppearance.solid : TRAppearance.ghost,
+      loading: widget.running && stop == null,
+      icon: reduced
+          ? glyph
+          : AnimatedSwitcher(duration: TRMotion.normal, child: glyph),
+      onPressed: stop ?? (_canSend ? _send : null),
+    );
     // Flutter web dismisses the keyboard even on outside touch events.
     final button = TextFieldTapRegion(child: action);
     final inline =
@@ -317,6 +316,56 @@ class _TRChatComposerState extends State<TRChatComposer> {
         child: controls,
       ),
     );
+    final content = inline
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: TRSpacing.small,
+            children: [
+              Expanded(
+                child: EmbeddedEditorScope(
+                  scrollController: _editorScroll,
+                  inset: null,
+                  child: field,
+                ),
+              ),
+              button,
+            ],
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.attachments.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: TRSpacing.small,
+                  ),
+                  child: _TRChatAttachmentStrip(children: widget.attachments),
+                ),
+              RawScrollbar(
+                controller: _editorScroll,
+                padding: EdgeInsets.zero,
+                crossAxisMargin: TRSpacing.extraSmall,
+                thickness: TRSpacing.extraSmall,
+                radius: TRRadii.full,
+                thumbColor: colors.borderStrong,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: TRSpacing.small,
+                  ),
+                  child: ScrollConfiguration(
+                    behavior: const _EditorScrollBehavior(),
+                    child: EmbeddedEditorScope(
+                      scrollController: _editorScroll,
+                      inset: editorStart,
+                      child: field,
+                    ),
+                  ),
+                ),
+              ),
+              toolbar,
+            ],
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -337,7 +386,9 @@ class _TRChatComposerState extends State<TRChatComposer> {
               curve: TRMotion.standard,
               decoration: BoxDecoration(
                 color: colors.surface,
-                borderRadius: const BorderRadius.all(TRRadii.extraLarge),
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(TRGeneratedRadii.chat),
+                ),
                 border: Border.all(
                   // Typing focus is shown by the caret; the frame only
                   // strengthens, like a hovered field, so a click does not
@@ -352,51 +403,13 @@ class _TRChatComposerState extends State<TRChatComposer> {
               padding: inline
                   ? const EdgeInsets.all(TRSpacing.small)
                   : const EdgeInsets.symmetric(vertical: TRSpacing.small),
-              child: inline
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      spacing: TRSpacing.small,
-                      children: [
-                        Expanded(child: field),
-                        button,
-                      ],
-                    )
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (widget.attachments.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: TRSpacing.small,
-                            ),
-                            child: _TRChatAttachmentStrip(
-                              children: widget.attachments,
-                            ),
-                          ),
-                        RawScrollbar(
-                          controller: _editorScroll,
-                          padding: EdgeInsets.zero,
-                          crossAxisMargin: TRSpacing.extraSmall,
-                          thickness: TRSpacing.extraSmall,
-                          radius: TRRadii.full,
-                          thumbColor: colors.borderStrong,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: TRSpacing.small,
-                            ),
-                            child: ScrollConfiguration(
-                              behavior: const _EditorScrollBehavior(),
-                              child: EmbeddedEditorScope(
-                                scrollController: _editorScroll,
-                                inset: editorStart,
-                                child: field,
-                              ),
-                            ),
-                          ),
-                        ),
-                        toolbar,
-                      ],
+              child: reduced
+                  ? content
+                  : AnimatedSize(
+                      duration: TRMotion.normal,
+                      curve: TRMotion.standard,
+                      alignment: Alignment.bottomCenter,
+                      child: content,
                     ),
             ),
           ),

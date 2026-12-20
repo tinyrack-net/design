@@ -835,12 +835,24 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
       TRChatMessageRow(
         icon: LucideIcons.bot,
         tone: TRChatMessageTone.primary,
-        child: Text(
-          _pick(
-            locale,
-            'I am checking the changes.',
-            '변경 사항을 확인하고 있어요.',
-            '変更内容を確認しています。',
+        child: TRChatResponse(
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: TRChatTypography.blockSpacing,
+            children: [
+              Text(
+                _pick(locale, 'Test plan', '테스트 계획', 'テスト計画'),
+                style: TRChatTypography.h2,
+              ),
+              Text(
+                _pick(
+                  locale,
+                  'I am checking the changes.',
+                  '변경 사항을 확인하고 있어요.',
+                  '変更内容を確認しています。',
+                ),
+              ),
+            ],
           ),
         ),
       ),

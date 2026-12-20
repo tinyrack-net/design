@@ -80,6 +80,7 @@ const publicTypes = <Type>[
   TRChatStatusRow,
   TRChatToolDisclosure,
   TRChatToolStatus,
+  TRChatTypography,
   TRChatUserBubble,
   TRCheckbox,
   TRCheckboxFormField,

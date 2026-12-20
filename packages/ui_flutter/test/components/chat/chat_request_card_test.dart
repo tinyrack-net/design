@@ -73,7 +73,7 @@ void main() {
       expect(tester.getRect(find.text('Answer')), body);
       expect(
         tester.getCenter(find.byType(TRIconButton)).dy - body.bottom,
-        TRSpacing.small + TRControlMetrics.heightOf(TRUiSize.md) / 2,
+        TRSpacing.extraSmall + TRControlMetrics.heightOf(TRUiSize.md) / 2,
       );
     },
   );

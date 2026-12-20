@@ -273,7 +273,16 @@ void main() {
           single.bottom - tester.getRect(find.byType(TRIconButton)).bottom;
       controller.text = 'one\ntwo\nthree';
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final growing = _frame(tester);
+      expect(growing.height, greaterThan(single.height));
+      expect(
+        growing.bottom - tester.getRect(find.byType(TRIconButton)).bottom,
+        moreOrLessEquals(singleInset),
+      );
+      await tester.pumpAndSettle();
       final multi = _frame(tester);
+      expect(multi.height, greaterThan(growing.height));
       final button = tester.getRect(find.byType(TRIconButton));
       expect(multi.height, greaterThan(single.height));
       expect(multi.bottom - button.bottom, moreOrLessEquals(singleInset));

@@ -5,6 +5,8 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
 
+import '../../support/geometry.dart';
+
 Widget _app(Widget child, {double width = 390}) => MaterialApp(
   theme: TinyrackTheme.dark(),
   home: MediaQuery(
@@ -37,6 +39,51 @@ final _png = Uint8List.fromList(const [
 ]);
 
 void main() {
+  for (final direction in TextDirection.values) {
+    testWidgets('bubble and response align to opposite edges in $direction', (
+      tester,
+    ) async {
+      for (final scale in [1.0, 1.5]) {
+        await tester.pumpWidget(
+          _app(
+            Directionality(
+              textDirection: direction,
+              child: MediaQuery(
+                data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TRChatUserBubble(child: Text('Ask')),
+                    TRChatResponse(body: Text('Read'), footer: Text('Done')),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        final bubble = tester.getRect(
+          find.descendant(
+            of: find.byType(TRChatUserBubble),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        final ask = tester.getRect(find.text('Ask'));
+        final body = tester.getRect(find.text('Read'));
+        final footer = tester.getRect(find.text('Done'));
+        final rail = tester.getRect(find.byType(TRChatResponse));
+        expectEqualGaps([ask.left - bubble.left, bubble.right - ask.right]);
+        expectEqualGaps([ask.top - bubble.top, bubble.bottom - ask.bottom]);
+        expectNoSurfaceOverlap([bubble, body, footer]);
+        final rtl = direction == TextDirection.rtl;
+        expect(rtl ? bubble.left : bubble.right, rtl ? rail.left : rail.right);
+        for (final part in [body, footer]) {
+          expect(rtl ? part.right : part.left, rtl ? rail.right : rail.left);
+        }
+        expect(body.height, greaterThan(ask.height));
+      }
+    });
+  }
+
   testWidgets('compact transcript keeps the same height across states', (
     tester,
   ) async {

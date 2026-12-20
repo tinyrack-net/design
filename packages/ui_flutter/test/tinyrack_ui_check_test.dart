@@ -37,7 +37,7 @@ final good=f.SizedBox(width:page,height:Local.height);
 final forged=f.SizedBox(width:fake);
 bool fits(f.BoxConstraints box){final text=f.TextPainter(maxLines:1);return text.width<=box.maxWidth;}
 final data = List.generate(17, (i) => i);
-final ok = f.Row(spacing:ui.TRSpacing.medium, children:[]);
+final ok = f.Row(spacing:ui.TRSpacing.medium, children:[f.Column(spacing:ui.TRChatTypography.blockSpacing,children:[])]);
 final icon = f.Icon(null, size:Local.gap);
 // tinyrack-check-ignore-next-line tokens/no-literal -- manual gap
 final row = f.Column(spacing:13, children:[]);

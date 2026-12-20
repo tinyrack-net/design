@@ -144,14 +144,19 @@ class TRTextField extends StatelessWidget {
         .dependOnInheritedWidgetOfExactType<EmbeddedEditorScope>();
     final leading = leadingIcon == null ? prefix : Icon(leadingIcon);
     final action = trailingAction;
-    final fontSize = switch (effectiveUiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smFontSize,
-      TRUiSize.md => TRGeneratedControlMetrics.mdFontSize,
-      TRUiSize.lg => TRGeneratedControlMetrics.lgFontSize,
-      TRUiSize.xl => TRGeneratedControlMetrics.xlFontSize,
-    };
+    final fontSize = editor != null
+        ? TRGeneratedTypographySizes.md
+        : switch (effectiveUiSize) {
+            TRUiSize.sm => TRGeneratedControlMetrics.smFontSize,
+            TRUiSize.md => TRGeneratedControlMetrics.mdFontSize,
+            TRUiSize.lg => TRGeneratedControlMetrics.lgFontSize,
+            TRUiSize.xl => TRGeneratedControlMetrics.xlFontSize,
+          };
+    final lineHeight = editor == null
+        ? TRGeneratedTypographyLineHeights.sm
+        : TRGeneratedTypographyLineHeights.md;
     final verticalPadding =
-        (controlHeight - fontSize * TRGeneratedTypographyLineHeights.sm) / 2 +
+        (controlHeight - fontSize * lineHeight) / 2 +
         TRGeneratedFlutterRendering.textFieldPaddingBlockCorrection;
     final fillColor = readOnly || enabled == false
         ? context.tinyrackTheme.surfaceMuted
@@ -237,7 +242,7 @@ class TRTextField extends StatelessWidget {
         style: TextStyle(
           fontFamily: TRGeneratedFontFamilies.body,
           fontSize: fontSize,
-          height: TRGeneratedTypographyLineHeights.sm,
+          height: lineHeight,
           letterSpacing: TRGeneratedTypographyTracking.none,
         ),
         validator: validator,

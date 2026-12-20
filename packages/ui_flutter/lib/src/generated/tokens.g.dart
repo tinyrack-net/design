@@ -305,6 +305,8 @@ abstract final class TRGeneratedSpacing {
   static const double xl = 24.0;
   static const double size2xl = 32.0;
   static const double size3xl = 48.0;
+  static const double bubbleInline = 20.0;
+  static const double bubbleBlock = 14.0;
   static const double size4xl = 64.0;
 }
 
@@ -315,6 +317,7 @@ abstract final class TRGeneratedRadii {
   static const double lg = 10.0;
   static const double xl = 14.0;
   static const double full = 9999.0;
+  static const double chat = 24.0;
 }
 
 abstract final class TRGeneratedOpacity {
@@ -336,6 +339,7 @@ abstract final class TRGeneratedTypographySizes {
   static const double size4xl = 36.0;
   static const double size5xl = 44.0;
   static const double size6xl = 56.0;
+  static const double readingTitle = 22.0;
 }
 
 abstract final class TRGeneratedTypographyLineHeights {
@@ -343,6 +347,7 @@ abstract final class TRGeneratedTypographyLineHeights {
   static const double sm = 1.2;
   static const double md = 1.5;
   static const double lg = 1.65;
+  static const double reading = 1.7;
 }
 
 abstract final class TRGeneratedTypographyTracking {
