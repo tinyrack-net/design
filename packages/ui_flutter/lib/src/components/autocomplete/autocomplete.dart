@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/layer.dart';
 import '../../internal/press_interaction.dart';
+import '../../internal/suggestion_content.dart';
 import '../../layer_size.dart';
 import '../../tokens.dart';
 import '../../types.dart';
@@ -21,6 +22,8 @@ class TRAutocompleteItem<T extends Object> {
     required this.value,
     required this.label,
     this.enabled = true,
+    this.description,
+    this.hint,
     this.leading,
     this.trailing,
   });
@@ -28,6 +31,12 @@ class TRAutocompleteItem<T extends Object> {
   final T value;
   final String label;
   final bool enabled;
+
+  /// Secondary text shown below the label on compact layers.
+  final String? description;
+
+  /// Short metadata shown alongside the label.
+  final String? hint;
   final Widget? leading;
   final Widget? trailing;
 }
@@ -341,35 +350,41 @@ class _TRAutocompleteOptionsViewState<T extends Object>
         size: widget.layerSize,
         triggerBuilder: (context, open, openLayer, closeLayer, toggleLayer) =>
             SizedBox(width: constraints.maxWidth),
-        layerBuilder: (context) => TRLayerSurface(
-          kind: TRLayerBoundaryKind.autocomplete,
-          minWidth: 0,
-          maxWidth: double.infinity,
-          padding: const EdgeInsets.all(TRGeneratedSpacing.xs),
-          child: ExcludeFocus(
-            // A viewport always expands to its maximum cross-axis extent,
-            // which makes TRLayerWidth.content indistinguishable from a fixed
-            // maximum. The options are already materialized by RawAutocomplete,
-            // so a single-child viewport around an intrinsic column preserves
-            // vertical scrolling while allowing the labels to choose width.
-            child: IntrinsicWidth(
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                primary: false,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (
-                      var index = 0;
-                      index < widget.options.length;
-                      index++
-                    ) ...[
-                      if (index > 0)
-                        const SizedBox(height: TRGeneratedSpacing.xs),
-                      _option(context, index),
+        layerBuilder: (context) => LayoutBuilder(
+          builder: (context, layerConstraints) => TRLayerSurface(
+            kind: TRLayerBoundaryKind.autocomplete,
+            minWidth: 0,
+            maxWidth: double.infinity,
+            padding: const EdgeInsets.all(TRGeneratedSpacing.xs),
+            child: ExcludeFocus(
+              // A viewport always expands to its maximum cross-axis extent,
+              // which makes TRLayerWidth.content indistinguishable from a fixed
+              // maximum. The options are already materialized by RawAutocomplete,
+              // so a single-child viewport around an intrinsic column preserves
+              // vertical scrolling while allowing the labels to choose width.
+              child: IntrinsicWidth(
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  primary: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (
+                        var index = 0;
+                        index < widget.options.length;
+                        index++
+                      ) ...[
+                        if (index > 0)
+                          const SizedBox(height: TRGeneratedSpacing.xs),
+                        _option(
+                          context,
+                          index,
+                          stackSuggestions(context, layerConstraints),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -379,7 +394,7 @@ class _TRAutocompleteOptionsViewState<T extends Object>
     ),
   );
 
-  Widget _option(BuildContext context, int index) {
+  Widget _option(BuildContext context, int index, bool stacked) {
     final item = widget.options[index];
     return KeyedSubtree(
       key: _optionKeys[index],
@@ -399,7 +414,16 @@ class _TRAutocompleteOptionsViewState<T extends Object>
           trailingIcon: item.trailing,
           child: TRLayerPartBoundary(
             name: 'option$index',
-            child: Text(item.label, overflow: TextOverflow.ellipsis),
+            child: TRSuggestionContent(
+              label: Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              stacked: stacked,
+              description: item.description,
+              hint: item.hint,
+            ),
           ),
         ),
       ),
