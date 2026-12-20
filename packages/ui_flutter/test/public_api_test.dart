@@ -130,6 +130,7 @@ const publicTypes = <Type>[
   TRFileTreeDirectory,
   TRFileTreeFile,
   TRFileTreeNode,
+  TRFloatingPane,
   TRFlutterContextMenuPresenter,
   TRForm,
   TRFormState,

@@ -34,7 +34,7 @@ class TRIconButton extends StatelessWidget {
     final effectiveUiSize = TRUiDensityScope.resolveSize(context, uiSize);
     final size = TRControlMetrics.heightOf(effectiveUiSize);
     final iconSize = TRControlMetrics.iconSizeOf(effectiveUiSize);
-    return SizedBox.square(
+    final button = SizedBox.square(
       dimension: size,
       child: TRButton._(
         true,
@@ -54,5 +54,11 @@ class TRIconButton extends StatelessWidget {
         ),
       ),
     );
+    // Toast layers can live above the navigator.
+    if (Overlay.maybeOf(context) == null ||
+        context.findAncestorWidgetOfExactType<Tooltip>() != null) {
+      return button;
+    }
+    return Tooltip(message: label, excludeFromSemantics: true, child: button);
   }
 }

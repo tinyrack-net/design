@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add scroll-linked floating pane controls and persistent compact titles. Round button and focus surfaces and show icon labels on hover or long press.
+
 - Keep settings inputs borderless with a stable fill and more space around labels, separate full-width radio rows, blend embedded disclosures and give dialog titles more room.
 
 - Keep settings actions separate from surrounding descriptions and announce each inline choice only once.

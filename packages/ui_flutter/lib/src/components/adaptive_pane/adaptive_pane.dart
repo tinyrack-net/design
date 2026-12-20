@@ -216,9 +216,17 @@ class TRAdaptiveListDetailLayout extends StatelessWidget {
 
 /// Scrollable navigation content with standard pane insets and section rhythm.
 class TRNavigationPane extends StatelessWidget {
-  const TRNavigationPane({required this.children, this.padding, super.key});
+  const TRNavigationPane({
+    required this.children,
+    this.padding,
+    this.topInset = 0,
+    super.key,
+  });
 
   final List<Widget> children;
+
+  /// Extra scrollable space reserved for an overlaid header.
+  final double topInset;
 
   /// Overrides the density-aware pane inset.
   final EdgeInsetsGeometry? padding;
@@ -234,7 +242,7 @@ class TRNavigationPane extends StatelessWidget {
         );
     final sectionGap = comfortable ? TRSpacing.extraLarge : TRSpacing.large;
     return ListView.separated(
-      padding: effectivePadding,
+      padding: effectivePadding.add(EdgeInsets.only(top: topInset)),
       itemCount: children.length,
       itemBuilder: (context, index) => children[index],
       separatorBuilder: (context, index) => SizedBox(height: sectionGap),

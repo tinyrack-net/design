@@ -4531,23 +4531,34 @@ Widget _documentLayout(BuildContext context, Locale locale) => SizedBox(
 Widget _appShellPaneHeader(BuildContext context, Locale locale) =>
     TRUiDensityScope(
       density: TRUiDensity.comfortable,
-      child: TRPaneHeader(
-        leading: TRIconButton(
-          appearance: TRAppearance.ghost,
-          icon: const Icon(Icons.arrow_back),
-          label: _pick(locale, 'Back', '뒤로', '戻る'),
-          onPressed: () {},
-        ),
-        title: Text(_pick(locale, 'Projects', '프로젝트', 'プロジェクト')),
-        description: Text(
-          _pick(locale, '1 active project', '활성 프로젝트 1개', '有効なプロジェクト 1 件'),
-        ),
-        actions: [
-          TRButton(
-            onPressed: () {},
-            child: Text(_pick(locale, 'Create', '만들기', '作成')),
+      child: SizedBox(
+        height: TRMeasurements.headerHeight * 4,
+        child: TRFloatingPane(
+          body: Builder(
+            builder: (context) => TRNavigationPane(
+              topInset: TRFloatingPane.topInsetOf(context),
+              children: [for (var i = 1; i <= 12; i++) Text('Project $i')],
+            ),
           ),
-        ],
+          header: TRPaneHeader(
+            leading: TRIconButton(
+              appearance: TRAppearance.ghost,
+              icon: const Icon(Icons.arrow_back),
+              label: _pick(locale, 'Back', '뒤로', '戻る'),
+              onPressed: () {},
+            ),
+            title: Text(_pick(locale, 'Projects', '프로젝트', 'プロジェクト')),
+            description: Text(
+              _pick(locale, '1 active project', '활성 프로젝트 1개', '有効なプロジェクト 1 件'),
+            ),
+            actions: [
+              TRButton(
+                onPressed: () {},
+                child: Text(_pick(locale, 'Create', '만들기', '作成')),
+              ),
+            ],
+          ),
+        ),
       ),
     );
 

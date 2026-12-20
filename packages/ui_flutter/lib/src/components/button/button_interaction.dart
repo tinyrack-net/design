@@ -188,7 +188,7 @@ class _TRButtonInteractionFrameState extends State<_TRButtonInteractionFrame>
                 curve: motionCurve,
                 duration: motionDuration,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+                  borderRadius: BorderRadius.circular(TRGeneratedRadii.full),
                   color: background,
                 ),
                 child: CustomPaint(
@@ -227,7 +227,7 @@ class _TRFocusRingPainter extends CustomPainter {
       RRect.fromRectAndRadius(
         rect,
         const Radius.circular(
-          TRGeneratedRadii.md +
+          TRGeneratedRadii.full +
               TRGeneratedBorders.focusOffset +
               TRGeneratedBorders.focusWidth / 2,
         ),

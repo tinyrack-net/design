@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,7 @@ import '../menu/menu.dart';
 import '../separator/separator.dart';
 
 part 'pane_action.dart';
+part 'floating_pane.dart';
 
 /// One row above a document. Keeps the file identity available on narrow
 /// screens and delegates action overflow and hit targets to the pane rail.
@@ -186,7 +188,7 @@ class TRPaneHeader extends StatelessWidget {
               child: title,
             ),
       description: description,
-      leading: leading,
+      leading: leading == null ? null : _FloatingGroup(child: leading!),
       gap: icon ? TRSpacing.small : TRSpacing.medium,
     );
     final content = paneActions.isNotEmpty
@@ -210,10 +212,12 @@ class TRPaneHeader extends StatelessWidget {
             children: <Widget>[
               identity,
               if (actions.isNotEmpty)
-                Wrap(
-                  spacing: TRSpacing.small,
-                  runSpacing: TRSpacing.small,
-                  children: actions,
+                _FloatingGroup(
+                  child: Wrap(
+                    spacing: TRSpacing.small,
+                    runSpacing: TRSpacing.small,
+                    children: actions,
+                  ),
                 ),
             ],
           );
@@ -240,7 +244,7 @@ class TRPaneHeader extends StatelessWidget {
                   ),
           ),
         ),
-        if (divider)
+        if (divider && _FloatState.of(context) == null)
           const TRSeparator(
             orientation: TRSeparatorOrientation.horizontal,
             variant: TRSeparatorVariant.muted,
@@ -266,28 +270,30 @@ class _TRPaneHeaderIdentity extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Semantics(
-          header: true,
-          child: DefaultTextStyle.merge(
-            style: TRTypography.resolve(context, TRTextVariant.headingSm),
-            child: title,
+    final content = _FloatingTitle(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: DefaultTextStyle.merge(
+              style: TRTypography.resolve(context, TRTextVariant.headingSm),
+              child: title,
+            ),
           ),
-        ),
-        if (description case final description?) ...<Widget>[
-          const SizedBox(height: TRSpacing.extraSmall),
-          DefaultTextStyle.merge(
-            style: TRTypography.resolve(
-              context,
-              TRTextVariant.bodySm,
-            ).copyWith(color: context.tinyrackTheme.textMuted),
-            child: description,
-          ),
+          if (description case final description?) ...<Widget>[
+            const SizedBox(height: TRSpacing.extraSmall),
+            DefaultTextStyle.merge(
+              style: TRTypography.resolve(
+                context,
+                TRTextVariant.bodySm,
+              ).copyWith(color: context.tinyrackTheme.textMuted),
+              child: description,
+            ),
+          ],
         ],
-      ],
+      ),
     );
     final leading = this.leading;
     if (leading == null) return content;

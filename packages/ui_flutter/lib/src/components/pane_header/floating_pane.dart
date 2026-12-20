@@ -1,0 +1,195 @@
+part of 'pane_header.dart';
+
+/// A pane with independently floating [TRPaneHeader] controls. The parent
+/// supplies safe area insets. Add [topInsetOf] to the primary list's *scrolling*
+/// padding, not outside its viewport. Other controls keep their own hit targets.
+/// Use [keepTitle] for interactive titles or persistent status indicators.
+class TRFloatingPane extends StatefulWidget {
+  const TRFloatingPane({
+    required this.header,
+    required this.body,
+    this.keepTitle = false,
+    this.alwaysFloating = false,
+    super.key,
+  });
+  final Widget header, body;
+  final bool keepTitle, alwaysFloating;
+
+  /// Zero outside a pane. A nested pane owns its own viewport.
+  static double topInsetOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PaneInset>()?.height ?? 0;
+
+  @override
+  State<TRFloatingPane> createState() => _TRFloatingPaneState();
+}
+
+class _TRFloatingPaneState extends State<TRFloatingPane> {
+  final _header = GlobalKey();
+  double? _height;
+  final _progress = ValueNotifier<double>(0);
+
+  @override
+  void initState() {
+    super.initState();
+    _measure();
+  }
+
+  void _measure() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final height = _header.currentContext?.size?.height;
+      if (height != _height) setState(() => _height = height);
+    });
+  }
+
+  @override
+  void dispose() {
+    _progress.dispose();
+    super.dispose();
+  }
+
+  bool _track(ScrollMetrics metrics, int depth) {
+    if (depth != 0 || metrics.axisDirection != AxisDirection.down) return false;
+    _progress.value = (metrics.extentBefore / TRSpacing.twoExtraLarge).clamp(
+      0.0,
+      1.0,
+    );
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) => _track(n.metrics, n.depth),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) => _track(n.metrics, n.depth),
+          child: _PaneInset(
+            height: _height ?? TRPaneHeader.restingHeightOf(context),
+            child: widget.body,
+          ),
+        ),
+      ),
+      Positioned.fill(
+        bottom: null,
+        child: NotificationListener<SizeChangedLayoutNotification>(
+          onNotification: (_) {
+            _measure();
+            return true;
+          },
+          child: SizeChangedLayoutNotifier(
+            key: _header,
+            child: ValueListenableBuilder<double>(
+              valueListenable: _progress,
+              child: widget.header,
+              builder: (context, value, child) => _FloatState(
+                progress: widget.alwaysFloating ? 1 : value,
+                keepTitle: widget.keepTitle,
+                child: child!,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _PaneInset extends InheritedWidget {
+  const _PaneInset({required this.height, required super.child});
+  final double height;
+  @override
+  bool updateShouldNotify(_PaneInset oldWidget) => height != oldWidget.height;
+}
+
+class _FloatState extends InheritedWidget {
+  const _FloatState({
+    required this.progress,
+    required this.keepTitle,
+    required super.child,
+  });
+  final double progress;
+  final bool keepTitle;
+  static _FloatState? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_FloatState>();
+  @override
+  bool updateShouldNotify(_FloatState oldWidget) =>
+      progress != oldWidget.progress || keepTitle != oldWidget.keepTitle;
+}
+
+class _FloatingTitle extends StatelessWidget {
+  const _FloatingTitle({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final state = _FloatState.of(context);
+    if (state == null) return child;
+    if (state.keepTitle) {
+      return _FloatingGroup(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: TRSpacing.medium,
+            vertical: TRSpacing.extraSmall,
+          ),
+          child: child,
+        ),
+      );
+    }
+    final visibility = 1 - state.progress;
+    return IgnorePointer(
+      child: Opacity(
+        opacity: visibility,
+        alwaysIncludeSemantics: true,
+        child: child,
+      ),
+    );
+  }
+}
+
+class _FloatingGroup extends StatelessWidget {
+  const _FloatingGroup({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final state = _FloatState.of(context);
+    if (state == null) return child;
+    final theme = context.tinyrackTheme;
+    final color = Color.lerp(
+      theme.surface,
+      theme.surfaceHover,
+      TRGeneratedOpacity.backdrop,
+    )!;
+    final radius = BorderRadius.circular(TRGeneratedRadii.full);
+    return Stack(
+      children: [
+        if (state.progress > 0)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  boxShadow: [TRGeneratedShadows.raised.scale(state.progress)],
+                ),
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(
+                      sigmaX: TRSpacing.medium * state.progress,
+                      sigmaY: TRSpacing.medium * state.progress,
+                    ),
+                    child: ColoredBox(
+                      color: color.withValues(
+                        alpha: state.progress * TRGeneratedOpacity.hover,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        child,
+      ],
+    );
+  }
+}

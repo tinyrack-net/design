@@ -92,18 +92,14 @@ class _PaneActionRow extends StatelessWidget {
         final primary = action.intent == TRIntent.primary;
         final iconOnly = icon != null && (collapse || action.iconOnly);
         final control = iconOnly
-            ? Tooltip(
-                message: action.label,
-                excludeFromSemantics: true,
-                child: TRIconButton(
-                  uiSize: small,
-                  icon: Icon(icon),
-                  label: action.label,
-                  intent: action.intent,
-                  appearance: primary ? TRAppearance.solid : TRAppearance.ghost,
-                  loading: action.loading,
-                  onPressed: action.onPressed,
-                ),
+            ? TRIconButton(
+                uiSize: small,
+                icon: Icon(icon),
+                label: action.label,
+                intent: action.intent,
+                appearance: primary ? TRAppearance.solid : TRAppearance.ghost,
+                loading: action.loading,
+                onPressed: action.onPressed,
               )
             : TRButton(
                 uiSize: small,
@@ -135,27 +131,36 @@ class _PaneActionRow extends StatelessWidget {
         children: [
           Expanded(child: identity),
           const SizedBox(width: TRSpacing.medium),
-          if (overflow) ...[
-            TRMenu.icon(
-              uiSize: target,
-              icon: const Icon(LucideIcons.ellipsis),
-              label: MaterialLocalizations.of(context).moreButtonTooltip,
-              menuChildren: [
-                for (final action in secondary)
-                  TRMenuItem(
-                    leadingIcon: action.icon == null ? null : Icon(action.icon),
-                    onPressed: action.loading ? null : action.onPressed,
-                    child: Text(action.label),
+          _FloatingGroup(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (overflow) ...[
+                  TRMenu.icon(
+                    uiSize: target,
+                    icon: const Icon(LucideIcons.ellipsis),
+                    label: MaterialLocalizations.of(context).moreButtonTooltip,
+                    menuChildren: [
+                      for (final action in secondary)
+                        TRMenuItem(
+                          leadingIcon: action.icon == null
+                              ? null
+                              : Icon(action.icon),
+                          onPressed: action.loading ? null : action.onPressed,
+                          child: Text(action.label),
+                        ),
+                    ],
                   ),
+                  SizedBox(width: gap),
+                ] else
+                  for (final action in secondary) ...[
+                    button(action, hideSecondary),
+                    SizedBox(width: gap),
+                  ],
+                button(actions.last, hideLast),
               ],
             ),
-            SizedBox(width: gap),
-          ] else
-            for (final action in secondary) ...[
-              button(action, hideSecondary),
-              SizedBox(width: gap),
-            ],
-          button(actions.last, hideLast),
+          ),
         ],
       );
     },

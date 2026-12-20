@@ -238,7 +238,9 @@ class TRButton extends StatelessWidget {
       }),
       shape: const WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(TRGeneratedRadii.md)),
+          borderRadius: BorderRadius.all(
+            Radius.circular(TRGeneratedRadii.full),
+          ),
         ),
       ),
     );
