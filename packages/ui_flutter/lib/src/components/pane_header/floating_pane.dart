@@ -28,16 +28,13 @@ class _TRFloatingPaneState extends State<TRFloatingPane> {
   double? _height;
   final _progress = ValueNotifier<double>(0);
 
-  @override
-  void initState() {
-    super.initState();
-    _measure();
-  }
-
   void _measure() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final height = _header.currentContext?.size?.height;
+      // A cached route can be mounted without ever being laid out.
+      final box = _header.currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.attached || !box.hasSize) return;
+      final height = box.size.height;
       if (height != _height) setState(() => _height = height);
     });
   }
@@ -78,17 +75,22 @@ class _TRFloatingPaneState extends State<TRFloatingPane> {
             _measure();
             return true;
           },
-          child: SizeChangedLayoutNotifier(
-            key: _header,
-            child: ValueListenableBuilder<double>(
-              valueListenable: _progress,
-              child: widget.header,
-              builder: (context, value, child) => _FloatState(
-                progress: widget.alwaysFloating ? 1 : value,
-                keepTitle: widget.keepTitle,
-                child: child!,
-              ),
-            ),
+          child: LayoutBuilder(
+            builder: (_, constraints) {
+              _measure();
+              return SizeChangedLayoutNotifier(
+                key: _header,
+                child: ValueListenableBuilder<double>(
+                  valueListenable: _progress,
+                  child: widget.header,
+                  builder: (context, value, child) => _FloatState(
+                    progress: widget.alwaysFloating ? 1 : value,
+                    keepTitle: widget.keepTitle,
+                    child: child!,
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),
