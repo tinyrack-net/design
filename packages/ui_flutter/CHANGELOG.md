@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Measure floating headers only after layout, including lazily activated routes.
+
 - Add scroll-linked floating pane controls and persistent compact titles. Round button and focus surfaces and show icon labels on hover or long press.
 
 - Show autocomplete and inline suggestion descriptions beside the label on wide layers and below it on narrow layers or with enlarged text. Bound long hints and tags without displacing the label.
