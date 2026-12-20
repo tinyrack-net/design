@@ -338,15 +338,34 @@ void main() {
       expect(find.text('hello'), findsNothing);
     }, variant: _desktop);
 
-    testWidgets('Shift+Enter does not send', (tester) async {
+    testWidgets('Shift+Enter inserts a newline without sending', (
+      tester,
+    ) async {
       final sent = <String>[];
       await tester.pumpWidget(_app(TRChatComposer(onSend: sent.add)));
       await tester.enterText(find.byType(EditableText), 'line one');
       await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      final handled = await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      // Like the Windows embedder, deliver the configured action when the
+      // framework leaves Enter to the platform text input client.
+      if (!handled) {
+        final action = TextInputAction.values.firstWhere(
+          (a) =>
+              a.toString() ==
+              tester.testTextInput.setClientArgs!['inputAction'],
+        );
+        if (action == TextInputAction.newline) {
+          tester.testTextInput.enterText('line one\n');
+        }
+        await tester.testTextInput.receiveAction(action);
+      }
       await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
       await tester.pump();
       expect(sent, isEmpty);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'line one\n',
+      );
     }, variant: _desktop);
 
     testWidgets('Enter while an input method is composing does not send', (

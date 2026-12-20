@@ -260,9 +260,9 @@ class _TRChatComposerState extends State<TRChatComposer> {
       minLines: 1,
       maxLines: widget.maxLines,
       keyboardType: TextInputType.multiline,
-      textInputAction: trChatComposerEnterSends(defaultTargetPlatform)
-          ? TextInputAction.send
-          : TextInputAction.newline,
+      // _onKey consumes desktop Enter. Keys passed to the platform (such
+      // as Shift+Enter) must insert a newline, not submit the draft.
+      textInputAction: TextInputAction.newline,
       onEditingComplete: _controller.clearComposing,
       onSubmitted: (_) => _send(),
     );
