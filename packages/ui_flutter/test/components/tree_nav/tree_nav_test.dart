@@ -6,6 +6,8 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:tinyrack_ui/src/generated/tokens.g.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
 
+import '../../support/geometry.dart';
+
 Widget _app(
   Widget child, {
   Brightness brightness = Brightness.light,
@@ -75,6 +77,164 @@ Color? _ringColor(WidgetTester tester, String label) =>
         .color;
 
 void main() {
+  for (final direction in TextDirection.values) {
+    for (final density in TRUiDensity.values) {
+      testWidgets('explorer joins rows and mirrors guides: $direction $density', (
+        tester,
+      ) async {
+        final rtl = direction == TextDirection.rtl;
+        final touch = density == TRUiDensity.comfortable;
+        var actions = 0;
+        final items = <TRTreeNavItem<String>>[
+          TRTreeNavGroup(
+            value: 'root',
+            label: const Text('Root'),
+            initiallyExpanded: true,
+            children: [
+              TRTreeNavGroup(
+                value: 'lib',
+                label: const Text('Lib'),
+                initiallyExpanded: true,
+                trailing: TRIconButton(
+                  icon: const Icon(Icons.more_horiz),
+                  label: 'Menu',
+                  onPressed: () => actions++,
+                ),
+                children: const [
+                  TRTreeNavLeaf(
+                    value: 'file',
+                    label: Text('File'),
+                    description: Text('Detail'),
+                  ),
+                ],
+              ),
+              const TRTreeNavGroup(
+                value: 'tmp',
+                label: Text('Tmp'),
+                initiallyExpanded: true,
+                children: [],
+              ),
+            ],
+          ),
+          const TRTreeNavLeaf(value: 'end', label: Text('End')),
+        ];
+        await tester.pumpWidget(
+          _app(
+            TRUiDensityScope(
+              density: density,
+              child: touch
+                  ? TRTreeNav<String>.controlled(
+                      items: items,
+                      value: 'file',
+                      explorer: true,
+                    )
+                  : TRTreeNav<String>(
+                      items: items,
+                      defaultValue: 'file',
+                      explorer: true,
+                    ),
+            ),
+            textDirection: direction,
+            brightness: rtl ? Brightness.dark : Brightness.light,
+            textScaler: TextScaler.linear(touch ? 1.3 : 1),
+          ),
+        );
+        Rect row(String name) =>
+            tester.getRect(find.byWidget(_row(tester, name)));
+        void checkRows() {
+          final rows = ['Root', 'Lib', 'File', 'Tmp', 'End'].map(row).toList();
+          for (var i = 1; i < rows.length; i++) {
+            expect(rows[i].top, rows[i - 1].bottom);
+          }
+          final button = tester.getRect(find.byType(TRIconButton));
+          expect(
+            button.height,
+            TRControlMetrics.heightOf(touch ? TRUiSize.xl : TRUiSize.md),
+          );
+          for (final index in [0, 1, 3, 4]) {
+            expect(rows[index].height, button.height);
+          }
+          expectVerticallyCentered(rows[1], button);
+          expect(rows[2].height, greaterThanOrEqualTo(button.height));
+        }
+
+        checkRows();
+        // Only Root has a disclosure: Lib has its own trailing action and Tmp is empty.
+        expect(find.byIcon(LucideIcons.chevronRight), findsOneWidget);
+        final root = row('Root');
+        final lib = row('Lib');
+        final tmp = row('Tmp');
+        final file = row('File');
+        final inset = root.width - lib.width;
+        expect(inset, greaterThan(0));
+        expect(lib.width - file.width, inset);
+        expect(lib.left, rtl ? root.left : root.left + inset);
+        final x = rtl ? root.width - inset / 2 : inset / 2;
+        final end = rtl ? root.width - inset : inset;
+        final color = tester
+            .element(find.text('File'))
+            .tinyrackTheme
+            .borderStrong;
+        Finder guide(Rect bounds) => find
+            .byWidgetPredicate((w) => w is CustomPaint && w.painter != null)
+            .evaluate()
+            .where((e) => tester.getRect(find.byWidget(e.widget)) == bounds)
+            .map((e) => find.byWidget(e.widget))
+            .single;
+        Rect band(Rect row) =>
+            Rect.fromLTWH(root.left, row.top, root.width, row.height);
+        expect(
+          guide(band(lib)),
+          paints
+            ..line(p1: Offset(x, 0), p2: Offset(x, lib.height), color: color)
+            ..line(
+              p1: Offset(x, lib.height / 2),
+              p2: Offset(end, lib.height / 2),
+              color: color,
+            ),
+        );
+        expect(
+          guide(band(file)),
+          paints
+            ..line(p1: Offset(x, 0), p2: Offset(x, file.height), color: color),
+        );
+        expect(
+          guide(band(tmp)),
+          paints
+            ..line(
+              p1: Offset(x, 0),
+              p2: Offset(x, tmp.height / 2),
+              color: color,
+            )
+            ..line(
+              p1: Offset(x, tmp.height / 2),
+              p2: Offset(end, tmp.height / 2),
+              color: color,
+            ),
+        );
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        checkRows();
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer();
+        await mouse.moveTo(lib.center);
+        await tester.pumpAndSettle();
+        checkRows();
+        await mouse.down(tester.getCenter(find.byType(TRIconButton)));
+        await tester.pump();
+        checkRows();
+        await mouse.up();
+        await mouse.removePointer();
+        await tester.pumpAndSettle();
+        expect(actions, 1);
+        checkRows();
+        await tester.tap(find.text('Lib'));
+        await tester.pumpAndSettle();
+        expect(row('Lib').bottom, row('Tmp').top);
+      });
+    }
+  }
+
   testWidgets('node keys identify their rendered rows', (tester) async {
     const groupKey = ValueKey<String>('guides-row');
     const leafKey = ValueKey<String>('install-row');

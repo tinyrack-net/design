@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Use `explorer: true` with `TRTreeNav` or `TRTreeNav.controlled` for contiguous file rows, directional branch guides and empty directories without disclosure indicators.
+
 - Keep clickable controls on the hand cursor across desktop and web, and exclude their labels from surrounding text selection.
 
 - Allow `TRChatComposer` and `TRTextField` to opt into keyboard content insertion and custom selection toolbars without changing the default menu.

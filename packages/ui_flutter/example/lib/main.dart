@@ -927,7 +927,7 @@ List<String> _supportedArgs(String component) => switch (component) {
   'scroll-area' => ['autoHide'],
   'virtual-list' => ['initialEdge'],
   'table' => ['density', 'striped'],
-  'tree-nav' => ['collapsed', 'selected'],
+  'tree-nav' => ['collapsed', 'selected', 'explorer'],
   'window-frame' => ['padding', 'variant'],
   'text-field' => [
     'appearance',
@@ -1044,6 +1044,7 @@ Map<String, Object?>? _validateArgs(
       'checked' ||
       'clearable' ||
       'collapsed' ||
+      'explorer' ||
       'disabled' ||
       'disabledItem' ||
       'disabledOption' ||
@@ -1808,6 +1809,7 @@ class PreviewComponent extends StatelessWidget {
               onPressed: () {},
             ),
             TRTreeNav<String>(
+              explorer: args['explorer'] == true,
               key: ValueKey(
                 'tree-nav-${args['collapsed'] == true}-${args['selected'] != false}',
               ),

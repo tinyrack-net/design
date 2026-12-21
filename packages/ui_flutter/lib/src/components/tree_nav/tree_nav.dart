@@ -380,6 +380,7 @@ class TRTreeNav<T extends Object> extends StatefulWidget {
     this.pageStorageId,
     this.semanticLabel,
     this.uiSize,
+    this.explorer = false,
     this.itemSpacing = TRGeneratedSpacing.lg,
     super.key,
   }) : value = null,
@@ -393,6 +394,7 @@ class TRTreeNav<T extends Object> extends StatefulWidget {
     this.pageStorageId,
     this.semanticLabel,
     this.uiSize,
+    this.explorer = false,
     this.itemSpacing = TRGeneratedSpacing.lg,
     super.key,
   }) : defaultValue = null,
@@ -408,6 +410,12 @@ class TRTreeNav<T extends Object> extends StatefulWidget {
 
   /// Overrides the size supplied by [TRUiDensityScope].
   final TRUiSize? uiSize;
+
+  /// Join rows at control height with directional, decorative branch guides.
+  /// Overrides [itemSpacing] and removes vertical padding at every depth.
+  /// Content can grow the row. Expansion, selection and keyboard semantics
+  /// stay with the row; trailing controls keep their own hit and focus targets.
+  final bool explorer;
 
   /// Gap between this tree's top-level items.
   ///
@@ -507,13 +515,13 @@ class _TRTreeNavState<T extends Object> extends State<TRTreeNav<T>> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
-          spacing: widget.itemSpacing,
+          spacing: widget.explorer ? 0 : widget.itemSpacing,
           children: [
             for (final item in widget.items)
               _TRTreeNavNode<T>(
                 key: item.key,
                 controller: _controller,
-                depth: 0,
+                explorer: widget.explorer,
                 item: item,
                 onSelect: _select,
                 selectedValue: _value,
@@ -529,7 +537,8 @@ class _TRTreeNavState<T extends Object> extends State<TRTreeNav<T>> {
 class _TRTreeNavNode<T extends Object> extends StatelessWidget {
   const _TRTreeNavNode({
     required this.controller,
-    required this.depth,
+    required this.explorer,
+    this.last,
     required this.item,
     required this.onSelect,
     required this.selectedValue,
@@ -538,7 +547,9 @@ class _TRTreeNavNode<T extends Object> extends StatelessWidget {
   });
 
   final TRTreeNavController<T> controller;
-  final int depth;
+  final bool explorer;
+  // Roots have no incoming branch.
+  final bool? last;
   final TRTreeNavItem<T> item;
   final ValueChanged<T> onSelect;
   final T? selectedValue;
@@ -560,7 +571,7 @@ class _TRTreeNavNode<T extends Object> extends StatelessWidget {
     final motionDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : TRMotion.fast;
-    final verticalPadding = _treeNavVerticalPadding(uiSize);
+    final verticalPadding = explorer ? 0.0 : _treeNavVerticalPadding(uiSize);
 
     void activate() {
       if (disabled) return;
@@ -585,87 +596,140 @@ class _TRTreeNavNode<T extends Object> extends StatelessWidget {
       return KeyEventResult.ignored;
     }
 
-    if (group == null) {
-      return _TRNavigationRowSurface(
-        label: item.label,
-        description: item.description,
-        leading: leading,
-        trailing: trailing,
-        selected: selected,
-        active: selected,
-        enabled: !disabled,
-        showDisclosureIndicator: leaf?.showDisclosureIndicator ?? false,
-        kind: _TRNavigationRowKind.leaf,
-        onPressed: activate,
-        onDirectionalKey: onDirectionalKey,
-        uiSize: uiSize,
-      );
-    }
+    final emptyFolder = explorer && group != null && group.children.isEmpty;
     final row = _TRNavigationRowSurface(
+      explorer: explorer,
       label: item.label,
       description: item.description,
       leading: leading,
       trailing: trailing,
-      active: activeBranch,
+      selected: group == null && selected,
+      active: group == null ? selected : activeBranch,
       enabled: !disabled,
       expanded: expanded,
-      kind: _TRNavigationRowKind.group,
-      onPressed: activate,
-      onDirectionalKey: onDirectionalKey,
+      showDisclosureIndicator: leaf?.showDisclosureIndicator ?? false,
+      kind: group == null || emptyFolder
+          ? _TRNavigationRowKind.leaf
+          : _TRNavigationRowKind.group,
+      onPressed: emptyFolder ? () => onSelect(item.value) : activate,
+      onDirectionalKey: emptyFolder ? null : onDirectionalKey,
       uiSize: uiSize,
     );
-    final nestedList = expanded
-        ? Padding(
-            padding: EdgeInsets.only(top: verticalPadding),
-            child: Container(
-              margin: const EdgeInsetsDirectional.only(
-                start: TRGeneratedSpacing.md,
-              ),
-              padding: const EdgeInsetsDirectional.only(
-                start: TRGeneratedSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                border: BorderDirectional(
-                  start: BorderSide(color: colors.border),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                spacing: verticalPadding,
-                children: [
-                  for (final child in group.children)
-                    _TRTreeNavNode<T>(
-                      key: child.key,
-                      controller: controller,
-                      depth: depth + 1,
-                      item: child,
-                      onSelect: onSelect,
-                      selectedValue: selectedValue,
-                      uiSize: uiSize,
-                    ),
-                ],
+    final branch = explorer && last != null;
+    Widget indented(Widget child, {required bool continuation}) => CustomPaint(
+      painter: _ExplorerGuide(
+        direction: Directionality.of(context),
+        color: colors.borderStrong,
+        last: last!,
+        continuation: continuation,
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: TRGeneratedSpacing.lg),
+        child: child,
+      ),
+    );
+    final header = branch ? indented(row, continuation: false) : row;
+    if (group == null || emptyFolder) return header;
+
+    Widget nested = const SizedBox.shrink();
+    if (expanded) {
+      nested = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: verticalPadding,
+        children: [
+          for (final (index, child) in group.children.indexed)
+            _TRTreeNavNode<T>(
+              key: child.key,
+              controller: controller,
+              explorer: explorer,
+              last: index == group.children.length - 1,
+              item: child,
+              onSelect: onSelect,
+              selectedValue: selectedValue,
+              uiSize: uiSize,
+            ),
+        ],
+      );
+      if (!explorer) {
+        nested = Padding(
+          padding: EdgeInsets.only(top: verticalPadding),
+          child: Container(
+            margin: const EdgeInsetsDirectional.only(
+              start: TRGeneratedSpacing.md,
+            ),
+            padding: const EdgeInsetsDirectional.only(
+              start: TRGeneratedSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              border: BorderDirectional(
+                start: BorderSide(color: colors.border),
               ),
             ),
-          )
-        : const SizedBox.shrink();
+            child: nested,
+          ),
+        );
+      }
+    }
+    if (motionDuration != Duration.zero) {
+      nested = AnimatedSize(
+        duration: motionDuration,
+        curve: TRMotion.standard,
+        alignment: Alignment.topCenter,
+        child: nested,
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        row,
-        if (motionDuration == Duration.zero)
-          nestedList
-        else
-          AnimatedSize(
-            duration: motionDuration,
-            curve: TRMotion.standard,
-            alignment: Alignment.topCenter,
-            child: nestedList,
-          ),
+        header,
+        branch ? indented(nested, continuation: true) : nested,
       ],
     );
   }
+}
+
+// Size the elbow against the actual header, not the expanded node. The
+// continuation follows the animated subtree height, including during collapse.
+class _ExplorerGuide extends CustomPainter {
+  const _ExplorerGuide({
+    required this.direction,
+    required this.color,
+    required this.last,
+    required this.continuation,
+  });
+  final TextDirection direction;
+  final Color color;
+  final bool last;
+  final bool continuation;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty || (continuation && last)) return;
+    final rtl = direction == TextDirection.rtl;
+    double fromStart(double offset) => rtl ? size.width - offset : offset;
+    final x = fromStart(TRGeneratedSpacing.sm);
+    final mid = size.height / 2;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = TRGeneratedBorders.strongWidth;
+    canvas.drawLine(Offset(x, 0), Offset(x, last ? mid : size.height), paint);
+    if (!continuation) {
+      canvas.drawLine(
+        Offset(x, mid),
+        Offset(fromStart(TRGeneratedSpacing.lg), mid),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ExplorerGuide old) =>
+      direction != old.direction ||
+      color != old.color ||
+      last != old.last ||
+      continuation != old.continuation;
 }
 
 enum _TRNavigationRowKind { leaf, group }
@@ -686,6 +750,7 @@ class _TRNavigationRowSurface extends StatefulWidget {
     this.cardInset,
     this.toggled,
     this.settings = false,
+    this.explorer = false,
     this.staticContent = false,
     this.compact = false,
     this.revealActions = false,
@@ -704,6 +769,7 @@ class _TRNavigationRowSurface extends StatefulWidget {
   final bool active;
   final double? cardInset;
   final bool settings;
+  final bool explorer;
   final bool? toggled;
   final Widget? actionPlaceholder;
   final bool keepActionsVisible;
@@ -935,7 +1001,7 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                         ? (widget.description == null
                               ? TRSettingsGroup._single
                               : TRSettingsGroup._double)
-                        : widget.compact
+                        : widget.compact || widget.explorer
                         ? TRControlMetrics.heightOf(widget.uiSize)
                         : isGroup
                         ? _treeNavGroupMinHeight(widget.uiSize)
@@ -947,7 +1013,7 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                         : widget.alignToControl
                         ? TRControlMetrics.iconInsetOf(widget.uiSize)
                         : widget.cardInset ?? TRGeneratedSpacing.md,
-                    vertical: widget.settings
+                    vertical: widget.settings || widget.explorer
                         ? 0
                         : widget.compact
                         ? TRSpacing.extraSmall
