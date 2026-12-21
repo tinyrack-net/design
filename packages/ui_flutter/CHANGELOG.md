@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Align chat activity labels with adjacent small text at every UI density.
+
 - Balance floating menu titles by matching the label inset to the menu glyph inset, without reducing the button target.
 
 - Use `TRPaneHeader.standard` with typed title, navigation and command slots. Persistent floating surfaces now share the Back control height. The checker rejects manual slot sizing and requires the standard constructor in strict mode.

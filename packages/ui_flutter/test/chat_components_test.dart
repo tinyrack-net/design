@@ -10,6 +10,60 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import 'support/geometry.dart';
 
 void main() {
+  testWidgets(
+    'running status aligns with adjacent small text at every density',
+    (tester) async {
+      for (final density in TRUiDensity.values) {
+        for (final direction in TextDirection.values) {
+          for (final scale in [1.0, 1.5]) {
+            await tester.pumpWidget(
+              _app(
+                TRUiDensityScope(
+                  density: density,
+                  child: MediaQuery(
+                    data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+                    child: Directionality(
+                      textDirection: direction,
+                      child: const Row(
+                        children: [
+                          Expanded(
+                            child: TRChatStatusRow(
+                              label: '답변 작성 중…',
+                              status: TRChatToolStatus.running,
+                            ),
+                          ),
+                          TRText(
+                            '실행 중',
+                            variant: TRTextVariant.bodySm,
+                            color: TRTextColor.muted,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            final label = find.text('답변 작성 중…');
+            final state = find.text('실행 중');
+            double baseline(Finder text) {
+              final box = tester.renderObject<RenderBox>(text);
+              return tester.getTopLeft(text).dy +
+                  box.getDryBaseline(box.constraints, TextBaseline.alphabetic)!;
+            }
+
+            expectVerticallyCentered(
+              tester.getRect(state),
+              tester.getRect(label),
+            );
+            expect(tester.getSize(label).height, tester.getSize(state).height);
+            expect(baseline(label), closeTo(baseline(state), .01));
+          }
+        }
+      }
+    },
+  );
+
   testWidgets('activity keeps its icon and label rails through tool changes', (
     tester,
   ) async {

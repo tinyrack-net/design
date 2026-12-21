@@ -557,17 +557,14 @@ class _ActivityLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.tinyrackTheme;
-    final text = Text(
+    final text = TRText(
       label,
       key: ValueKey(label),
-      style: TRTypography.bodySm.copyWith(
-        color: status == TRChatToolStatus.failed
-            ? colors.dangerForeground
-            : colors.textMuted,
-      ),
-      maxLines: truncate ? 1 : null,
-      overflow: truncate ? TextOverflow.ellipsis : null,
+      variant: TRTextVariant.bodySm,
+      color: status == TRChatToolStatus.failed
+          ? TRTextColor.danger
+          : TRTextColor.muted,
+      truncate: truncate,
     );
     if (!animate ||
         status != TRChatToolStatus.running ||
