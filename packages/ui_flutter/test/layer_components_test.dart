@@ -430,6 +430,7 @@ void main() {
         matching: find.byType(TRFocusRing),
       );
       expect(tester.widget<TRFocusRing>(ring).focused, isTrue);
+      expect(tester.widget<TRFocusRing>(ring).round, isTrue);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(find.text('Delete'), findsOneWidget);
@@ -482,6 +483,72 @@ void main() {
         image.dispose();
         final pixels = bytes!.buffer.asUint32List();
         expect(pixels.toSet(), hasLength(1));
+      });
+    });
+
+    testWidgets('open icon menu and selected toolbar paint matching circles', (
+      tester,
+    ) async {
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        _app(
+          RepaintBoundary(
+            key: key,
+            child: ColoredBox(
+              color: Colors.white,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TRMenu.icon(
+                    uiSize: TRUiSize.md,
+                    icon: const SizedBox.shrink(),
+                    label: 'Options',
+                    menuChildren: [
+                      TRMenuItem(onPressed: () {}, child: const Text('Open')),
+                    ],
+                  ),
+                  TRToolbarButton(
+                    selected: true,
+                    onPressed: () {},
+                    child: const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(TRMenu));
+      await tester.pumpAndSettle();
+      expect(find.text('Open'), findsOneWidget);
+      final controls = find.descendant(
+        of: find.byKey(key),
+        matching: find.byType(TextButton),
+      );
+      final left = tester.getRect(controls.first);
+      final right = tester.getRect(controls.last);
+      expect(left.size, right.size);
+      expect(left.centerRight, right.centerLeft);
+      expect(left.width, left.height);
+      final boundary =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final image = await boundary.toImage();
+        final bytes = await image.toByteData(
+          format: ui.ImageByteFormat.rawRgba,
+        );
+        final pixels = bytes!.buffer.asUint32List();
+        final d = image.height;
+        expect(image.width, 2 * d);
+        image.dispose();
+        for (final offset in [0, d]) {
+          int pixel(int x, int y) => pixels[y * 2 * d + offset + x];
+          final inset = d ~/ 10;
+          expect(pixel(inset, inset), 0xffffffff);
+          expect(pixel(d - 1 - inset, d - 1 - inset), 0xffffffff);
+          expect(pixel(d ~/ 2, inset), isNot(0xffffffff));
+          expect(pixel(inset, d ~/ 2), isNot(0xffffffff));
+        }
       });
     });
 

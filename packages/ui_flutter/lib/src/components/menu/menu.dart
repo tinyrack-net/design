@@ -3,7 +3,6 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 
 import '../../ui_density.dart';
 import '../../generated/tokens.g.dart';
-import '../../internal/composer_controls.dart';
 import '../../internal/layer.dart';
 import '../../internal/press_interaction.dart';
 import '../../layer_size.dart';
@@ -97,7 +96,7 @@ class TRMenu extends StatefulWidget {
     super.key,
   }) : label = null;
 
-  /// Creates a menu whose trigger is a square icon control.
+  /// Creates a menu whose trigger is a circular icon control.
   ///
   /// A menu that opens from a glyph stands in a row of [TRIconButton]s, and a
   /// text trigger's inline padding would make it the one wide control in that
@@ -254,7 +253,7 @@ class _TRMenuState extends State<TRMenu> {
     final height = TRControlMetrics.heightOf(uiSize);
     final iconLabel = widget.label;
     final square = iconLabel != null;
-    final round = widget.round || (square && ComposerControls.of(context));
+    final round = widget.round || square;
     final radius = round ? TRGeneratedRadii.full : TRGeneratedRadii.md;
     Color triggerBackground(Set<WidgetState> states) {
       if (states.contains(WidgetState.pressed)) return colors.surfacePressed;

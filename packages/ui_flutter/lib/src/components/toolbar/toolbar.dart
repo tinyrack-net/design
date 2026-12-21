@@ -73,7 +73,7 @@ class TRToolbarGroup extends StatelessWidget {
   );
 }
 
-/// A compact toolbar command.
+/// A circular toolbar command.
 class TRToolbarButton extends StatelessWidget {
   const TRToolbarButton({
     required this.child,
@@ -121,7 +121,7 @@ class TRToolbarButton extends StatelessWidget {
                   states,
                   child,
                   color: background(states),
-                  borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+                  borderRadius: BorderRadius.circular(TRGeneratedRadii.full),
                 ),
             fixedSize: const WidgetStatePropertyAll(
               Size.square(TRGeneratedControlMetrics.mdHeight),
@@ -129,7 +129,7 @@ class TRToolbarButton extends StatelessWidget {
             padding: const WidgetStatePropertyAll(EdgeInsets.zero),
             shape: WidgetStatePropertyAll(
               RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+                borderRadius: BorderRadius.circular(TRGeneratedRadii.full),
               ),
             ),
             side: const WidgetStatePropertyAll(
