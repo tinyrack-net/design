@@ -155,7 +155,7 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
                   color: chrome.borderColor,
                   width: chrome.borderWidth,
                 ),
-                borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+                borderRadius: BorderRadius.circular(TRGeneratedRadii.xl),
               ),
               padding: EdgeInsets.symmetric(
                 horizontal: horizontalPadding,

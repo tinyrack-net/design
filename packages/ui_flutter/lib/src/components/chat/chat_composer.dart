@@ -4,7 +4,6 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
-import '../../internal/composer_controls.dart';
 import '../../internal/field_layout.dart';
 import '../../theme.dart';
 import '../../ui_density.dart';
@@ -350,7 +349,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
       controlSize: toolbarSize,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: TRSpacing.small),
-        child: ComposerControls(child: controls),
+        child: controls,
       ),
     );
     final content = inline

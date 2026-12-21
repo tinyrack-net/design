@@ -79,6 +79,13 @@ void main() {
             ),
           ),
         );
+        double distance(Rect a, Rect b) =>
+            dir == TextDirection.ltr ? b.left - a.right : a.left - b.right;
+        final searchGap = distance(
+          tester.getRect(find.byIcon(Icons.search)),
+          tester.getRect(find.byIcon(Icons.close)),
+        );
+        expect(searchGap, TRSpacing.extraSmall);
         expect(rect('find').left, rect('replace').left);
         expect(rect('find').right, rect('replace').right);
         expectEqualGaps([
@@ -87,6 +94,30 @@ void main() {
           rect('replace').top - rect('find').bottom,
           rect('code').top - rect('replace').bottom,
         ]);
+        await tester.pumpWidget(
+          host(
+            TRToolbarGroup(
+              children: [
+                TRIconButton(
+                  label: 'Previous',
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () {},
+                ),
+                TRIconButton(
+                  label: 'Next',
+                  icon: const Icon(Icons.arrow_forward),
+                  onPressed: () {},
+                ),
+              ],
+            ),
+          ),
+        );
+        final buttons = find.byType(TRIconButton);
+        final first = tester.getRect(buttons.first);
+        final second = tester.getRect(buttons.last);
+        expect(distance(first, second), searchGap);
+        expect(first.size, second.size);
+        expect(first.center.dy, second.center.dy);
         await tester.pumpWidget(
           host(
             const TRListCard(

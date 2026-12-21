@@ -174,6 +174,7 @@ class TRTextField extends StatelessWidget {
       appearance: settings ? TRFieldAppearance.plain : appearance,
       enabled: enabled != false,
       error: errorText != null || invalid,
+      radius: maxLines == 1 ? TRGeneratedRadii.full : TRGeneratedRadii.xl,
       fillColor: fillColor,
       focusNode: focusNode,
       readOnly: readOnly,
@@ -346,6 +347,7 @@ class _TRTextFieldInteractionFrame extends StatefulWidget {
     required this.childBuilder,
     required this.enabled,
     required this.error,
+    required this.radius,
     required this.fillColor,
     required this.readOnly,
     this.focusNode,
@@ -355,6 +357,7 @@ class _TRTextFieldInteractionFrame extends StatefulWidget {
   final Widget Function(FocusNode focusNode) childBuilder;
   final bool enabled;
   final bool error;
+  final double radius;
   final Color fillColor;
   final FocusNode? focusNode;
   final bool readOnly;
@@ -438,7 +441,10 @@ class _TRTextFieldInteractionFrameState
         child: AnimatedContainer(
           curve: TRMotion.standard,
           duration: duration,
-          color: chrome.fill,
+          decoration: BoxDecoration(
+            color: chrome.fill,
+            borderRadius: BorderRadius.circular(widget.radius),
+          ),
           // The border is painted in front so it never insets the field's
           // content, keeping both appearances on the same metrics.
           foregroundDecoration: BoxDecoration(
@@ -446,7 +452,7 @@ class _TRTextFieldInteractionFrameState
               color: chrome.borderColor,
               width: chrome.borderWidth,
             ),
-            borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+            borderRadius: BorderRadius.circular(widget.radius),
           ),
           child: widget.childBuilder(_focusNode),
         ),

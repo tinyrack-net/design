@@ -54,6 +54,49 @@ double _height(WidgetTester tester, String key) =>
 
 void main() {
   for (final size in TRUiSize.values) {
+    testWidgets(
+      'field chrome and select follow the button silhouette at $size',
+      (tester) async {
+        await tester.pumpWidget(_app(_row(), controlSize: size));
+        final frame = tester
+            .widgetList<AnimatedContainer>(
+              find.descendant(
+                of: find.byKey(const ValueKey('field')),
+                matching: find.byType(AnimatedContainer),
+              ),
+            )
+            .singleWhere((c) => c.foregroundDecoration is BoxDecoration);
+        final fill = frame.decoration! as BoxDecoration;
+        final border = frame.foregroundDecoration! as BoxDecoration;
+        expect(fill.borderRadius, border.borderRadius);
+        final fieldRect = tester.getRect(find.byKey(const ValueKey('field')));
+        final surface = fill.borderRadius!
+            .resolve(TextDirection.ltr)
+            .toRRect(fieldRect)
+            .scaleRadii();
+        expect(surface.tlRadiusX, closeTo(fieldRect.height / 2, 0.01));
+        final trigger = find.descendant(
+          of: find.byKey(const ValueKey('select')),
+          matching: find.byType(TextButton),
+        );
+        final rect = tester.getRect(trigger);
+        final shape = tester
+            .widget<TextButton>(trigger)
+            .style!
+            .shape!
+            .resolve({})!;
+        final path = shape.getOuterPath(rect);
+        expect(
+          path.contains(
+            rect.topLeft + Offset(rect.height / 10, rect.height / 10),
+          ),
+          isFalse,
+        );
+        expect(path.contains(rect.centerLeft + const Offset(1, 0)), isTrue);
+        expect(rect.height, _height(tester, 'button'));
+      },
+    );
+
     testWidgets('popup rows match $size even from a compact trigger', (
       tester,
     ) async {

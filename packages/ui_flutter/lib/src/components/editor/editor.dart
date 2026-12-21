@@ -73,6 +73,7 @@ class TRDocumentSearch extends StatelessWidget {
     Widget rail(List<Widget> actions) => Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.start,
+      spacing: TRSpacing.extraSmall,
       children: actions,
     );
     return Table(

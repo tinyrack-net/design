@@ -69,7 +69,11 @@ class TRToolbarGroup extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     container: true,
     label: semanticLabel,
-    child: Row(mainAxisSize: MainAxisSize.min, children: children),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: TRGeneratedSpacing.xs,
+      children: children,
+    ),
   );
 }
 

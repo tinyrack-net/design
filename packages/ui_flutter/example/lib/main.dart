@@ -1767,13 +1767,17 @@ class PreviewComponent extends StatelessWidget {
         key: measureKey,
         semanticLabel: 'Formatting',
         children: [
-          TRToolbarButton(
-            onPressed: () {},
-            child: const Icon(Icons.format_bold, size: 16),
-          ),
-          TRToolbarButton(
-            onPressed: () {},
-            child: const Icon(Icons.format_italic, size: 16),
+          TRToolbarGroup(
+            children: [
+              TRToolbarButton(
+                onPressed: () {},
+                child: const Icon(Icons.format_bold, size: 16),
+              ),
+              TRToolbarButton(
+                onPressed: () {},
+                child: const Icon(Icons.format_italic, size: 16),
+              ),
+            ],
           ),
           const TRToolbarSeparator(),
           const TRToolbarInput(placeholder: 'Search'),

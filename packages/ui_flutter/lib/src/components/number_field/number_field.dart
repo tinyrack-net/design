@@ -451,7 +451,7 @@ class _TRNumberStepButton extends StatelessWidget {
                   states,
                   child,
                   color: background(states),
-                  borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+                  borderRadius: BorderRadius.circular(TRGeneratedRadii.full),
                 ),
             foregroundColor: WidgetStatePropertyAll(colors.text),
             fixedSize: WidgetStatePropertyAll(
@@ -463,7 +463,7 @@ class _TRNumberStepButton extends StatelessWidget {
             padding: const WidgetStatePropertyAll(EdgeInsets.zero),
             shape: WidgetStatePropertyAll(
               RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+                borderRadius: BorderRadius.circular(TRGeneratedRadii.full),
               ),
             ),
             side: WidgetStatePropertyAll(

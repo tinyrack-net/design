@@ -206,7 +206,9 @@ class _TRToggleState extends State<TRToggle>
                     constraints: BoxConstraints(minHeight: height),
                     padding: EdgeInsets.symmetric(horizontal: paddingInline),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+                      borderRadius: BorderRadius.circular(
+                        TRGeneratedRadii.full,
+                      ),
                       border: Border.all(
                         color: borderColor,
                         width: TRGeneratedBorders.defaultWidth,
@@ -261,7 +263,7 @@ class _TRToggleFocusRingPainter extends CustomPainter {
       RRect.fromRectAndRadius(
         rect,
         const Radius.circular(
-          TRGeneratedRadii.md + TRGeneratedBorders.focusOffset + width / 2,
+          TRGeneratedRadii.full + TRGeneratedBorders.focusOffset + width / 2,
         ),
       ),
       Paint()

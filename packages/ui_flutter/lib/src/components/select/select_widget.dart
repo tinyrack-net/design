@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 
 import '../../ui_density.dart';
 import '../../generated/tokens.g.dart';
-import '../../internal/composer_controls.dart';
 import '../../internal/field_chrome.dart';
 import '../../internal/focus_source.dart';
 import '../../internal/layer.dart';
@@ -808,9 +807,6 @@ class _TRSelectState<T> extends State<TRSelect<T>>
     final colors = context.tinyrackTheme;
     final layout = TRFieldLayout(uiSize);
     final controlHeight = layout.height;
-    final round =
-        widget.appearance == TRFieldAppearance.ghost &&
-        ComposerControls.of(context);
     final fontSize = TRControlMetrics.fontSizeOf(uiSize);
     final leading = widget.leadingIcon == null
         ? widget.leading
@@ -884,9 +880,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(
-            round ? TRGeneratedRadii.full : TRGeneratedRadii.md,
-          ),
+          borderRadius: BorderRadius.circular(TRGeneratedRadii.full),
         ),
       ),
       side: WidgetStateProperty.resolveWith((states) {
