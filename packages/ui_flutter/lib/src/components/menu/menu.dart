@@ -3,6 +3,7 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 
 import '../../ui_density.dart';
 import '../../generated/tokens.g.dart';
+import '../../internal/composer_controls.dart';
 import '../../internal/layer.dart';
 import '../../internal/press_interaction.dart';
 import '../../layer_size.dart';
@@ -239,12 +240,14 @@ class _TRMenuState extends State<TRMenu> {
     final height = TRControlMetrics.heightOf(uiSize);
     final iconLabel = widget.label;
     final square = iconLabel != null;
+    final round = square && ComposerControls.of(context);
+    final radius = round ? TRGeneratedRadii.full : TRGeneratedRadii.md;
     Color triggerBackground(Set<WidgetState> states) {
       if (states.contains(WidgetState.pressed)) return colors.surfacePressed;
       if (controller.isOpen || states.contains(WidgetState.hovered)) {
         return colors.surfaceHover;
       }
-      return Colors.transparent;
+      return round ? colors.surfaceMuted : Colors.transparent;
     }
 
     final triggerStyle = ButtonStyle(
@@ -257,13 +260,14 @@ class _TRMenuState extends State<TRMenu> {
       // A Material side is behind the fill. Paint keyboard focus above the
       // whole trigger, not just its padded label.
       backgroundBuilder: (context, states, child) => TRFocusRing(
+        round: round,
         focused: !controller.isOpen && states.contains(WidgetState.focused),
         child: trAnimatedPressBackground(
           context,
           states,
           child,
           color: triggerBackground(states),
-          borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+          borderRadius: BorderRadius.circular(radius),
         ),
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
@@ -284,9 +288,7 @@ class _TRMenuState extends State<TRMenu> {
               ),
       ),
       shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
-        ),
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
       ),
       side: const WidgetStatePropertyAll(BorderSide.none),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,

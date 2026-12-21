@@ -55,6 +55,61 @@ void main() {
   });
 
   group('geometry', () {
+    testWidgets('menu and model use fully rounded toolbar surfaces', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          TRChatComposer(
+            leading: const TRMenu.icon(
+              label: 'Attach',
+              icon: Icon(Icons.add),
+              menuChildren: [TRMenuItem(onPressed: null, child: Text('File'))],
+            ),
+            toolbar: const TRSelect<String>(
+              appearance: TRFieldAppearance.ghost,
+              defaultValue: 'model',
+              items: [TRSelectItem(value: 'model', label: 'Selected model')],
+            ),
+            onSend: (_) {},
+          ),
+        ),
+      );
+      final send = tester.getRect(find.byType(TRIconButton));
+      for (final control in [
+        find.byType(TRMenu),
+        find.byType(TRSelect<String>),
+      ]) {
+        final trigger = find.descendant(
+          of: control,
+          matching: find.byType(TextButton),
+        );
+        final rect = tester.getRect(trigger);
+        expect(rect.center.dy, send.center.dy);
+        expect(rect.height, send.height);
+        final style = tester.widget<TextButton>(trigger).style!;
+        for (final state in [
+          WidgetState.hovered,
+          WidgetState.pressed,
+          WidgetState.focused,
+        ]) {
+          final shape = style.shape!.resolve({state})!;
+          final path = shape.getOuterPath(rect);
+          expect(
+            path.contains(
+              rect.topLeft + Offset(rect.height * .1, rect.height * .1),
+            ),
+            isFalse,
+          );
+          expect(path.contains(rect.center), isTrue);
+        }
+      }
+      expect(tester.getSize(find.byType(TRMenu)).width, send.height);
+      expect(
+        tester.getSize(find.byType(TRSelect<String>)).width,
+        greaterThan(send.height),
+      );
+    });
     testWidgets('only toolbar controls shrink, not the padded editor', (
       tester,
     ) async {
@@ -259,7 +314,7 @@ void main() {
       await tester.pumpWidget(composer(running: true));
       await tester.pump(TRMotion.normal);
       await tester.pump();
-      expect(tester.getCenter(find.byType(TRSpinner)), button.center);
+      expect(tester.getRect(find.byType(TRSpinner)), button);
       expect(_frame(tester), frame);
       expect(tester.getRect(find.byType(TRIconButton)), button);
       expect(tester.getRect(find.byType(TRTextField)), field);
@@ -463,6 +518,10 @@ void main() {
       );
       expect(find.byType(TRSpinner), findsOneWidget);
       expect(find.bySemanticsLabel('Stop'), findsNothing);
+      expect(
+        tester.getRect(find.byType(TRSpinner)),
+        tester.getRect(find.byType(TRIconButton)),
+      );
     });
 
     testWidgets('sendEnabled false keeps the field editable but blocks '

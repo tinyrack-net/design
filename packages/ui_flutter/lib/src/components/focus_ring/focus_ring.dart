@@ -12,10 +12,18 @@ import '../../theme.dart';
 /// contract of the built-in controls. The painter never changes [child]'s
 /// size or layout.
 class TRFocusRing extends StatefulWidget {
-  const TRFocusRing({required this.focused, required this.child, super.key});
+  const TRFocusRing({
+    required this.focused,
+    required this.child,
+    this.round = false,
+    super.key,
+  });
 
   /// Whether the composite currently owns focus.
   final bool focused;
+
+  /// Match a circular or pill-shaped composite instead of a standard field.
+  final bool round;
 
   /// The product-specific composite control.
   final Widget child;
@@ -41,6 +49,7 @@ class _TRFocusRingState extends State<TRFocusRing> with TRFocusSourceMixin {
   Widget build(BuildContext context) => CustomPaint(
     foregroundPainter: _TRCompositeFocusRingPainter(
       color: context.tinyrackTheme.focus,
+      round: widget.round,
       visible: focusVisible(hasFocus: widget.focused),
     ),
     child: widget.child,
@@ -51,10 +60,12 @@ class _TRCompositeFocusRingPainter extends CustomPainter {
   const _TRCompositeFocusRingPainter({
     required this.color,
     required this.visible,
+    required this.round,
   });
 
   final Color color;
   final bool visible;
+  final bool round;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -62,7 +73,10 @@ class _TRCompositeFocusRingPainter extends CustomPainter {
     const width = TRGeneratedBorders.focusWidth;
     final rect = (Offset.zero & size).deflate(width / 2);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(TRGeneratedRadii.md)),
+      RRect.fromRectAndRadius(
+        rect,
+        Radius.circular(round ? TRGeneratedRadii.full : TRGeneratedRadii.md),
+      ),
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
@@ -72,5 +86,7 @@ class _TRCompositeFocusRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TRCompositeFocusRingPainter oldDelegate) =>
-      color != oldDelegate.color || visible != oldDelegate.visible;
+      color != oldDelegate.color ||
+      visible != oldDelegate.visible ||
+      round != oldDelegate.round;
 }

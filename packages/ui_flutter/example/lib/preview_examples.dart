@@ -926,11 +926,15 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
         onPressed: () {},
       ),
       TRChatComposer(
-        leading: TRIconButton(
+        leading: TRMenu.icon(
           label: _pick(locale, 'Attach', '첨부', '添付'),
-          appearance: TRAppearance.ghost,
           icon: const Icon(LucideIcons.plus),
-          onPressed: () {},
+          menuChildren: [
+            TRMenuItem(
+              onPressed: () {},
+              child: Text(_pick(locale, 'File', '파일', 'ファイル')),
+            ),
+          ],
         ),
         attachments: [
           TRChatAttachment(
@@ -950,11 +954,16 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
           label: _pick(locale, 'Context 42%', '컨텍스트 42%', 'コンテキスト 42%'),
           onPressed: () {},
         ),
-        toolbar: TRButton(
-          uiSize: TRUiSize.sm,
-          appearance: TRAppearance.ghost,
-          onPressed: () {},
-          child: Text(_pick(locale, 'Model', '모델', 'モデル')),
+        toolbar: TRSelect<String>(
+          appearance: TRFieldAppearance.ghost,
+          leading: const Icon(LucideIcons.cpu),
+          defaultValue: 'model',
+          items: [
+            TRSelectItem(
+              value: 'model',
+              label: _pick(locale, 'Model', '모델', 'モデル'),
+            ),
+          ],
         ),
         onSend: (_) {},
         placeholder: _pick(locale, 'Message', '메시지', 'メッセージ'),

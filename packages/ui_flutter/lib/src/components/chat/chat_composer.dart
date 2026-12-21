@@ -4,6 +4,7 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/composer_controls.dart';
 import '../../internal/field_layout.dart';
 import '../../theme.dart';
 import '../../ui_density.dart';
@@ -93,7 +94,7 @@ class TRChatComposer extends StatefulWidget {
   /// Whether a reply is in progress. Sending is blocked until it ends.
   final bool running;
 
-  /// Draw a progress ring around the stop glyph without changing the button's
+  /// Draw progress on the stop button perimeter without changing the button's
   /// size, accessible label or hit target. Turn off while awaiting user input.
   final bool showStopProgress;
 
@@ -231,16 +232,20 @@ class _TRChatComposerState extends State<TRChatComposer> {
     final stop = widget.running ? widget.onStop : null;
     final reduced = MediaQuery.disableAnimationsOf(context);
     final active = _canSend || widget.running;
-    final glyph = stop != null && widget.showStopProgress
-        ? const Stack(
-            key: ValueKey('progress'),
+    final progress =
+        widget.running && (stop == null || widget.showStopProgress);
+    final glyph = progress
+        ? Stack(
+            key: ValueKey(('progress', stop != null)),
             alignment: Alignment.center,
             children: [
-              TRSpinner(uiSize: TRUiSize.xl),
-              Icon(
-                LucideIcons.square,
-                size: TRGeneratedControlMetrics.smIconSize,
-              ),
+              // Take the actual button bounds, including inline and dense sizes.
+              const SizedBox.expand(child: TRSpinner()),
+              if (stop != null)
+                const Icon(
+                  LucideIcons.square,
+                  size: TRGeneratedControlMetrics.smIconSize,
+                ),
             ],
           )
         : Icon(
@@ -253,7 +258,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
       label: stop == null ? widget.sendLabel : widget.stopLabel,
       intent: active ? TRIntent.primary : TRIntent.neutral,
       appearance: active ? TRAppearance.solid : TRAppearance.ghost,
-      loading: widget.running && stop == null,
+
       icon: reduced
           ? glyph
           : AnimatedSwitcher(duration: TRMotion.normal, child: glyph),
@@ -341,7 +346,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
       controlSize: toolbarSize,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: TRSpacing.small),
-        child: controls,
+        child: ComposerControls(child: controls),
       ),
     );
     final content = inline

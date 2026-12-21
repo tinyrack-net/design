@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import '../../ui_density.dart';
 import '../../generated/tokens.g.dart';
+import '../../internal/composer_controls.dart';
 import '../../internal/field_chrome.dart';
 import '../../internal/focus_source.dart';
 import '../../internal/layer.dart';
@@ -807,6 +808,9 @@ class _TRSelectState<T> extends State<TRSelect<T>>
     final colors = context.tinyrackTheme;
     final layout = TRFieldLayout(uiSize);
     final controlHeight = layout.height;
+    final round =
+        widget.appearance == TRFieldAppearance.ghost &&
+        ComposerControls.of(context);
     final fontSize = TRControlMetrics.fontSizeOf(uiSize);
     final leading = widget.leadingIcon == null
         ? widget.leading
@@ -852,11 +856,13 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       mouseCursor: WidgetStateMouseCursor.clickable,
       alignment: AlignmentDirectional.centerStart,
       animationDuration: Duration.zero,
-      backgroundColor: WidgetStateProperty.resolveWith(
-        (states) => interactive && states.contains(WidgetState.pressed)
-            ? colors.surfacePressed
-            : triggerChrome(states).fill,
-      ),
+      backgroundColor: WidgetStateProperty.resolveWith((states) {
+        if (interactive && states.contains(WidgetState.pressed)) {
+          return colors.surfacePressed;
+        }
+        final fill = triggerChrome(states).fill;
+        return round && fill == Colors.transparent ? colors.surfaceMuted : fill;
+      }),
       // Material paints its own focus and hover overlay on top of the
       // background. The chrome above already answers both, and the web trigger
       // has no focus fill at all, so the overlay is turned off rather than
@@ -879,7 +885,9 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+          borderRadius: BorderRadius.circular(
+            round ? TRGeneratedRadii.full : TRGeneratedRadii.md,
+          ),
         ),
       ),
       side: WidgetStateProperty.resolveWith((states) {

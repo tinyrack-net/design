@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Round icon menus and ghost selects in the chat composer, match keyboard focus to the trigger, and draw progress on the send button perimeter at every density.
+
 - Use `explorer: true` with `TRTreeNav` or `TRTreeNav.controlled` for contiguous file rows, directional branch guides and empty directories without disclosure indicators.
 
 - Keep clickable controls on the hand cursor across desktop and web, and exclude their labels from surrounding text selection.
