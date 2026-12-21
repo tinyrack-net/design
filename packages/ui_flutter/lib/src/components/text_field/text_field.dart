@@ -143,7 +143,6 @@ class TRTextField extends StatelessWidget {
     final effectiveUiSize = TRUiDensityScope.resolveSize(context, uiSize);
     var registeredValue = controller?.text ?? initialValue ?? '';
     final layout = TRFieldLayout(effectiveUiSize);
-    final controlHeight = layout.height;
     final settings = SettingsFieldScope.of(context);
     final horizontalPadding = settings
         ? 0.0
@@ -164,9 +163,16 @@ class TRTextField extends StatelessWidget {
     final lineHeight = editor == null
         ? TRGeneratedTypographyLineHeights.sm
         : TRGeneratedTypographyLineHeights.md;
-    final verticalPadding =
-        (controlHeight - fontSize * lineHeight) / 2 +
-        TRGeneratedFlutterRendering.textFieldPaddingBlockCorrection;
+    final rowHeight = editor?.rowHeight;
+    final controlHeight = rowHeight ?? layout.height;
+    final verticalPadding = rowHeight == null
+        ? (controlHeight - fontSize * lineHeight) / 2 +
+              TRGeneratedFlutterRendering.textFieldPaddingBlockCorrection
+        : ((rowHeight -
+                      MediaQuery.textScalerOf(context).scale(fontSize) *
+                          lineHeight) /
+                  2)
+              .clamp(0.0, rowHeight);
     final fillColor = readOnly || enabled == false
         ? context.tinyrackTheme.surfaceMuted
         : context.tinyrackTheme.surface;
@@ -191,7 +197,9 @@ class TRTextField extends StatelessWidget {
           constraints: BoxConstraints(minHeight: controlHeight),
           contentPadding: EdgeInsetsDirectional.only(
             start: editor?.inset ?? horizontalPadding,
-            end: horizontalPadding,
+            end: rowHeight == null
+                ? horizontalPadding
+                : editor?.inset ?? horizontalPadding,
             top: verticalPadding,
             bottom: verticalPadding,
           ).resolve(Directionality.of(context)),

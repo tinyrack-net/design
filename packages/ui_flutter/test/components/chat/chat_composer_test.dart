@@ -55,6 +55,108 @@ void main() {
   });
 
   group('geometry', () {
+    for (final size in TRUiSize.values) {
+      for (final direction in TextDirection.values) {
+        testWidgets('adaptive frame is concentric at $size $direction', (
+          tester,
+        ) async {
+          await tester.pumpWidget(
+            _app(
+              Directionality(
+                textDirection: direction,
+                child: TRUiDensityScope(
+                  controlSize: size,
+                  child: TRChatComposer(
+                    adaptive: true,
+                    onSend: (_) {},
+                    placeholder: 'Message',
+                    leading: TRIconButton(
+                      label: 'Add',
+                      icon: const Icon(Icons.add),
+                      onPressed: () {},
+                    ),
+                    accessory: const TRChatUsageMeter(
+                      value: .2,
+                      label: 'Context',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          for (final text in ['', '한글', '한글\nsecond', '']) {
+            await tester.enterText(find.byType(EditableText), text);
+            await tester.pumpAndSettle();
+            final frame = _frame(tester);
+            final buttons = find.byType(TRIconButton);
+            final add = tester.getRect(buttons.first);
+            final send = tester.getRect(buttons.last);
+            final meter = tester.getRect(find.byType(TRChatUsageMeter));
+            final editor = tester.getRect(find.byType(EditableText));
+            final ltr = direction == TextDirection.ltr;
+            final multi = text.contains('\n');
+            expectEqualGaps([
+              (ltr ? add : send).left - frame.left,
+              frame.right - (ltr ? send : add).right,
+              frame.bottom - send.bottom,
+              frame.bottom - add.bottom,
+              frame.bottom - meter.bottom,
+              if (!multi) send.top - frame.top,
+              if (!multi) add.top - frame.top,
+            ]);
+            if (!multi) {
+              expect(editor.center.dy, closeTo(frame.center.dy, .5));
+              expectEqualGaps([
+                ltr ? editor.left - add.right : add.left - editor.right,
+                ltr ? meter.left - editor.right : editor.left - meter.right,
+              ]);
+            } else {
+              expectEqualGaps([
+                editor.left - frame.left,
+                frame.right - editor.right,
+              ]);
+            }
+            final box =
+                tester
+                        .widget<AnimatedContainer>(
+                          find
+                              .descendant(
+                                of: find.byType(TRChatComposer),
+                                matching: find.byType(AnimatedContainer),
+                              )
+                              .first,
+                        )
+                        .decoration!
+                    as BoxDecoration;
+            final radius = box.borderRadius!.resolve(direction).bottomLeft.x;
+            expect(radius, closeTo(frame.bottom - send.center.dy, .01));
+          }
+        });
+      }
+    }
+    testWidgets('large chat text clears the fixed buttons', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: TRChatComposer(
+              adaptive: true,
+              onSend: (_) {},
+              placeholder: 'Message',
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(EditableText), '한글');
+      await tester.pumpAndSettle();
+      final frame = _frame(tester);
+      final send = tester.getRect(find.byType(TRIconButton));
+      expect(
+        tester.getRect(find.byType(EditableText)).bottom,
+        lessThan(send.top),
+      );
+      expectEqualGaps([frame.right - send.right, frame.bottom - send.bottom]);
+    });
     testWidgets('icon select keeps a long title and search on one line', (
       tester,
     ) async {

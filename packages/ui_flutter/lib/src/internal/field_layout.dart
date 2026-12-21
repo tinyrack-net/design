@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../tokens.dart';
 import '../types.dart';
 
-/// Aligns an embedded editor with an adjacent control without changing its
-/// height, trailing padding or typography.
+/// Aligns an embedded editor with adjacent controls while keeping its typography.
 class EmbeddedEditorScope extends InheritedWidget {
   const EmbeddedEditorScope({
     required this.inset,
+    this.rowHeight,
     required this.scrollController,
     required super.child,
     super.key,
@@ -15,8 +15,13 @@ class EmbeddedEditorScope extends InheritedWidget {
   final ScrollController scrollController;
   final double? inset;
 
+  /// Adaptive editors share a square action row. Use its height and mirror
+  /// the glyph inset on both sides, without standalone field corrections.
+  final double? rowHeight;
+
   @override
   bool updateShouldNotify(EmbeddedEditorScope oldWidget) =>
+      rowHeight != oldWidget.rowHeight ||
       inset != oldWidget.inset ||
       scrollController != oldWidget.scrollController;
 }

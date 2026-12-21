@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Center adaptive chat text and controls on one line, mirror editor insets and keep the rounded frame concentric with its actions when expanded.
+
 - Mirror the leading icon inset for fixed pane actions and support up to three labelled controls without wrapping the title.
 
 - Keep attachment and send controls anchored during adaptive draft transitions.

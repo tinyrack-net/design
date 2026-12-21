@@ -212,13 +212,11 @@ class _TRChatComposerState extends State<TRChatComposer> {
     BuildContext context,
     Widget editor,
     TRUiSize size,
-    double? inset,
+    double inset,
     Widget send,
     bool reduced,
   ) {
-    final fieldSize = TRUiDensityScope.resolveSize(context, null);
     final side = TRControlMetrics.heightOf(size);
-    final inline = TRControlMetrics.inlinePaddingOf(fieldSize);
     final start = widget.leading == null ? 0.0 : side;
     final end = widget.accessory == null ? side : side * 2 + TRSpacing.small;
     Widget controls(Widget child) => TRUiDensityScope(
@@ -235,11 +233,15 @@ class _TRChatComposerState extends State<TRChatComposer> {
             start -
             end -
             2 * TRSpacing.small -
-            (inset ?? inline) -
-            inline -
+            2 * inset -
             TRSpacing.extraSmall;
         final text = _controller.text;
         var expand =
+            MediaQuery.textScalerOf(
+                      context,
+                    ).scale(TRGeneratedTypographySizes.md) *
+                    TRGeneratedTypographyLineHeights.md >
+                side ||
             widget.expanded ||
             widget.attachments.isNotEmpty ||
             text.contains('\n') ||
@@ -276,15 +278,10 @@ class _TRChatComposerState extends State<TRChatComposer> {
             final narrow = 1 - ((t - .5) * 2).clamp(0.0, 1.0);
             // Anchor to the bottom, not the interpolated editor height: a
             // wrapped line can disappear again while the editor widens.
-            final baselineInset =
-                (TRControlMetrics.heightOf(fieldSize) - side) / 2 +
-                TRGeneratedFlutterRendering.textFieldPaddingBlockCorrection;
             Widget rail(double x, Widget child) => Positioned.fill(
               child: Padding(
-                padding: EdgeInsets.only(
-                  left: TRSpacing.small,
-                  right: TRSpacing.small,
-                  bottom: baselineInset,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: TRSpacing.small,
                 ),
                 child: Align(
                   alignment: AlignmentDirectional(x, 1),
@@ -298,7 +295,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
                   padding: EdgeInsetsDirectional.only(
                     start: start * narrow,
                     end: end * narrow,
-                    bottom: (side + baselineInset) * t,
+                    bottom: (side + TRSpacing.extraSmall) * t,
                   ),
                   child: AnimatedSize(
                     duration: reduced ? Duration.zero : TRMotion.normal,
@@ -410,10 +407,16 @@ class _TRChatComposerState extends State<TRChatComposer> {
       TRUiSize.md || TRUiSize.sm => TRUiSize.sm,
     };
     // The plus stroke starts four units into a 24-unit Lucide view box.
-    final editorStart = widget.leading == null
-        ? null
-        : TRControlMetrics.iconInsetOf(toolbarSize) +
-              (TRControlMetrics.iconSizeOf(toolbarSize) / 6).floorToDouble();
+    final glyphInset =
+        TRControlMetrics.iconInsetOf(toolbarSize) +
+        (TRControlMetrics.iconSizeOf(toolbarSize) / 6).floorToDouble();
+    final editorStart = adaptive || widget.leading != null ? glyphInset : null;
+    final rowHeight = TRControlMetrics.heightOf(toolbarSize);
+    // The outside arc and the circular send target share a center, both
+    // when the one-line frame is a capsule and when the editor grows.
+    final corner = adaptive
+        ? rowHeight / 2 + TRSpacing.small + TRGeneratedBorders.defaultWidth
+        : TRGeneratedRadii.chat;
     final field = TRTextField(
       controller: _controller,
       focusNode: _focus,
@@ -495,6 +498,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
           child: EmbeddedEditorScope(
             scrollController: _editorScroll,
             inset: editorStart,
+            rowHeight: adaptive ? rowHeight : null,
             child: field,
           ),
         ),
@@ -531,7 +535,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
                   context,
                   editor,
                   toolbarSize,
-                  editorStart,
+                  glyphInset,
                   button,
                   reduced,
                 )
@@ -561,9 +565,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
               curve: TRMotion.standard,
               decoration: BoxDecoration(
                 color: colors.surface,
-                borderRadius: const BorderRadius.all(
-                  Radius.circular(TRGeneratedRadii.chat),
-                ),
+                borderRadius: BorderRadius.circular(corner),
                 border: Border.all(
                   // Typing focus is shown by the caret; the frame only
                   // strengthens, like a hovered field, so a click does not
@@ -578,10 +580,10 @@ class _TRChatComposerState extends State<TRChatComposer> {
               padding: inline
                   ? const EdgeInsets.all(TRSpacing.small)
                   : EdgeInsets.only(
-                      top: widget.attachments.isEmpty
+                      top: !adaptive && widget.attachments.isEmpty
                           ? TRSpacing.extraSmall
                           : TRSpacing.small,
-                      bottom: adaptive ? TRSpacing.extraSmall : TRSpacing.small,
+                      bottom: TRSpacing.small,
                     ),
               child: reduced || adaptive
                   ? content
