@@ -62,22 +62,29 @@ void main() {
         ) async {
           await tester.pumpWidget(
             _app(
-              Directionality(
-                textDirection: direction,
-                child: TRUiDensityScope(
-                  controlSize: size,
-                  child: TRChatComposer(
-                    adaptive: true,
-                    onSend: (_) {},
-                    placeholder: 'Message',
-                    leading: TRIconButton(
-                      label: 'Add',
-                      icon: const Icon(Icons.add),
-                      onPressed: () {},
-                    ),
-                    accessory: const TRChatUsageMeter(
-                      value: .2,
-                      label: 'Context',
+              Theme(
+                data: TinyrackTheme.dark().copyWith(
+                  visualDensity: direction == TextDirection.ltr
+                      ? VisualDensity.compact
+                      : VisualDensity.standard,
+                ),
+                child: Directionality(
+                  textDirection: direction,
+                  child: TRUiDensityScope(
+                    controlSize: size,
+                    child: TRChatComposer(
+                      adaptive: true,
+                      onSend: (_) {},
+                      placeholder: 'Message',
+                      leading: TRIconButton(
+                        label: 'Add',
+                        icon: const Icon(Icons.add),
+                        onPressed: () {},
+                      ),
+                      accessory: const TRChatUsageMeter(
+                        value: .2,
+                        label: 'Context',
+                      ),
                     ),
                   ),
                 ),

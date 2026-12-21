@@ -193,6 +193,9 @@ class TRTextField extends StatelessWidget {
         controller: controller,
         scrollController: editor?.scrollController,
         decoration: InputDecoration(
+          // The adaptive row already resolves its height from the control density.
+          // Applying Material density again shifts the text above the icons.
+          visualDensity: rowHeight == null ? null : VisualDensity.standard,
           border: InputBorder.none,
           constraints: BoxConstraints(minHeight: controlHeight),
           contentPadding: EdgeInsetsDirectional.only(

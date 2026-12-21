@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Keep the adaptive composer baseline centered under compact desktop and web themes.
+
 - Keep pointer and automatic editing borders subtle. Reserve stronger text input borders for keyboard traversal and soften dark form focus without changing layout.
 
 - Center adaptive chat text and controls on one line, mirror editor insets and keep the rounded frame concentric with its actions when expanded.
