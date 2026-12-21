@@ -925,7 +925,21 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
         label: _pick(locale, 'Jump to latest', '최신 메시지로', '最新へ'),
         onPressed: () {},
       ),
+      TRPaneHeader.standard(
+        title: TRPaneTitle.text(_pick(locale, 'Chat', '채팅', 'チャット')),
+        trailing: TRPaneTrailing.icons(
+          TRSelect<String>(
+            iconTrigger: (
+              icon: LucideIcons.cpu,
+              label: _pick(locale, 'Model', '모델', 'モデル'),
+            ),
+            defaultValue: 'model',
+            items: const [TRSelectItem(value: 'model', label: 'Example')],
+          ),
+        ),
+      ),
       TRChatComposer(
+        adaptive: true,
         sendWhileComposing: true,
         leading: TRMenu.icon(
           label: _pick(locale, 'Attach', '첨부', '添付'),
@@ -937,34 +951,10 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
             ),
           ],
         ),
-        attachments: [
-          TRChatAttachment(
-            name: 'report.pdf',
-            detail: '1.2 MB',
-            onOpen: () {},
-            onRemove: () {},
-          ),
-          const TRChatAttachment(
-            name: 'notes.txt',
-            uploading: true,
-            progress: .4,
-          ),
-        ],
         accessory: TRChatUsageMeter(
           value: .42,
           label: _pick(locale, 'Context 42%', '컨텍스트 42%', 'コンテキスト 42%'),
           onPressed: () {},
-        ),
-        toolbar: TRSelect<String>(
-          appearance: TRFieldAppearance.ghost,
-          leading: const Icon(LucideIcons.cpu),
-          defaultValue: 'model',
-          items: [
-            TRSelectItem(
-              value: 'model',
-              label: _pick(locale, 'Model', '모델', 'モデル'),
-            ),
-          ],
         ),
         onSend: (_) {},
         placeholder: _pick(locale, 'Message', '메시지', 'メッセージ'),

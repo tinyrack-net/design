@@ -55,6 +55,108 @@ void main() {
   });
 
   group('geometry', () {
+    testWidgets('icon select keeps a long title and search on one line', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          TRPaneHeader.standard(
+            title: TRPaneTitle.text('Long title ' * 20),
+            trailing: TRPaneTrailing.icons(
+              const TRSelect<String>(
+                iconTrigger: (icon: Icons.memory, label: 'Model'),
+                defaultValue: 'a',
+                items: [TRSelectItem(value: 'a', label: 'Long model name')],
+              ),
+              TRIconButton(
+                label: 'Search',
+                icon: const Icon(Icons.search),
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      final select = tester.getRect(find.byType(TRSelect<String>));
+      final search = tester.getRect(find.byType(TRIconButton).last);
+      expect(select.size, search.size);
+      expect(select.center.dy, search.center.dy);
+      expect(select.right, lessThanOrEqualTo(search.left));
+      expect(find.text('Long model name'), findsNothing);
+      expect(
+        tester.widget<TRIconButton>(find.byType(TRIconButton).first).label,
+        'Model: Long model name',
+      );
+      await tester.tap(find.byIcon(Icons.memory));
+      await tester.pumpAndSettle();
+      expect(find.text('Long model name'), findsOneWidget);
+    });
+    for (final direction in TextDirection.values) {
+      testWidgets(
+        'adaptive draft lifts on wrap and reverses without losing IME: $direction',
+        (tester) async {
+          final controller = TextEditingController();
+          addTearDown(controller.dispose);
+          await tester.pumpWidget(
+            _app(
+              Directionality(
+                textDirection: direction,
+                child: TRChatComposer(
+                  adaptive: true,
+                  controller: controller,
+                  onSend: (_) {},
+                  leading: TRIconButton(
+                    label: 'Add',
+                    icon: const Icon(Icons.add),
+                    onPressed: () {},
+                  ),
+                  accessory: const TRChatUsageMeter(
+                    value: .3,
+                    label: 'Context',
+                  ),
+                ),
+              ),
+            ),
+          );
+          final edit = find.byType(EditableText);
+          await tester.enterText(edit, '한글');
+          await tester.pumpAndSettle();
+          final original = tester.state(edit);
+          final one = _frame(tester);
+          final field = tester.getRect(edit);
+          final add = tester.getRect(find.byIcon(Icons.add));
+          expect(field.center.dy, closeTo(add.center.dy, 1));
+          expect(field.overlaps(add), isFalse);
+          final value = TextEditingValue(
+            text: '한글' * 22,
+            selection: const TextSelection.collapsed(offset: 44),
+            composing: const TextRange(start: 43, end: 44),
+          );
+          controller.value = value;
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 50));
+          final middle = _frame(tester);
+          await tester.pumpAndSettle();
+          expect(middle.height, greaterThan(one.height));
+          expect(middle.height, lessThan(_frame(tester).height));
+          expect(tester.getRect(edit).width, greaterThan(field.width));
+          expect(
+            tester.getRect(edit).bottom,
+            lessThan(tester.getRect(find.byIcon(Icons.add)).top),
+          );
+          expect(controller.value, value);
+          expect(tester.state(edit), same(original));
+          expect(tester.widget<EditableText>(edit).focusNode.hasFocus, isTrue);
+          controller.text = 'a\nb';
+          await tester.pumpAndSettle();
+          expect(tester.getRect(edit).width, greaterThan(field.width));
+          controller.clear();
+          await tester.pumpAndSettle();
+          expect(_frame(tester), one);
+          expect(tester.state(edit), same(original));
+        },
+      );
+    }
     testWidgets('round menu and model rest on transparent surfaces', (
       tester,
     ) async {

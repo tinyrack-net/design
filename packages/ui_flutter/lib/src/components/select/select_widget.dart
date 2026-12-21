@@ -21,6 +21,7 @@ import '../../types.dart';
 import '../../internal/settings_field.dart';
 import '../adaptive_pane/adaptive_pane.dart';
 import '../drawer/drawer.dart';
+import '../button/button.dart';
 import '../separator/separator.dart';
 import '../text_field/text_field.dart';
 
@@ -169,6 +170,7 @@ class TRSelect<T> extends StatefulWidget implements SettingsChoice {
   const TRSelect({
     required this.items,
     this.defaultValue,
+    this.iconTrigger,
     this.leadingIcon,
     this.leading,
     this.label,
@@ -205,6 +207,7 @@ class TRSelect<T> extends StatefulWidget implements SettingsChoice {
   const TRSelect.controlled({
     required this.items,
     required this.value,
+    this.iconTrigger,
     this.leadingIcon,
     this.leading,
     this.label,
@@ -237,6 +240,10 @@ class TRSelect<T> extends StatefulWidget implements SettingsChoice {
   final List<TRSelectItem<T>> items;
   final T? defaultValue;
   final T? value;
+
+  /// A square ghost button for toolbars. The name and current selection
+  /// are announced together and available on hover, without a visible label.
+  final ({IconData icon, String label})? iconTrigger;
 
   /// Optional content shown before the selected value in the trigger.
   final Widget? leading;
@@ -816,6 +823,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
     final selectedValue = _selectedValue;
     final interactive = widget.enabled && !widget.readOnly;
     final selectedLabel = _labelFor(selectedValue);
+    final trigger = widget.iconTrigger;
     final visible = _visible;
     // Resolved from the same states for both the fill and the border so the
     // two never disagree about the trigger's appearance.
@@ -1024,32 +1032,50 @@ class _TRSelectState<T> extends State<TRSelect<T>>
               // state rather than the menu controller the sheet never uses.
               expanded: _reportedOpen,
               readOnly: widget.readOnly,
-              value: settings || selectedLabel.isEmpty ? null : selectedLabel,
+              value: settings || trigger != null || selectedLabel.isEmpty
+                  ? null
+                  : selectedLabel,
               child: SizedBox(
                 key: _anchorKey,
                 height: settings ? null : controlHeight,
-                width: settings ? double.infinity : widget.width,
-                child: TRMaterialPressable(
-                  enabled: interactive,
-                  builder: (context, states) => TextButton(
-                    statesController: states,
-                    autofocus: widget.autofocus,
-                    focusNode: _focusNode,
-                    onPressed: interactive ? _toggleMenu : null,
-                    style: triggerStyle,
-                    child: settings
-                        ? ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: widget.label == null
-                                  ? TRSpacing.twoExtraLarge +
-                                        TRSpacing.extraSmall
-                                  : TRSpacing.threeExtraLarge,
-                            ),
-                            child: triggerContent,
-                          )
-                        : triggerContent,
-                  ),
-                ),
+                width: trigger != null
+                    ? controlHeight
+                    : settings
+                    ? double.infinity
+                    : widget.width,
+                child: trigger != null
+                    ? TRIconButton(
+                        label: selectedLabel.isEmpty
+                            ? trigger.label
+                            : '${trigger.label}: $selectedLabel',
+                        icon: Icon(trigger.icon),
+                        uiSize: uiSize,
+                        appearance: TRAppearance.ghost,
+                        autofocus: widget.autofocus,
+                        focusNode: _focusNode,
+                        onPressed: interactive ? _toggleMenu : null,
+                      )
+                    : TRMaterialPressable(
+                        enabled: interactive,
+                        builder: (context, states) => TextButton(
+                          statesController: states,
+                          autofocus: widget.autofocus,
+                          focusNode: _focusNode,
+                          onPressed: interactive ? _toggleMenu : null,
+                          style: triggerStyle,
+                          child: settings
+                              ? ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: widget.label == null
+                                        ? TRSpacing.twoExtraLarge +
+                                              TRSpacing.extraSmall
+                                        : TRSpacing.threeExtraLarge,
+                                  ),
+                                  child: triggerContent,
+                                )
+                              : triggerContent,
+                        ),
+                      ),
               ),
             ),
           ),

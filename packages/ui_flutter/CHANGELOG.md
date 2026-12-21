@@ -2,6 +2,8 @@
 
 - Round single-line fields, selects, stepper buttons, code cells and toggles. Use bounded corners for multiline text and separate adjacent toolbar and document search actions.
 
+- Add adaptive chat drafts that lift above their controls on wrap, and labelled icon select triggers for fixed pane actions.
+
 - Match icon menus and toolbar commands to circular icon buttons, including interaction feedback, without changing their target sizes.
 
 - Reduce the top inset above the chat editor by 4 logical pixels without moving the toolbar or tightening attachment spacing.

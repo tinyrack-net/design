@@ -115,6 +115,13 @@ final class _CustomLeading extends TRPaneLeading {
 /// Escape hatch for stateful actions such as copy feedback or shell controls.
 /// Use [TRPaneAction] for ordinary commands with automatic overflow.
 final class TRPaneTrailing {
-  const TRPaneTrailing.custom(this._children);
+  const TRPaneTrailing.custom(this._children) : _singleLine = false;
+
+  /// Fixed icon controls such as a selector and search. The title truncates
+  /// first; the caller supplies one or two independently labelled targets.
+  TRPaneTrailing.icons(Widget first, [Widget? second])
+    : _children = [first, ?second],
+      _singleLine = true;
+  final bool _singleLine;
   final List<Widget> _children;
 }

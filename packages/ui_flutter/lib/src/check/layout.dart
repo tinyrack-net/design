@@ -203,7 +203,11 @@ extension _LayoutContracts on _CheckVisitor {
       return;
     }
     if ({'TRPaneTitle', 'TRPaneLeading', 'TRPaneTrailing'}.contains(owner) &&
-        {'custom', 'accessory'}.contains(node.constructorName.name?.name)) {
+        {
+          'custom',
+          'accessory',
+          'icons',
+        }.contains(node.constructorName.name?.name)) {
       for (final argument in node.argumentList.arguments) {
         _checkHeaderSlot(
           argument.beginToken.next?.lexeme == ':'

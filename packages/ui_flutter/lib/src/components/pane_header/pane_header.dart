@@ -93,6 +93,7 @@ class TRPaneHeader extends StatelessWidget {
       title: title._build(),
       leading: leading?._build(),
       actions: trailing?._children ?? const [],
+      fixedIcons: trailing?._singleLine ?? false,
       paneActions: paneActions,
       description: description,
       leadingAlignment: leadingAlignment,
@@ -108,11 +109,13 @@ class TRPaneHeader extends StatelessWidget {
     this.leading,
     this.leadingAlignment = TRPaneHeaderLeadingAlignment.glyph,
     this.actions = const <Widget>[],
+    this.fixedIcons = false,
     this.paneActions = const <TRPaneAction>[],
     this.contentMaxWidth,
     this.divider = true,
     super.key,
   });
+  final bool fixedIcons;
 
   /// Below this pane width the header uses the compact inline inset.
   static const double compactWidth = TRGeneratedBreakpoints.adaptiveCompact;
@@ -232,6 +235,23 @@ class TRPaneHeader extends StatelessWidget {
                 ? 0
                 : TRControlMetrics.heightOf(size) +
                       (icon ? TRSpacing.small : TRSpacing.medium),
+          )
+        : fixedIcons
+        ? Row(
+            children: [
+              Expanded(child: identity),
+              const SizedBox(width: TRSpacing.medium),
+              _FloatingGroup(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing:
+                      TRUiDensityScope.of(context) == TRUiDensity.comfortable
+                      ? 0
+                      : TRSpacing.small,
+                  children: actions,
+                ),
+              ),
+            ],
           )
         : Wrap(
             alignment: WrapAlignment.spaceBetween,

@@ -50,6 +50,8 @@ class TRChatComposer extends StatefulWidget {
     this.leading,
     this.attachments = const <Widget>[],
     this.accessory,
+    this.adaptive = false,
+    this.expanded = false,
     this.canSendEmpty = false,
     this.scope,
     this.scopeIcon,
@@ -120,6 +122,14 @@ class TRChatComposer extends StatefulWidget {
   /// usually [TRChatAttachment]s. The strip scrolls sideways when it
   /// overflows.
   final List<Widget> attachments;
+
+  /// Share one row with square leading and accessory controls while the
+  /// draft fits. Attachments, scope and toolbar content reserve a separate row.
+  /// The same editor owns focus and composition throughout the transition.
+  final bool adaptive;
+
+  /// Reserve a row for multiple actions without replacing the adaptive editor.
+  final bool expanded;
 
   /// A compact control just before the send button, such as a usage meter.
   final Widget? accessory;
@@ -198,6 +208,122 @@ class _TRChatComposerState extends State<TRChatComposer> {
 
   void _changed() => setState(() {});
 
+  Widget _adaptiveEditor(
+    BuildContext context,
+    Widget editor,
+    TRUiSize size,
+    double? inset,
+    Widget send,
+    bool reduced,
+  ) {
+    final fieldSize = TRUiDensityScope.resolveSize(context, null);
+    final side = TRControlMetrics.heightOf(size);
+    final inline = TRControlMetrics.inlinePaddingOf(fieldSize);
+    final start = widget.leading == null ? 0.0 : side;
+    final end = widget.accessory == null ? side : side * 2 + TRSpacing.small;
+    Widget controls(Widget child) => TRUiDensityScope(
+      density: TRUiDensityScope.of(context),
+      controlSize: size,
+      child: child,
+    );
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        // Measure against the *collapsed* width even when expanded. Measuring
+        // the current line count would oscillate when a wider editor unwraps.
+        final room =
+            bounds.maxWidth -
+            start -
+            end -
+            2 * TRSpacing.small -
+            (inset ?? inline) -
+            inline -
+            TRSpacing.extraSmall;
+        final text = _controller.text;
+        var expand =
+            widget.expanded ||
+            widget.attachments.isNotEmpty ||
+            text.contains('\n') ||
+            room < TRSpacing.twoExtraLarge;
+        if (!expand && text.isNotEmpty) {
+          final painter = TextPainter(
+            text: TextSpan(
+              text: text,
+              style: DefaultTextStyle.of(context).style.merge(
+                const TextStyle(
+                  fontFamily: TRGeneratedFontFamilies.body,
+                  fontSize: TRGeneratedTypographySizes.md,
+                  height: TRGeneratedTypographyLineHeights.md,
+                  letterSpacing: TRGeneratedTypographyTracking.none,
+                ),
+              ),
+            ),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+            locale: Localizations.maybeLocaleOf(context),
+            maxLines: 1,
+          )..layout(maxWidth: room);
+          expand =
+              painter.didExceedMaxLines || painter.maxIntrinsicWidth > room;
+          painter.dispose();
+        }
+        return TweenAnimationBuilder<double>(
+          tween: Tween(end: expand ? 1 : 0),
+          duration: reduced ? Duration.zero : TRMotion.normal,
+          curve: TRMotion.standard,
+          child: editor,
+          builder: (context, t, child) {
+            // Lift clear of the controls before widening into their columns.
+            final narrow = 1 - ((t - .5) * 2).clamp(0.0, 1.0);
+            Widget rail(double x, Widget child) => Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: TRSpacing.small,
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional(x, t),
+                  child: controls(child),
+                ),
+              ),
+            );
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: widget.attachments.isEmpty
+                    ? t * TRSpacing.extraSmall
+                    : 0,
+              ),
+              child: Stack(
+                children: [
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: start * narrow,
+                      end: end * narrow,
+                      bottom: side * t,
+                    ),
+                    child: AnimatedSize(
+                      duration: reduced ? Duration.zero : TRMotion.normal,
+                      alignment: Alignment.bottomCenter,
+                      curve: TRMotion.standard,
+                      child: child,
+                    ),
+                  ),
+                  if (widget.leading case final leading?) rail(-1, leading),
+                  rail(
+                    1,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: TRSpacing.small,
+                      children: [?widget.accessory, send],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   bool get _canSend =>
       widget.enabled &&
       widget.sendEnabled &&
@@ -269,7 +395,10 @@ class _TRChatComposerState extends State<TRChatComposer> {
     );
     // Flutter web dismisses the keyboard even on outside touch events.
     final button = TextFieldTapRegion(child: action);
+    final adaptive =
+        widget.adaptive && widget.scope == null && widget.toolbar == null;
     final inline =
+        !adaptive &&
         widget.scope == null &&
         widget.toolbar == null &&
         widget.leading == null &&
@@ -352,6 +481,25 @@ class _TRChatComposerState extends State<TRChatComposer> {
         child: controls,
       ),
     );
+    final editor = RawScrollbar(
+      controller: _editorScroll,
+      padding: EdgeInsets.zero,
+      crossAxisMargin: TRSpacing.extraSmall,
+      thickness: TRSpacing.extraSmall,
+      radius: TRRadii.full,
+      thumbColor: colors.borderStrong,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: TRSpacing.small),
+        child: ScrollConfiguration(
+          behavior: const _EditorScrollBehavior(),
+          child: EmbeddedEditorScope(
+            scrollController: _editorScroll,
+            inset: editorStart,
+            child: field,
+          ),
+        ),
+      ),
+    );
     final content = inline
         ? Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -378,28 +526,19 @@ class _TRChatComposerState extends State<TRChatComposer> {
                   ),
                   child: _TRChatAttachmentStrip(children: widget.attachments),
                 ),
-              RawScrollbar(
-                controller: _editorScroll,
-                padding: EdgeInsets.zero,
-                crossAxisMargin: TRSpacing.extraSmall,
-                thickness: TRSpacing.extraSmall,
-                radius: TRRadii.full,
-                thumbColor: colors.borderStrong,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: TRSpacing.small,
-                  ),
-                  child: ScrollConfiguration(
-                    behavior: const _EditorScrollBehavior(),
-                    child: EmbeddedEditorScope(
-                      scrollController: _editorScroll,
-                      inset: editorStart,
-                      child: field,
-                    ),
-                  ),
-                ),
-              ),
-              toolbar,
+              if (adaptive)
+                _adaptiveEditor(
+                  context,
+                  editor,
+                  toolbarSize,
+                  editorStart,
+                  button,
+                  reduced,
+                )
+              else ...[
+                editor,
+                toolbar,
+              ],
             ],
           );
     return Column(
@@ -442,9 +581,11 @@ class _TRChatComposerState extends State<TRChatComposer> {
                       top: widget.attachments.isEmpty
                           ? TRSpacing.extraSmall
                           : TRSpacing.small,
-                      bottom: TRSpacing.small,
+                      bottom: adaptive && widget.attachments.isEmpty
+                          ? TRSpacing.extraSmall
+                          : TRSpacing.small,
                     ),
-              child: reduced
+              child: reduced || adaptive
                   ? content
                   : AnimatedSize(
                       duration: TRMotion.normal,

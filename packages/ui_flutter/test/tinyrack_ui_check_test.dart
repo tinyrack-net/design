@@ -175,6 +175,8 @@ final invalid = ui.TRPaneTitle.custom(SizedBox(height:20));
 final invalidAccessory = ui.TRPaneTitle.accessory(label:Text('Inbox'),trailing:Padding(padding:EdgeInsets.zero));
 final invalidLeading = ui.TRPaneLeading.custom(Icon(null,size:12));
 final invalidTrailing = ui.TRPaneTrailing.custom([SizedBox(width:2)]);
+final invalidIconRail = ui.TRPaneTrailing.icons(SizedBox(width:2));
+final iconRail = ui.TRPaneTrailing.icons(normal);
 ''');
       for (final strict in [false, true]) {
         final result = await checkTinyrackProject(
@@ -194,6 +196,7 @@ final invalidTrailing = ui.TRPaneTrailing.custom([SizedBox(width:2)]);
             20,
             21,
             22,
+            23,
             if (strict) ...[12, 17],
           ]),
         );
