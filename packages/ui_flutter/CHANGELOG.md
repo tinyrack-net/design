@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Show running status and a spinner in compact tool disclosures. `TRChatComposer.showStopProgress` adds a ring to the existing stop control.
+
 - Tap a toast or snackbar body or swipe horizontally to dismiss without activating its action. Snackbars expire after six seconds (twenty with accessible navigation), including across page changes. Hover and keyboard focus pause the countdown.
 
 - **Breaking:** Move stacked cards and progress handles from `TRToast*` to `TRNotification*`. Use `TRFeedbackRegion` with `TRToast.show` for passive confirmations and `TRSnackbar.show` for actions. `TRFeedbackAnchor` keeps both above the composer.

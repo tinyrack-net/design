@@ -10,6 +10,7 @@ import '../../ui_density.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 import '../button/button.dart';
+import '../spinner/spinner.dart';
 import '../text/text.dart';
 import '../text_field/text_field.dart';
 
@@ -56,6 +57,7 @@ class TRChatComposer extends StatefulWidget {
     this.onStop,
     this.placeholder,
     this.running = false,
+    this.showStopProgress = false,
     this.sendEnabled = true,
     this.sendLabel = 'Send',
     this.stopLabel = 'Stop',
@@ -82,6 +84,10 @@ class TRChatComposer extends StatefulWidget {
 
   /// Whether a reply is in progress. Sending is blocked until it ends.
   final bool running;
+
+  /// Draw a progress ring around the stop glyph without changing the button's
+  /// size, accessible label or hit target. Turn off while awaiting user input.
+  final bool showStopProgress;
 
   /// Text shown when the field is empty.
   final String? placeholder;
@@ -217,10 +223,22 @@ class _TRChatComposerState extends State<TRChatComposer> {
     final stop = widget.running ? widget.onStop : null;
     final reduced = MediaQuery.disableAnimationsOf(context);
     final active = _canSend || widget.running;
-    final glyph = Icon(
-      stop == null ? LucideIcons.arrowUp : LucideIcons.square,
-      key: ValueKey(stop != null),
-    );
+    final glyph = stop != null && widget.showStopProgress
+        ? const Stack(
+            key: ValueKey('progress'),
+            alignment: Alignment.center,
+            children: [
+              TRSpinner(uiSize: TRUiSize.xl),
+              Icon(
+                LucideIcons.square,
+                size: TRGeneratedControlMetrics.smIconSize,
+              ),
+            ],
+          )
+        : Icon(
+            stop == null ? LucideIcons.arrowUp : LucideIcons.square,
+            key: ValueKey(stop != null),
+          );
     // A single focus and hit target switches commands immediately. Only the
     // decorative glyph fades, never a second live button or tooltip.
     final action = TRIconButton(

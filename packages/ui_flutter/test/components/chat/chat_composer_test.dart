@@ -220,6 +220,7 @@ void main() {
           scope: running ? 'project / ' * 40 : 'All environments',
           scopeIcon: Icons.folder,
           running: running,
+          showStopProgress: true,
           onStop: () {},
           onSend: (_) {},
         ),
@@ -237,7 +238,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(_frame(tester), frame);
       await tester.pumpWidget(composer(running: true));
-      await tester.pumpAndSettle();
+      await tester.pump(TRMotion.normal);
+      await tester.pump();
+      expect(tester.getCenter(find.byType(TRSpinner)), button.center);
       expect(_frame(tester), frame);
       expect(tester.getRect(find.byType(TRIconButton)), button);
       expect(tester.getRect(find.byType(TRTextField)), field);
@@ -419,6 +422,7 @@ void main() {
           TRChatComposer(
             onSend: sent.add,
             running: true,
+            showStopProgress: true,
             onStop: () => stopped++,
           ),
         ),

@@ -61,16 +61,21 @@ void main() {
                 ),
               ),
             );
-            final tool = tester.getCenter(find.byIcon(glyph));
+            final leading = single
+                ? find.byType(TRSpinner).first
+                : find.byIcon(glyph);
+            expect(find.text('State'), findsOneWidget);
+            expect(find.byType(TRSpinner), findsNWidgets(single ? 2 : 1));
+            final tool = tester.getCenter(leading);
             anchor ??= tool;
             expect(tool, anchor);
             for (final frame in [Duration.zero, TRMotion.fast]) {
               await tester.pump(frame);
               final gaps = <double>[];
               for (final (icon, label) in [
-                (find.byIcon(glyph), 'Tools'),
+                (leading, 'Tools'),
                 (find.byIcon(LucideIcons.brain), 'Thought'),
-                (find.byType(TRSpinner), 'Review'),
+                (find.byType(TRSpinner).last, 'Review'),
               ]) {
                 final center = tester.getCenter(icon);
                 final rect = tester.getRect(find.text(label));

@@ -382,11 +382,20 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                     children: [
                       SizedBox(
                         width: TRGeneratedControlMetrics.mdIconSize,
-                        child: Icon(
-                          widget.icon,
-                          size: TRGeneratedControlMetrics.smIconSize,
-                          color: statusColor,
-                        ),
+                        child:
+                            widget.compact &&
+                                widget.status == TRChatToolStatus.running
+                            ? const Center(
+                                child: _TRChatStatusGlyph(
+                                  icon: null,
+                                  status: TRChatToolStatus.running,
+                                ),
+                              )
+                            : Icon(
+                                widget.icon,
+                                size: TRGeneratedControlMetrics.smIconSize,
+                                color: statusColor,
+                              ),
                       ),
                       const SizedBox(width: TRGeneratedSpacing.sm),
                       Expanded(
@@ -398,7 +407,8 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                         ),
                       ),
                       const SizedBox(width: TRGeneratedSpacing.sm),
-                      if (widget.status != TRChatToolStatus.running) ...[
+                      if (widget.compact ||
+                          widget.status != TRChatToolStatus.running) ...[
                         if (widget.compactSuccess &&
                             widget.status == TRChatToolStatus.succeeded)
                           Icon(
@@ -409,6 +419,7 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                         else
                           _ActivityLabel(
                             label: widget.statusLabel,
+                            animate: !widget.compact,
                             status: widget.status,
                           ),
                         const SizedBox(width: TRGeneratedSpacing.xs),
