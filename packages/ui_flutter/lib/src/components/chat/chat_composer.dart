@@ -45,6 +45,8 @@ class TRChatComposer extends StatefulWidget {
     this.controller,
     this.enabled = true,
     this.focusNode,
+    this.contentInsertionConfiguration,
+    this.contextMenuBuilder,
     this.hint,
     this.leading,
     this.attachments = const <Widget>[],
@@ -72,6 +74,12 @@ class TRChatComposer extends StatefulWidget {
 
   final TextEditingController? controller;
   final FocusNode? focusNode;
+
+  /// Rich content accepted from the platform input method. Off by default.
+  final ContentInsertionConfiguration? contentInsertionConfiguration;
+
+  /// Overrides the selection toolbar; null keeps the platform default.
+  final EditableTextContextMenuBuilder? contextMenuBuilder;
 
   /// Whether the field accepts input. A disabled composer cannot send.
   final bool enabled;
@@ -272,6 +280,8 @@ class _TRChatComposerState extends State<TRChatComposer> {
     final field = TRTextField(
       controller: _controller,
       focusNode: _focus,
+      contentInsertionConfiguration: widget.contentInsertionConfiguration,
+      contextMenuBuilder: widget.contextMenuBuilder,
       appearance: TRFieldAppearance.plain,
       placeholder: widget.placeholder,
       enabled: widget.enabled,

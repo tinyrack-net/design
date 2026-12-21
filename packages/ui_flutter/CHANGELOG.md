@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Allow `TRChatComposer` and `TRTextField` to opt into keyboard content insertion and custom selection toolbars without changing the default menu.
+
 - `TRNavigationRow.actionPlaceholder` shares the trailing action slot with a status marker. Use `keepActionsVisible` while a menu is open.
 
 - Show running status and a spinner in compact tool disclosures. `TRChatComposer.showStopProgress` adds a ring to the existing stop control.

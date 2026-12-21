@@ -34,6 +34,25 @@ Rect _frame(WidgetTester tester) => tester.getRect(
 
 void main() {
   setUpAll(_loadFonts);
+  testWidgets('forwards rich keyboard input and custom paste toolbar', (
+    tester,
+  ) async {
+    final content = ContentInsertionConfiguration(onContentInserted: (_) {});
+    Widget toolbar(BuildContext context, EditableTextState state) =>
+        const SizedBox();
+    await tester.pumpWidget(
+      _app(
+        TRChatComposer(
+          onSend: (_) {},
+          contentInsertionConfiguration: content,
+          contextMenuBuilder: toolbar,
+        ),
+      ),
+    );
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.contentInsertionConfiguration, same(content));
+    expect(field.contextMenuBuilder, toolbar);
+  });
 
   group('geometry', () {
     testWidgets('only toolbar controls shrink, not the padded editor', (

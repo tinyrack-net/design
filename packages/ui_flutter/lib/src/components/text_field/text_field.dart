@@ -51,6 +51,8 @@ class TRTextField extends StatelessWidget {
     this.onSaved,
     this.onEditingComplete,
     this.onSubmitted,
+    this.contentInsertionConfiguration,
+    this.contextMenuBuilder,
     this.leadingIcon,
     this.trailingAction,
     this.prefix,
@@ -113,6 +115,13 @@ class TRTextField extends StatelessWidget {
   /// Overrides Flutter's default focus change when an editing action completes.
   final VoidCallback? onEditingComplete;
   final ValueChanged<String>? onSubmitted;
+
+  /// Rich content accepted from the platform input method. Off by default.
+  final ContentInsertionConfiguration? contentInsertionConfiguration;
+
+  /// Overrides the selection toolbar; null keeps the platform default.
+  final EditableTextContextMenuBuilder? contextMenuBuilder;
+
   final IconData? leadingIcon;
   final TRFieldAction? trailingAction;
   final Widget? prefix;
@@ -236,6 +245,14 @@ class TRTextField extends StatelessWidget {
         onSaved: onSaved,
         onEditingComplete: onEditingComplete,
         onFieldSubmitted: onSubmitted,
+        contentInsertionConfiguration: contentInsertionConfiguration,
+        contextMenuBuilder:
+            contextMenuBuilder ??
+            (context, state) => SystemContextMenu.isSupportedByField(state)
+                ? SystemContextMenu.editableText(editableTextState: state)
+                : AdaptiveTextSelectionToolbar.editableText(
+                    editableTextState: state,
+                  ),
         readOnly: readOnly,
         restorationId: restorationId,
         textInputAction: textInputAction,
