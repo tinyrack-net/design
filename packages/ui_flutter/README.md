@@ -350,6 +350,25 @@ Use `tabWidth: TRTabsWidth.fixed` when each document tab should keep the
 longer fit. The default `TRTabsWidth.fill` policy divides the available strip
 between its tabs.
 
+Use `TRTabs.pills` for short category filters. Each pill sizes to its label,
+keeps the same geometry on selection, and exposes the selected button to
+assistive technology. The strip owns spacing, horizontal scrolling and reveal
+on focus or selection; its parent supplies the outer page inset. Enter and
+Space activate the focused pill. Use regular tabs for draggable documents.
+
+```dart
+TRTabs.pills(
+  semanticLabel: 'Search filters',
+  value: scope,
+  onValueChange: (value) => setState(() => scope = value),
+  tabs: const [
+    TRTabsTab(value: 'all', label: 'All'),
+    TRTabsTab(value: 'chat', label: 'Chats'),
+    TRTabsTab(value: 'notes', label: 'Notes'),
+  ],
+)
+```
+
 The package bundles Pretendard JP Variable for Latin, Korean, and Japanese
 text and IBM Plex Mono for code. The three files total about 14 MB before
 platform packaging and require no runtime downloads. See the SIL Open Font

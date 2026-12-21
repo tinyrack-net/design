@@ -1,9 +1,12 @@
 import 'dart:ui';
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
+
+import '../../support/geometry.dart';
 
 Widget _app(
   Widget child, {
@@ -63,6 +66,118 @@ Finder _tabHoverSurface(String value) => find.descendant(
 );
 
 void main() {
+  group('TRTabs.pills', () {
+    const choices = [
+      TRTabsTab(value: 'a', label: 'All'),
+      TRTabsTab(value: 'b', label: 'Projects'),
+      TRTabsTab(value: 'c', label: 'Notes'),
+    ];
+    testWidgets('mouse wheel reveals more categories without Shift', (t) async {
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      await t.pumpWidget(
+        _app(
+          TRTabs.pills(tabs: choices, scrollController: controller),
+          width: 130,
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.sendEventToBinding(
+        PointerScrollEvent(
+          position: t.getCenter(_tabHoverSurface('a')),
+          scrollDelta: const Offset(0, 40),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(controller.offset, greaterThan(0));
+    });
+    for (final dir in TextDirection.values) {
+      for (final size in TRUiSize.values) {
+        testWidgets(
+          'content width, even gaps and stable selection $dir $size',
+          (t) async {
+            await t.pumpWidget(
+              _app(
+                TRTabs.pills(uiSize: size, tabs: choices),
+                textDirection: dir,
+                textScaler: const TextScaler.linear(1.2),
+              ),
+            );
+            await t.pumpAndSettle();
+            Rect box(String id) => t.getRect(_tabHoverSurface(id));
+            final rects = [for (final tab in choices) box(tab.value)];
+            expect(rects.first.width, lessThan(rects[1].width));
+            for (final (i, tab) in choices.indexed) {
+              final bounds = rects[i];
+              final label = t.getRect(find.text(tab.label));
+              expect(bounds.height, TRControlMetrics.heightOf(size));
+              expectVerticallyCentered(bounds, label);
+              expectEqualGaps([
+                label.left - bounds.left,
+                bounds.right - label.right,
+              ]);
+            }
+            final ordered = rects.toList()
+              ..sort((a, b) => a.left.compareTo(b.left));
+            expectEqualGaps([
+              ordered[1].left - ordered[0].right,
+              ordered[2].left - ordered[1].right,
+            ]);
+            final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+            addTearDown(mouse.removePointer);
+            await mouse.addPointer(location: rects[1].center);
+            await t.pumpAndSettle();
+            expect(box('b'), rects[1]);
+            final gesture = await t.startGesture(rects[1].center);
+            await t.pump();
+            expect(box('b'), rects[1]);
+            await gesture.up();
+            await t.pumpAndSettle();
+            expect([for (final tab in choices) box(tab.value)], rects);
+            expect(
+              t.getSemantics(_tabHoverSurface('b')).flagsCollection.isSelected,
+              Tristate.isTrue,
+            );
+            expect(find.byKey(const ValueKey('tr-tabs-rule')), findsNothing);
+          },
+        );
+      }
+      testWidgets(
+        'controlled changes reveal offscreen pills and keyboard focus $dir',
+        (t) async {
+          final reported = <String>[];
+          Widget build(String value) => _app(
+            TRTabs.pills(
+              value: value,
+              onValueChange: reported.add,
+              tabs: choices,
+            ),
+            textDirection: dir,
+            width: 130,
+            brightness: Brightness.dark,
+          );
+          await t.pumpWidget(build('a'));
+          await t.pumpAndSettle();
+          await t.pumpWidget(build('c'));
+          await t.pumpAndSettle();
+          final strip = t.getRect(find.byType(TRTabs));
+          void visible(String id) {
+            final bounds = t.getRect(_tabHoverSurface(id));
+            expect(bounds.left, greaterThanOrEqualTo(strip.left - .01));
+            expect(bounds.right, lessThanOrEqualTo(strip.right + .01));
+          }
+
+          visible('c');
+          Focus.of(t.element(_tabHoverSurface('a'))).requestFocus();
+          await t.pumpAndSettle();
+          visible('a');
+          await t.sendKeyEvent(LogicalKeyboardKey.enter);
+          await t.pumpAndSettle();
+          expect(reported, ['a']);
+        },
+      );
+    }
+  });
   group('TRTabs layout', () {
     testWidgets('fills its strip and divides the available width', (
       tester,

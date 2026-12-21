@@ -1182,7 +1182,7 @@ Widget _tabsSizes(BuildContext context, Locale locale) {
 Widget _tabsRecipe(BuildContext context, Locale locale) {
   return SizedBox(
     width: 320,
-    child: TRTabs(
+    child: TRTabs.pills(
       defaultValue: 'metrics',
       tabs: _settingsTabs(locale),
       panelBuilder: (value) => _settingsPanel(locale, value),

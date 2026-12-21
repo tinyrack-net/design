@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../ui_density.dart';
+import '../../tokens.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 
 import '../../generated/tokens.g.dart';
@@ -160,8 +161,28 @@ class TRTabs extends StatefulWidget {
     this.tabWidth = TRTabsWidth.fill,
     this.uiSize,
     super.key,
-  });
+  }) : _pills = false;
 
+  /// A short, horizontally scrolling set of content-sized category filters.
+  /// Owns the gaps and rounded surfaces, but not the outer page insets.
+  /// Selection and keyboard focus reveal only the overflowing portion.
+  const TRTabs.pills({
+    required this.tabs,
+    this.panelBuilder,
+    this.value,
+    this.defaultValue,
+    this.onValueChange,
+    this.semanticLabel,
+    this.scrollController,
+    this.uiSize,
+    super.key,
+  }) : _pills = true,
+       leading = null,
+       actions = const [],
+       dragConfiguration = null,
+       tabWidth = TRTabsWidth.fill;
+
+  final bool _pills;
   final List<TRTabsTab> tabs;
 
   /// Builds the active panel below the strip when provided.
@@ -237,7 +258,9 @@ class _TRTabsState extends State<TRTabs> {
       TRUiSize.xl => TRGeneratedControlMetrics.xlHeight,
     };
     final stripHeight = tabHeight + TRGeneratedBorders.defaultWidth;
-    final strip = _buildStrip(colors, active, tabHeight, stripHeight);
+    final strip = widget._pills
+        ? _pillStrip(active, uiSize, tabHeight)
+        : _buildStrip(colors, active, tabHeight, stripHeight);
     final panelBuilder = widget.panelBuilder;
     if (panelBuilder == null) return strip;
 
@@ -270,6 +293,63 @@ class _TRTabsState extends State<TRTabs> {
       ],
     );
   }
+
+  // A mouse wheel can browse the strip without Shift. Leave trackpads and
+  // native horizontal scrolling alone; at either edge the page can scroll.
+  void _wheel(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent ||
+        event.kind != PointerDeviceKind.mouse ||
+        event.scrollDelta.dx != 0 ||
+        !_scrollController.hasClients) {
+      return;
+    }
+    final p = _scrollController.position;
+    final delta = event.scrollDelta.dy;
+    if ((delta > 0 && p.extentAfter > 0) || (delta < 0 && p.extentBefore > 0)) {
+      GestureBinding.instance.pointerSignalResolver.register(
+        event,
+        (_) => p.pointerScroll(delta),
+      );
+    }
+  }
+
+  Widget _pillStrip(String active, TRUiSize size, double height) =>
+      LayoutBuilder(
+        builder: (context, constraints) => FocusTraversalGroup(
+          child: Listener(
+            onPointerSignal: _wheel,
+            child: TRScrollArea(
+              axis: Axis.horizontal,
+              thumbVisibility: false,
+              horizontalController: _scrollController,
+              semanticLabel: widget.semanticLabel,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: TRGeneratedSpacing.sm,
+                children: [
+                  for (final tab in widget.tabs)
+                    ConstrainedBox(
+                      key: ValueKey<String>('tr-tabs-tab-${tab.value}'),
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.maxWidth,
+                      ),
+                      child: _TRTabItem(
+                        tab: tab,
+                        selected: tab.value == active,
+                        uiSize: size,
+                        height: height,
+                        stripHeight: height,
+                        width: constraints.maxWidth,
+                        pill: true,
+                        onSelect: () => _select(tab.value),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 
   Widget _buildStrip(
     TinyrackThemeData colors,
@@ -470,11 +550,13 @@ class _TRTabItem extends StatefulWidget {
     required this.stripHeight,
     required this.width,
     required this.onSelect,
+    this.pill = false,
     this.dragConfiguration,
     super.key,
   });
 
   final TRTabsTab tab;
+  final bool pill;
   final bool selected;
   final TRUiSize uiSize;
   final double height;
@@ -512,6 +594,45 @@ class _TRTabItemState extends State<_TRTabItem>
   void initState() {
     super.initState();
     initFocusSource();
+    if (widget.pill && widget.selected) _reveal();
+  }
+
+  @override
+  void didUpdateWidget(_TRTabItem oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.pill &&
+        widget.selected &&
+        (!oldWidget.selected ||
+            oldWidget.width != widget.width ||
+            oldWidget.tab.label != widget.tab.label)) {
+      _reveal();
+    }
+  }
+
+  // Reveal this pill only within its own strip. A search result list or a
+  // surrounding page must not move when the user changes filters.
+  void _reveal() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !widget.selected && !_focused) return;
+      final viewport = Scrollable.of(context, axis: Axis.horizontal);
+      final box = context.findRenderObject() as RenderBox;
+      final left = box
+          .localToGlobal(
+            Offset.zero,
+            ancestor: viewport.context.findRenderObject(),
+          )
+          .dx;
+      final right = left + box.size.width;
+      final position = viewport.position;
+      if (left >= 0 && right <= position.viewportDimension) return;
+      final delta = left < 0 ? left : right - position.viewportDimension;
+      final offset =
+          position.pixels +
+          (position.axisDirection == AxisDirection.left ? -delta : delta);
+      position.jumpTo(
+        offset.clamp(position.minScrollExtent, position.maxScrollExtent),
+      );
+    });
   }
 
   @override
@@ -553,32 +674,33 @@ class _TRTabItemState extends State<_TRTabItem>
         ? trPressedMotionCurve(pressed: true)
         : TRGeneratedMotion.standard;
 
+    final foreground = widget.pill && widget.selected
+        ? colors.onPrimary
+        : widget.selected || _hovered
+        ? colors.text
+        : colors.textMuted;
     final label = Row(
+      mainAxisSize: widget.pill ? MainAxisSize.min : MainAxisSize.max,
       children: <Widget>[
         if (widget.tab.leading case final leading?) ...<Widget>[
           IconTheme.merge(
-            data: IconThemeData(
-              color: widget.selected || _hovered
-                  ? colors.text
-                  : colors.textMuted,
-            ),
+            data: IconThemeData(color: foreground),
             child: leading,
           ),
           const SizedBox(width: TRGeneratedSpacing.sm),
         ],
-        Expanded(
+        Flexible(
+          fit: widget.pill ? FlexFit.loose : FlexFit.tight,
           child: AnimatedDefaultTextStyle(
             curve: TRGeneratedMotion.standard,
             duration: motionDuration,
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
             style: TextStyle(
-              color: widget.selected || _hovered
-                  ? colors.text
-                  : colors.textMuted,
+              color: foreground,
               fontFamily: TRGeneratedFontFamilies.body,
               fontSize: fontSize,
-              fontWeight: widget.selected
+              fontWeight: widget.selected && !widget.pill
                   ? TRGeneratedFontWeights.bold
                   : TRGeneratedFontWeights.medium,
               height: lineHeight / fontSize,
@@ -589,6 +711,14 @@ class _TRTabItemState extends State<_TRTabItem>
       ],
     );
 
+    const round = BorderRadius.all(Radius.circular(TRGeneratedRadii.full));
+    final pillFill = widget.selected
+        ? colors.primary
+        : touchPressed && interactive
+        ? colors.surfacePressed
+        : _hovered && interactive
+        ? colors.surfaceHover
+        : colors.surfaceMuted;
     final tabContent = SizedBox(
       height: widget.stripHeight,
       child: Stack(
@@ -597,22 +727,32 @@ class _TRTabItemState extends State<_TRTabItem>
             curve: motionCurve,
             duration: motionDuration,
             height: widget.stripHeight,
-            decoration: BoxDecoration(
-              color: touchPressed && interactive
-                  ? colors.surfacePressed
-                  : _hovered && interactive
-                  ? colors.surfaceHover
-                  : null,
-              border: BorderDirectional(end: BorderSide(color: colors.border)),
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: TRGeneratedSpacing.sm,
+            decoration: widget.pill
+                ? BoxDecoration(color: pillFill, borderRadius: round)
+                : BoxDecoration(
+                    color: touchPressed && interactive
+                        ? colors.surfacePressed
+                        : _hovered && interactive
+                        ? colors.surfaceHover
+                        : null,
+                    border: BorderDirectional(
+                      end: BorderSide(color: colors.border),
+                    ),
+                  ),
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.pill
+                  ? TRControlMetrics.inlinePaddingOf(widget.uiSize)
+                  : TRGeneratedSpacing.sm,
             ),
             child: SizedBox(
               height: widget.height,
               child: Row(
+                mainAxisSize: widget.pill ? MainAxisSize.min : MainAxisSize.max,
                 children: <Widget>[
-                  Expanded(child: label),
+                  Flexible(
+                    fit: widget.pill ? FlexFit.loose : FlexFit.tight,
+                    child: label,
+                  ),
                   if (widget.tab.onClose case final onClose?) ...<Widget>[
                     const SizedBox(width: TRGeneratedSpacing.xs),
                     TRIconButton(
@@ -630,7 +770,7 @@ class _TRTabItemState extends State<_TRTabItem>
               ),
             ),
           ),
-          if (widget.selected)
+          if (widget.selected && !widget.pill)
             PositionedDirectional(
               start: 0,
               end: 0,
@@ -645,6 +785,7 @@ class _TRTabItemState extends State<_TRTabItem>
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
+                    borderRadius: widget.pill ? round : null,
                     border: Border.all(
                       color: colors.focus,
                       width: TRGeneratedBorders.focusWidth,
@@ -706,7 +847,11 @@ class _TRTabItemState extends State<_TRTabItem>
         onExit: (_) => setState(() => _hovered = false),
         child: Focus(
           focusNode: _focusNode,
-          onFocusChange: (focused) => setState(() => _focused = focused),
+          canRequestFocus: !widget.pill || interactive,
+          onFocusChange: (focused) {
+            setState(() => _focused = focused);
+            if (widget.pill && focused) _reveal();
+          },
           onKeyEvent: interactive
               ? (node, event) => _handleSpace(event, widget.onSelect)
               : null,

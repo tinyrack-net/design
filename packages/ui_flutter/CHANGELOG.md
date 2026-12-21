@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Use `TRTabs.pills` for rounded, content-sized filters that reveal the selected or focused item without moving the surrounding page.
+
 - Anchor `TRMenu` to the full row with `trailingAction`, keeping the adjacent button independent. Set `round: true` for a pill trigger and matching focus ring.
 
 - Set `TRChatComposer.sendWhileComposing` to send unfinished IME text on desktop Enter. By default Enter still lets the IME finish composition.
