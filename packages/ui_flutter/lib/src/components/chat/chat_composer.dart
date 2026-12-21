@@ -274,49 +274,49 @@ class _TRChatComposerState extends State<TRChatComposer> {
           builder: (context, t, child) {
             // Lift clear of the controls before widening into their columns.
             final narrow = 1 - ((t - .5) * 2).clamp(0.0, 1.0);
+            // Anchor to the bottom, not the interpolated editor height: a
+            // wrapped line can disappear again while the editor widens.
+            final baselineInset =
+                (TRControlMetrics.heightOf(fieldSize) - side) / 2 +
+                TRGeneratedFlutterRendering.textFieldPaddingBlockCorrection;
             Widget rail(double x, Widget child) => Positioned.fill(
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: TRSpacing.small,
+                padding: EdgeInsets.only(
+                  left: TRSpacing.small,
+                  right: TRSpacing.small,
+                  bottom: baselineInset,
                 ),
                 child: Align(
-                  alignment: AlignmentDirectional(x, t),
+                  alignment: AlignmentDirectional(x, 1),
                   child: controls(child),
                 ),
               ),
             );
-            return Padding(
-              padding: EdgeInsets.only(
-                bottom: widget.attachments.isEmpty
-                    ? t * TRSpacing.extraSmall
-                    : 0,
-              ),
-              child: Stack(
-                children: [
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: start * narrow,
-                      end: end * narrow,
-                      bottom: side * t,
-                    ),
-                    child: AnimatedSize(
-                      duration: reduced ? Duration.zero : TRMotion.normal,
-                      alignment: Alignment.bottomCenter,
-                      curve: TRMotion.standard,
-                      child: child,
-                    ),
+            return Stack(
+              children: [
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: start * narrow,
+                    end: end * narrow,
+                    bottom: (side + baselineInset) * t,
                   ),
-                  if (widget.leading case final leading?) rail(-1, leading),
-                  rail(
-                    1,
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: TRSpacing.small,
-                      children: [?widget.accessory, send],
-                    ),
+                  child: AnimatedSize(
+                    duration: reduced ? Duration.zero : TRMotion.normal,
+                    alignment: Alignment.bottomCenter,
+                    curve: TRMotion.standard,
+                    child: child,
                   ),
-                ],
-              ),
+                ),
+                if (widget.leading case final leading?) rail(-1, leading),
+                rail(
+                  1,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: TRSpacing.small,
+                    children: [?widget.accessory, send],
+                  ),
+                ),
+              ],
             );
           },
         );
@@ -581,9 +581,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
                       top: widget.attachments.isEmpty
                           ? TRSpacing.extraSmall
                           : TRSpacing.small,
-                      bottom: adaptive && widget.attachments.isEmpty
-                          ? TRSpacing.extraSmall
-                          : TRSpacing.small,
+                      bottom: adaptive ? TRSpacing.extraSmall : TRSpacing.small,
                     ),
               child: reduced || adaptive
                   ? content

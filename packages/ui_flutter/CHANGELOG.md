@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Keep attachment and send controls anchored during adaptive draft transitions.
+
 - Round single-line fields, selects, stepper buttons, code cells and toggles. Use bounded corners for multiline text and separate adjacent toolbar and document search actions.
 
 - Add adaptive chat drafts that lift above their controls on wrap, and labelled icon select triggers for fixed pane actions.

@@ -136,7 +136,16 @@ void main() {
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 50));
           final middle = _frame(tester);
+          final rail = one.bottom - add.center.dy;
+          expect(
+            middle.bottom - tester.getCenter(find.byIcon(Icons.add)).dy,
+            closeTo(rail, .01),
+          );
           await tester.pumpAndSettle();
+          expect(
+            _frame(tester).bottom - tester.getCenter(find.byIcon(Icons.add)).dy,
+            closeTo(rail, .01),
+          );
           expect(middle.height, greaterThan(one.height));
           expect(middle.height, lessThan(_frame(tester).height));
           expect(tester.getRect(edit).width, greaterThan(field.width));
