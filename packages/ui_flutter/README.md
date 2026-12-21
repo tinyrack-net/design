@@ -123,6 +123,25 @@ over the search field does not move the list or the sheet. Sheet option padding,
 typography, and icons still follow the resolved density, and touch targets
 remain at least 48 logical pixels tall.
 
+In a bounded row, use `TRMenu.trailingAction` for an independent command.
+The menu owns the gap and anchors to the whole row. With `matchAnchor` both
+popup edges follow the row even when the action or viewport changes size.
+Only the trigger opens the menu; the action has its own label, focus and
+callback. Let both controls inherit the same size. `round` affects only the
+trigger surface and focus ring, not the popup.
+
+```dart
+TRMenu(
+  round: true,
+  trigger: const Text('Queue'),
+  trailingAction: TRIconButton(
+    label: 'Pause', icon: const Icon(Icons.pause), onPressed: pause,
+  ),
+  layerSize: const TRLayerSize(width: TRLayerWidth.matchAnchor()),
+  menuChildren: [TRMenuItem(onPressed: edit, child: const Text('Edit next'))],
+)
+```
+
 Use `TRLayerSize` for caller-sized anchored layers. Width can follow content,
 use a fixed value, match the anchor, or stay at least as wide as the anchor.
 Height can follow content or use a fixed value. Content policies accept minimum

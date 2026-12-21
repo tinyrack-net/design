@@ -3327,28 +3327,40 @@ Widget _menuSettings(BuildContext context, Locale locale) {
   var showGrid = true;
   var density = 'comfortable';
   return StatefulBuilder(
-    builder: (context, setState) => TRMenu(
-      trigger: Text(_pick(locale, 'View settings', '보기 설정', '表示設定')),
-      menuChildren: [
-        TRMenuGroupLabel(child: Text(_pick(locale, 'Layout', '레이아웃', 'レイアウト'))),
-        TRMenuCheckboxItem(
-          value: showGrid,
-          onChanged: (value) => setState(() => showGrid = value ?? false),
-          child: Text(_pick(locale, 'Show grid', '격자 표시', 'グリッドを表示')),
+    builder: (context, setState) => SizedBox(
+      width: TRMeasurements.overlayWidthSm,
+      child: TRMenu(
+        round: true,
+        layerSize: const TRLayerSize(width: TRLayerWidth.matchAnchor()),
+        trailingAction: TRIconButton(
+          label: _pick(locale, 'Show grid', '격자 표시', 'グリッドを表示'),
+          icon: Icon(showGrid ? Icons.grid_on : Icons.grid_off),
+          onPressed: () => setState(() => showGrid = !showGrid),
         ),
-        TRMenuRadioItem<String>(
-          value: 'compact',
-          groupValue: density,
-          onChanged: (value) => setState(() => density = value!),
-          child: Text(_pick(locale, 'Compact', '좁게', 'コンパクト')),
-        ),
-        TRMenuRadioItem<String>(
-          value: 'comfortable',
-          groupValue: density,
-          onChanged: (value) => setState(() => density = value!),
-          child: Text(_pick(locale, 'Comfortable', '여유롭게', 'ゆったり')),
-        ),
-      ],
+        trigger: Text(_pick(locale, 'View settings', '보기 설정', '表示設定')),
+        menuChildren: [
+          TRMenuGroupLabel(
+            child: Text(_pick(locale, 'Layout', '레이아웃', 'レイアウト')),
+          ),
+          TRMenuCheckboxItem(
+            value: showGrid,
+            onChanged: (value) => setState(() => showGrid = value ?? false),
+            child: Text(_pick(locale, 'Show grid', '격자 표시', 'グリッドを表示')),
+          ),
+          TRMenuRadioItem<String>(
+            value: 'compact',
+            groupValue: density,
+            onChanged: (value) => setState(() => density = value!),
+            child: Text(_pick(locale, 'Compact', '좁게', 'コンパクト')),
+          ),
+          TRMenuRadioItem<String>(
+            value: 'comfortable',
+            groupValue: density,
+            onChanged: (value) => setState(() => density = value!),
+            child: Text(_pick(locale, 'Comfortable', '여유롭게', 'ゆったり')),
+          ),
+        ],
+      ),
     ),
   );
 }

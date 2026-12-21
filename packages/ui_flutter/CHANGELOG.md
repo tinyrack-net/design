@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Anchor `TRMenu` to the full row with `trailingAction`, keeping the adjacent button independent. Set `round: true` for a pill trigger and matching focus ring.
+
 - Set `TRChatComposer.sendWhileComposing` to send unfinished IME text on desktop Enter. By default Enter still lets the IME finish composition.
 
 - Extend hover and press backgrounds into the side gutters of embedded disclosures and chat tool rows without moving the text or chevrons.

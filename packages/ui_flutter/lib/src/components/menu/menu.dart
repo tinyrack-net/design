@@ -82,6 +82,8 @@ class TRMenu extends StatefulWidget {
   const TRMenu({
     required this.trigger,
     required this.menuChildren,
+    this.trailingAction,
+    this.round = false,
     this.alignmentOffset = const Offset(0, TRGeneratedSpacing.xs),
     this.autofocus = false,
     this.controller,
@@ -119,7 +121,19 @@ class TRMenu extends StatefulWidget {
     this.uiSize,
     this.useRootOverlay = true,
     super.key,
-  }) : trigger = icon;
+  }) : trigger = icon,
+       trailingAction = null,
+       round = false;
+
+  /// An independent control beside the trigger. The complete row anchors
+  /// the popup, including the action and the shared gap. Requires bounded
+  /// width. Only the expanded trigger toggles the menu; the action owns its
+  /// focus, semantics and enabled state. Use the same uiSize for both.
+  final Widget? trailingAction;
+
+  /// Use a pill surface and matching focus ring for the text trigger.
+  /// Does not affect the layer or its items.
+  final bool round;
 
   final Widget trigger;
   final List<Widget> menuChildren;
@@ -156,7 +170,7 @@ class TRMenu extends StatefulWidget {
 class _TRMenuState extends State<TRMenu> {
   MenuController? _internalController;
   FocusNode? _internalFocusNode;
-  final GlobalKey _triggerKey = GlobalKey(debugLabel: 'TRMenu trigger');
+  final GlobalKey _anchorKey = GlobalKey(debugLabel: 'TRMenu anchor');
   Size _anchorSize = Size.zero;
   bool _sheetOpen = false;
 
@@ -220,7 +234,7 @@ class _TRMenuState extends State<TRMenu> {
   void _measureAnchor() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final context = _triggerKey.currentContext;
+      final context = _anchorKey.currentContext;
       final renderObject = context?.findRenderObject();
       if (renderObject is! RenderBox || !renderObject.hasSize) return;
       final size = renderObject.size;
@@ -240,7 +254,7 @@ class _TRMenuState extends State<TRMenu> {
     final height = TRControlMetrics.heightOf(uiSize);
     final iconLabel = widget.label;
     final square = iconLabel != null;
-    final round = square && ComposerControls.of(context);
+    final round = widget.round || (square && ComposerControls.of(context));
     final radius = round ? TRGeneratedRadii.full : TRGeneratedRadii.md;
     Color triggerBackground(Set<WidgetState> states) {
       if (states.contains(WidgetState.pressed)) return colors.surfacePressed;
@@ -309,69 +323,90 @@ class _TRMenuState extends State<TRMenu> {
     return SizedBox(
       height: height,
       width: square ? height : null,
-      child: MenuAnchor(
-        alignmentOffset: widget.alignmentOffset,
-        animated: false,
-        childFocusNode: _focusNode,
-        controller: controller,
-        menuChildren: [
-          TRUiDensityScope(
-            density: density,
-            controlSize: controlSize,
-            child: _TRMenuEntryMotion(
-              child: TRLayerSurface(
-                constraints: trLayerConstraints(
-                  context,
-                  widget.layerSize,
-                  anchorSize: _anchorSize,
-                ),
-                child: SingleChildScrollView(
-                  primary: false,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: widget.menuChildren,
+      child: NotificationListener<SizeChangedLayoutNotification>(
+        onNotification: (_) {
+          _measureAnchor();
+          return false;
+        },
+        child: SizeChangedLayoutNotifier(
+          key: _anchorKey,
+          child: MenuAnchor(
+            alignmentOffset: widget.alignmentOffset,
+            animated: false,
+            childFocusNode: _focusNode,
+            controller: controller,
+            menuChildren: [
+              TRUiDensityScope(
+                density: density,
+                controlSize: controlSize,
+                child: _TRMenuEntryMotion(
+                  child: TRLayerSurface(
+                    constraints: trLayerConstraints(
+                      context,
+                      widget.layerSize,
+                      anchorSize: _anchorSize,
+                    ),
+                    child: SingleChildScrollView(
+                      primary: false,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: widget.menuChildren,
+                      ),
+                    ),
                   ),
                 ),
               ),
+            ],
+            onClose: _handleClose,
+            onOpen: _handleOpen,
+            style: TRLayerStyles.menu(
+              context,
+              size: widget.layerSize,
+              anchorSize: _anchorSize,
             ),
-          ),
-        ],
-        onClose: _handleClose,
-        onOpen: _handleOpen,
-        style: TRLayerStyles.menu(
-          context,
-          size: widget.layerSize,
-          anchorSize: _anchorSize,
-        ),
-        useRootOverlay: widget.useRootOverlay,
-        // A boundary of its own: without it the name and expanded state
-        // merged upward into the nearest container, so inside a navigation
-        // row the row read "Row More" and the trigger had no name.
-        builder: (context, menuController, child) => Semantics(
-          key: _triggerKey,
-          container: true,
-          button: true,
-          enabled: widget.enabled,
-          expanded: menuController.isOpen || _sheetOpen,
-          label: iconLabel,
-          child: TRMaterialPressable(
-            enabled: widget.enabled,
-            builder: (context, states) => TextButton(
-              autofocus: widget.autofocus,
-              focusNode: _focusNode,
-              onPressed: widget.enabled ? () => _toggle(menuController) : null,
-              statesController: states,
-              style: triggerStyle,
-              child: square
-                  ? IconTheme.merge(
-                      data: IconThemeData(
-                        size: TRControlMetrics.iconSizeOf(uiSize),
-                      ),
-                      child: widget.trigger,
-                    )
-                  : widget.trigger,
-            ),
+            useRootOverlay: widget.useRootOverlay,
+            // A boundary of its own: without it the name and expanded state
+            // merged upward into the nearest container, so inside a navigation
+            // row the row read "Row More" and the trigger had no name.
+            builder: (context, menuController, child) {
+              final trigger = Semantics(
+                container: true,
+                button: true,
+                enabled: widget.enabled,
+                expanded: menuController.isOpen || _sheetOpen,
+                label: iconLabel,
+                child: TRMaterialPressable(
+                  enabled: widget.enabled,
+                  builder: (context, states) => TextButton(
+                    autofocus: widget.autofocus,
+                    focusNode: _focusNode,
+                    onPressed: widget.enabled
+                        ? () => _toggle(menuController)
+                        : null,
+                    statesController: states,
+                    style: triggerStyle,
+                    child: square
+                        ? IconTheme.merge(
+                            data: IconThemeData(
+                              size: TRControlMetrics.iconSizeOf(uiSize),
+                            ),
+                            child: widget.trigger,
+                          )
+                        : widget.trigger,
+                  ),
+                ),
+              );
+              final action = widget.trailingAction;
+              if (action == null) return trigger;
+              return Row(
+                spacing: TRSpacing.small,
+                children: [
+                  Expanded(child: trigger),
+                  action,
+                ],
+              );
+            },
           ),
         ),
       ),

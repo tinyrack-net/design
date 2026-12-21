@@ -11,6 +11,8 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 // ignore: implementation_imports
 import 'package:tinyrack_ui/src/internal/layer.dart';
 
+import 'support/geometry.dart';
+
 Finder get _selectTriggers => find.descendant(
   of: find.byWidgetPredicate((widget) => widget is TRSelect),
   matching: find.byType(TextButton),
@@ -76,6 +78,120 @@ void main() {
   });
 
   group('TRMenu', () {
+    testWidgets(
+      'round split trigger anchors to both controls across sizes and directions',
+      (tester) async {
+        final focus = FocusNode();
+        addTearDown(focus.dispose);
+        var actions = 0;
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer();
+        addTearDown(mouse.removePointer);
+        for (final density in TRUiDensity.values) {
+          for (final direction in TextDirection.values) {
+            for (final width in [360.0, 294.0]) {
+              await tester.pumpWidget(
+                _app(
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: SizedBox(
+                      width: width,
+                      child: Builder(
+                        builder: (context) => MediaQuery(
+                          data: MediaQuery.of(context).copyWith(
+                            textScaler: TextScaler.linear(
+                              width == 360 ? 1 : 1.3,
+                            ),
+                          ),
+                          child: TRUiDensityScope(
+                            density: density,
+                            child: TRMenu(
+                              focusNode: focus,
+                              round: true,
+                              trigger: const Text('Queue'),
+                              trailingAction: TRIconButton(
+                                label: 'Pause',
+                                icon: const Icon(Icons.pause),
+                                onPressed: () => actions++,
+                              ),
+                              layerSize: const TRLayerSize(
+                                width: TRLayerWidth.matchAnchor(),
+                              ),
+                              menuChildren: [
+                                TRMenuItem(
+                                  onPressed: () {},
+                                  child: const Text('Next'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  textDirection: direction,
+                ),
+              );
+              await tester.pumpAndSettle();
+              final anchor = tester.getRect(find.byType(TRMenu));
+              final button = find.ancestor(
+                of: find.text('Queue'),
+                matching: find.byType(TextButton),
+              );
+              final trigger = tester.getRect(button);
+              final action = tester.getRect(find.byType(TRIconButton));
+              expectVerticallyCentered(trigger, action);
+              expect(trigger.expandToInclude(action), anchor);
+              expect(
+                anchor.width - trigger.width - action.width,
+                TRSpacing.small,
+              );
+              final old = actions;
+              await tester.tap(find.byIcon(Icons.pause));
+              await tester.pumpAndSettle();
+              expect(actions, old + 1);
+              final layer = _layerBoundary(TRLayerBoundaryKind.menu);
+              expect(layer, findsNothing);
+              await mouse.moveTo(trigger.center);
+              await mouse.down(trigger.center);
+              await tester.pump();
+              expect(tester.getRect(button), trigger);
+              await mouse.up();
+              await tester.pumpAndSettle();
+              final surface = tester.getRect(layer);
+              expect(surface.left, closeTo(anchor.left, .01));
+              expect(surface.right, closeTo(anchor.right, .01));
+              expectNoSurfaceOverlap([surface, anchor]);
+              expect(
+                tester
+                    .widget<TRFocusRing>(
+                      find
+                          .descendant(
+                            of: button,
+                            matching: find.byType(TRFocusRing),
+                          )
+                          .first,
+                    )
+                    .round,
+                isTrue,
+              );
+              await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+              await tester.pumpAndSettle();
+              expect(layer, findsNothing);
+              focus.requestFocus();
+              await tester.pump();
+              await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+              await tester.pumpAndSettle();
+              expect(tester.getRect(layer).width, anchor.width);
+              await tester.tap(find.text('Next'));
+              await tester.pumpAndSettle();
+              expect(layer, findsNothing);
+            }
+          }
+        }
+      },
+    );
+
     testWidgets('menu items start touch feedback immediately', (tester) async {
       await tester.pumpWidget(
         _app(
