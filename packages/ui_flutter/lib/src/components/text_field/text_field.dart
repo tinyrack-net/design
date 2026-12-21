@@ -420,12 +420,8 @@ class _TRTextFieldInteractionFrameState
   @override
   Widget build(BuildContext context) {
     final theme = context.tinyrackTheme;
-    // A field focused by a click paints no emphasis: `resolveFieldChrome`
-    // takes the focus-visible state, not raw focus ownership.
-    final focused = focusVisible(
-      hasFocus: widget.enabled && _focusNode.hasFocus,
-    );
     final interactive = widget.enabled && !widget.readOnly;
+    final editing = widget.enabled && _focusNode.hasFocus;
     final chrome = resolveFieldChrome(
       appearance: widget.appearance,
       colors: theme,
@@ -433,7 +429,8 @@ class _TRTextFieldInteractionFrameState
       brightness: Theme.of(context).brightness,
       enabled: widget.enabled,
       error: widget.error,
-      focused: focused,
+      focused: editing && TRFocusSource.instance.isFieldTraversal,
+      editing: editing,
       hovered: _hovered,
       readOnly: widget.readOnly,
     );

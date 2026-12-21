@@ -232,11 +232,7 @@ class _TROtpFieldState extends State<TROtpField> with TRFocusSourceMixin {
                       height: slotSize,
                       alignment: Alignment.center,
                       decoration: () {
-                        // Only keyboard focus lights the active slot: a
-                        // click already puts the caret where the user aimed.
-                        final active =
-                            focusVisible(hasFocus: _focused) &&
-                            index == activeIndex;
+                        final active = _focused && index == activeIndex;
                         final chrome = resolveFieldChrome(
                           appearance: widget.appearance,
                           colors: colors,
@@ -246,7 +242,9 @@ class _TROtpFieldState extends State<TROtpField> with TRFocusSourceMixin {
                           brightness: Theme.of(context).brightness,
                           enabled: widget.enabled,
                           error: widget.errorText != null,
-                          focused: active,
+                          focused:
+                              active && TRFocusSource.instance.isFieldTraversal,
+                          editing: active,
                           readOnly: widget.readOnly,
                         );
                         return BoxDecoration(

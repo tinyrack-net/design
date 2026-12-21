@@ -111,9 +111,7 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
       TRUiSize.xl => TRGeneratedControlMetrics.xlFontSize,
     };
     final interactive = widget.enabled && !widget.readOnly;
-    // A field focused by a click paints no emphasis: `resolveFieldChrome` takes
-    // the focus-visible state, not raw focus ownership.
-    final focused = focusVisible(hasFocus: _focused);
+    final editing = widget.enabled && _focused;
     final chrome = resolveFieldChrome(
       appearance: settings ? TRFieldAppearance.plain : widget.appearance,
       colors: colors,
@@ -122,7 +120,8 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
           : colors.surface,
       brightness: Theme.of(context).brightness,
       enabled: widget.enabled,
-      focused: focused,
+      focused: editing && TRFocusSource.instance.isFieldTraversal,
+      editing: editing,
       hovered: _hovered,
       readOnly: widget.readOnly,
     );

@@ -28,6 +28,11 @@ class TRFocusSource extends ChangeNotifier {
   // focus is treated as keyboard focus.
   bool _keyboardModality = true;
   bool _snapshot = true;
+  // Auto-focused editors must not inherit keyboard emphasis merely because
+  // the app started on desktop or the last key typed was a character.
+  bool _traversalPending = false;
+  bool _fieldSnapshot = false;
+  bool get isFieldTraversal => _modalityOverride ?? _fieldSnapshot;
   bool? _modalityOverride;
   FocusNode? _lastPrimaryFocus;
   FocusManager? _observedFocusManager;
@@ -44,7 +49,6 @@ class TRFocusSource extends ChangeNotifier {
     if (!_installed) {
       _installed = true;
       GestureBinding.instance.pointerRouter.addGlobalRoute(_handlePointerEvent);
-      HardwareKeyboard.instance.addHandler(_handleKeyEvent);
     }
     _observeFocusManager();
   }
@@ -53,6 +57,8 @@ class TRFocusSource extends ChangeNotifier {
     final manager = FocusManager.instance;
     if (identical(manager, _observedFocusManager)) return;
     _observedFocusManager?.removeListener(_handleFocusChange);
+    _observedFocusManager?.removeEarlyKeyEventHandler(_handleKeyEvent);
+    manager.addEarlyKeyEventHandler(_handleKeyEvent);
     _observedFocusManager = manager;
     manager.addListener(_handleFocusChange);
     // A different focus manager means a different binding, so this is a fresh
@@ -61,22 +67,33 @@ class TRFocusSource extends ChangeNotifier {
     // manager for the life of the process, so this runs exactly once.
     _keyboardModality = true;
     _snapshot = true;
+    _fieldSnapshot = false;
+    _traversalPending = false;
     _lastPrimaryFocus = manager.primaryFocus;
   }
 
   void _handlePointerEvent(PointerEvent event) {
-    if (event is PointerDownEvent) _keyboardModality = false;
+    if (event is PointerDownEvent) {
+      _keyboardModality = false;
+      _traversalPending = false;
+    }
   }
 
-  bool _handleKeyEvent(KeyEvent event) {
-    if (event is! KeyDownEvent) return false;
+  KeyEventResult _handleKeyEvent(KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
     // A modifier on its own is not navigation, and neither is the combo it is
     // about to form, which is usually an application or platform shortcut.
     if (!HardwareKeyboard.instance.logicalKeysPressed.every(_isNavigable)) {
-      return false;
+      return KeyEventResult.ignored;
     }
     _keyboardModality = true;
-    return false;
+    if (event.logicalKey == LogicalKeyboardKey.tab) {
+      _traversalPending = true;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _traversalPending = false,
+      );
+    }
+    return KeyEventResult.ignored;
   }
 
   static bool _isNavigable(LogicalKeyboardKey key) =>
@@ -115,6 +132,8 @@ class TRFocusSource extends ChangeNotifier {
     _modalityOverride = null;
     _keyboardModality = true;
     _snapshot = true;
+    _fieldSnapshot = false;
+    _traversalPending = false;
     _lastPrimaryFocus = FocusManager.instance.primaryFocus;
     notifyListeners();
   }
@@ -123,7 +142,10 @@ class TRFocusSource extends ChangeNotifier {
     final primary = FocusManager.instance.primaryFocus;
     if (identical(primary, _lastPrimaryFocus)) return;
     _lastPrimaryFocus = primary;
-    if (_snapshot == _keyboardModality) return;
+    final traversal = _traversalPending;
+    _traversalPending = false;
+    if (_snapshot == _keyboardModality && _fieldSnapshot == traversal) return;
+    _fieldSnapshot = traversal;
     _snapshot = _keyboardModality;
     notifyListeners();
   }

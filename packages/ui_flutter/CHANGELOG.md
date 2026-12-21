@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Keep pointer and automatic editing borders subtle. Reserve stronger text input borders for keyboard traversal and soften dark form focus without changing layout.
+
 - Center adaptive chat text and controls on one line, mirror editor insets and keep the rounded frame concentric with its actions when expanded.
 
 - Mirror the leading icon inset for fixed pane actions and support up to three labelled controls without wrapping the title.

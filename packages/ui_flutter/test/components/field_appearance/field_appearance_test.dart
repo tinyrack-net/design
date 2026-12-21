@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:tinyrack_ui/src/internal/focus_source.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tinyrack_ui/src/generated/tokens.g.dart';
@@ -18,6 +20,77 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
+  for (final dark in [true, false]) {
+    testWidgets(
+      'quiet autofocus and taps, visible Tab and Shift+Tab (dark: $dark)',
+      (tester) async {
+        TRFocusSource.instance.debugReset();
+        addTearDown(TRFocusSource.instance.debugReset);
+        final theme = dark ? TinyrackTheme.dark() : TinyrackTheme.light();
+        final colors = theme.extension<TinyrackThemeData>()!;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: const Scaffold(
+              body: Column(
+                children: [
+                  TRTextField(
+                    autofocus: true,
+                    textInputAction: TextInputAction.search,
+                  ),
+                  TRTextField(),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final fields = find.byType(TRTextField);
+        final first = tester.getRect(fields.first);
+        BorderSide side(int i) => tester
+            .widgetList<AnimatedContainer>(
+              find.descendant(
+                of: fields.at(i),
+                matching: find.byType(AnimatedContainer),
+              ),
+            )
+            .map((c) => c.foregroundDecoration)
+            .whereType<BoxDecoration>()
+            .single
+            .border!
+            .top;
+        final quiet = BorderSide(
+          color: colors.borderStrong,
+          width: TRGeneratedBorders.defaultWidth,
+        );
+        final strong = BorderSide(
+          color: dark ? colors.textMuted : colors.focus,
+          width: TRGeneratedBorders.focusWidth,
+        );
+        expect(side(0), quiet);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
+        await tester.pumpAndSettle();
+        expect(side(0), quiet);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        expect(side(1), strong);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.pumpAndSettle();
+        expect(side(0), strong);
+        expect(tester.getRect(fields.first), first);
+        await tester.tap(fields.last);
+        await tester.pumpAndSettle();
+        expect(side(1), quiet);
+        expect(
+          (strong.color.computeLuminance() + 0.05) /
+              (colors.surface.computeLuminance() + 0.05),
+          dark ? greaterThan(3) : lessThan(1 / 3),
+        );
+      },
+    );
+  }
   testWidgets('editing completion can keep focus while submitting', (
     tester,
   ) async {

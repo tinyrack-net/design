@@ -35,10 +35,15 @@ TRFieldChrome resolveFieldChrome({
   bool enabled = true,
   bool error = false,
   bool focused = false,
+  bool editing = false,
   bool hovered = false,
   bool open = false,
   bool readOnly = false,
 }) {
+  // A keyboard ring needs contrast without looking like white ink in dark mode.
+  final focusColor = brightness == Brightness.dark
+      ? colors.textMuted
+      : colors.focus;
   if (appearance == TRFieldAppearance.solid) {
     final tokens = brightness == Brightness.light
         ? TRGeneratedColors.light
@@ -49,8 +54,8 @@ TRFieldChrome resolveFieldChrome({
       borderColor: error
           ? (emphasized ? colors.dangerForeground : colors.dangerBorder)
           : emphasized
-          ? colors.focus
-          : enabled && !readOnly && hovered
+          ? focusColor
+          : enabled && !readOnly && (hovered || editing)
           ? colors.borderStrong
           : tokens.controlBorder,
       borderWidth: emphasized
@@ -87,7 +92,7 @@ TRFieldChrome resolveFieldChrome({
   if (focused) {
     return TRFieldChrome(
       fill: colors.surface,
-      borderColor: colors.focus,
+      borderColor: focusColor,
       borderWidth: TRGeneratedBorders.focusWidth,
     );
   }

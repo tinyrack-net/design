@@ -849,7 +849,10 @@ class _TRSelectState<T> extends State<TRSelect<T>>
         brightness: Theme.of(context).brightness,
         enabled: widget.enabled,
         error: error,
-        focused: focused,
+        focused:
+            focused &&
+            (!widget.autofocus || TRFocusSource.instance.isFieldTraversal),
+        editing: states.contains(WidgetState.focused),
         hovered: hovered,
         open: _reportedOpen,
         readOnly: widget.readOnly,
