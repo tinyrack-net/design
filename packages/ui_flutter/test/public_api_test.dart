@@ -257,6 +257,7 @@ const publicTypes = <Type>[
   TRTextAlign,
   TRTextColor,
   TRTextField,
+  TRTextRows,
   TRTextVariant,
   TRTextWeight,
   TRTextarea,

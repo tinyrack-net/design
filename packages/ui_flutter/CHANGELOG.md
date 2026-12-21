@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add `TRTextRows` for editing ordered single-line entries such as arguments or name and value pairs.
+
 - Add `TRPreviewGrid` for responsive, equal-height previews and matching two-row loading states.
 
 - Let floating panes read a restored list position before painting their header for the first time.

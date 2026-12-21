@@ -66,6 +66,7 @@ export 'src/components/table/table.dart';
 export 'src/components/tabs/tabs.dart';
 export 'src/components/text/text.dart';
 export 'src/components/text_field/text_field.dart';
+export 'src/components/text_rows/text_rows.dart';
 export 'src/components/textarea/textarea.dart';
 export 'src/components/toggle/toggle.dart';
 export 'src/components/toolbar/toolbar.dart';

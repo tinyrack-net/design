@@ -706,6 +706,10 @@ export const flutterPlatformOnlyComponents = {
   radial_meter: { reason: 'Flutter owns the compact radial meter.' },
   split_view: { reason: 'Flutter owns native resizable panes.' },
   surface: { reason: 'Flutter transformed routes require an opaque surface.' },
+  text_rows: {
+    reason:
+      'Flutter settings edit ordered entries with retained controllers and focus.',
+  },
 } as const satisfies Record<string, PlatformOnlyComponentSupport>;
 
 export function conventionalFlutterComponentName(reactComponent: string) {
