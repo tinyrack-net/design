@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Extend hover and press backgrounds into the side gutters of embedded disclosures and chat tool rows without moving the text or chevrons.
+
 - Align accordion and collapsible headers, including clickable vertical spacing and hover feedback. Use `TRCollapsible.description` for a secondary line. Give chat disclosures compact desktop and larger phone targets.
 
 - Round icon menus and ghost selects in the chat composer, match keyboard focus to the trigger, and draw progress on the send button perimeter at every density.

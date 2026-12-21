@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
@@ -38,6 +39,22 @@ void main() {
         tester.getCenter(find.byIcon(LucideIcons.chevronDown)).dy,
         title.center.dy,
       );
+      final surface = find.descendant(
+        of: row,
+        matching: find.byType(AnimatedContainer),
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(title.center);
+      await tester.pumpAndSettle();
+      final hover = tester.getRect(surface);
+      final card = tester.getRect(find.byType(TRListCard));
+      expectEqualGaps([header.left - hover.left, hover.right - header.right]);
+      expectEqualGaps([hover.left - card.left, card.right - hover.right]);
+      expect(hover.top, header.top);
+      expect(hover.bottom, header.bottom);
+      expect(tester.getRect(find.text('Title')), title);
+      await mouse.removePointer();
       await tester.tap(find.text('Title'));
       await tester.pumpAndSettle();
       final body = tester.getRect(find.text('Body'));
@@ -134,6 +151,13 @@ void main() {
       final header = tester.getRect(row);
       final label = tester.getRect(find.text('Run'));
       expect(header.height, width < 600 ? 48 : 40);
+      final feedback = tester.getRect(
+        find.descendant(of: row, matching: find.byType(AnimatedContainer)),
+      );
+      expectEqualGaps([
+        header.left - feedback.left,
+        feedback.right - header.right,
+      ]);
       expectEqualGaps([label.top - header.top, header.bottom - label.bottom]);
       await tester.tap(find.text('Run'));
       await tester.pumpAndSettle();

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart' show kPrimaryButton;
-import '../../internal/press_interaction.dart';
+import '../../internal/disclosure_feedback.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 
@@ -353,88 +353,88 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
               onTapCancel: _release,
               child: TRFocusRing(
                 focused: _focused,
-                child: AnimatedContainer(
-                  duration: trPressedMotionDuration(context, pressed: pressed),
-                  curve: trPressedMotionCurve(pressed: pressed),
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.sizeOf(context).width >= 600
-                        ? TRGeneratedControlMetrics.lgHeight
-                        : TRGeneratedControlMetrics.xlHeight,
-                  ),
-                  decoration: BoxDecoration(
-                    color: pressed
-                        ? colors.surfacePressed
-                        : _hovered
-                        ? colors.surfaceHover
-                        : Colors.transparent,
-                    borderRadius: const BorderRadius.all(TRRadii.medium),
-                  ),
-                  // The leading rail starts at the transcript edge, like
-                  // TRChatStatusRow. Only the chevron needs an end inset.
-                  padding: const EdgeInsetsDirectional.only(
-                    end: TRGeneratedSpacing.xs,
-                    top: TRGeneratedSpacing.sm,
-                    bottom: TRGeneratedSpacing.sm,
-                  ),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: TRGeneratedControlMetrics.mdIconSize,
-                        child:
-                            widget.compact &&
-                                widget.status == TRChatToolStatus.running
-                            ? const Center(
-                                child: _TRChatStatusGlyph(
-                                  icon: null,
-                                  status: TRChatToolStatus.running,
-                                ),
-                              )
-                            : Icon(
-                                widget.icon,
+                child: DisclosureFeedback(
+                  pressed: pressed,
+                  color: pressed
+                      ? colors.surfacePressed
+                      : _hovered
+                      ? colors.surfaceHover
+                      : Colors.transparent,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: MediaQuery.sizeOf(context).width >= 600
+                          ? TRGeneratedControlMetrics.lgHeight
+                          : TRGeneratedControlMetrics.xlHeight,
+                    ),
+                    child: Padding(
+                      // The leading rail starts at the transcript edge, like
+                      // TRChatStatusRow. Only the chevron needs an end inset.
+                      padding: const EdgeInsetsDirectional.only(
+                        end: TRGeneratedSpacing.xs,
+                        top: TRGeneratedSpacing.sm,
+                        bottom: TRGeneratedSpacing.sm,
+                      ),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: TRGeneratedControlMetrics.mdIconSize,
+                            child:
+                                widget.compact &&
+                                    widget.status == TRChatToolStatus.running
+                                ? const Center(
+                                    child: _TRChatStatusGlyph(
+                                      icon: null,
+                                      status: TRChatToolStatus.running,
+                                    ),
+                                  )
+                                : Icon(
+                                    widget.icon,
+                                    size: TRGeneratedControlMetrics.smIconSize,
+                                    color: statusColor,
+                                  ),
+                          ),
+                          const SizedBox(width: TRGeneratedSpacing.sm),
+                          Expanded(
+                            child: _ActivityLabel(
+                              label: displayLabel,
+                              status: widget.status,
+                              truncate: true,
+                              animate: !widget.compact,
+                            ),
+                          ),
+                          const SizedBox(width: TRGeneratedSpacing.sm),
+                          if (widget.compact ||
+                              widget.status != TRChatToolStatus.running) ...[
+                            if (widget.compactSuccess &&
+                                widget.status == TRChatToolStatus.succeeded)
+                              Icon(
+                                LucideIcons.check,
                                 size: TRGeneratedControlMetrics.smIconSize,
                                 color: statusColor,
+                              )
+                            else
+                              _ActivityLabel(
+                                label: widget.statusLabel,
+                                animate: !widget.compact,
+                                status: widget.status,
                               ),
-                      ),
-                      const SizedBox(width: TRGeneratedSpacing.sm),
-                      Expanded(
-                        child: _ActivityLabel(
-                          label: displayLabel,
-                          status: widget.status,
-                          truncate: true,
-                          animate: !widget.compact,
-                        ),
-                      ),
-                      const SizedBox(width: TRGeneratedSpacing.sm),
-                      if (widget.compact ||
-                          widget.status != TRChatToolStatus.running) ...[
-                        if (widget.compactSuccess &&
-                            widget.status == TRChatToolStatus.succeeded)
-                          Icon(
-                            LucideIcons.check,
-                            size: TRGeneratedControlMetrics.smIconSize,
-                            color: statusColor,
-                          )
-                        else
-                          _ActivityLabel(
-                            label: widget.statusLabel,
-                            animate: !widget.compact,
-                            status: widget.status,
+                            const SizedBox(width: TRGeneratedSpacing.xs),
+                          ],
+                          AnimatedRotation(
+                            turns: open ? 0.25 : 0,
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : TRMotion.fast,
+                            curve: TRMotion.standard,
+                            child: Icon(
+                              LucideIcons.chevronRight,
+                              size: TRGeneratedControlMetrics.mdIconSize,
+                              color: colors.textMuted,
+                            ),
                           ),
-                        const SizedBox(width: TRGeneratedSpacing.xs),
-                      ],
-                      AnimatedRotation(
-                        turns: open ? 0.25 : 0,
-                        duration: MediaQuery.disableAnimationsOf(context)
-                            ? Duration.zero
-                            : TRMotion.fast,
-                        curve: TRMotion.standard,
-                        child: Icon(
-                          LucideIcons.chevronRight,
-                          size: TRGeneratedControlMetrics.mdIconSize,
-                          color: colors.textMuted,
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),

@@ -2,6 +2,7 @@ import '../../internal/disclosure_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../internal/focus_source.dart';
+import '../../internal/disclosure_feedback.dart';
 import '../../internal/press_interaction.dart';
 
 import '../../generated/tokens.g.dart';
@@ -43,6 +44,7 @@ class TRCollapsible extends StatefulWidget {
 
   /// Use inside a divided list. The list owns the border, separators and
   /// horizontal insets. The trigger keeps keyboard focus and its tap target.
+  /// The feedback background extends into that gutter, not the content.
   final bool embedded;
   final Widget trigger;
 
@@ -199,12 +201,9 @@ class _TRCollapsibleState extends State<TRCollapsible>
                 child: MouseRegion(
                   onEnter: (_) => setState(() => _hovered = true),
                   onExit: (_) => setState(() => _hovered = false),
-                  child: AnimatedContainer(
-                    curve: trPressedMotionCurve(pressed: touchPressed),
-                    duration: trPressedMotionDuration(
-                      context,
-                      pressed: touchPressed,
-                    ),
+                  child: DisclosureFeedback(
+                    bleed: widget.embedded,
+                    pressed: touchPressed,
                     color: touchPressed
                         ? colors.surfacePressed
                         : interactive && _hovered
