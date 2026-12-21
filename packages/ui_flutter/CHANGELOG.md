@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Set `TRChatComposer.sendWhileComposing` to send unfinished IME text on desktop Enter. By default Enter still lets the IME finish composition.
+
 - Extend hover and press backgrounds into the side gutters of embedded disclosures and chat tool rows without moving the text or chevrons.
 
 - Align accordion and collapsible headers, including clickable vertical spacing and hover feedback. Use `TRCollapsible.description` for a secondary line. Give chat disclosures compact desktop and larger phone targets.

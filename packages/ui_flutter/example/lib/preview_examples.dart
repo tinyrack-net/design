@@ -926,6 +926,7 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
         onPressed: () {},
       ),
       TRChatComposer(
+        sendWhileComposing: true,
         leading: TRMenu.icon(
           label: _pick(locale, 'Attach', '첨부', '添付'),
           icon: const Icon(LucideIcons.plus),

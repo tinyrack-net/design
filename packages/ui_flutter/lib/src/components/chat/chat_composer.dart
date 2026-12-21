@@ -38,8 +38,7 @@ bool trChatComposerEnterSends(TargetPlatform platform) => switch (platform) {
 /// While [running] is true the button becomes a stop button that calls
 /// [onStop]; without [onStop] it shows a busy spinner instead. Enter sends on
 /// hardware-keyboard platforms (Shift+Enter inserts a line break) and is left
-/// to the input method while it is composing, so Korean or Japanese text is
-/// committed rather than sent half-typed.
+/// to the input method during composition unless [sendWhileComposing] is set.
 class TRChatComposer extends StatefulWidget {
   const TRChatComposer({
     required this.onSend,
@@ -62,6 +61,7 @@ class TRChatComposer extends StatefulWidget {
     this.running = false,
     this.showStopProgress = false,
     this.sendEnabled = true,
+    this.sendWhileComposing = false,
     this.sendLabel = 'Send',
     this.stopLabel = 'Stop',
     super.key,
@@ -90,6 +90,10 @@ class TRChatComposer extends StatefulWidget {
   /// user can keep writing; toggling [enabled] while someone types would
   /// restart the platform text input and drop keystrokes.
   final bool sendEnabled;
+
+  /// On hardware-keyboard platforms, send the current text on Enter even
+  /// when it includes unfinished IME input. Shift+Enter still inserts a break.
+  final bool sendWhileComposing;
 
   /// Whether a reply is in progress. Sending is blocked until it ends.
   final bool running;
@@ -218,7 +222,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
       return KeyEventResult.ignored;
     }
     if (HardwareKeyboard.instance.isShiftPressed ||
-        _controller.value.composing.isValid) {
+        (!widget.sendWhileComposing && _controller.value.composing.isValid)) {
       return KeyEventResult.ignored;
     }
     _send();

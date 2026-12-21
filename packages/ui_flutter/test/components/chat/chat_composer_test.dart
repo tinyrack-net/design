@@ -415,11 +415,13 @@ void main() {
       expect(find.text('hello'), findsNothing);
     }, variant: _desktop);
 
-    testWidgets('Shift+Enter inserts a newline without sending', (
+    testWidgets('Shift+Enter inserts a newline and immediate Enter sends', (
       tester,
     ) async {
       final sent = <String>[];
-      await tester.pumpWidget(_app(TRChatComposer(onSend: sent.add)));
+      await tester.pumpWidget(
+        _app(TRChatComposer(onSend: sent.add, sendWhileComposing: true)),
+      );
       await tester.enterText(find.byType(EditableText), 'line one');
       await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
       final handled = await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -436,13 +438,42 @@ void main() {
         }
         await tester.testTextInput.receiveAction(action);
       }
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-      await tester.pump();
       expect(sent, isEmpty);
       expect(
         tester.widget<EditableText>(find.byType(EditableText)).controller.text,
         'line one\n',
       );
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(sent, ['line one']);
+    }, variant: _desktop);
+
+    testWidgets('Enter sends the unfinished composing character exactly once', (
+      tester,
+    ) async {
+      final sent = <String>[];
+      await tester.pumpWidget(
+        _app(TRChatComposer(onSend: sent.add, sendWhileComposing: true)),
+      );
+      await tester.showKeyboard(find.byType(EditableText));
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: '안녕ㅎ',
+          selection: TextSelection.collapsed(offset: 3),
+          composing: TextRange(start: 2, end: 3),
+        ),
+      );
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(sent, ['안녕ㅎ']);
+      final value = tester
+          .widget<EditableText>(find.byType(EditableText))
+          .controller
+          .value;
+      expect(value.text, isEmpty);
+      expect(value.composing, TextRange.empty);
     }, variant: _desktop);
 
     testWidgets('Enter while an input method is composing does not send', (
