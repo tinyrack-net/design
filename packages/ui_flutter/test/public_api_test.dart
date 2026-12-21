@@ -208,6 +208,7 @@ const publicTypes = <Type>[
   TRPopoverController,
   TRPreviewCard,
   TRPreviewCardController,
+  TRPreviewGrid,
   TRProgress,
   TRQrCode,
   TRRadialMeter,

@@ -47,6 +47,7 @@ export 'src/components/pagination/pagination.dart';
 export 'src/components/pane_header/pane_header.dart';
 export 'src/components/popover/popover.dart';
 export 'src/components/preview_card/preview_card.dart';
+export 'src/components/preview_grid/preview_grid.dart';
 export 'src/components/select/select.dart';
 export 'src/components/scroll_area/scroll_area.dart';
 export 'src/components/progress/progress.dart';

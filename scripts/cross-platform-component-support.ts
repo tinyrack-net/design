@@ -701,6 +701,7 @@ export const flutterPlatformOnlyComponents = {
     reason: 'Flutter editors adapt native page routes and system back to dialog forms.',
   },
   pane_header: { reason: 'Flutter adaptive panes own native header chrome.' },
+  preview_grid: { reason: 'Flutter sizes preview rows with native text scaling.' },
   qr_code: { reason: 'Flutter renders native pairing QR codes.' },
   radial_meter: { reason: 'Flutter owns the compact radial meter.' },
   split_view: { reason: 'Flutter owns native resizable panes.' },

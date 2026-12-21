@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add `TRPreviewGrid` for responsive, equal-height previews and matching two-row loading states.
+
 - Let floating panes read a restored list position before painting their header for the first time.
 
 - Keep the adaptive composer baseline centered under compact desktop and web themes.
