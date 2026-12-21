@@ -1794,6 +1794,16 @@ class PreviewComponent extends StatelessWidget {
               }),
               description: const Text(r'C:\Users\winetree94'),
               leading: const Icon(Icons.folder_outlined),
+              disclosure: false,
+              actionPlaceholder: const Icon(
+                Icons.circle,
+                size: TRSpacing.small,
+              ),
+              trailing: TRIconButton(
+                icon: const Icon(Icons.more_horiz),
+                label: MaterialLocalizations.of(context).moreButtonTooltip,
+                onPressed: () {},
+              ),
               selected: args['selected'] != false,
               onPressed: () {},
             ),

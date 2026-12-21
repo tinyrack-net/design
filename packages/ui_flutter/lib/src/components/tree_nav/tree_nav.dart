@@ -191,6 +191,8 @@ class TRNavigationRow extends StatelessWidget {
     this.disclosure = true,
     this.compact = false,
     this.revealActions = false,
+    this.actionPlaceholder,
+    this.keepActionsVisible = false,
     super.key,
   }) : _static = false,
        checked = null,
@@ -214,6 +216,8 @@ class TRNavigationRow extends StatelessWidget {
        disclosure = false,
        compact = false,
        revealActions = false,
+       actionPlaceholder = null,
+       keepActionsVisible = false,
        alignToControl = false,
        trailing = null,
        uiSize = null;
@@ -246,6 +250,14 @@ class TRNavigationRow extends StatelessWidget {
   /// Reserve the action slot but reveal it only on hover or focus within.
   /// For pointer navigation only; semantics and keyboard access remain active.
   final bool revealActions;
+
+  /// Noninteractive status centered in the trailing action's bounds until
+  /// hover or keyboard focus. Implies revealActions. Supply status semantics
+  /// on the placeholder; both it and the action stay accessible.
+  final Widget? actionPlaceholder;
+
+  /// Keep a revealed action visible while its overlay owns focus.
+  final bool keepActionsVisible;
   final bool _static;
   const TRNavigationRow.staticContent({
     required this.label,
@@ -256,6 +268,8 @@ class TRNavigationRow extends StatelessWidget {
     super.key,
   }) : compact = false,
        revealActions = false,
+       actionPlaceholder = null,
+       keepActionsVisible = false,
        checked = null,
        _onChanged = null,
        _static = true,
@@ -305,6 +319,8 @@ class TRNavigationRow extends StatelessWidget {
       staticContent: _static,
       compact: compact,
       revealActions: revealActions,
+      actionPlaceholder: actionPlaceholder,
+      keepActionsVisible: keepActionsVisible,
       alignToControl: alignToControl,
       cardInset: CardRowLayout.of(context),
       enabled: actionable,
@@ -673,6 +689,8 @@ class _TRNavigationRowSurface extends StatefulWidget {
     this.staticContent = false,
     this.compact = false,
     this.revealActions = false,
+    this.actionPlaceholder,
+    this.keepActionsVisible = false,
     this.alignToControl = false,
     this.showDisclosureIndicator = false,
     this.onDirectionalKey,
@@ -687,6 +705,8 @@ class _TRNavigationRowSurface extends StatefulWidget {
   final double? cardInset;
   final bool settings;
   final bool? toggled;
+  final Widget? actionPlaceholder;
+  final bool keepActionsVisible;
   final bool staticContent, alignToControl, compact, revealActions;
   final bool enabled;
   final bool expanded;
@@ -820,6 +840,13 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
       motionDuration: motionDuration,
     );
     final trailing = widget.trailing;
+    final showAction =
+        widget.keepActionsVisible ||
+        _hovered ||
+        focusVisible(hasFocus: _focusWithin);
+    final fade = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : TRMotion.fast;
     final accessory = widget.settings && indicator == null && trailing != null
         ? SettingsTrailingScope(child: trailing)
         : trailing;
@@ -979,9 +1006,37 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
                         ),
                         if (accessory != null) ...[
                           SizedBox(width: contentGap),
-                          if (widget.revealActions)
+                          if (widget.actionPlaceholder != null)
+                            Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: IgnorePointer(
+                                    child: Center(
+                                      child: AnimatedOpacity(
+                                        duration: fade,
+                                        opacity: showAction ? 0 : 1,
+                                        alwaysIncludeSemantics: true,
+                                        child: widget.actionPlaceholder,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                AnimatedOpacity(
+                                  duration: fade,
+                                  opacity: showAction ? 1 : 0,
+                                  alwaysIncludeSemantics: true,
+                                  child: accessory,
+                                ),
+                              ],
+                            )
+                          else if (widget.revealActions)
                             Opacity(
-                              opacity: _hovered || _focusWithin ? 1 : 0,
+                              opacity:
+                                  widget.keepActionsVisible ||
+                                      _hovered ||
+                                      _focusWithin
+                                  ? 1
+                                  : 0,
                               alwaysIncludeSemantics: true,
                               child: accessory,
                             )

@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `TRNavigationRow.actionPlaceholder` shares the trailing action slot with a status marker. Use `keepActionsVisible` while a menu is open.
+
 - Show running status and a spinner in compact tool disclosures. `TRChatComposer.showStopProgress` adds a ring to the existing stop control.
 
 - Tap a toast or snackbar body or swipe horizontally to dismiss without activating its action. Snackbars expire after six seconds (twenty with accessible navigation), including across page changes. Hover and keyboard focus pause the countdown.

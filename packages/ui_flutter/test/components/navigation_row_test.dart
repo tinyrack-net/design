@@ -59,7 +59,7 @@ void main() {
                     selected: name == 'B',
                     label: Text(name),
                     disclosure: false,
-                    revealActions: true,
+                    actionPlaceholder: const Icon(Icons.circle),
                     trailing: TRIconButton(
                       uiSize: TRUiSize.sm,
                       label: 'Options $name',
@@ -93,19 +93,25 @@ void main() {
           );
         }
         double opacity() => tester
-            .widget<Opacity>(
+            .widget<AnimatedOpacity>(
               find
                   .ancestor(
                     of: find.byType(TRIconButton).first,
-                    matching: find.byType(Opacity),
+                    matching: find.byType(AnimatedOpacity),
                   )
                   .first,
             )
             .opacity;
+        final marker = find.byIcon(Icons.circle).first;
+        final action = find.byType(TRIconButton).first;
+        final title = tester.getRect(find.text('A'));
+        expect(tester.getCenter(marker), tester.getCenter(action));
         expect(opacity(), 0);
         await mouse.moveTo(first.center);
         await tester.pumpAndSettle();
         expect(opacity(), 1);
+        expect(tester.getRect(find.text('A')), title);
+        expect(tester.getCenter(marker), tester.getCenter(action));
         await mouse.moveTo(const Offset(500, 500));
         await tester.pumpAndSettle();
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
