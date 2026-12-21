@@ -203,6 +203,9 @@ class _TRRadioState extends State<TRRadio>
             : null,
         child: touchTarget(
           onTap: interactive ? select : null,
+          // The merged node below owns the tap, so assistive technology can
+          // select the radio it announces.
+          excludeFromSemantics: true,
           child: Container(
             padding: settings
                 ? const EdgeInsets.symmetric(
@@ -222,6 +225,7 @@ class _TRRadioState extends State<TRRadio>
                 checked: checked,
                 enabled: !disabled,
                 inMutuallyExclusiveGroup: true,
+                onTap: interactive ? select : null,
                 child: AnimatedOpacity(
                   curve: TRMotion.standard,
                   duration: motionDuration,

@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Let screen readers and browser accessibility select a `TRRadio` from the node that announces it; the tap now lives on the merged radio semantics.
+
 - Add `TRTextRows` for editing ordered single-line entries such as arguments or name and value pairs.
 
 - Add `TRPreviewGrid` for responsive, equal-height previews and matching two-row loading states.
