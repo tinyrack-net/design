@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Keep chat composer icon menus and ghost selects transparent at rest while retaining rounded interaction feedback.
+
 - Align chat activity labels with adjacent small text at every UI density.
 
 - Balance floating menu titles by matching the label inset to the menu glyph inset, without reducing the button target.

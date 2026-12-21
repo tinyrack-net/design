@@ -860,8 +860,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
         if (interactive && states.contains(WidgetState.pressed)) {
           return colors.surfacePressed;
         }
-        final fill = triggerChrome(states).fill;
-        return round && fill == Colors.transparent ? colors.surfaceMuted : fill;
+        return triggerChrome(states).fill;
       }),
       // Material paints its own focus and hover overlay on top of the
       // background. The chrome above already answers both, and the web trigger

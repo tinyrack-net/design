@@ -261,7 +261,7 @@ class _TRMenuState extends State<TRMenu> {
       if (controller.isOpen || states.contains(WidgetState.hovered)) {
         return colors.surfaceHover;
       }
-      return round ? colors.surfaceMuted : Colors.transparent;
+      return widget.round ? colors.surfaceMuted : Colors.transparent;
     }
 
     final triggerStyle = ButtonStyle(

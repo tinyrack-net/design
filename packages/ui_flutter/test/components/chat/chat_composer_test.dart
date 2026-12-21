@@ -55,7 +55,7 @@ void main() {
   });
 
   group('geometry', () {
-    testWidgets('menu and model use fully rounded toolbar surfaces', (
+    testWidgets('round menu and model rest on transparent surfaces', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -88,6 +88,20 @@ void main() {
         expect(rect.center.dy, send.center.dy);
         expect(rect.height, send.height);
         final style = tester.widget<TextButton>(trigger).style!;
+        expect(style.backgroundColor!.resolve({}), Colors.transparent);
+        if (control.evaluate().single.widget is TRMenu) {
+          // The menu paints the state layer separately from the button.
+          final layer = tester.widget<AnimatedContainer>(
+            find.descendant(
+              of: trigger,
+              matching: find.byType(AnimatedContainer),
+            ),
+          );
+          expect(
+            (layer.decoration! as BoxDecoration).color,
+            Colors.transparent,
+          );
+        }
         for (final state in [
           WidgetState.hovered,
           WidgetState.pressed,
