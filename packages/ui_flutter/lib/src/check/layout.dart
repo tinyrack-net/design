@@ -84,8 +84,135 @@ extension _LayoutContracts on _CheckVisitor {
     }
   }
 
+  // Follow slot composition, not arbitrary constructor arguments or callbacks.
+  // A menu's popup, for example, is not part of its trigger's layout.
+  void _checkHeaderSlot(Expression? raw) {
+    if (raw == null) return;
+    final seen = <AstNode>{};
+    void visit(AstNode? part) {
+      if (part == null || !seen.add(part)) return;
+      switch (part) {
+        case ParenthesizedExpression():
+          visit(part.expression);
+        case Identifier():
+          visit(variables[_variableElement(part.element)]);
+        case ConditionalExpression():
+          visit(part.thenExpression);
+          visit(part.elseExpression);
+        case ListLiteral():
+          part.elements.forEach(visit);
+        case IfElement():
+          visit(part.thenElement);
+          visit(part.elseElement);
+        case ForElement():
+          visit(part.body);
+        case SpreadElement():
+          visit(part.expression);
+        case InstanceCreationExpression():
+          final kind = _widget(part);
+          if (kind == null) return;
+          bool specified(String name) {
+            final value = _resolve(_arg(part, name));
+            return value != null && value is! NullLiteral;
+          }
+          final manual = switch (kind) {
+            'Padding' ||
+            'AnimatedPadding' ||
+            'Transform' ||
+            'ConstrainedBox' ||
+            'FittedBox' ||
+            'TRUiDensityScope' => true,
+            'SizedBox' =>
+              part.constructorName.name != null ||
+                  specified('width') ||
+                  specified('height'),
+            'Container' || 'AnimatedContainer' => [
+              'width',
+              'height',
+              'padding',
+              'margin',
+              'constraints',
+              'transform',
+            ].any(specified),
+            'Icon' => specified('size'),
+            _ =>
+              _fromTinyrack(part.constructorName.element) &&
+                  specified('uiSize'),
+          };
+          if (manual) {
+            // Imported aliases have offsets relative to another source file.
+            _add(
+              identical(part.root, raw.root) ? part : raw,
+              'layout/header-contract',
+              'Manual sizing, insets, transforms or density override pane header geometry.',
+              'Remove the wrapper or explicit size and inherit the header defaults.',
+            );
+          }
+          if ({'Row', 'Column', 'Wrap', 'Stack', 'Flex'}.contains(kind)) {
+            visit(_arg(part, 'children'));
+          } else if ({
+            'Align',
+            'Center',
+            'Expanded',
+            'Flexible',
+            'Semantics',
+            'Tooltip',
+            'KeyedSubtree',
+            'MouseRegion',
+            'SizedBox',
+            'Container',
+            'AnimatedContainer',
+            'Padding',
+            'AnimatedPadding',
+            'Transform',
+            'ConstrainedBox',
+            'FittedBox',
+            'TRUiDensityScope',
+            'TRButton',
+          }.contains(kind)) {
+            visit(_arg(part, 'child'));
+          } else if (kind == 'TRIconButton') {
+            visit(_arg(part, 'icon'));
+          }
+      }
+    }
+
+    visit(raw);
+  }
+
   void _checkLayout(InstanceCreationExpression node) {
     final owner = _widget(node);
+    if (owner == 'TRPaneHeader') {
+      if (strict && node.constructorName.name == null) {
+        _add(
+          node,
+          'layout/header-contract',
+          'The unnamed pane header constructor is for compatibility only.',
+          'Use TRPaneHeader.standard with semantic header slots.',
+        );
+      }
+      for (final name in [
+        'title',
+        'description',
+        'leading',
+        'trailing',
+        'actions',
+      ]) {
+        _checkHeaderSlot(_arg(node, name));
+      }
+      return;
+    }
+    if ({'TRPaneTitle', 'TRPaneLeading', 'TRPaneTrailing'}.contains(owner) &&
+        {'custom', 'accessory'}.contains(node.constructorName.name?.name)) {
+      for (final argument in node.argumentList.arguments) {
+        _checkHeaderSlot(
+          argument.beginToken.next?.lexeme == ':'
+              ? argument.childEntities.whereType<Expression>().lastOrNull
+              : argument as Expression,
+        );
+      }
+      return;
+    }
     if (owner == 'TRSelect' || owner == 'TRSelectFormField') {
       _checkFieldSlot(_arg(node, 'leading'));
       return;

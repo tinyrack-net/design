@@ -148,6 +148,59 @@ bool compact(f.BoxConstraints c) => c.maxWidth < 600;
     },
   );
 
+  test(
+    'pane header compatibility and slot geometry use resolved symbols',
+    () async {
+      expect(tinyrackRules, contains('layout/header-contract'));
+      source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+final light = ui.TinyrackTheme.light();
+final dark = ui.TinyrackTheme.dark();
+class TRPaneHeader { TRPaneHeader({required Widget title}); }
+class TRPaneLeading { TRPaneLeading.custom(Widget child); }
+class Local extends SizedBox { const Local({required ui.TRUiSize uiSize}); }
+final inset = Padding(padding:EdgeInsets.zero, child:Text('Inbox'));
+final outside = TRPaneHeader(title:inset);
+final unrelated = TRPaneLeading.custom(inset);
+final normal = ui.TRIconButton(icon:Icon(null),label:'Back',onPressed:(){},uiSize:null);
+final valid = ui.TRPaneHeader(title:Text('Inbox'),leading:normal,actions:[Local(uiSize:ui.TRUiSize.md)]);
+final button = ui.TRIconButton(icon:Icon(null),label:'Save',onPressed:(){},uiSize:ui.TRUiSize.md);
+final rail = [if(true) button, Transform.scale(scale:1,child:Text('Save'))];
+final actions = [...rail, for(final x in rail) ui.TRUiDensityScope(child:x)];
+final leading = SizedBox.square(dimension:ui.TRSpacing.medium,child:Icon(null));
+final bad = ui.TRPaneHeader(title:true ? inset : Text('OK'),leading:leading,actions:actions);
+final standard = ui.TRPaneHeader.standard(title:ui.TRPaneTitle.text('Inbox'),leading:ui.TRPaneLeading.custom(normal));
+final invalid = ui.TRPaneTitle.custom(SizedBox(height:20));
+final invalidAccessory = ui.TRPaneTitle.accessory(label:Text('Inbox'),trailing:Padding(padding:EdgeInsets.zero));
+final invalidLeading = ui.TRPaneLeading.custom(Icon(null,size:12));
+final invalidTrailing = ui.TRPaneTrailing.custom([SizedBox(width:2)]);
+''');
+      for (final strict in [false, true]) {
+        final result = await checkTinyrackProject(
+          TinyrackCheckOptions(root: root.path, strict: strict),
+        );
+        expect(
+          result.violations
+              .where((v) => v.ruleId == 'layout/header-contract')
+              .map((v) => v.line),
+          unorderedEquals([
+            8,
+            13,
+            14,
+            15,
+            16,
+            19,
+            20,
+            21,
+            22,
+            if (strict) ...[12, 17],
+          ]),
+        );
+      }
+    },
+  );
+
   test('the checker version stays aligned with the package manifest', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('version: ${TinyrackCheckResult.packageVersion}'));

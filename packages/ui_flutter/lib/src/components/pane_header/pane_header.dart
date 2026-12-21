@@ -14,6 +14,7 @@ import '../menu/menu.dart';
 import '../separator/separator.dart';
 
 part 'pane_action.dart';
+part 'pane_slots.dart';
 part 'floating_pane.dart';
 
 /// One row above a document. Keeps the file identity available on narrow
@@ -70,6 +71,37 @@ enum TRPaneHeaderLeadingAlignment {
 /// [TRSpacing.extraLarge]. A leading icon control is aligned by its glyph
 /// (see [TRPaneHeaderLeadingAlignment]).
 class TRPaneHeader extends StatelessWidget {
+  /// Standard pane chrome. All slots share the scoped control height.
+  /// Use either paneActions or a special trailing group, never both.
+  factory TRPaneHeader.standard({
+    required TRPaneTitle title,
+    TRPaneLeading? leading,
+    TRPaneTrailing? trailing,
+    List<TRPaneAction> paneActions = const [],
+    Widget? description,
+    TRPaneHeaderLeadingAlignment leadingAlignment =
+        TRPaneHeaderLeadingAlignment.glyph,
+    double? contentMaxWidth,
+    bool divider = true,
+    Key? key,
+  }) {
+    if (trailing != null && paneActions.isNotEmpty) {
+      throw ArgumentError('Use trailing or paneActions, not both.');
+    }
+    return TRPaneHeader(
+      key: key,
+      title: title._build(),
+      leading: leading?._build(),
+      actions: trailing?._children ?? const [],
+      paneActions: paneActions,
+      description: description,
+      leadingAlignment: leadingAlignment,
+      contentMaxWidth: contentMaxWidth,
+      divider: divider,
+    );
+  }
+
+  /// Compatibility constructor. New code uses [TRPaneHeader.standard].
   const TRPaneHeader({
     required this.title,
     this.description,

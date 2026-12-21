@@ -505,3 +505,15 @@ The inventory check requires every public component to resolve to a shared
 purpose, an explicit adaptation, or a platform-only capability. React browser
 tests and Flutter widget and golden tests then enforce the behavior and visual
 contract of their own rendering engines.
+
+### Pane headers
+
+Use `TRPaneHeader.standard` for new panes. Supply `TRPaneLeading.icon`,
+`TRPaneTitle.text` (or `.menu` for a labelled menu) and `TRPaneAction`s.
+The pane owns control size, spacing and overflow. With `TRFloatingPane`, set
+`keepTitle: true` for interactive titles. Back, title and commands share a
+minimum painted height; descriptions and scaled text may grow without clipping.
+Use `.accessory` for a live label and switch. Reserve `.custom` for integrated
+shell controls, selectors, branding and stateful feedback. Provide accessible
+names and callbacks, not insets, transforms or size overrides. Compatibility
+mode accepts the unnamed constructor; strict mode requires `.standard`.

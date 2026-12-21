@@ -9,6 +9,8 @@ const tinyrackRules = {
       'Use public tokens for visual properties, including aliases.',
   'tokens/breakpoint': 'Use a named breakpoint or content measurement.',
   'setup/require-tinyrack-theme': 'Configure both light and dark themes.',
+  'layout/header-contract':
+      'Use TRPaneHeader.standard and inherit slot geometry.',
   'layout/field-slot': 'Let fields size and position their icons and actions.',
   'layout/control-height': 'Do not override control height.',
   'layout/double-spacing': 'Use a single owner for list spacing.',

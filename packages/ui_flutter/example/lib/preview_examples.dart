@@ -4579,21 +4579,22 @@ Widget _appShellPaneHeader(BuildContext context, Locale locale) =>
               children: [for (var i = 1; i <= 12; i++) Text('Project $i')],
             ),
           ),
-          header: TRPaneHeader(
-            leading: TRIconButton(
-              appearance: TRAppearance.ghost,
-              icon: const Icon(Icons.arrow_back),
+          header: TRPaneHeader.standard(
+            leading: TRPaneLeading.icon(
+              icon: Icons.arrow_back,
               label: _pick(locale, 'Back', '뒤로', '戻る'),
               onPressed: () {},
             ),
-            title: Text(_pick(locale, 'Projects', '프로젝트', 'プロジェクト')),
+            title: TRPaneTitle.text(
+              _pick(locale, 'Projects', '프로젝트', 'プロジェクト'),
+            ),
             description: Text(
               _pick(locale, '1 active project', '활성 프로젝트 1개', '有効なプロジェクト 1 件'),
             ),
-            actions: [
-              TRButton(
+            paneActions: [
+              TRPaneAction(
                 onPressed: () {},
-                child: Text(_pick(locale, 'Create', '만들기', '作成')),
+                label: _pick(locale, 'Create', '만들기', '作成'),
               ),
             ],
           ),

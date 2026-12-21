@@ -130,10 +130,7 @@ class _FloatingTitle extends StatelessWidget {
     if (state.keepTitle) {
       return _FloatingGroup(
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: TRSpacing.medium,
-            vertical: TRSpacing.extraSmall,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: TRSpacing.medium),
           child: child,
         ),
       );
@@ -190,7 +187,16 @@ class _FloatingGroup extends StatelessWidget {
               ),
             ),
           ),
-        child,
+        // Match the back button even for plain text and small accessories.
+        // A minimum, not a clip: descriptions and scaled text can grow.
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: TRControlMetrics.heightOf(
+              TRUiDensityScope.resolveSize(context, null),
+            ),
+          ),
+          child: Center(widthFactor: 1, heightFactor: 1, child: child),
+        ),
       ],
     );
   }

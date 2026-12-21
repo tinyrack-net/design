@@ -6,6 +6,67 @@ import '../support/geometry.dart';
 void main() {
   for (final direction in TextDirection.values) {
     for (final density in TRUiDensity.values) {
+      testWidgets('persistent surfaces share Back edges $direction $density', (
+        tester,
+      ) async {
+        for (final title in const <TRPaneTitle>[
+          TRPaneTitle.text('Files'),
+          TRPaneTitle.menu(
+            'Files',
+            label: 'Density',
+            icon: Icons.grid_view,
+            menuChildren: [],
+          ),
+          TRPaneTitle.accessory(
+            label: Text('Files'),
+            trailing: Icon(Icons.check),
+          ),
+          TRPaneTitle.custom(Text('Files')),
+        ]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: TinyrackTheme.light(),
+              home: Scaffold(
+                body: Directionality(
+                  textDirection: direction,
+                  child: TRUiDensityScope(
+                    density: density,
+                    child: TRFloatingPane(
+                      alwaysFloating: true,
+                      keepTitle: true,
+                      header: TRPaneHeader.standard(
+                        title: title,
+                        leading: TRPaneLeading.icon(
+                          label: 'Back',
+                          icon: Icons.arrow_back,
+                          onPressed: () {},
+                        ),
+                        paneActions: [
+                          TRPaneAction(label: 'Save', onPressed: () {}),
+                        ],
+                      ),
+                      body: const SizedBox.expand(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final surfaces = find.byType(BackdropFilter);
+          expect(surfaces, findsNWidgets(3));
+          final back = tester.getRect(surfaces.first);
+          if (find.byType(TRMenu).evaluate().isNotEmpty) {
+            expect(tester.getRect(find.byType(TRMenu)).height, back.height);
+          }
+          for (final i in [1, 2]) {
+            final box = tester.getRect(surfaces.at(i));
+            expect(box.top, closeTo(back.top, .01));
+            expect(box.bottom, closeTo(back.bottom, .01));
+          }
+          expectVerticallyCentered(back, tester.getRect(find.text('Files')));
+        }
+      });
       testWidgets('independent floating controls $direction $density', (
         tester,
       ) async {
