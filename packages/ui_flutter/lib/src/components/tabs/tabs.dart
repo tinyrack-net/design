@@ -702,7 +702,6 @@ class _TRTabItemState extends State<_TRTabItem>
             }
           : const <ShortcutActivator, VoidCallback>{},
       child: MouseRegion(
-        cursor: interactive ? SystemMouseCursors.click : MouseCursor.defer,
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
         child: Focus(

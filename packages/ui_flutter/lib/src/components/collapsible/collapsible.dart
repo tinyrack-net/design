@@ -181,115 +181,105 @@ class _TRCollapsibleState extends State<TRCollapsible>
             bindings: interactive
                 ? {const SingleActivator(LogicalKeyboardKey.enter): toggle}
                 : const {},
-            child: MouseRegion(
-              cursor: interactive
-                  ? SystemMouseCursors.click
-                  : MouseCursor.defer,
-              child: Focus(
-                focusNode: _focusNode,
-                onFocusChange: (focused) => setState(() => _focused = focused),
-                onKeyEvent: interactive
-                    ? (node, event) => _handleSpace(event, toggle)
-                    : null,
-                child: touchTarget(
-                  onTap: interactive ? toggle : null,
-                  child: AnimatedContainer(
-                    curve: trPressedMotionCurve(pressed: touchPressed),
-                    duration: trPressedMotionDuration(
-                      context,
-                      pressed: touchPressed,
-                    ),
-                    color: touchPressed ? colors.surfacePressed : null,
-                    child: Semantics(
-                      button: true,
-                      enabled: interactive,
-                      expanded: open,
-                      child: AnimatedOpacity(
-                        curve: TRMotion.standard,
-                        duration: motionDuration,
-                        opacity: widget.disabled
-                            ? TRGeneratedOpacity.disabled
-                            : 1,
-                        child: CustomPaint(
-                          foregroundPainter: _TRCollapsibleFocusRingPainter(
-                            color: colors.focus,
-                            visible: showFocusRing,
+            child: Focus(
+              focusNode: _focusNode,
+              onFocusChange: (focused) => setState(() => _focused = focused),
+              onKeyEvent: interactive
+                  ? (node, event) => _handleSpace(event, toggle)
+                  : null,
+              child: touchTarget(
+                onTap: interactive ? toggle : null,
+                child: AnimatedContainer(
+                  curve: trPressedMotionCurve(pressed: touchPressed),
+                  duration: trPressedMotionDuration(
+                    context,
+                    pressed: touchPressed,
+                  ),
+                  color: touchPressed ? colors.surfacePressed : null,
+                  child: Semantics(
+                    button: true,
+                    enabled: interactive,
+                    expanded: open,
+                    child: AnimatedOpacity(
+                      curve: TRMotion.standard,
+                      duration: motionDuration,
+                      opacity: widget.disabled
+                          ? TRGeneratedOpacity.disabled
+                          : 1,
+                      child: CustomPaint(
+                        foregroundPainter: _TRCollapsibleFocusRingPainter(
+                          color: colors.focus,
+                          visible: showFocusRing,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: TRGeneratedControlMetrics.mdHeight,
                           ),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              minHeight: TRGeneratedControlMetrics.mdHeight,
-                            ),
-                            child: Padding(
-                              // The decoration border paints inside; widen the
-                              // insets it overlaps like CSS content-box sizing.
-                              padding: widget.embedded
-                                  ? const EdgeInsets.symmetric(
-                                      vertical: TRGeneratedSpacing.xs,
-                                    )
-                                  : EdgeInsets.fromLTRB(
-                                      TRGeneratedSpacing.lg +
-                                          TRGeneratedBorders.defaultWidth,
-                                      widget.attachedEdge ==
-                                              TRCollapsibleAttachedEdge.top
-                                          ? TRGeneratedSpacing.md
-                                          : TRGeneratedSpacing.md +
-                                                TRGeneratedBorders.defaultWidth,
-                                      TRGeneratedSpacing.lg +
-                                          TRGeneratedBorders.defaultWidth,
-                                      open ||
-                                              widget.attachedEdge !=
-                                                  TRCollapsibleAttachedEdge
-                                                      .bottom
-                                          ? TRGeneratedSpacing.md +
-                                                TRGeneratedBorders.defaultWidth
-                                          : TRGeneratedSpacing.md,
-                                    ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: DefaultTextStyle.merge(
-                                      style: TextStyle(
-                                        color: colors.text,
-                                        fontFamily:
-                                            TRGeneratedFontFamilies.body,
-                                        fontSize: TRGeneratedTypographySizes.sm,
-                                        fontWeight:
-                                            TRGeneratedFontWeights.medium,
-                                        // The web summary inherits normal line
-                                        // metrics.
-                                        height: kTextHeightNone,
-                                      ),
-                                      child: widget.trigger,
-                                    ),
+                          child: Padding(
+                            // The decoration border paints inside; widen the
+                            // insets it overlaps like CSS content-box sizing.
+                            padding: widget.embedded
+                                ? const EdgeInsets.symmetric(
+                                    vertical: TRGeneratedSpacing.xs,
+                                  )
+                                : EdgeInsets.fromLTRB(
+                                    TRGeneratedSpacing.lg +
+                                        TRGeneratedBorders.defaultWidth,
+                                    widget.attachedEdge ==
+                                            TRCollapsibleAttachedEdge.top
+                                        ? TRGeneratedSpacing.md
+                                        : TRGeneratedSpacing.md +
+                                              TRGeneratedBorders.defaultWidth,
+                                    TRGeneratedSpacing.lg +
+                                        TRGeneratedBorders.defaultWidth,
+                                    open ||
+                                            widget.attachedEdge !=
+                                                TRCollapsibleAttachedEdge.bottom
+                                        ? TRGeneratedSpacing.md +
+                                              TRGeneratedBorders.defaultWidth
+                                        : TRGeneratedSpacing.md,
                                   ),
-                                  SizedBox(
-                                    width: TRGeneratedControlMetrics.mdGap,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: DefaultTextStyle.merge(
+                                    style: TextStyle(
+                                      color: colors.text,
+                                      fontFamily: TRGeneratedFontFamilies.body,
+                                      fontSize: TRGeneratedTypographySizes.sm,
+                                      fontWeight: TRGeneratedFontWeights.medium,
+                                      // The web summary inherits normal line
+                                      // metrics.
+                                      height: kTextHeightNone,
+                                    ),
+                                    child: widget.trigger,
                                   ),
-                                  AnimatedRotation(
-                                    curve: TRMotion.standard,
-                                    duration: motionDuration,
-                                    turns: open ? 0.625 : 0.125,
-                                    child: Container(
-                                      height: TRGeneratedSpacing.sm,
-                                      width: TRGeneratedSpacing.sm,
-                                      decoration: BoxDecoration(
-                                        border: Border(
-                                          bottom: BorderSide(
-                                            color: colors.text,
-                                            width:
-                                                TRGeneratedBorders.strongWidth,
-                                          ),
-                                          right: BorderSide(
-                                            color: colors.text,
-                                            width:
-                                                TRGeneratedBorders.strongWidth,
-                                          ),
+                                ),
+                                SizedBox(
+                                  width: TRGeneratedControlMetrics.mdGap,
+                                ),
+                                AnimatedRotation(
+                                  curve: TRMotion.standard,
+                                  duration: motionDuration,
+                                  turns: open ? 0.625 : 0.125,
+                                  child: Container(
+                                    height: TRGeneratedSpacing.sm,
+                                    width: TRGeneratedSpacing.sm,
+                                    decoration: BoxDecoration(
+                                      border: Border(
+                                        bottom: BorderSide(
+                                          color: colors.text,
+                                          width: TRGeneratedBorders.strongWidth,
+                                        ),
+                                        right: BorderSide(
+                                          color: colors.text,
+                                          width: TRGeneratedBorders.strongWidth,
                                         ),
                                       ),
                                     ),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
                         ),

@@ -878,8 +878,7 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
               ),
     );
 
-    return MouseRegion(
-      cursor: widget.enabled ? SystemMouseCursors.click : MouseCursor.defer,
+    final row = MouseRegion(
       onEnter: widget.enabled ? (_) => _handlePointerEnter() : null,
       onExit: widget.enabled ? (_) => _handlePointerExit() : null,
       child: Semantics(
@@ -1058,6 +1057,9 @@ class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
         ),
       ),
     );
+    return widget.staticContent
+        ? row
+        : trActionSurface(enabled: widget.enabled, child: row);
   }
 
   Widget? _indicator(

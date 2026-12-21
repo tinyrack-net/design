@@ -266,6 +266,7 @@ class _TRNavigationMenuEntryState<T> extends State<_TRNavigationMenuEntry<T>> {
                       ? () => widget.onChange(open ? null : widget.item.value)
                       : null,
                   style: ButtonStyle(
+                    mouseCursor: WidgetStateMouseCursor.clickable,
                     alignment: Alignment.center,
                     animationDuration: Duration.zero,
                     backgroundColor: const WidgetStatePropertyAll(

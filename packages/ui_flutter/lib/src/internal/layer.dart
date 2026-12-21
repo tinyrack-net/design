@@ -170,6 +170,7 @@ abstract final class TRLayerStyles {
     }
 
     return ButtonStyle(
+      mouseCursor: WidgetStateMouseCursor.clickable,
       alignment: AlignmentDirectional.centerStart,
       animationDuration: Duration.zero,
       backgroundBuilder: (context, states, child) => trAnimatedPressBackground(
@@ -241,6 +242,7 @@ abstract final class TRLayerStyles {
     }
 
     return ButtonStyle(
+      mouseCursor: WidgetStateMouseCursor.clickable,
       alignment: AlignmentDirectional.centerStart,
       animationDuration: Duration.zero,
       backgroundBuilder: (context, states, child) => trAnimatedPressBackground(

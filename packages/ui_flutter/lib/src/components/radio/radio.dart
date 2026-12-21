@@ -183,7 +183,6 @@ class _TRRadioState extends State<TRRadio>
         : 0.0;
 
     return MouseRegion(
-      cursor: interactive ? SystemMouseCursors.click : MouseCursor.defer,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: Focus(

@@ -111,6 +111,7 @@ class TRToolbarButton extends StatelessWidget {
           statesController: states,
           onPressed: onPressed,
           style: ButtonStyle(
+            mouseCursor: WidgetStateMouseCursor.clickable,
             alignment: Alignment.center,
             animationDuration: Duration.zero,
             backgroundColor: const WidgetStatePropertyAll(Colors.transparent),

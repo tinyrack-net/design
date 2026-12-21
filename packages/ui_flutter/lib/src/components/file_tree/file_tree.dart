@@ -239,6 +239,7 @@ class _TRFileTreeState extends State<TRFileTree> {
           statesController: states,
           onPressed: disabled ? null : onTap,
           style: ButtonStyle(
+            mouseCursor: WidgetStateMouseCursor.clickable,
             animationDuration: Duration.zero,
             backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
             backgroundBuilder: (context, states, child) =>

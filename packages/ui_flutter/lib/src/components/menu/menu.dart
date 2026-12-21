@@ -248,6 +248,7 @@ class _TRMenuState extends State<TRMenu> {
     }
 
     final triggerStyle = ButtonStyle(
+      mouseCursor: WidgetStateMouseCursor.clickable,
       animationDuration: Duration.zero,
       backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
       // The animated fill already handles pointer states. Material ink would

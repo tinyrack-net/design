@@ -442,6 +442,7 @@ class _TRNumberStepButton extends StatelessWidget {
           statesController: states,
           onPressed: onPressed,
           style: ButtonStyle(
+            mouseCursor: WidgetStateMouseCursor.clickable,
             animationDuration: Duration.zero,
             backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
             backgroundBuilder: (context, states, child) =>

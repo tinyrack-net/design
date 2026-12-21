@@ -146,7 +146,6 @@ class _TRSwitchState extends State<TRSwitch>
     final travelDuration = disableAnimations ? Duration.zero : TRMotion.normal;
 
     return MouseRegion(
-      cursor: interactive ? SystemMouseCursors.click : MouseCursor.defer,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: Focus(

@@ -167,7 +167,6 @@ class _TRToggleState extends State<TRToggle>
           ? const {}
           : {const SingleActivator(LogicalKeyboardKey.enter): toggle},
       child: MouseRegion(
-        cursor: disabled ? MouseCursor.defer : SystemMouseCursors.click,
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
         child: Focus(

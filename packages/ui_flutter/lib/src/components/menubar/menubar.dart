@@ -86,6 +86,7 @@ class TRMenubarMenu extends StatelessWidget {
         onClose: enabled ? onClose : null,
         onOpen: enabled ? onOpen : null,
         style: ButtonStyle(
+          mouseCursor: WidgetStateMouseCursor.clickable,
           alignment: Alignment.center,
           animationDuration: Duration.zero,
           backgroundColor: const WidgetStatePropertyAll(Colors.transparent),

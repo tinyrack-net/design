@@ -87,7 +87,6 @@ class _TRLinkState extends State<TRLink>
                   widget.onTap?.call(),
             },
       child: MouseRegion(
-        cursor: disabled ? MouseCursor.defer : SystemMouseCursors.click,
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
         child: Focus(

@@ -202,6 +202,7 @@ class _TRPaginationButton extends StatelessWidget {
                 borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
               ),
             ).copyWith(
+              mouseCursor: WidgetStateMouseCursor.clickable,
               backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
               backgroundBuilder: (context, states, child) {
                 final color = selected

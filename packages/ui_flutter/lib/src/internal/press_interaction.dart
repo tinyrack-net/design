@@ -34,6 +34,14 @@ final class TRTouchPressCoordinator {
   void cancel() => _pointer = null;
 }
 
+/// Action labels are not document text, even inside a SelectionArea.
+/// Keep independent descendants (e.g. a nested editor) in the hit test.
+Widget trActionSurface({required bool enabled, required Widget child}) =>
+    MouseRegion(
+      cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      child: SelectionContainer.disabled(child: child),
+    );
+
 /// Shares immediate touch state with controls that keep their own gesture,
 /// focus, semantics, and visual composition.
 mixin TRTouchPressStateMixin<T extends StatefulWidget> on State<T> {
@@ -61,7 +69,7 @@ mixin TRTouchPressStateMixin<T extends StatefulWidget> on State<T> {
       excludeFromSemantics: excludeFromSemantics,
       onTap: onTap,
       onTapCancel: onTap == null ? null : cancelTouchPress,
-      child: child,
+      child: trActionSurface(enabled: onTap != null, child: child),
     ),
   );
 
@@ -199,7 +207,7 @@ final class _TRMaterialPressableState extends State<TRMaterialPressable> {
       }
     },
     onPointerUp: widget.enabled ? _handlePointerEnd : null,
-    child: widget.builder(context, _states),
+    child: SelectionContainer.disabled(child: widget.builder(context, _states)),
   );
 }
 

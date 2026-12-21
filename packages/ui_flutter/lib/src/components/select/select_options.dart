@@ -165,6 +165,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
     }
 
     return ButtonStyle(
+      mouseCursor: WidgetStateMouseCursor.clickable,
       alignment: AlignmentDirectional.centerStart,
       animationDuration: Duration.zero,
       backgroundBuilder: (context, states, child) => trAnimatedPressBackground(

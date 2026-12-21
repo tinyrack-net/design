@@ -849,6 +849,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
     }
 
     final triggerStyle = ButtonStyle(
+      mouseCursor: WidgetStateMouseCursor.clickable,
       alignment: AlignmentDirectional.centerStart,
       animationDuration: Duration.zero,
       backgroundColor: WidgetStateProperty.resolveWith(

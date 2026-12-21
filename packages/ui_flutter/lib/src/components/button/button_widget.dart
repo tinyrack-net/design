@@ -202,6 +202,7 @@ class TRButton extends StatelessWidget {
     final inset =
         (size.height - TRControlMetrics.lineHeightOf(effectiveUiSize)) / 2;
     final style = ButtonStyle(
+      mouseCursor: WidgetStateMouseCursor.clickable,
       animationDuration: Duration.zero,
       backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
       elevation: const WidgetStatePropertyAll(0),
@@ -303,7 +304,7 @@ class TRButton extends StatelessWidget {
               onPressed: effectiveOnPressed,
               statesController: statesController,
               style: style,
-              child: named,
+              child: SelectionContainer.disabled(child: named),
             ),
             TRAppearance.outline => OutlinedButton(
               autofocus: false,
@@ -311,7 +312,7 @@ class TRButton extends StatelessWidget {
               onPressed: effectiveOnPressed,
               statesController: statesController,
               style: style,
-              child: named,
+              child: SelectionContainer.disabled(child: named),
             ),
             TRAppearance.ghost => TextButton(
               autofocus: false,
@@ -319,7 +320,7 @@ class TRButton extends StatelessWidget {
               onPressed: effectiveOnPressed,
               statesController: statesController,
               style: style,
-              child: named,
+              child: SelectionContainer.disabled(child: named),
             ),
           },
         );

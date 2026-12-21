@@ -152,51 +152,48 @@ class _TRCheckboxState extends State<TRCheckbox>
           enabled: !disabled,
           label: widget.semanticLabel,
           mixed: widget.indeterminate,
-          child: MouseRegion(
-            cursor: interactive ? SystemMouseCursors.click : MouseCursor.defer,
-            child: AnimatedOpacity(
-              curve: TRMotion.standard,
-              duration: motionDuration,
-              opacity: disabled ? TRGeneratedOpacity.disabled : 1,
-              child: CustomPaint(
-                foregroundPainter: _TRCheckboxFocusRingPainter(
-                  color: colors.focus,
-                  visible: showFocusRing,
-                ),
-                child: AnimatedContainer(
-                  curve: TRMotion.standard,
-                  duration: motionDuration,
-                  height: size,
-                  width: size,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
-                    border: Border.all(
-                      color: borderColor,
-                      width: TRGeneratedBorders.strongWidth,
-                    ),
-                    color: down
-                        ? (filled
-                              ? generated.primaryPressed
-                              : colors.surfacePressed)
-                        : filled
-                        ? colors.primary
-                        : colors.surface,
+          child: AnimatedOpacity(
+            curve: TRMotion.standard,
+            duration: motionDuration,
+            opacity: disabled ? TRGeneratedOpacity.disabled : 1,
+            child: CustomPaint(
+              foregroundPainter: _TRCheckboxFocusRingPainter(
+                color: colors.focus,
+                visible: showFocusRing,
+              ),
+              child: AnimatedContainer(
+                curve: TRMotion.standard,
+                duration: motionDuration,
+                height: size,
+                width: size,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
+                  border: Border.all(
+                    color: borderColor,
+                    width: TRGeneratedBorders.strongWidth,
                   ),
-                  child: filled
-                      ? Center(
-                          child: Text(
-                            widget.indeterminate ? '−' : '✓',
-                            style: TextStyle(
-                              color: colors.onPrimary,
-                              fontFamily: TRGeneratedFontFamilies.body,
-                              fontSize: indicatorFontSize,
-                              fontWeight: TRGeneratedFontWeights.bold,
-                              height: TRGeneratedTypographyLineHeights.xs,
-                            ),
-                          ),
-                        )
-                      : null,
+                  color: down
+                      ? (filled
+                            ? generated.primaryPressed
+                            : colors.surfacePressed)
+                      : filled
+                      ? colors.primary
+                      : colors.surface,
                 ),
+                child: filled
+                    ? Center(
+                        child: Text(
+                          widget.indeterminate ? '−' : '✓',
+                          style: TextStyle(
+                            color: colors.onPrimary,
+                            fontFamily: TRGeneratedFontFamilies.body,
+                            fontSize: indicatorFontSize,
+                            fontWeight: TRGeneratedFontWeights.bold,
+                            height: TRGeneratedTypographyLineHeights.xs,
+                          ),
+                        ),
+                      )
+                    : null,
               ),
             ),
           ),

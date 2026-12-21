@@ -5,6 +5,7 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/press_interaction.dart';
 import '../../theme.dart';
 import '../../types.dart';
 import '../button/button.dart';
@@ -260,7 +261,7 @@ class _Region extends State<TRFeedbackRegion>
                     behavior: HitTestBehavior.opaque,
                     excludeFromSemantics: true,
                     onTap: dismiss,
-                    child: surface,
+                    child: trActionSurface(enabled: true, child: surface),
                   ),
                 );
                 if (action != null) {
