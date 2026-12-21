@@ -256,7 +256,7 @@ class _TROtpFieldState extends State<TROtpField> with TRFocusSourceMixin {
                             width: chrome.borderWidth,
                           ),
                           borderRadius: BorderRadius.circular(
-                            TRGeneratedRadii.full,
+                            TRGeneratedRadii.xl,
                           ),
                         );
                       }(),

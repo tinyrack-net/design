@@ -76,6 +76,7 @@ class _TRSelectPanel<T> extends StatelessWidget {
               padding: searchPadding,
               child: TRTextField(
                 autofocus: searchAutofocus,
+                textInputAction: TextInputAction.search,
                 controller: searchController,
                 focusNode: searchFocusNode,
                 onChanged: onQueryChanged,

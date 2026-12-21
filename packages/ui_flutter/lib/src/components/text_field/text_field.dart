@@ -174,7 +174,9 @@ class TRTextField extends StatelessWidget {
       appearance: settings ? TRFieldAppearance.plain : appearance,
       enabled: enabled != false,
       error: errorText != null || invalid,
-      radius: maxLines == 1 ? TRGeneratedRadii.full : TRGeneratedRadii.xl,
+      radius: maxLines == 1 && textInputAction == TextInputAction.search
+          ? TRGeneratedRadii.full
+          : TRGeneratedRadii.xl,
       fillColor: fillColor,
       focusNode: focusNode,
       readOnly: readOnly,

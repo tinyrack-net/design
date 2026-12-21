@@ -888,7 +888,11 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(TRGeneratedRadii.full),
+          borderRadius: BorderRadius.circular(
+            widget.appearance == TRFieldAppearance.ghost
+                ? TRGeneratedRadii.full
+                : TRGeneratedRadii.xl,
+          ),
         ),
       ),
       side: WidgetStateProperty.resolveWith((states) {

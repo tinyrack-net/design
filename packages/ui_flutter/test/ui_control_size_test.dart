@@ -55,7 +55,7 @@ double _height(WidgetTester tester, String key) =>
 void main() {
   for (final size in TRUiSize.values) {
     testWidgets(
-      'field chrome and select follow the button silhouette at $size',
+      'form corners stay bounded and search stays pill-shaped at $size',
       (tester) async {
         await tester.pumpWidget(_app(_row(), controlSize: size));
         final frame = tester
@@ -74,7 +74,7 @@ void main() {
             .resolve(TextDirection.ltr)
             .toRRect(fieldRect)
             .scaleRadii();
-        expect(surface.tlRadiusX, closeTo(fieldRect.height / 2, 0.01));
+        expect(surface.tlRadiusX, TRRadii.extraLarge.x);
         final trigger = find.descendant(
           of: find.byKey(const ValueKey('select')),
           matching: find.byType(TextButton),
@@ -86,14 +86,35 @@ void main() {
             .shape!
             .resolve({})!;
         final path = shape.getOuterPath(rect);
-        expect(
-          path.contains(
-            rect.topLeft + Offset(rect.height / 10, rect.height / 10),
-          ),
-          isFalse,
-        );
-        expect(path.contains(rect.centerLeft + const Offset(1, 0)), isTrue);
+        final expected = BorderRadius.all(TRRadii.extraLarge).toRRect(rect);
+        for (var x = 0.5; x < rect.height / 2; x++) {
+          final sample = rect.topLeft + Offset(x, x);
+          expect(path.contains(sample), expected.contains(sample));
+        }
         expect(rect.height, _height(tester, 'button'));
+        await tester.pumpWidget(
+          _app(
+            const TRTextField(textInputAction: TextInputAction.search),
+            controlSize: size,
+          ),
+        );
+        final search = tester
+            .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
+            .singleWhere((c) => c.foregroundDecoration is BoxDecoration);
+        final searchRect = tester.getRect(find.byType(TRTextField));
+        final searchFill = search.decoration! as BoxDecoration;
+        expect(
+          searchFill.borderRadius,
+          (search.foregroundDecoration! as BoxDecoration).borderRadius,
+        );
+        expect(
+          searchFill.borderRadius!
+              .resolve(TextDirection.ltr)
+              .toRRect(searchRect)
+              .scaleRadii()
+              .tlRadiusX,
+          closeTo(searchRect.height / 2, 0.01),
+        );
       },
     );
 
