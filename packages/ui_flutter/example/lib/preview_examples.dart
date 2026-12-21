@@ -4528,7 +4528,8 @@ Widget _documentLayout(BuildContext context, Locale locale) => SizedBox(
         TRCollapsible(
           embedded: true,
           trigger: Text('Details'),
-          content: Text('README.md'),
+          description: Text('README.md'),
+          content: Text('Markdown'),
         ),
       ],
     ),

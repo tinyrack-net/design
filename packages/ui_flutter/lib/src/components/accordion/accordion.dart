@@ -1,3 +1,4 @@
+import '../../internal/disclosure_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../internal/focus_source.dart';
@@ -121,6 +122,7 @@ class _TRAccordionItemView extends StatefulWidget {
 class _TRAccordionItemViewState extends State<_TRAccordionItemView>
     with TRFocusSourceMixin, TRTouchPressStateMixin<_TRAccordionItemView> {
   bool _focused = false;
+  bool _hovered = false;
   bool _spaceDown = false;
   final _focusNode = FocusNode();
 
@@ -179,42 +181,35 @@ class _TRAccordionItemViewState extends State<_TRAccordionItemView>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // The web accordion header is an <h3> whose user-agent block
-          // margins stay part of the rendered layout; the borders painted
-          // inside this box widen the margins they overlap.
-          Padding(
-            padding: EdgeInsets.only(
-              top:
-                  TRGeneratedFlutterRendering.accordionHeaderMarginBlock +
-                  TRGeneratedBorders.defaultWidth,
-              bottom:
-                  TRGeneratedFlutterRendering.accordionHeaderMarginBlock +
-                  (!widget.open && widget.isLast
-                      ? TRGeneratedBorders.defaultWidth
-                      : 0),
-            ),
-            child: CallbackShortcuts(
-              bindings: interactive
-                  ? {
-                      const SingleActivator(LogicalKeyboardKey.enter):
-                          widget.onToggle,
-                    }
-                  : const {},
-              child: Focus(
-                focusNode: _focusNode,
-                onFocusChange: (focused) => setState(() => _focused = focused),
-                onKeyEvent: interactive
-                    ? (node, event) => _handleSpace(event, widget.onToggle)
-                    : null,
-                child: touchTarget(
-                  onTap: interactive ? widget.onToggle : null,
+          CallbackShortcuts(
+            bindings: interactive
+                ? {
+                    const SingleActivator(LogicalKeyboardKey.enter):
+                        widget.onToggle,
+                  }
+                : const {},
+            child: Focus(
+              focusNode: _focusNode,
+              onFocusChange: (focused) => setState(() => _focused = focused),
+              onKeyEvent: interactive
+                  ? (node, event) => _handleSpace(event, widget.onToggle)
+                  : null,
+              child: touchTarget(
+                onTap: interactive ? widget.onToggle : null,
+                child: MouseRegion(
+                  onEnter: (_) => setState(() => _hovered = true),
+                  onExit: (_) => setState(() => _hovered = false),
                   child: AnimatedContainer(
                     curve: trPressedMotionCurve(pressed: touchPressed),
                     duration: trPressedMotionDuration(
                       context,
                       pressed: touchPressed,
                     ),
-                    color: touchPressed ? colors.surfacePressed : null,
+                    color: touchPressed
+                        ? colors.surfacePressed
+                        : interactive && _hovered
+                        ? colors.surfaceHover
+                        : Colors.transparent,
                     child: Semantics(
                       button: true,
                       enabled: interactive,
@@ -230,63 +225,13 @@ class _TRAccordionItemViewState extends State<_TRAccordionItemView>
                             color: colors.focus,
                             visible: showFocusRing,
                           ),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              minHeight: TRGeneratedControlMetrics.mdHeight,
-                            ),
-                            child: Padding(
-                              // Borders paint inside; widen the insets they
-                              // overlap like CSS content-box sizing.
-                              padding: const EdgeInsets.symmetric(
-                                horizontal:
-                                    TRGeneratedSpacing.lg +
-                                    TRGeneratedBorders.defaultWidth,
-                                vertical: TRGeneratedSpacing.md,
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: DefaultTextStyle.merge(
-                                      style: TextStyle(
-                                        color: colors.text,
-                                        fontFamily:
-                                            TRGeneratedFontFamilies.body,
-                                        fontSize: TRGeneratedTypographySizes.sm,
-                                        fontWeight:
-                                            TRGeneratedFontWeights.medium,
-                                        height: kTextHeightNone,
-                                      ),
-                                      child: widget.item.trigger,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: TRGeneratedControlMetrics.mdGap,
-                                  ),
-                                  AnimatedRotation(
-                                    curve: TRMotion.standard,
-                                    duration: motionDuration,
-                                    turns: widget.open ? 0.625 : 0.125,
-                                    child: Container(
-                                      height: TRGeneratedSpacing.sm,
-                                      width: TRGeneratedSpacing.sm,
-                                      decoration: BoxDecoration(
-                                        border: Border(
-                                          bottom: BorderSide(
-                                            color: colors.text,
-                                            width:
-                                                TRGeneratedBorders.strongWidth,
-                                          ),
-                                          right: BorderSide(
-                                            color: colors.text,
-                                            width:
-                                                TRGeneratedBorders.strongWidth,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          child: DisclosureHeader(
+                            trigger: widget.item.trigger,
+                            open: widget.open,
+                            insets: const EdgeInsets.symmetric(
+                              horizontal:
+                                  TRGeneratedSpacing.lg +
+                                  TRGeneratedBorders.defaultWidth,
                             ),
                           ),
                         ),
@@ -298,7 +243,7 @@ class _TRAccordionItemViewState extends State<_TRAccordionItemView>
             ),
           ),
           AnimatedSize(
-            curve: TRMotion.easeOut,
+            curve: TRMotion.standard,
             duration: sizeDuration,
             child: widget.open
                 ? DecoratedBox(

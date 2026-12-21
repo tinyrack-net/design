@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Align accordion and collapsible headers, including clickable vertical spacing and hover feedback. Use `TRCollapsible.description` for a secondary line. Give chat disclosures compact desktop and larger phone targets.
+
 - Round icon menus and ghost selects in the chat composer, match keyboard focus to the trigger, and draw progress on the send button perimeter at every density.
 
 - Use `explorer: true` with `TRTreeNav` or `TRTreeNav.controlled` for contiguous file rows, directional branch guides and empty directories without disclosure indicators.

@@ -1,3 +1,4 @@
+import '../../internal/disclosure_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../internal/focus_source.dart';
@@ -30,6 +31,7 @@ class TRCollapsible extends StatefulWidget {
   const TRCollapsible({
     required this.trigger,
     required this.content,
+    this.description,
     this.open,
     this.defaultOpen = false,
     this.onOpenChange,
@@ -43,6 +45,10 @@ class TRCollapsible extends StatefulWidget {
   /// horizontal insets. The trigger keeps keyboard focus and its tap target.
   final bool embedded;
   final Widget trigger;
+
+  /// Optional secondary line inside the same accessible, clickable header.
+  /// Pass non-interactive content; the header owns spacing and typography.
+  final Widget? description;
   final Widget content;
   final bool? open;
   final bool defaultOpen;
@@ -60,6 +66,7 @@ class _TRCollapsibleState extends State<TRCollapsible>
     with TRFocusSourceMixin, TRTouchPressStateMixin<TRCollapsible> {
   late bool _uncontrolledOpen = widget.defaultOpen;
   bool _focused = false;
+  bool _hovered = false;
   bool _spaceDown = false;
   final _focusNode = FocusNode();
 
@@ -124,10 +131,10 @@ class _TRCollapsibleState extends State<TRCollapsible>
               // the insets they overlap. An attached edge has no border,
               // so its inset stays at the plain token.
               padding: widget.embedded
-                  ? const EdgeInsets.only(top: TRGeneratedSpacing.md)
+                  ? const EdgeInsets.symmetric(vertical: TRGeneratedSpacing.lg)
                   : EdgeInsets.fromLTRB(
                       TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
-                      TRGeneratedSpacing.lg,
+                      TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
                       TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
                       widget.attachedEdge == TRCollapsibleAttachedEdge.bottom
                           ? TRGeneratedSpacing.lg
@@ -189,98 +196,53 @@ class _TRCollapsibleState extends State<TRCollapsible>
                   : null,
               child: touchTarget(
                 onTap: interactive ? toggle : null,
-                child: AnimatedContainer(
-                  curve: trPressedMotionCurve(pressed: touchPressed),
-                  duration: trPressedMotionDuration(
-                    context,
-                    pressed: touchPressed,
-                  ),
-                  color: touchPressed ? colors.surfacePressed : null,
-                  child: Semantics(
-                    button: true,
-                    enabled: interactive,
-                    expanded: open,
-                    child: AnimatedOpacity(
-                      curve: TRMotion.standard,
-                      duration: motionDuration,
-                      opacity: widget.disabled
-                          ? TRGeneratedOpacity.disabled
-                          : 1,
-                      child: CustomPaint(
-                        foregroundPainter: _TRCollapsibleFocusRingPainter(
-                          color: colors.focus,
-                          visible: showFocusRing,
-                        ),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minHeight: TRGeneratedControlMetrics.mdHeight,
+                child: MouseRegion(
+                  onEnter: (_) => setState(() => _hovered = true),
+                  onExit: (_) => setState(() => _hovered = false),
+                  child: AnimatedContainer(
+                    curve: trPressedMotionCurve(pressed: touchPressed),
+                    duration: trPressedMotionDuration(
+                      context,
+                      pressed: touchPressed,
+                    ),
+                    color: touchPressed
+                        ? colors.surfacePressed
+                        : interactive && _hovered
+                        ? colors.surfaceHover
+                        : Colors.transparent,
+                    child: Semantics(
+                      button: true,
+                      enabled: interactive,
+                      expanded: open,
+                      child: AnimatedOpacity(
+                        curve: TRMotion.standard,
+                        duration: motionDuration,
+                        opacity: widget.disabled
+                            ? TRGeneratedOpacity.disabled
+                            : 1,
+                        child: CustomPaint(
+                          foregroundPainter: _TRCollapsibleFocusRingPainter(
+                            color: colors.focus,
+                            visible: showFocusRing,
                           ),
-                          child: Padding(
-                            // The decoration border paints inside; widen the
-                            // insets it overlaps like CSS content-box sizing.
-                            padding: widget.embedded
-                                ? const EdgeInsets.symmetric(
-                                    vertical: TRGeneratedSpacing.xs,
-                                  )
+                          child: DisclosureHeader(
+                            trigger: widget.trigger,
+                            description: widget.description,
+                            open: open,
+                            insets: widget.embedded
+                                ? EdgeInsets.zero
                                 : EdgeInsets.fromLTRB(
                                     TRGeneratedSpacing.lg +
                                         TRGeneratedBorders.defaultWidth,
-                                    widget.attachedEdge ==
-                                            TRCollapsibleAttachedEdge.top
-                                        ? TRGeneratedSpacing.md
-                                        : TRGeneratedSpacing.md +
-                                              TRGeneratedBorders.defaultWidth,
+                                    attachedTop
+                                        ? 0
+                                        : TRGeneratedBorders.defaultWidth,
                                     TRGeneratedSpacing.lg +
                                         TRGeneratedBorders.defaultWidth,
-                                    open ||
-                                            widget.attachedEdge !=
-                                                TRCollapsibleAttachedEdge.bottom
-                                        ? TRGeneratedSpacing.md +
-                                              TRGeneratedBorders.defaultWidth
-                                        : TRGeneratedSpacing.md,
+                                    attachedBottom
+                                        ? 0
+                                        : TRGeneratedBorders.defaultWidth,
                                   ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: DefaultTextStyle.merge(
-                                    style: TextStyle(
-                                      color: colors.text,
-                                      fontFamily: TRGeneratedFontFamilies.body,
-                                      fontSize: TRGeneratedTypographySizes.sm,
-                                      fontWeight: TRGeneratedFontWeights.medium,
-                                      // The web summary inherits normal line
-                                      // metrics.
-                                      height: kTextHeightNone,
-                                    ),
-                                    child: widget.trigger,
-                                  ),
-                                ),
-                                SizedBox(
-                                  width: TRGeneratedControlMetrics.mdGap,
-                                ),
-                                AnimatedRotation(
-                                  curve: TRMotion.standard,
-                                  duration: motionDuration,
-                                  turns: open ? 0.625 : 0.125,
-                                  child: Container(
-                                    height: TRGeneratedSpacing.sm,
-                                    width: TRGeneratedSpacing.sm,
-                                    decoration: BoxDecoration(
-                                      border: Border(
-                                        bottom: BorderSide(
-                                          color: colors.text,
-                                          width: TRGeneratedBorders.strongWidth,
-                                        ),
-                                        right: BorderSide(
-                                          color: colors.text,
-                                          width: TRGeneratedBorders.strongWidth,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
                           ),
                         ),
                       ),

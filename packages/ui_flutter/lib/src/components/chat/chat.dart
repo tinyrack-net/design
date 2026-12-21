@@ -357,11 +357,9 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                   duration: trPressedMotionDuration(context, pressed: pressed),
                   curve: trPressedMotionCurve(pressed: pressed),
                   constraints: BoxConstraints(
-                    minHeight:
-                        widget.compact &&
-                            MediaQuery.sizeOf(context).width >= 600
-                        ? TRGeneratedControlMetrics.mdHeight
-                        : TRGeneratedControlMetrics.lgHeight,
+                    minHeight: MediaQuery.sizeOf(context).width >= 600
+                        ? TRGeneratedControlMetrics.lgHeight
+                        : TRGeneratedControlMetrics.xlHeight,
                   ),
                   decoration: BoxDecoration(
                     color: pressed
@@ -375,8 +373,8 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                   // TRChatStatusRow. Only the chevron needs an end inset.
                   padding: const EdgeInsetsDirectional.only(
                     end: TRGeneratedSpacing.xs,
-                    top: TRGeneratedSpacing.xs,
-                    bottom: TRGeneratedSpacing.xs,
+                    top: TRGeneratedSpacing.sm,
+                    bottom: TRGeneratedSpacing.sm,
                   ),
                   child: Row(
                     children: [
@@ -432,7 +430,7 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                         curve: TRMotion.standard,
                         child: Icon(
                           LucideIcons.chevronRight,
-                          size: TRGeneratedControlMetrics.smIconSize,
+                          size: TRGeneratedControlMetrics.mdIconSize,
                           color: colors.textMuted,
                         ),
                       ),
@@ -458,6 +456,7 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
           const SizedBox(height: TRGeneratedSpacing.sm),
           Padding(
             padding: const EdgeInsetsDirectional.only(
+              bottom: TRGeneratedSpacing.md,
               start:
                   TRGeneratedControlMetrics.mdIconSize + TRGeneratedSpacing.sm,
             ),
