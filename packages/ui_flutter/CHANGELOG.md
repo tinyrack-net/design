@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Reduce the top inset above the chat editor by 4 logical pixels without moving the toolbar or tightening attachment spacing.
+
 - Keep chat composer icon menus and ghost selects transparent at rest while retaining rounded interaction feedback.
 
 - Align chat activity labels with adjacent small text at every UI density.

@@ -186,8 +186,11 @@ void main() {
               field.height,
               greaterThanOrEqualTo(TRControlMetrics.heightOf(size)),
             );
-            expectEqualGaps([
+            expect(
               field.top - frame.top,
+              closeTo(frame.bottom - send.bottom - TRSpacing.extraSmall, .01),
+            );
+            expectEqualGaps([
               field.left - frame.left,
               frame.right - field.right,
               frame.bottom - send.bottom,

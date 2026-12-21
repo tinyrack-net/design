@@ -439,7 +439,12 @@ class _TRChatComposerState extends State<TRChatComposer> {
               // Only the editor scroll rail spans the frame's inner width.
               padding: inline
                   ? const EdgeInsets.all(TRSpacing.small)
-                  : const EdgeInsets.symmetric(vertical: TRSpacing.small),
+                  : EdgeInsets.only(
+                      top: widget.attachments.isEmpty
+                          ? TRSpacing.extraSmall
+                          : TRSpacing.small,
+                      bottom: TRSpacing.small,
+                    ),
               child: reduced
                   ? content
                   : AnimatedSize(
