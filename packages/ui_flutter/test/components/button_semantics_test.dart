@@ -26,6 +26,41 @@ SemanticsNode _buttonNode(WidgetTester tester, Finder finder) {
 }
 
 void main() {
+  testWidgets('undimmed disabled icon has no tap action', (tester) async {
+    final handle = tester.ensureSemantics();
+    for (final dim in [true, false]) {
+      await tester.pumpWidget(
+        _app(
+          TRIconButton(
+            label: 'Edit',
+            icon: const Icon(Icons.edit),
+            onPressed: null,
+            dimWhenDisabled: dim,
+            appearance: TRAppearance.ghost,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final button = find.byType(TRIconButton);
+      final fade = find.descendant(
+        of: button,
+        matching: find.byType(AnimatedOpacity),
+      );
+      expect(
+        tester.widget<AnimatedOpacity>(fade.first).opacity,
+        dim ? lessThan(1.0) : equals(1.0),
+      );
+      expect(
+        _buttonNode(
+          tester,
+          button,
+        ).getSemanticsData().hasAction(SemanticsAction.tap),
+        isFalse,
+      );
+    }
+    handle.dispose();
+  });
+
   testWidgets('icon button names its own button node inside a header', (
     tester,
   ) async {

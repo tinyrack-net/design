@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
 import 'dart:ui' show PointerDeviceKind;
+
 import '../../internal/focus_source.dart';
 import '../../internal/press_interaction.dart';
 
@@ -32,13 +34,15 @@ class TRButton extends StatelessWidget {
     this.uiSize,
     super.key,
   }) : _hideChildWhenLoading = false,
+       _dimWhenDisabled = true,
        _paddingOverride = null,
        _semanticLabel = null;
 
   const TRButton._(
     this._hideChildWhenLoading,
     this._paddingOverride,
-    this._semanticLabel, {
+    this._semanticLabel,
+    this._dimWhenDisabled, {
     required this.child,
     required this.onPressed,
     required this.appearance,
@@ -73,6 +77,7 @@ class TRButton extends StatelessWidget {
   /// Overrides the size supplied by [TRUiDensityScope].
   final TRUiSize? uiSize;
   final bool _hideChildWhenLoading;
+  final bool _dimWhenDisabled;
   final EdgeInsetsGeometry? _paddingOverride;
   final String? _semanticLabel;
 
@@ -283,7 +288,9 @@ class TRButton extends StatelessWidget {
       fill: fill,
       focusNode: focusNode,
       onActivate: onPressed,
-      opacity: disabled ? TRGeneratedOpacity.disabled : 1,
+      opacity: loading || (disabled && _dimWhenDisabled)
+          ? TRGeneratedOpacity.disabled
+          : 1,
       builder: (effectiveFocusNode, statesController, effectiveOnPressed) {
         // Material's button is the one node assistive technology treats as
         // the button, and it merges its child into itself. An explicit name

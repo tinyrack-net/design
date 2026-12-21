@@ -11,6 +11,7 @@ class TRIconButton extends StatelessWidget {
     this.focusNode,
     this.intent = TRIntent.neutral,
     this.loading = false,
+    this.dimWhenDisabled = true,
     this.loadingLabel,
     this.uiSize,
     super.key,
@@ -24,6 +25,10 @@ class TRIconButton extends StatelessWidget {
   final FocusNode? focusNode;
   final TRIntent intent;
   final bool loading;
+
+  /// Set to false to keep a temporarily unavailable action at the same
+  /// contrast as its peers. Does not enable interaction or affect loading.
+  final bool dimWhenDisabled;
   final String? loadingLabel;
 
   /// Overrides the size supplied by [TRUiDensityScope].
@@ -40,6 +45,7 @@ class TRIconButton extends StatelessWidget {
         true,
         EdgeInsets.zero,
         label,
+        dimWhenDisabled,
         appearance: appearance,
         autofocus: autofocus,
         focusNode: focusNode,

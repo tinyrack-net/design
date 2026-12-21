@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Allow `TRIconButton` to retain contrast while disabled with `dimWhenDisabled: false`.
+
 - Let floating panes read a restored list position before painting their header for the first time.
 
 - Keep the adaptive composer baseline centered under compact desktop and web themes.
