@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Mirror the leading icon inset for fixed pane actions and support up to three labelled controls without wrapping the title.
+
 - Keep attachment and send controls anchored during adaptive draft transitions.
 
 - Use extra-large corners on form inputs, code cells and selects. Keep searches, ghost selects, stepper buttons and toggles fully rounded. Separate adjacent toolbar and document search actions.

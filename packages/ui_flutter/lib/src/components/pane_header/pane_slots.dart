@@ -118,9 +118,10 @@ final class TRPaneTrailing {
   const TRPaneTrailing.custom(this._children) : _singleLine = false;
 
   /// Fixed icon controls such as a selector and search. The title truncates
-  /// first; the caller supplies one or two independently labelled targets.
-  TRPaneTrailing.icons(Widget first, [Widget? second])
-    : _children = [first, ?second],
+  /// first; the caller supplies up to three independently labelled targets.
+  /// The pane mirrors the leading glyph inset and owns the gaps and surface.
+  TRPaneTrailing.icons(Widget first, [Widget? second, Widget? third])
+    : _children = [first, ?second, ?third],
       _singleLine = true;
   final bool _singleLine;
   final List<Widget> _children;

@@ -927,7 +927,18 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
       ),
       TRPaneHeader.standard(
         title: TRPaneTitle.text(_pick(locale, 'Chat', '채팅', 'チャット')),
+        leading: TRPaneLeading.icon(
+          label: _pick(locale, 'Back', '뒤로', '戻る'),
+          icon: LucideIcons.arrowLeft,
+          onPressed: () {},
+        ),
         trailing: TRPaneTrailing.icons(
+          TRIconButton(
+            appearance: TRAppearance.ghost,
+            label: _pick(locale, 'Search', '검색', '検索'),
+            icon: const Icon(LucideIcons.search),
+            onPressed: () {},
+          ),
           TRSelect<String>(
             iconTrigger: (
               icon: LucideIcons.cpu,

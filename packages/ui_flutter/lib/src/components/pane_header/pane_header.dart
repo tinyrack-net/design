@@ -206,12 +206,12 @@ class TRPaneHeader extends StatelessWidget {
         leading != null &&
         leadingAlignment == TRPaneHeaderLeadingAlignment.glyph;
     final size = TRUiDensityScope.resolveSize(context, null);
-    final start = icon
-        ? math.max(
-            inset - glyphInsetOf(context),
-            (minHeight - TRControlMetrics.heightOf(size)) / 2,
-          )
-        : inset;
+    final iconInset = math.max(
+      inset - glyphInsetOf(context),
+      (minHeight - TRControlMetrics.heightOf(size)) / 2,
+    );
+    final start = icon ? iconInset : inset;
+    final end = fixedIcons ? iconInset : inset;
     assert(actions.isEmpty || paneActions.isEmpty);
     final identity = _TRPaneHeaderIdentity(
       endsWithMenu: title is _MenuTitle && description == null,
@@ -240,7 +240,7 @@ class TRPaneHeader extends StatelessWidget {
         ? Row(
             children: [
               Expanded(child: identity),
-              const SizedBox(width: TRSpacing.medium),
+              SizedBox(width: icon ? TRSpacing.small : TRSpacing.medium),
               _FloatingGroup(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -283,7 +283,7 @@ class TRPaneHeader extends StatelessWidget {
             padding: EdgeInsetsDirectional.fromSTEB(
               start,
               TRSpacing.small,
-              inset,
+              end,
               TRSpacing.small,
             ),
             child: contentMaxWidth == null
