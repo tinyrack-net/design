@@ -8,11 +8,25 @@ class TRFloatingPane extends StatefulWidget {
   const TRFloatingPane({
     required this.header,
     required this.body,
+    this.scrollController,
     this.keepTitle = false,
     this.alwaysFloating = false,
     super.key,
   });
   final Widget header, body;
+
+  /// The caller-owned controller of the body's single downward list. Supply
+  /// it for restored or nonzero offsets so the first paint matches the list.
+  /// Subsequent motion is tracked via scroll notifications as usual.
+  ///
+  /// ```dart
+  /// TRFloatingPane(
+  ///   header: header,
+  ///   scrollController: controller,
+  ///   body: ListView(controller: controller, children: rows),
+  /// )
+  /// ```
+  final ScrollController? scrollController;
   final bool keepTitle, alwaysFloating;
 
   /// Zero outside a pane. A nested pane owns its own viewport.
@@ -45,12 +59,12 @@ class _TRFloatingPaneState extends State<TRFloatingPane> {
     super.dispose();
   }
 
+  double _fraction(ScrollMetrics metrics) =>
+      (metrics.extentBefore / TRSpacing.twoExtraLarge).clamp(0.0, 1.0);
+
   bool _track(ScrollMetrics metrics, int depth) {
     if (depth != 0 || metrics.axisDirection != AxisDirection.down) return false;
-    _progress.value = (metrics.extentBefore / TRSpacing.twoExtraLarge).clamp(
-      0.0,
-      1.0,
-    );
+    _progress.value = _fraction(metrics);
     return false;
   }
 
@@ -83,11 +97,24 @@ class _TRFloatingPaneState extends State<TRFloatingPane> {
                 child: ValueListenableBuilder<double>(
                   valueListenable: _progress,
                   child: widget.header,
-                  builder: (context, value, child) => _FloatState(
-                    progress: widget.alwaysFloating ? 1 : value,
-                    keepTitle: widget.keepTitle,
-                    child: child!,
-                  ),
+                  builder: (context, value, child) {
+                    // Stack lays out the body before this positioned header.
+                    // Initial metrics notifications arrive after first paint.
+                    final positions = widget.scrollController?.positions;
+                    if (positions != null && positions.length == 1) {
+                      final position = positions.single;
+                      if (position.hasPixels &&
+                          position.hasContentDimensions &&
+                          position.axisDirection == AxisDirection.down) {
+                        value = _fraction(position);
+                      }
+                    }
+                    return _FloatState(
+                      progress: widget.alwaysFloating ? 1 : value,
+                      keepTitle: widget.keepTitle,
+                      child: child!,
+                    );
+                  },
                 ),
               );
             },

@@ -4,6 +4,49 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import '../support/geometry.dart';
 
 void main() {
+  testWidgets('restored list positions apply before the first header paint', (
+    tester,
+  ) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    final bucket = PageStorageBucket();
+    Widget pane() => MaterialApp(
+      theme: TinyrackTheme.light(),
+      home: PageStorage(
+        bucket: bucket,
+        child: TRFloatingPane(
+          scrollController: controller,
+          header: const TRPaneHeader(title: Text('Brand')),
+          body: ListView(
+            controller: controller,
+            key: const PageStorageKey('list'),
+            children: const [SizedBox(height: 2000)],
+          ),
+        ),
+      ),
+    );
+    double opacity() => tester
+        .widget<Opacity>(
+          find
+              .ancestor(of: find.text('Brand'), matching: find.byType(Opacity))
+              .first,
+        )
+        .opacity;
+    await tester.pumpWidget(pane());
+    expect(opacity(), 1);
+    final scroll = tester
+        .state<ScrollableState>(find.byType(Scrollable))
+        .position;
+    scroll.jumpTo(scroll.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(opacity(), 0);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(pane());
+    expect(opacity(), 0);
+    tester.state<ScrollableState>(find.byType(Scrollable)).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(opacity(), 1);
+  });
   for (final direction in TextDirection.values) {
     for (final density in TRUiDensity.values) {
       testWidgets('persistent surfaces share Back edges $direction $density', (

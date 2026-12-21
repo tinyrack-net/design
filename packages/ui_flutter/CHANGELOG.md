@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Let floating panes read a restored list position before painting their header for the first time.
+
 - Keep the adaptive composer baseline centered under compact desktop and web themes.
 
 - Keep pointer and automatic editing borders subtle. Reserve stronger text input borders for keyboard traversal and soften dark form focus without changing layout.
