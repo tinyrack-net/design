@@ -51,18 +51,21 @@ final class _AccessoryTitle extends TRPaneTitle {
   );
 }
 
-final class _MenuTitle extends TRPaneTitle {
+final class _MenuTitle extends StatelessWidget implements TRPaneTitle {
   const _MenuTitle(
     this.text, {
     required this.label,
     required this.icon,
     required this.menuChildren,
-  }) : super._();
+  });
   final String text, label;
   final IconData icon;
   final List<Widget> menuChildren;
   @override
-  Widget _build() => Row(
+  Widget _build() => this;
+
+  @override
+  Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       Flexible(child: _TextTitle(text)._build()),

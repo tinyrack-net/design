@@ -121,7 +121,8 @@ class _FloatState extends InheritedWidget {
 }
 
 class _FloatingTitle extends StatelessWidget {
-  const _FloatingTitle({required this.child});
+  const _FloatingTitle({required this.child, required this.endsWithMenu});
+  final bool endsWithMenu;
   final Widget child;
   @override
   Widget build(BuildContext context) {
@@ -130,7 +131,13 @@ class _FloatingTitle extends StatelessWidget {
     if (state.keepTitle) {
       return _FloatingGroup(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: TRSpacing.medium),
+          // The square menu already owns the space after its glyph. Match
+          // that inset before the label without shrinking the hit target.
+          padding: endsWithMenu
+              ? EdgeInsetsDirectional.only(
+                  start: TRPaneHeader.glyphInsetOf(context),
+                )
+              : const EdgeInsets.symmetric(horizontal: TRSpacing.medium),
           child: child,
         ),
       );

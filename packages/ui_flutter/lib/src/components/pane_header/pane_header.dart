@@ -211,6 +211,7 @@ class TRPaneHeader extends StatelessWidget {
         : inset;
     assert(actions.isEmpty || paneActions.isEmpty);
     final identity = _TRPaneHeaderIdentity(
+      endsWithMenu: title is _MenuTitle && description == null,
       title: paneActions.isEmpty
           ? title
           : DefaultTextStyle.merge(
@@ -287,12 +288,14 @@ class TRPaneHeader extends StatelessWidget {
 
 class _TRPaneHeaderIdentity extends StatelessWidget {
   const _TRPaneHeaderIdentity({
+    required this.endsWithMenu,
     required this.title,
     required this.description,
     required this.leading,
     required this.gap,
   });
 
+  final bool endsWithMenu;
   final double gap;
 
   final Widget title;
@@ -302,6 +305,7 @@ class _TRPaneHeaderIdentity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = _FloatingTitle(
+      endsWithMenu: endsWithMenu,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

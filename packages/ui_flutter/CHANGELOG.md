@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Balance floating menu titles by matching the label inset to the menu glyph inset, without reducing the button target.
+
 - Use `TRPaneHeader.standard` with typed title, navigation and command slots. Persistent floating surfaces now share the Back control height. The checker rejects manual slot sizing and requires the standard constructor in strict mode.
 
 - Use `TRTabs.pills` for rounded, content-sized filters that reveal the selected or focused item without moving the surrounding page.

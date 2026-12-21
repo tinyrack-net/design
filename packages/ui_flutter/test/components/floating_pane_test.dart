@@ -57,6 +57,19 @@ void main() {
           expect(surfaces, findsNWidgets(3));
           final back = tester.getRect(surfaces.first);
           if (find.byType(TRMenu).evaluate().isNotEmpty) {
+            final surface = tester.getRect(surfaces.at(1));
+            final text = tester.getRect(find.text('Files'));
+            final icon = tester.getRect(find.byIcon(Icons.grid_view));
+            final menu = tester.getRect(find.byType(TRMenu));
+            final ltr = direction == TextDirection.ltr;
+            expectEqualGaps([
+              ltr ? text.left - surface.left : surface.right - text.right,
+              ltr ? surface.right - icon.right : icon.left - surface.left,
+            ]);
+            expect(
+              ltr ? menu.right : menu.left,
+              closeTo(ltr ? surface.right : surface.left, .01),
+            );
             expect(tester.getRect(find.byType(TRMenu)).height, back.height);
           }
           for (final i in [1, 2]) {
