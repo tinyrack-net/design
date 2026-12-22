@@ -12,7 +12,11 @@ void main() {
           final focus = FocusNode();
           addTearDown(focus.dispose);
           final toggles = <bool>[];
-          Future<void> show({bool help = true, String? error}) async {
+          Future<void> show({
+            bool help = true,
+            bool hint = true,
+            String? error,
+          }) async {
             await t.pumpWidget(
               MaterialApp(
                 theme: TinyrackTheme.light(),
@@ -30,7 +34,7 @@ void main() {
                           label: 'Workspace',
                           prefix: const Text('@'),
                           initialValue: 'sample',
-                          helperText: 'Enter a name',
+                          helperText: hint ? 'Enter a name' : null,
                           errorText: error,
                           help: help
                               ? TRDisclosureButton(
@@ -57,6 +61,14 @@ void main() {
             text('@'),
             t.getRect(find.byType(EditableText)),
           ];
+          await show(hint: false);
+          final fieldSize = t.getSize(find.byType(TRTextField));
+          final inputBounds = editor();
+          final helpStart = text('Naming rules').top;
+          await show(hint: false, error: 'Required');
+          expect(t.getSize(find.byType(TRTextField)), fieldSize);
+          expect(editor(), inputBounds);
+          expect(text('Required').top, lessThan(helpStart));
           await show(help: false);
           final baseline = editor();
           final helper = text('Enter a name');

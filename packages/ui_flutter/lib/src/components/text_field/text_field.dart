@@ -306,6 +306,23 @@ class TRTextField extends StatelessWidget {
       control = FormField<void>(onReset: onReset, builder: (_) => resetControl);
     }
 
+    Widget support(String message) => Text(
+      message,
+      strutStyle: const StrutStyle(
+        fontFamily: TRGeneratedFontFamilies.body,
+        fontSize: TRGeneratedTypographySizes.xs,
+        forceStrutHeight: true,
+        height: TRGeneratedTypographyLineHeights.md,
+      ),
+      style: TextStyle(
+        color: errorText == null
+            ? context.tinyrackTheme.textMuted
+            : context.tinyrackTheme.dangerForeground,
+        fontFamily: TRGeneratedFontFamilies.body,
+        fontSize: TRGeneratedTypographySizes.xs,
+        height: TRGeneratedTypographyLineHeights.md,
+      ),
+    );
     final supportingText = errorText ?? helperText;
     final result = label == null && supportingText == null && help == null
         ? control
@@ -346,25 +363,16 @@ class TRTextField extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: TRSpacing.extraSmall,
                   children: [
-                    if (supportingText case final supportingText?)
-                      Text(
-                        supportingText,
-                        strutStyle: const StrutStyle(
-                          fontFamily: TRGeneratedFontFamilies.body,
-                          fontSize: TRGeneratedTypographySizes.xs,
-                          forceStrutHeight: true,
-                          height: TRGeneratedTypographyLineHeights.md,
-                        ),
-                        style: TextStyle(
-                          color: errorText == null
-                              ? context.tinyrackTheme.textMuted
-                              : context.tinyrackTheme.dangerForeground,
-                          fontFamily: TRGeneratedFontFamilies.body,
-                          fontSize: TRGeneratedTypographySizes.xs,
-                          height: TRGeneratedTypographyLineHeights.md,
-                        ),
+                    if (supportingText != null) support(supportingText),
+                    if (help case final toggle?)
+                      KeyedSubtree(
+                        key: const ValueKey("field-help"),
+                        child: toggle,
                       ),
-                    ?help,
+                    // Keep the toggle adjacent to the editor. Reserve one
+                    // scaled line below it until validation uses that space.
+                    if (supportingText == null && help != null)
+                      ExcludeSemantics(child: support(' ')),
                   ],
                 ),
             ],
