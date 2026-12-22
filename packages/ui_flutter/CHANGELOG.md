@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Tighten request card insets and section gaps. Count option padding inside the row target, keeping touch rows at least 48 logical pixels tall.
+
 - Make `TRChatRequestCard` dense and full width: a muted surface without the intent badge, an optional `eyebrow` context line or custom `header`, a body-size title, and a footer with `secondaryActions` at the start and the primary action at the trailing corner. The default `maxWidth` is now `overlayWidthMd`.
 
 - Add `TRChatRequestOptions` for full-width single- or multiple-choice answer rows with an optional free-text row, and `TRChatRequestSteps` for numbered circular tabs that move between the questions of one request.

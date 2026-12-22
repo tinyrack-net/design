@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,7 +73,7 @@ void main() {
       ),
     );
     final frame = _frame(tester);
-    final rail = frame.left + TRSpacing.large;
+    final rail = frame.left + TRSpacing.medium;
     final title = tester.getRect(find.text('Which emails?'));
     expect(title.left, closeTo(rail, .01));
     // The first step circle is painted on the rail, its hit target bleeds.
@@ -90,7 +91,7 @@ void main() {
     for (final label in ['Shopping', 'Newsletters']) {
       expect(
         tester.getRect(find.text(label)).left,
-        closeTo(rail + iconRail + TRSpacing.medium, .01),
+        closeTo(rail + iconRail + TRSpacing.small, .01),
       );
     }
     expect(
@@ -107,8 +108,13 @@ void main() {
     // The footer: skip at the start, the primary action at the end.
     final skip = tester.getRect(find.byType(TRButton).first);
     final next = tester.getRect(find.byType(TRButton).last);
+    expect(row.top - title.bottom, TRSpacing.extraSmall);
+    expect(
+      skip.top - tester.getBottomLeft(find.byType(TRChatRequestOptions)).dy,
+      TRSpacing.extraSmall,
+    );
     expect(skip.left, closeTo(rail, .01));
-    expect(next.right, closeTo(frame.right - TRSpacing.large, .01));
+    expect(next.right, closeTo(frame.right - TRSpacing.medium, .01));
     expect(next.top, closeTo(skip.top, .01));
   });
 
@@ -116,7 +122,7 @@ void main() {
     tester,
   ) async {
     for (final (screen, height) in [
-      (1280.0, TRGeneratedControlMetrics.lgHeight),
+      (1280.0, TRGeneratedControlMetrics.mdHeight),
       (390.0, TRGeneratedControlMetrics.xlHeight),
     ]) {
       await tester.pumpWidget(
@@ -133,7 +139,7 @@ void main() {
         for (final l in ['One', 'Two', 'Three']) _row(tester, l),
       ];
       for (final row in rows) {
-        expect(row.height, closeTo(height + 2 * TRSpacing.small, .01));
+        expect(row.height, closeTo(height, .01));
       }
       expectEqualGaps([
         for (var i = 1; i < rows.length; i++) rows[i].top - rows[i - 1].top,
@@ -146,6 +152,56 @@ void main() {
       }
     }
   });
+
+  testWidgets(
+    'scaled RTL options grow without moving on hover, press or focus',
+    (tester) async {
+      const label = 'A long option that wraps over several lines';
+      await tester.pumpWidget(
+        _app(
+          width: 280,
+          screen: 390,
+          Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(1.5)),
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: TRChatRequestOptions(
+                  options: const [label, 'Next'],
+                  selected: const {0},
+                  onSelect: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final row = _row(tester, label);
+      expect(row.height, greaterThan(_row(tester, 'Next').height));
+      expect(row.bottom, _row(tester, 'Next').top);
+      expect(
+        row.right - tester.getRect(find.text(label)).right,
+        chatRequestRowInset +
+            TRGeneratedControlMetrics.lgIconSize +
+            TRSpacing.small,
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer();
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(row.center);
+      await tester.pumpAndSettle();
+      expect(_row(tester, label), row);
+      await mouse.down(row.center);
+      await tester.pumpAndSettle();
+      expect(_row(tester, label), row);
+      await mouse.up();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(_row(tester, label), row);
+    },
+  );
 
   testWidgets('a long option wraps inside its row and keeps the glyph on the '
       'first line block', (tester) async {

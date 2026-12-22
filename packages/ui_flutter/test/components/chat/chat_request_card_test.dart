@@ -41,16 +41,16 @@ void main() {
     expect(frame.left, tester.getTopLeft(find.byType(TRChatRequestCard)).dx);
     // Short and long requests stack on one edge instead of hugging content.
     expect(frame.width, 420);
-    final rail = frame.left + TRSpacing.large;
+    final rail = frame.left + TRSpacing.medium;
     expect(tester.getTopLeft(find.text('Tea')).dx, rail);
     expect(tester.getTopLeft(find.text('Tea or coffee?')).dx, rail);
     expect(tester.getTopLeft(find.byIcon(LucideIcons.keyRound)).dx, rail);
     // Dense: no badge column, the eyebrow sits directly over the title.
     final eyebrow = tester.getRect(find.text('example.com'));
     final title = tester.getRect(find.text('Tea or coffee?'));
-    expect(title.top - eyebrow.bottom, TRSpacing.small);
+    expect(title.top - eyebrow.bottom, TRSpacing.extraSmall);
     // The border paints inside the inset; it never shifts the content.
-    expect(eyebrow.top - frame.top, TRSpacing.large);
+    expect(eyebrow.top - frame.top, TRSpacing.medium);
   });
 
   testWidgets('the primary action sits at the trailing corner', (tester) async {
@@ -83,7 +83,7 @@ void main() {
           find.ancestor(of: find.text(l), matching: find.byType(TRButton)),
         ),
     ];
-    final inner = frame.deflate(TRSpacing.large);
+    final inner = frame.deflate(TRSpacing.medium);
     expect(buttons[0].left, closeTo(inner.left, .01));
     expect(buttons[2].right, closeTo(inner.right, .01));
     expect(buttons[2].left - buttons[1].right, closeTo(TRSpacing.small, .01));

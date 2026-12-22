@@ -142,14 +142,14 @@ class TRChatRequestCard extends StatelessWidget {
               borderRadius: const BorderRadius.all(TRRadii.extraLarge),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: TRSpacing.large),
+              padding: const EdgeInsets.symmetric(vertical: TRSpacing.medium),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (lead != null) ...[
                     _inset(lead),
-                    const SizedBox(height: TRSpacing.small),
+                    const SizedBox(height: TRSpacing.extraSmall),
                   ],
                   _inset(
                     Semantics(
@@ -172,14 +172,18 @@ class TRChatRequestCard extends StatelessWidget {
                     ),
                   ],
                   if (body case final body?) ...[
-                    const SizedBox(height: TRSpacing.medium),
+                    SizedBox(
+                      height: body is TRChatRequestOptions
+                          ? TRSpacing.extraSmall
+                          : TRSpacing.small,
+                    ),
                     // Option rows carry their own inset so their hover ink
                     // reaches closer to the frame while glyphs stay on the
                     // text rail.
                     if (body is TRChatRequestOptions)
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: TRSpacing.large - chatRequestRowInset,
+                          horizontal: TRSpacing.medium - chatRequestRowInset,
                         ),
                         child: body,
                       )
@@ -187,7 +191,11 @@ class TRChatRequestCard extends StatelessWidget {
                       _inset(body),
                   ],
                   if (hasFooter) ...[
-                    const SizedBox(height: TRSpacing.medium),
+                    SizedBox(
+                      height: body is TRChatRequestOptions
+                          ? TRSpacing.extraSmall
+                          : TRSpacing.small,
+                    ),
                     _inset(
                       _Footer(
                         secondaryActions: secondaryActions,
@@ -205,7 +213,7 @@ class TRChatRequestCard extends StatelessWidget {
   }
 
   static Widget _inset(Widget child) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: TRSpacing.large),
+    padding: const EdgeInsets.symmetric(horizontal: TRSpacing.medium),
     child: child,
   );
 }

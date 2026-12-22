@@ -67,26 +67,21 @@ class TRChatRequestOptions extends StatelessWidget {
               onTap: enabled ? () => onSelect(i) : null,
             ),
           if (other != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: chatRequestRowInset,
+            _RowFrame(
+              leading: Icon(
+                LucideIcons.pencil,
+                size: TRGeneratedControlMetrics.mdIconSize,
+                color: context.tinyrackTheme.textMuted,
               ),
-              child: _RowFrame(
-                leading: Icon(
-                  LucideIcons.pencil,
-                  size: TRGeneratedControlMetrics.mdIconSize,
-                  color: context.tinyrackTheme.textMuted,
-                ),
-                child: TRTextField(
-                  controller: other,
-                  placeholder: otherPlaceholder,
-                  appearance: TRFieldAppearance.ghost,
-                  enabled: enabled,
-                  maxLines: 1,
-                  textInputAction: TextInputAction.done,
-                  onEditingComplete: other.clearComposing,
-                  onSubmitted: onOtherSubmitted,
-                ),
+              child: TRTextField(
+                controller: other,
+                placeholder: otherPlaceholder,
+                appearance: TRFieldAppearance.ghost,
+                enabled: enabled,
+                maxLines: 1,
+                textInputAction: TextInputAction.done,
+                onEditingComplete: other.clearComposing,
+                onSubmitted: onOtherSubmitted,
               ),
             ),
         ],
@@ -104,28 +99,39 @@ const double chatRequestRowInset = TRSpacing.small;
 double _rowHeight(BuildContext context) =>
     MediaQuery.sizeOf(context).width >=
         TRGeneratedLayerMetrics.appShellSmBreakpoint
-    ? TRGeneratedControlMetrics.lgHeight
+    ? TRGeneratedControlMetrics.mdHeight
     : TRGeneratedControlMetrics.xlHeight;
 
 /// The shared geometry of option and free-text rows.
 class _RowFrame extends StatelessWidget {
-  const _RowFrame({required this.leading, required this.child});
+  const _RowFrame({
+    required this.leading,
+    required this.child,
+    this.vertical = 0,
+  });
 
+  final double vertical;
   final Widget leading;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: BoxConstraints(minHeight: _rowHeight(context)),
-    child: Row(
-      spacing: TRSpacing.medium,
-      children: [
-        SizedBox(
-          width: TRGeneratedControlMetrics.lgIconSize,
-          child: Center(child: leading),
-        ),
-        Expanded(child: child),
-      ],
+    child: Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: chatRequestRowInset,
+        vertical: vertical,
+      ),
+      child: Row(
+        spacing: TRSpacing.small,
+        children: [
+          SizedBox(
+            width: TRGeneratedControlMetrics.lgIconSize,
+            child: Center(child: leading),
+          ),
+          Expanded(child: child),
+        ],
+      ),
     ),
   );
 }
@@ -221,20 +227,15 @@ class _OptionRowState extends State<_OptionRow> {
                   child: DisclosureFeedback(
                     pressed: pressed,
                     color: ink,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: chatRequestRowInset,
-                        vertical: TRSpacing.small,
+                    child: _RowFrame(
+                      vertical: TRSpacing.extraSmall,
+                      leading: _Glyph(
+                        selected: widget.selected,
+                        multiple: widget.multiple,
                       ),
-                      child: _RowFrame(
-                        leading: _Glyph(
-                          selected: widget.selected,
-                          multiple: widget.multiple,
-                        ),
-                        child: TRText(
-                          widget.label,
-                          variant: TRTextVariant.bodySm,
-                        ),
+                      child: TRText(
+                        widget.label,
+                        variant: TRTextVariant.bodySm,
                       ),
                     ),
                   ),
