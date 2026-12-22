@@ -107,6 +107,11 @@ final shorthand = ui.TRNavigationRow(label:Text("H"),trailing:Padding(padding:Ed
 final badSkeleton=ui.TRNavigationRow(label:Text('Loading'),trailing:Padding(padding:EdgeInsets.all(gap),child:ui.TRSkeleton.iconAction()));
 final goodSkeleton=ui.TRNavigationRow(label:Text('Loading'),trailing:ui.TRSkeleton.iconAction());
 Widget dynamicInset(double dx) => ui.TRNavigationRow(label:Text("I"),leading:Padding(padding:EdgeInsets.only(left:dx),child:ghost));
+final plain = ui.TRButton(appearance:ui.TRAppearance.ghost,onPressed:null,child:Text('Reset'));
+final dialog = ui.TRDialog(actions:Wrap(children:[Padding(padding:EdgeInsets.all(gap),child:plain)]));
+final pane = ui.TRSettingsForm(children:[Align(child:Padding(padding:EdgeInsets.all(gap),child:plain))]);
+final ok = ui.TRDialog(actions:Wrap(spacing:gap, children:[plain, solid]));
+final code = ui.TRCodeBlock(code:'sample',footer:Padding(padding:EdgeInsets.only(left:gap),child:plain));
 ''');
       for (final strict in [false, true]) {
         final result = await checkTinyrackProject(
@@ -114,7 +119,7 @@ Widget dynamicInset(double dx) => ui.TRNavigationRow(label:Text("I"),leading:Pad
         );
         expect(
           result.violations.where((v) => v.ruleId == rule).map((v) => v.line),
-          unorderedEquals([7, 8, 10, 11, 17, 18]),
+          unorderedEquals([7, 8, 10, 11, 17, 18, 22, 23, 25]),
         );
       }
     },

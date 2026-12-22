@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Align framed ghost commands by their resting labels and icons. Keep the full pointer target and a clear focus gutter in settings, dialogs, drawers, popovers, request cards, code blocks, viewer overlays and feedback. Check manual action padding in surface slots.
+
 - **Breaking (Flutter):** Controls use `TRUiSize.md/lg/xl`. Replace compact control `sm` with `md`, or inherit density. `TRBadge`, `TRSpinner`, `TRAvatar`, `TRProgress`, `TRRadialMeter` and `TRQrCode` now accept `TRVisualSize.sm/md/lg/xl`. Use `size.visual` when matching a control. Keep compact captions and status marks independent from the action target. Align borderless ghost labels to the content rail.
 
 - Keep standalone single-line fields, select triggers, options and labelled buttons readable at large text scales. Preserve the base control size until labels need more height and center input text and hints.

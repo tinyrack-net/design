@@ -18,11 +18,15 @@ class SettingsTrailingScope extends InheritedWidget {
 
 class SettingsFieldScope extends InheritedWidget {
   const SettingsFieldScope({
+    required this.inset,
     required this.select,
     required super.child,
     super.key,
   });
+  final double inset;
   final bool select;
+  static double insetOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SettingsFieldScope>()!.inset;
   static bool selectOf(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<SettingsFieldScope>()
@@ -32,5 +36,5 @@ class SettingsFieldScope extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<SettingsFieldScope>() != null;
   @override
   bool updateShouldNotify(SettingsFieldScope oldWidget) =>
-      oldWidget.select != select;
+      oldWidget.select != select || oldWidget.inset != inset;
 }

@@ -206,8 +206,8 @@ class _TRRadioState extends State<TRRadio>
           excludeFromSemantics: true,
           child: Container(
             padding: settings
-                ? const EdgeInsets.symmetric(
-                    horizontal: TRSpacing.large,
+                ? EdgeInsets.symmetric(
+                    horizontal: SettingsFieldScope.insetOf(context),
                     vertical: TRSpacing.medium,
                   )
                 : null,

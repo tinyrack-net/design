@@ -154,9 +154,7 @@ class _TRDisclosureRowState extends State<TRDisclosureRow> {
     if (widget._placeholder) {
       return IgnorePointer(child: ExcludeFocus(child: row));
     }
-    final inline = settings
-        ? SettingsRowMetrics.inset
-        : cardInset ?? TRSpacing.medium;
+    final inline = settings ? rail.inset : cardInset ?? TRSpacing.medium;
     final start = settings && rail.icons
         ? inline + SettingsRowMetrics.icon + SettingsRowMetrics.gap
         : inline;

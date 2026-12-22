@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../components/button/button_widget.dart';
 import '../components/menu/menu.dart';
+import '../components/tooltip/tooltip.dart';
 import '../tokens.dart';
+import '../generated/tokens.g.dart';
 import '../types.dart';
 import '../ui_density.dart';
 
@@ -10,6 +12,42 @@ import '../ui_density.dart';
 /// a hit target, even when its transparent margin exceeds the available rail.
 double edgePadding(double inset, double opticalInset) =>
     (inset - opticalInset).clamp(0.0, inset);
+
+/// A framed surface owns a common content rail. Keep the whole focus ring
+/// and an additional clear line between each target and the inner frame.
+const ghostClearance =
+    TRControlMetrics.focusWidth +
+    TRControlMetrics.focusOffset +
+    TRGeneratedSpacing.size2xs;
+
+double surfaceRail(
+  double base,
+  Iterable<double> offsets, {
+  bool paintedBorder = false,
+}) {
+  final clearance =
+      ghostClearance + (paintedBorder ? TRControlMetrics.borderWidth : 0);
+  var rail = base;
+  for (final offset in offsets) {
+    if (offset > 0 && offset + clearance > rail) rail = offset + clearance;
+  }
+  return rail;
+}
+
+/// Outer padding and residual body padding for panels with a separate footer.
+/// Their sum is the same on both sides, even for mixed ghost/solid actions.
+class ActionRail {
+  ActionRail(BuildContext context, Widget? actions, double base) {
+    final start = opticalInset(context, actions, start: true);
+    final end = opticalInset(context, actions);
+    final rail = surfaceRail(base, [start, end]);
+    outer = EdgeInsetsDirectional.only(start: rail - start, end: rail - end);
+    inner = EdgeInsetsDirectional.only(start: start, end: end);
+  }
+  late final EdgeInsetsDirectional outer, inner;
+  Widget content(Widget child) =>
+      inner.horizontal == 0 ? child : Padding(padding: inner, child: child);
+}
 
 /// Transparent margin between a standard control and its resting content.
 /// Only look through known horizontal action groups, never arbitrary wrappers
@@ -28,7 +66,19 @@ double opticalInset(BuildContext context, Widget? child, {bool start = false}) {
     );
   }
 
+  if (child is Align) {
+    final direction = Directionality.of(context);
+    final left = start == (direction == TextDirection.ltr);
+    if (child.alignment.resolve(direction).x != (left ? -1 : 1)) return 0;
+    return opticalInset(context, child.child, start: start);
+  }
   return switch (child) {
+    Semantics() => opticalInset(context, child.child, start: start),
+    Tooltip() => opticalInset(context, child.child, start: start),
+    TRTooltip() => opticalInset(context, child.child, start: start),
+    Flexible() => opticalInset(context, child.child, start: start),
+    IgnorePointer() => opticalInset(context, child.child, start: start),
+    Opacity() => opticalInset(context, child.child, start: start),
     TRIconButton(appearance: TRAppearance.ghost) => icon(child.uiSize),
     final TRGhostIconSlot slot => icon(slot.ghostIconSize(context)),
     TRMenu(label: != null) => icon(child.uiSize),

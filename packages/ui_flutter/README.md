@@ -599,8 +599,17 @@ TRNavigationSection.heading(
 )
 ```
 
-The parent never spends more than its available inset. Touch and focus
-clearance take precedence over exact equality. Custom widgets, decorated
+Framed surfaces reserve the focus stroke and offset plus a clear gap before
+subtracting a ghost action's transparent margin. The title, body and actions
+share this rail. Use the `actions` slot of a dialog, drawer or popover, not
+an action row buried in the body. Group related settings in `TRSettingsForm`
+or `TRSettingsGroup`; use `TRCardFooter` directly or as the last child of a
+non-flex card column. An aligned action can be wrapped in `Align`, `Semantics`
+or a tooltip without losing optical alignment. Do not inset or translate the
+button itself. `layout/row-action-padding` checks manual horizontal padding
+around buttons, icon actions, menus and their loading slots.
+
+Touch and focus clearance take precedence over exact equality. Custom widgets, decorated
 controls and unknown wrappers align by their own box; no glyph-path or
 per-pixel compensation is inferred. A wrapping group shares a single pair
 of insets across runs. Standalone controls without a parent gutter are

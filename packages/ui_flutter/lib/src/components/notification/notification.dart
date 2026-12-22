@@ -615,13 +615,13 @@ class _TRNotificationCardState extends State<_TRNotificationCard>
       TRStatusVariant.danger => generated.dangerBorder,
     };
     final action = widget.data.action;
-    final start = edgePadding(
-      TRGeneratedSpacing.md,
-      opticalInset(context, action, start: true),
-    );
-    final textInset = EdgeInsetsDirectional.only(
-      start: TRGeneratedSpacing.md - start,
-    );
+    final offset = opticalInset(context, action, start: true);
+    final end = widget.data.dismissible
+        ? TRControlMetrics.iconInsetOf(TRUiSize.md)
+        : 0.0;
+    final rail = surfaceRail(TRGeneratedSpacing.md, [offset, end]);
+    final start = edgePadding(rail, offset);
+    final textInset = EdgeInsetsDirectional.only(start: rail - start);
     final card = TRLayerBoundary(
       kind: TRLayerBoundaryKind.notification,
       child: Container(
@@ -660,12 +660,7 @@ class _TRNotificationCardState extends State<_TRNotificationCard>
                     padding: EdgeInsetsDirectional.fromSTEB(
                       start,
                       TRGeneratedSpacing.md,
-                      widget.data.dismissible
-                          ? edgePadding(
-                              TRGeneratedSpacing.md,
-                              TRControlMetrics.iconInsetOf(TRUiSize.md),
-                            )
-                          : TRGeneratedSpacing.md,
+                      edgePadding(rail, end),
                       TRGeneratedSpacing.md,
                     ),
                     child: Row(

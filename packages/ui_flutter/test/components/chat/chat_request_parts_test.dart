@@ -73,9 +73,9 @@ void main() {
       ),
     );
     final frame = _frame(tester);
-    final rail = frame.left + TRSpacing.medium;
     final title = tester.getRect(find.text('Which emails?'));
-    expect(title.left, closeTo(rail, .01));
+    final rail = title.left;
+    expect(rail - frame.left, greaterThanOrEqualTo(TRSpacing.medium));
     // The first step circle is painted on the rail, its hit target bleeds.
     final circle = tester.getRect(
       find
@@ -113,11 +113,18 @@ void main() {
       skip.top - tester.getBottomLeft(find.byType(TRChatRequestOptions)).dy,
       TRSpacing.extraSmall,
     );
-    // The transparent hit area can reach the frame but never leave it.
+    // Leave room inside the border even when keyboard focus paints outside.
     // The borderless label shares the title rail exactly.
-    expect(skip.left, closeTo(frame.left, .01));
+    expect(
+      skip.left - frame.left,
+      greaterThan(
+        TRControlMetrics.focusOffset +
+            TRControlMetrics.focusWidth +
+            TRControlMetrics.borderWidth,
+      ),
+    );
     expect(tester.getRect(find.text('Skip')).left, closeTo(rail, .01));
-    expect(next.right, closeTo(frame.right - TRSpacing.medium, .01));
+    expect(next.right, closeTo(frame.right - (rail - frame.left), .01));
     expect(next.top, closeTo(skip.top, .01));
   });
 

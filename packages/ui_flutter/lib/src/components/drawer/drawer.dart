@@ -7,6 +7,7 @@ import 'package:flutter/semantics.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/drawer_scroll_region.dart';
 import '../../internal/layer.dart';
+import '../../internal/optical.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 
@@ -344,6 +345,8 @@ class _TRDrawerState extends State<TRDrawer>
         );
       }
     }
+    final rail = ActionRail(context, widget.actions, TRGeneratedSpacing.md);
+    final horizontal = rail.outer.resolve(direction);
     final body = Material(
       color: colors.surface,
       elevation: 0,
@@ -373,9 +376,9 @@ class _TRDrawerState extends State<TRDrawer>
           // Adding it here is what `TRDialog` does for the same reason.
           child: Padding(
             padding: EdgeInsets.fromLTRB(
+              horizontal.left + borderWidth,
               TRGeneratedSpacing.md + borderWidth,
-              TRGeneratedSpacing.md + borderWidth,
-              TRGeneratedSpacing.md + borderWidth,
+              horizontal.right + borderWidth,
               TRGeneratedSpacing.md + borderWidth + media.viewInsets.bottom,
             ),
             child: Column(
@@ -383,7 +386,7 @@ class _TRDrawerState extends State<TRDrawer>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (showDragHandle) ...[
-                  dragHandle!,
+                  rail.content(dragHandle!),
                   if (widget.dragBehavior == TRDrawerDragBehavior.surface)
                     const SizedBox(height: TRGeneratedSpacing.sm),
                 ],
@@ -406,7 +409,7 @@ class _TRDrawerState extends State<TRDrawer>
                             TRGeneratedFlutterRendering.normalLineLg /
                             TRGeneratedTypographySizes.lg,
                       ),
-                      child: title,
+                      child: rail.content(title),
                     ),
                   ),
                 if (widget.description case final description?) ...[
@@ -418,7 +421,7 @@ class _TRDrawerState extends State<TRDrawer>
                         color: colors.textMuted,
                         fontFamilyFallback: TRGeneratedFontFamilies.fallback,
                       ),
-                      child: description,
+                      child: rail.content(description),
                     ),
                   ),
                 ],
@@ -441,20 +444,22 @@ class _TRDrawerState extends State<TRDrawer>
                             controller: _contentScrollController,
                             child: TRLayerPartBoundary(
                               name: 'content',
-                              child: widget.content,
+                              child: rail.content(widget.content),
                             ),
                           )
                         : TRLayerPartBoundary(
                             name: 'content',
-                            child: widget.content,
+                            child: rail.content(widget.content),
                           ),
                   ),
                 ),
-                if (widget.actions case final actions?)
+                if (widget.actions case final actions?) ...[
+                  const SizedBox(height: TRGeneratedSpacing.sm),
                   Align(
                     alignment: AlignmentDirectional.centerEnd,
                     child: actions,
                   ),
+                ],
               ],
             ),
           ),

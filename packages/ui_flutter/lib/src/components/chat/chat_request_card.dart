@@ -124,6 +124,21 @@ class TRChatRequestCard extends StatelessWidget {
           final text? => _Eyebrow(icon: icon, text: text, intent: intent),
           null => null,
         };
+    final start = opticalInset(
+      context,
+      secondaryActions.firstOrNull,
+      start: true,
+    );
+    final end = opticalInset(context, actions.lastOrNull);
+    // Unlike Material dialogs, this border paints inside the frame.
+    final rail = surfaceRail(TRSpacing.medium, [
+      start,
+      end,
+    ], paintedBorder: true);
+    Widget inset(Widget child) => Padding(
+      padding: EdgeInsets.symmetric(horizontal: rail),
+      child: child,
+    );
     final hasFooter = actions.isNotEmpty || secondaryActions.isNotEmpty;
     return Align(
       heightFactor: 1,
@@ -149,10 +164,10 @@ class TRChatRequestCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (lead != null) ...[
-                    _inset(lead),
+                    inset(lead),
                     const SizedBox(height: TRSpacing.extraSmall),
                   ],
-                  _inset(
+                  inset(
                     Semantics(
                       header: true,
                       child: TRText(
@@ -164,7 +179,7 @@ class TRChatRequestCard extends StatelessWidget {
                   ),
                   if (description case final description?) ...[
                     const SizedBox(height: TRSpacing.extraSmall),
-                    _inset(
+                    inset(
                       TRText(
                         description,
                         variant: TRTextVariant.bodySm,
@@ -183,13 +198,13 @@ class TRChatRequestCard extends StatelessWidget {
                     // text rail.
                     if (body is TRChatRequestOptions)
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: TRSpacing.medium - chatRequestRowInset,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: rail - chatRequestRowInset,
                         ),
                         child: body,
                       )
                     else
-                      _inset(body),
+                      inset(body),
                   ],
                   if (hasFooter) ...[
                     SizedBox(
@@ -199,18 +214,8 @@ class TRChatRequestCard extends StatelessWidget {
                     ),
                     Padding(
                       padding: EdgeInsetsDirectional.only(
-                        start: edgePadding(
-                          TRSpacing.medium,
-                          opticalInset(
-                            context,
-                            secondaryActions.firstOrNull,
-                            start: true,
-                          ),
-                        ),
-                        end: edgePadding(
-                          TRSpacing.medium,
-                          opticalInset(context, actions.lastOrNull),
-                        ),
+                        start: edgePadding(rail, start),
+                        end: edgePadding(rail, end),
                       ),
                       child: _Footer(
                         secondaryActions: secondaryActions,
@@ -226,11 +231,6 @@ class TRChatRequestCard extends StatelessWidget {
       ),
     );
   }
-
-  static Widget _inset(Widget child) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: TRSpacing.medium),
-    child: child,
-  );
 }
 
 /// Context line above the title. The icon carries the intent.

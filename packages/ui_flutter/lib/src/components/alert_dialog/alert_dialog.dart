@@ -43,6 +43,9 @@ class TRAlertDialog extends StatelessWidget {
         : TRGeneratedColors.dark;
     final locale = Localizations.localeOf(context).languageCode;
     final media = MediaQuery.of(context);
+    final start = opticalInset(context, actions.firstOrNull, start: true);
+    final end = opticalInset(context, actions.lastOrNull);
+    final rail = surfaceRail(TRGeneratedSpacing.md, [start, end]);
     final dialogWidth = math.max(
       0.0,
       math.min(
@@ -101,9 +104,7 @@ class TRAlertDialog extends StatelessWidget {
                     spacing: TRGeneratedSpacing.sm,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: TRGeneratedSpacing.md,
-                        ),
+                        padding: EdgeInsets.symmetric(horizontal: rail),
                         child: TRLayerPartBoundary(
                           name: 'title',
                           child: DefaultTextStyle.merge(
@@ -137,9 +138,7 @@ class TRAlertDialog extends StatelessWidget {
                       ),
                       if (description case final description?)
                         Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: TRGeneratedSpacing.md,
-                          ),
+                          padding: EdgeInsets.symmetric(horizontal: rail),
                           child: Transform.translate(
                             offset: locale == 'ja' || locale == 'ko'
                                 ? const Offset(
@@ -165,9 +164,7 @@ class TRAlertDialog extends StatelessWidget {
                           child: SizedBox(
                             width: double.infinity,
                             child: TRScrollArea(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: TRGeneratedSpacing.md,
-                              ),
+                              padding: EdgeInsets.symmetric(horizontal: rail),
                               thumbVisibility: null,
                               child: DefaultTextStyle.merge(
                                 style: TRGeneratedTextStyles.bodySm.copyWith(
@@ -183,14 +180,8 @@ class TRAlertDialog extends StatelessWidget {
                       if (actions.isNotEmpty)
                         Padding(
                           padding: EdgeInsetsDirectional.only(
-                            start: edgePadding(
-                              TRGeneratedSpacing.md,
-                              opticalInset(context, actions.first, start: true),
-                            ),
-                            end: edgePadding(
-                              TRGeneratedSpacing.md,
-                              opticalInset(context, actions.last),
-                            ),
+                            start: edgePadding(rail, start),
+                            end: edgePadding(rail, end),
                           ),
                           child: Transform.translate(
                             offset: Offset(

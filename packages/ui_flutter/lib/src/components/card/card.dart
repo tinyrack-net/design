@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
 import '../../internal/card_layout.dart';
+import '../../internal/optical.dart';
 import '../../internal/disclosure.dart';
 
 import '../../internal/focus_source.dart';
@@ -221,7 +222,7 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
       context,
       widget.padding ?? (widget.header != null ? TRCardPadding.lg : null),
     );
-    final inset =
+    final base =
         widget._listInset ??
         switch (padding) {
           TRCardPadding.none => 0.0,
@@ -229,6 +230,40 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
           TRCardPadding.md => TRGeneratedSpacing.md,
           TRCardPadding.lg => CardRowLayout.content,
         };
+    // Support the documented header/content/footer column and direct slots.
+    // Move padding inside the column, never paint outside its hit-test box.
+    final body = widget.child;
+    final slots = body is Column ? body.children : [body];
+    final footer = slots.lastOrNull;
+    final start =
+        footer is TRCardFooter && !slots.any((slot) => slot is Flexible)
+        ? opticalInset(context, footer.children.firstOrNull, start: true)
+        : 0.0;
+    final inset = surfaceRail(base, [start]);
+    final outer = widget._listInset == null && start == 0 ? inset : 0.0;
+    Widget pad(Widget slot) => Padding(
+      key: rowSlotKey(slot),
+      padding: EdgeInsetsDirectional.only(
+        start: slot is TRCardFooter ? edgePadding(inset, start) : inset,
+        end: inset,
+      ),
+      child: slot,
+    );
+    final aligned = start == 0
+        ? body
+        : body is Column
+        ? Column(
+            key: body.key,
+            mainAxisAlignment: body.mainAxisAlignment,
+            mainAxisSize: body.mainAxisSize,
+            crossAxisAlignment: body.crossAxisAlignment,
+            textDirection: body.textDirection,
+            verticalDirection: body.verticalDirection,
+            textBaseline: body.textBaseline,
+            spacing: body.spacing,
+            children: [for (final item in slots) pad(item)],
+          )
+        : pad(body);
     final decoration = BoxDecoration(
       color: switch (widget.variant) {
         TRCardVariant.defaultVariant => colors.surface,
@@ -267,13 +302,11 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
           ),
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal:
-                  (widget._listInset == null ? inset : 0) +
-                  TRGeneratedBorders.defaultWidth,
+              horizontal: outer + TRGeneratedBorders.defaultWidth,
               // CSS line boxes retain their 1/64 px layout precision. Split
               // the residual block-size fraction across both card edges.
               vertical:
-                  inset +
+                  base +
                   TRGeneratedBorders.defaultWidth +
                   // The CSS text-line correction does not apply to a list of
                   // independently measured interaction surfaces.
@@ -282,14 +315,17 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
                       : 0),
             ),
             child: CardContentBoundary(
-              inset: widget._listInset == null ? inset : 0,
+              inset: outer,
               child: widget.header == null
-                  ? widget.child
+                  ? aligned
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: CardRowLayout.content,
-                      children: [widget.header!, widget.child],
+                      children: [
+                        if (start == 0) widget.header! else pad(widget.header!),
+                        aligned,
+                      ],
                     ),
             ),
           ),

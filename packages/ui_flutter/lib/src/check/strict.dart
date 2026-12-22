@@ -29,7 +29,7 @@ const tinyrackRules = {
   'layout/manual-divider': 'Let the list own separators.',
   'layout/nested-card': 'Keep cards outside divided rows.',
   'layout/row-action-padding':
-      'Let navigation rows optically align ghost icon actions.',
+      'Let surface slots align ghost labels and icons without manual padding.',
   'layout/row-padding': 'Let the group own row insets.',
   'layout/ungrouped-rows': 'Group neighboring rows.',
   'layout/control-transform': 'Do not translate controls to repair alignment.',

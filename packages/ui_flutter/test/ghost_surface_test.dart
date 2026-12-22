@@ -1,0 +1,284 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart';
+import 'support/geometry.dart';
+
+void main() {
+  const ring = TRControlMetrics.focusWidth + TRControlMetrics.focusOffset;
+  for (final dir in TextDirection.values) {
+    for (final size in TRUiSize.values) {
+      final rtl = dir == TextDirection.rtl;
+      double start(Rect outer, Rect inner) =>
+          rtl ? outer.right - inner.right : inner.left - outer.left;
+      double end(Rect outer, Rect inner) =>
+          rtl ? inner.left - outer.left : outer.right - inner.right;
+      Widget app(Widget child) => MaterialApp(
+        theme: TinyrackTheme.light(),
+        home: Scaffold(
+          body: Directionality(
+            textDirection: dir,
+            child: TRUiDensityScope(controlSize: size, child: child),
+          ),
+        ),
+      );
+      TRButton ghost(String label, {VoidCallback? tap}) => TRButton(
+        appearance: TRAppearance.ghost,
+        onPressed: tap ?? () {},
+        child: Text(label),
+      );
+      testWidgets(
+        'settings share the ink rail and clear the frame $dir $size',
+        (t) async {
+          var taps = 0;
+          await t.pumpWidget(
+            app(
+              TRSettingsForm(
+                children: [
+                  const Text('Name'),
+                  Semantics(
+                    container: true,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ghost('Add', tap: () => taps++),
+                    ),
+                  ),
+                  TRNavigationRow.staticContent(
+                    label: const Text('Session'),
+                    trailing: ghost('Revoke'),
+                  ),
+                  TRNavigationRow.staticContent(
+                    label: const Text('Device'),
+                    trailing: TRIconButton(
+                      label: 'More',
+                      icon: const Icon(Icons.more_horiz),
+                      appearance: TRAppearance.ghost,
+                      onPressed: () {},
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+          final frame = t.getRect(find.byType(TRSettingsForm));
+          final add = find.widgetWithText(TRButton, 'Add');
+          final hit = t.getRect(add);
+          final revoke = t.getRect(find.widgetWithText(TRButton, 'Revoke'));
+          final more = t.getRect(find.byType(TRIconButton));
+          final row = t.getRect(find.byType(TRNavigationRow).last);
+          expectEqualGaps([
+            start(frame, t.getRect(find.text('Name'))),
+            start(frame, t.getRect(find.text('Add'))),
+            start(frame, t.getRect(find.text('Session'))),
+            end(frame, t.getRect(find.text('Revoke'))),
+            end(frame, t.getRect(find.byIcon(Icons.more_horiz))),
+          ]);
+          for (final gap in [
+            start(frame, hit),
+            end(frame, revoke),
+            end(frame, more),
+            more.top - row.top,
+            row.bottom - more.bottom,
+          ]) {
+            expect(gap, greaterThan(ring));
+          }
+          expect(hit.height, TRControlMetrics.heightOf(size));
+          await t.sendKeyEvent(LogicalKeyboardKey.tab);
+          await t.pumpAndSettle();
+          expect(t.getRect(add), hit);
+          final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+          addTearDown(mouse.removePointer);
+          await mouse.addPointer(location: hit.center);
+          await t.pumpAndSettle();
+          expect(t.getRect(add), hit);
+          await t.tapAt(
+            Offset(rtl ? frame.right - 1 : frame.left + 1, hit.center.dy),
+          );
+          expect(taps, 0);
+          await t.tapAt(
+            Offset(rtl ? hit.right - 1 : hit.left + 1, hit.center.dy),
+          );
+          await t.pumpAndSettle();
+          expect(taps, 1);
+        },
+      );
+      testWidgets(
+        'a menu skeleton and a mixed command list share rails $dir $size',
+        (t) async {
+          Future<Rect> first(bool loading) async {
+            await t.pumpWidget(
+              app(
+                TRSettingsGroup(
+                  children: [
+                    TRNavigationRow.staticContent(
+                      label: const Text('First'),
+                      trailing: loading
+                          ? const TRSkeleton.iconAction(animate: false)
+                          : const TRMenu.icon(
+                              icon: Icon(Icons.more_horiz),
+                              label: 'More',
+                              menuChildren: [Text('Option')],
+                            ),
+                    ),
+                    if (!loading)
+                      TRNavigationRow.staticContent(
+                        label: const Text('Second'),
+                        trailing: ghost('Revoke'),
+                      ),
+                  ],
+                ),
+              ),
+            );
+            await t.pumpAndSettle();
+            return t.getRect(find.text('First'));
+          }
+
+          expect(await first(true), await first(false));
+        },
+      );
+      for (final alert in [false, true]) {
+        testWidgets(
+          'dialog keeps ghost ink and focus inside $alert $dir $size',
+          (t) async {
+            final action = ghost('Done');
+            const title = Text('Heading');
+            await t.pumpWidget(
+              app(
+                alert
+                    ? TRAlertDialog(title: title, actions: [action])
+                    : TRDialog(
+                        title: title,
+                        actions: Wrap(children: [action]),
+                      ),
+              ),
+            );
+            final frame = t.getRect(
+              find.byWidgetPredicate(
+                (w) => w is Material && w.type == MaterialType.card,
+              ),
+            );
+            expectEqualGaps([
+              start(frame, t.getRect(find.text('Heading'))),
+              end(frame, t.getRect(find.text('Done'))),
+            ]);
+            expect(
+              end(frame, t.getRect(find.byWidget(action))),
+              greaterThan(ring + TRControlMetrics.borderWidth),
+            );
+          },
+        );
+      }
+      testWidgets(
+        'documented card and overlay slots clear both edges $dir $size',
+        (t) async {
+          final actions = Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              ghost('Reset'),
+              TRButton(onPressed: () {}, child: const Text('Apply')),
+            ],
+          );
+          await t.pumpWidget(
+            app(
+              TRCard(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Header'),
+                    TRCardFooter(children: [ghost('Details')]),
+                  ],
+                ),
+              ),
+            ),
+          );
+          final card = t.getRect(find.byType(TRCard));
+          expectEqualGaps([
+            start(card, t.getRect(find.text('Header'))),
+            start(card, t.getRect(find.text('Details'))),
+          ]);
+          for (final drawer in [true, false]) {
+            await t.pumpWidget(
+              app(
+                drawer
+                    ? TRDrawer(
+                        title: const Text('Filters'),
+                        content: const Text('Items'),
+                        actions: actions,
+                      )
+                    : TRPopover(
+                        defaultOpen: true,
+                        trigger: const Text('Open'),
+                        title: const Text('Filters'),
+                        content: const Text('Items'),
+                        actions: actions,
+                      ),
+              ),
+            );
+            await t.pumpAndSettle();
+            double edge(Finder f) =>
+                rtl ? t.getRect(f).right : t.getRect(f).left;
+            expect(
+              edge(find.text('Filters')),
+              closeTo(edge(find.text('Reset')), .01),
+            );
+            expect(
+              edge(find.text('Items')),
+              closeTo(edge(find.text('Reset')), .01),
+            );
+          }
+        },
+      );
+      testWidgets(
+        'card footer and chat request keep inset action rails $dir $size',
+        (t) async {
+          await t.pumpWidget(
+            app(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TRCard(
+                    header: const Text('Files'),
+                    child: TRCardFooter(children: [ghost('Browse')]),
+                  ),
+                  TRChatRequestCard(
+                    icon: Icons.info,
+                    title: 'Request',
+                    secondaryActions: [ghost('Skip')],
+                    actions: [
+                      TRButton(onPressed: () {}, child: const Text('Allow')),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+          for (final (type, heading, action) in [
+            (TRCard, 'Files', 'Browse'),
+            (TRChatRequestCard, 'Request', 'Skip'),
+          ]) {
+            final frame = t.getRect(
+              find
+                  .descendant(
+                    of: find.byType(type),
+                    matching: find.byType(DecoratedBox),
+                  )
+                  .first,
+            );
+            final label = t.getRect(find.text(action));
+            final hit = t.getRect(find.widgetWithText(TRButton, action));
+            expectEqualGaps([
+              start(frame, t.getRect(find.text(heading))),
+              start(frame, label),
+            ]);
+            expect(
+              start(frame, hit),
+              greaterThan(ring + TRControlMetrics.borderWidth),
+            );
+          }
+        },
+      );
+    }
+  }
+}

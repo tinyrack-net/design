@@ -883,8 +883,8 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       maximumSize: const WidgetStatePropertyAll(Size.infinite),
       padding: WidgetStatePropertyAll(
         settings
-            ? const EdgeInsets.symmetric(
-                horizontal: TRSpacing.large,
+            ? EdgeInsets.symmetric(
+                horizontal: SettingsFieldScope.insetOf(context),
                 vertical: TRSpacing.small,
               )
             : EdgeInsetsDirectional.only(
@@ -1125,9 +1125,9 @@ class _TRSelectState<T> extends State<TRSelect<T>>
             // A full-row settings trigger owns its own insets. Align the
             // supporting line with that rail and clear the next divider.
             padding: settings
-                ? const EdgeInsets.only(
-                    left: TRSpacing.large,
-                    right: TRSpacing.large,
+                ? EdgeInsets.only(
+                    left: SettingsFieldScope.insetOf(context),
+                    right: SettingsFieldScope.insetOf(context),
                     bottom: TRSpacing.medium,
                   )
                 : EdgeInsets.zero,

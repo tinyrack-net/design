@@ -373,6 +373,8 @@ class _Surface extends StatelessWidget {
             onPressed: activate,
             child: Text(action.label),
           );
+    final offset = opticalInset(context, button);
+    final rail = surfaceRail(TRGeneratedSpacing.lg, [offset]);
     final text = Text(
       message.text,
       maxLines: action == null ? 3 : null,
@@ -401,9 +403,9 @@ class _Surface extends StatelessWidget {
               vertical: TRGeneratedSpacing.md,
             )
           : EdgeInsetsDirectional.fromSTEB(
-              TRGeneratedSpacing.lg,
+              rail,
               TRGeneratedSpacing.sm,
-              edgePadding(TRGeneratedSpacing.lg, opticalInset(context, button)),
+              edgePadding(rail, offset),
               TRGeneratedSpacing.sm,
             ),
       child: button == null

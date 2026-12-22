@@ -5,6 +5,9 @@ import 'package:flutter/scheduler.dart';
 
 import '../../generated/tokens.g.dart';
 import '../../internal/optical.dart';
+import '../../tokens.dart';
+import '../../ui_density.dart';
+import '../../types.dart';
 import '../../providers/code_highlighter.dart';
 import '../../theme.dart';
 import '../code_block_highlighter/code_block_highlighter.dart';
@@ -281,26 +284,24 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
           );
 
     const border = TRGeneratedBorders.defaultWidth;
-    const inset = TRGeneratedSpacing.lg;
-    double edge(Widget? item, {bool start = false}) {
-      // Inspect only the edge that the footer explicitly pins. A lone
-      // end-aligned action must not consume the opposite gutter.
-      if (item is Expanded) item = item.child;
-      if (item is Align) {
-        final x = item.alignment.resolve(Directionality.of(context)).x;
-        final left = start == (Directionality.of(context) == TextDirection.ltr);
-        if (x != (left ? -1 : 1)) return inset;
-        item = item.child;
-      }
-      return edgePadding(inset, opticalInset(context, item, start: start));
-    }
-
     final footer = widget.footer;
-    final group = footer is Row && footer.textDirection == null
-        ? footer.children
-        : null;
+    final start = opticalInset(context, footer, start: true);
+    final end = opticalInset(context, footer);
+    final command = opticalInset(context, trailing);
+    // A copy/expand footer can appear after highlighting or streaming. Reserve
+    // its rail up front so it cannot change the scrollable viewport width.
+    final size = TRUiDensityScope.resolveSize(context, null);
+    final inset = surfaceRail(TRGeneratedSpacing.lg, [
+      TRControlMetrics.ghostInsetOf(size == TRUiSize.md ? TRUiSize.lg : size),
+      start,
+      end,
+      command,
+    ]);
     final paddedBody = Padding(
-      padding: EdgeInsetsDirectional.only(start: inset, end: edge(trailing)),
+      padding: EdgeInsetsDirectional.only(
+        start: inset,
+        end: edgePadding(inset, command),
+      ),
       child: body,
     );
     return DecoratedBox(
@@ -328,8 +329,8 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
                   paddedBody,
                   Padding(
                     padding: EdgeInsetsDirectional.only(
-                      start: edge(group?.firstOrNull ?? footer, start: true),
-                      end: edge(group?.lastOrNull ?? footer),
+                      start: edgePadding(inset, start),
+                      end: edgePadding(inset, end),
                     ),
                     child: footer,
                   ),

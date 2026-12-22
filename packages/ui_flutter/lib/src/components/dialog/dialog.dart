@@ -56,6 +56,9 @@ class TRDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.tinyrackTheme;
     final media = MediaQuery.of(context);
+    final start = opticalInset(context, actions, start: true);
+    final end = opticalInset(context, actions);
+    final rail = surfaceRail(TRGeneratedSpacing.md, [start, end]);
     final languageCode = Localizations.localeOf(context).languageCode;
     final descriptionHeightFactor = languageCode == 'ko' || languageCode == 'ja'
         ? (TRGeneratedTypographySizes.sm *
@@ -171,9 +174,7 @@ class TRDialog extends StatelessWidget {
                       children: [
                         if (title case final title?)
                           Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: TRGeneratedSpacing.md,
-                            ),
+                            padding: EdgeInsets.symmetric(horizontal: rail),
                             child: Transform.translate(
                               offset: const Offset(
                                 0,
@@ -198,10 +199,10 @@ class TRDialog extends StatelessWidget {
                           ),
                         if (description case final description?)
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              TRGeneratedSpacing.md,
+                            padding: EdgeInsets.fromLTRB(
+                              rail,
                               TRGeneratedSpacing.sm,
-                              TRGeneratedSpacing.md,
+                              rail,
                               0,
                             ),
                             child: Align(
@@ -243,8 +244,8 @@ class TRDialog extends StatelessWidget {
                                   child: LayoutBuilder(
                                     builder: (context, constraints) =>
                                         TRScrollArea(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: TRGeneratedSpacing.md,
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: rail,
                                           ),
                                           thumbVisibility: null,
                                           child: DefaultTextStyle.merge(
@@ -274,15 +275,9 @@ class TRDialog extends StatelessWidget {
                         if (actions case final actions?)
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
-                              edgePadding(
-                                TRGeneratedSpacing.md,
-                                opticalInset(context, actions, start: true),
-                              ),
+                              edgePadding(rail, start),
                               TRGeneratedSpacing.sm,
-                              edgePadding(
-                                TRGeneratedSpacing.md,
-                                opticalInset(context, actions),
-                              ),
+                              edgePadding(rail, end),
                               0,
                             ),
                             child: Align(

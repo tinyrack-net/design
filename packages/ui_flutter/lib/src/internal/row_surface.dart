@@ -26,14 +26,21 @@ abstract final class SettingsRowMetrics {
 
 /// Tells a settings list whether rows reserve the leading icon rail.
 class SettingsRail extends InheritedWidget {
-  const SettingsRail({required this.icons, required super.child, super.key});
+  const SettingsRail({
+    required this.icons,
+    required this.inset,
+    required super.child,
+    super.key,
+  });
+  final double inset;
   final bool icons;
 
   static SettingsRail? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SettingsRail>();
 
   @override
-  bool updateShouldNotify(SettingsRail oldWidget) => icons != oldWidget.icons;
+  bool updateShouldNotify(SettingsRail oldWidget) =>
+      icons != oldWidget.icons || inset != oldWidget.inset;
 }
 
 /// The shared row surface of navigation rows, tree nodes and disclosures:
@@ -234,11 +241,14 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
     final indicator = _indicator(context, color: foreground);
     final trailing = widget.trailing;
     final inset = widget.settings
-        ? SettingsRowMetrics.inset
+        ? SettingsRail.of(context)!.inset
         : widget.alignToControl
         ? TRControlMetrics.iconInsetOf(widget.uiSize)
         : widget.cardInset ?? TRGeneratedSpacing.md;
-    final vertical = widget.settings || widget.explorer
+    final endInk = indicator == null ? opticalInset(context, trailing) : 0.0;
+    final vertical = widget.settings && endInk > 0
+        ? ghostClearance
+        : widget.settings || widget.explorer
         ? 0.0
         : widget.compact
         ? TRSpacing.extraSmall
@@ -361,12 +371,7 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
                           inset,
                           opticalInset(context, widget.leading, start: true),
                         ),
-                        end: indicator == null
-                            ? edgePadding(
-                                inset,
-                                opticalInset(context, trailing),
-                              )
-                            : inset,
+                        end: edgePadding(inset, endInk),
                       )
                       .resolve(Directionality.of(context)),
                   // Keep the ring layer mounted so focus changes do not re-inflate
@@ -412,8 +417,8 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
                                 )
                               : widget.settings
                               ? Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: TRSpacing.small,
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: TRSpacing.small - vertical,
                                   ),
                                   child: content,
                                 )

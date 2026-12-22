@@ -149,6 +149,12 @@ class _OverlaySurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.tinyrackTheme;
+    final start = opticalInset(context, child, start: true);
+    final end = opticalInset(context, child);
+    final rail = surfaceRail(TRSpacing.small, [
+      start,
+      end,
+    ], paintedBorder: true);
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -161,12 +167,9 @@ class _OverlaySurface extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
-            edgePadding(
-              TRSpacing.small,
-              opticalInset(context, child, start: true),
-            ),
+            edgePadding(rail, start),
             TRSpacing.small,
-            edgePadding(TRSpacing.small, opticalInset(context, child)),
+            edgePadding(rail, end),
             TRSpacing.small,
           ),
           child: child,

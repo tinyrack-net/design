@@ -220,6 +220,8 @@ extension _LayoutContracts on _CheckVisitor {
       'Container',
       'AnimatedContainer',
       'Row',
+      'Wrap',
+      'TRTooltip',
       'Semantics',
       'Tooltip',
       'Flexible',
@@ -244,14 +246,14 @@ extension _LayoutContracts on _CheckVisitor {
         if ((type == 'TRMenu' && action.constructorName.name?.name == 'icon') ||
             (type == 'TRSkeleton' &&
                 action.constructorName.name?.name == 'iconAction') ||
-            (type == 'TRIconButton' &&
+            ((type == 'TRIconButton' || type == 'TRButton') &&
                 _fromTinyrack(element) &&
                 _ownerName(element) == 'TRAppearance' &&
                 element?.lookupName == 'ghost')) {
           _add(
             identical(part.root, slot.root) ? part : slot,
             'layout/row-action-padding',
-            'Horizontal padding overrides optical alignment of navigation row actions.',
+            'Horizontal padding overrides optical alignment of surface actions.',
             'Remove horizontal padding and use Row.spacing between actions.',
           );
         }
@@ -269,6 +271,23 @@ extension _LayoutContracts on _CheckVisitor {
     }
     if (owner == 'TRNavigationRow') {
       _checkRowActions(_arg(node, 'leading'));
+      _checkRowActions(_arg(node, 'trailing'));
+    }
+    if (const {
+      'TRDialog',
+      'TRAlertDialog',
+      'TRDrawer',
+      'TRPopover',
+      'TRChatRequestCard',
+    }.contains(owner)) {
+      _checkRowActions(_arg(node, 'actions'));
+      _checkRowActions(_arg(node, 'secondaryActions'));
+    }
+    if (owner == 'TRCardFooter' || owner == 'TRSettingsForm') {
+      _checkRowActions(_arg(node, 'children'));
+    }
+    if (owner == 'TRCodeBlock') {
+      _checkRowActions(_arg(node, 'footer'));
       _checkRowActions(_arg(node, 'trailing'));
     }
     if (owner == 'TRPaneHeader') {

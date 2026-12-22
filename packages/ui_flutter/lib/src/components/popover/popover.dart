@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../generated/tokens.g.dart';
 import '../../internal/layer.dart';
+import '../../internal/optical.dart';
 import '../../internal/press_interaction.dart';
 import '../../layer_size.dart';
 import '../../types.dart';
@@ -93,40 +94,46 @@ class TRPopover extends StatelessWidget {
     useRootOverlay: useRootOverlay,
     triggerBuilder: (context, open, openLayer, closeLayer, toggleLayer) =>
         _TRPopoverTrigger(open: open, onActivate: toggleLayer, child: trigger),
-    layerBuilder: (context) => TRLayerSurface(
-      kind: TRLayerBoundaryKind.popover,
-      minWidth: 0,
-      maxWidth: double.infinity,
-      padding: const EdgeInsets.all(TRGeneratedSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        spacing: TRGeneratedSpacing.sm,
-        children: [
-          if (title case final title?)
-            TRLayerPartBoundary(
-              name: 'title',
-              child: DefaultTextStyle.merge(
-                style: TRGeneratedTextStyles.headingSm,
-                child: title,
+    layerBuilder: (context) {
+      final rail = ActionRail(context, actions, TRGeneratedSpacing.lg);
+      return TRLayerSurface(
+        kind: TRLayerBoundaryKind.popover,
+        minWidth: 0,
+        maxWidth: double.infinity,
+        padding: rail.outer.copyWith(
+          top: TRGeneratedSpacing.lg,
+          bottom: TRGeneratedSpacing.lg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          spacing: TRGeneratedSpacing.sm,
+          children: [
+            if (title case final title?)
+              TRLayerPartBoundary(
+                name: 'title',
+                child: DefaultTextStyle.merge(
+                  style: TRGeneratedTextStyles.headingSm,
+                  child: rail.content(title),
+                ),
               ),
-            ),
-          if (description case final description?)
-            TRLayerPartBoundary(
-              name: 'description',
-              child: DefaultTextStyle.merge(
-                style: TRGeneratedTextStyles.bodySm,
-                child: description,
+            if (description case final description?)
+              TRLayerPartBoundary(
+                name: 'description',
+                child: DefaultTextStyle.merge(
+                  style: TRGeneratedTextStyles.bodySm,
+                  child: rail.content(description),
+                ),
               ),
-            ),
-          TRLayerPartBoundary(name: 'content', child: content),
-          if (actions case final actions?) ...[
-            const SizedBox(height: TRGeneratedSpacing.xs),
-            Align(alignment: AlignmentDirectional.centerEnd, child: actions),
+            TRLayerPartBoundary(name: 'content', child: rail.content(content)),
+            if (actions case final actions?) ...[
+              const SizedBox(height: TRGeneratedSpacing.xs),
+              Align(alignment: AlignmentDirectional.centerEnd, child: actions),
+            ],
           ],
-        ],
-      ),
-    ),
+        ),
+      );
+    },
   );
 }
 

@@ -89,18 +89,7 @@ class TRSettingsGroup extends StatelessWidget {
   final List<TRSettingsRow> children;
 
   @override
-  Widget build(BuildContext context) {
-    return _SettingsSurface(
-      children: [
-        for (final row in children)
-          RowListScope(
-            key: rowSlotKey(row),
-            kind: RowListKind.settings,
-            child: row,
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => _SettingsSurface(children: children);
 }
 
 /// Mixed settings rows. Each direct child is one logical row, not a card.
@@ -111,45 +100,7 @@ class TRSettingsForm extends StatelessWidget {
   const TRSettingsForm({required this.children, super.key});
   final List<Widget> children;
   @override
-  Widget build(BuildContext context) => _SettingsSurface(
-    children: [
-      for (final child in children)
-        if (child is TRSettingsRow)
-          RowListScope(
-            key: rowSlotKey(child),
-            kind: RowListKind.settings,
-            child: child,
-          )
-        else
-          RowListScope(
-            key: rowSlotKey(child),
-            kind: RowListKind.settings,
-            child: Semantics(
-              container: true,
-              child: SettingsFieldScope(
-                select: child is SettingsChoice,
-                child: child is SettingsFullRow
-                    ? child
-                    : Padding(
-                        padding: EdgeInsetsDirectional.fromSTEB(
-                          edgePadding(
-                            SettingsRowMetrics.inset,
-                            opticalInset(context, child, start: true),
-                          ),
-                          TRSpacing.medium,
-                          edgePadding(
-                            SettingsRowMetrics.inset,
-                            opticalInset(context, child),
-                          ),
-                          TRSpacing.medium,
-                        ),
-                        child: child,
-                      ),
-              ),
-            ),
-          ),
-    ],
-  );
+  Widget build(BuildContext context) => _SettingsSurface(children: children);
 }
 
 class _SettingsSurface extends StatelessWidget {
@@ -164,15 +115,61 @@ class _SettingsSurface extends StatelessWidget {
     );
     if (children.isEmpty) return const SizedBox.shrink();
     final colors = context.tinyrackTheme;
-    final icons = children
-        .map((row) => row is RowListScope ? row.child : row)
-        .any((row) => row is TRSettingsRow && row.leading != null);
+    final icons = children.any(
+      (row) => row is TRSettingsRow && row.leading != null,
+    );
+    final inset = surfaceRail(SettingsRowMetrics.inset, [
+      for (final child in children)
+        if (child is TRNavigationRow)
+          // A menu can become a text command after a partial read. Reserve
+          // the same rail for its placeholder and the loaded action group.
+          if (opticalInset(context, child.trailing) case final offset
+              when offset > 0) ...[
+            offset,
+            TRControlMetrics.ghostInsetOf(
+              TRUiDensityScope.resolveSize(context, child.uiSize),
+            ),
+          ] else
+            0.0
+        else if (child is! TRSettingsRow) ...[
+          opticalInset(context, child, start: true),
+          opticalInset(context, child),
+        ],
+    ]);
+    Widget slot(Widget child) => RowListScope(
+      key: rowSlotKey(child),
+      kind: RowListKind.settings,
+      child: child is TRSettingsRow
+          ? child
+          : Semantics(
+              container: true,
+              child: SettingsFieldScope(
+                inset: inset,
+                select: child is SettingsChoice,
+                child: child is SettingsFullRow
+                    ? child
+                    : Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          edgePadding(
+                            inset,
+                            opticalInset(context, child, start: true),
+                          ),
+                          TRSpacing.medium,
+                          edgePadding(inset, opticalInset(context, child)),
+                          TRSpacing.medium,
+                        ),
+                        child: child,
+                      ),
+              ),
+            ),
+    );
     return ClipRRect(
       borderRadius: SettingsRowMetrics.radius,
       child: ColoredBox(
         color: colors.surfaceMuted,
         child: SettingsRail(
           icons: icons,
+          inset: inset,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -187,7 +184,7 @@ class _SettingsSurface extends StatelessWidget {
                       height: TRGeneratedBorders.defaultWidth,
                     ),
                   ),
-                row,
+                slot(row),
               ],
             ],
           ),
