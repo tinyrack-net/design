@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
@@ -9,6 +8,12 @@ import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/source/line_info.dart';
+// ignore: implementation_imports
+import 'package:analyzer/src/dart/analysis/analysis_context_collection.dart';
+// ignore: implementation_imports
+import 'package:analyzer/src/dart/analysis/byte_store.dart';
+// ignore: implementation_imports
+import 'package:analyzer/src/dart/analysis/file_byte_store.dart';
 
 part 'layout.dart';
 part 'strict.dart';
@@ -94,11 +99,15 @@ final class TinyrackCheckConfig {
 
 final class TinyrackCheckOptions {
   const TinyrackCheckOptions({
+    this.cachePath,
     this.configPath,
     this.root = '.',
     this.strict = false,
   });
 
+  /// Persistent analysis summaries. Defaults to `TINYRACK_UI_CHECK_CACHE`
+  /// or the user cache directory; an empty string keeps them in memory.
+  final String? cachePath;
   final bool strict;
   final String? configPath;
   final String root;
@@ -649,6 +658,32 @@ Iterable<File> _sourceFiles(Directory root, TinyrackCheckConfig config) sync* {
   }
 }
 
+/// Resolved summaries are content-addressed, so a persistent store is safe
+/// to share between runs and worktrees. Unwritable locations fall back to
+/// memory.
+ByteStore _byteStore(String? cachePath) {
+  final env = Platform.environment;
+  final configured = cachePath ?? env['TINYRACK_UI_CHECK_CACHE'];
+  if (configured == '') return MemoryByteStore();
+  final home =
+      env['XDG_CACHE_HOME'] ??
+      (env['LOCALAPPDATA'] ??
+          (env['HOME'] == null ? null : '${env['HOME']}/.cache'));
+  final path =
+      configured ??
+      (home == null ? null : '$home${Platform.pathSeparator}tinyrack_ui_check');
+  if (path == null) return MemoryByteStore();
+  try {
+    Directory(path).createSync(recursive: true);
+    return MemoryCachingByteStore(
+      EvictingFileByteStore(path, 1 << 30),
+      64 << 20,
+    );
+  } on FileSystemException {
+    return MemoryByteStore();
+  }
+}
+
 String? _dartSdkPath() {
   final flutterRoot = Platform.environment['FLUTTER_ROOT'];
   final candidates = <String?>[
@@ -697,7 +732,8 @@ Future<TinyrackCheckResult> checkTinyrackProject([
   if (options.strict && files.isEmpty) {
     throw const FormatException('No application sources found.');
   }
-  final contexts = AnalysisContextCollection(
+  final contexts = AnalysisContextCollectionImpl(
+    byteStore: _byteStore(options.cachePath),
     includedPaths: <String>[root.path],
     sdkPath: _dartSdkPath(),
   );

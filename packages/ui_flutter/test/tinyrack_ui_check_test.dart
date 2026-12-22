@@ -204,6 +204,35 @@ final iconRail = ui.TRPaneTrailing.icons(normal,normal,normal);
     },
   );
 
+  test('a persistent analysis cache reflects edits between runs', () async {
+    final cache = Directory.systemTemp.createTempSync('tr-check-cache-');
+    addTearDown(() => cache.deleteSync(recursive: true));
+    Future<List<String>> rules() async => [
+      for (final v in (await checkTinyrackProject(
+        TinyrackCheckOptions(cachePath: cache.path, root: root.path),
+      )).violations)
+        v.ruleId,
+    ];
+    const themes = '''
+      final light = TinyrackTheme.light();
+      final dark = TinyrackTheme.dark();
+    ''';
+    source('''
+      import 'package:tinyrack_ui/tinyrack_ui.dart';
+      const gap = TRSpacing.medium;
+      $themes
+    ''');
+    expect(await rules(), isEmpty);
+    expect(cache.listSync(recursive: true), isNotEmpty);
+    source('''
+      import 'package:flutter/widgets.dart';
+      import 'package:tinyrack_ui/tinyrack_ui.dart';
+      final inset = EdgeInsets.only(left: 20);
+      $themes
+    ''');
+    expect(await rules(), contains('tokens/no-literal'));
+  });
+
   test('the checker version stays aligned with the package manifest', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('version: ${TinyrackCheckResult.packageVersion}'));

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Persist `tinyrack_ui_check` analysis summaries in the user cache (`TINYRACK_UI_CHECK_CACHE`, empty for memory only), so repeated strict checks reuse resolved SDK and dependency libraries instead of re-resolving them every run.
+
 - Refined Neutral: shared charcoal actions, neutral selection surfaces, softer
   corners and lighter layer shadows. Core CSS loads local Pretendard JP Variable
   subsets for Latin, Korean and Japanese. Labels preserve the supplied casing.
