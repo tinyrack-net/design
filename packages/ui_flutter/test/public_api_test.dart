@@ -143,6 +143,7 @@ const publicTypes = <Type>[
   TRFormState,
   TRFormValues,
   TRFocusRing,
+  TRGhostIconSlot,
   TRIconButton,
   TRInlineSuggestionItem,
   TRInlineSuggestions,

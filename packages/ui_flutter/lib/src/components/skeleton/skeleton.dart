@@ -4,6 +4,8 @@ import '../../generated/tokens.g.dart';
 import '../../internal/motion_boundary.dart';
 import '../../tokens.dart';
 import '../../types.dart';
+import '../../ui_density.dart';
+import '../button/button.dart';
 
 // @tinyrack-preview skeleton
 /// A placeholder surface shown while content is loading.
@@ -15,12 +17,28 @@ class TRSkeleton extends StatefulWidget {
     super.key,
   });
 
+  /// Reserve the entire ghost target, but paint only the resting glyph.
+  /// Noninteractive: the enclosing loading region owns the announcement.
+  const factory TRSkeleton.iconAction({
+    Key? key,
+    TRUiSize? uiSize,
+    bool animate,
+  }) = _IconSkeleton;
+
   final TRSkeletonShape shape;
   final bool animate;
   final double? width;
 
   @override
   State<TRSkeleton> createState() => _TRSkeletonState();
+}
+
+final class _IconSkeleton extends TRSkeleton implements TRGhostIconSlot {
+  const _IconSkeleton({super.key, this.uiSize, super.animate})
+    : super(shape: TRSkeletonShape.rectangle);
+  final TRUiSize? uiSize;
+  @override
+  TRUiSize? ghostIconSize(BuildContext context) => uiSize;
 }
 
 class _TRSkeletonState extends State<TRSkeleton>
@@ -82,7 +100,7 @@ class _TRSkeletonState extends State<TRSkeleton>
         ? TRGeneratedSpacing.size3xl
         : widget.width ?? double.infinity;
 
-    return Semantics(
+    final surface = Semantics(
       liveRegion: false,
       child: ClipRRect(
         borderRadius: BorderRadius.all(radius),
@@ -109,6 +127,21 @@ class _TRSkeletonState extends State<TRSkeleton>
         ),
       ),
     );
+    if (widget case _IconSkeleton(:final uiSize)) {
+      final size = TRUiDensityScope.resolveSize(context, uiSize);
+      return ExcludeSemantics(
+        child: SizedBox.square(
+          dimension: TRControlMetrics.heightOf(size),
+          child: Center(
+            child: SizedBox.square(
+              dimension: TRControlMetrics.iconSizeOf(size),
+              child: surface,
+            ),
+          ),
+        ),
+      );
+    }
+    return surface;
   }
 }
 

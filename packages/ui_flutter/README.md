@@ -579,3 +579,34 @@ controls and unknown wrappers align by their own box; no glyph-path or
 per-pixel compensation is inferred. A wrapping group shares a single pair
 of insets across runs. Standalone controls without a parent gutter are
 unchanged. Test new surfaces against their neighbors in both directions.
+
+### Loading and wrapped commands
+
+Use `const TRSkeleton.iconAction()` instead of a full painted square in the
+trailing slot of a loading `TRNavigationRow`. It reserves the menu target,
+paints the icon box and has no action or accessible name. Announce loading
+once on the surrounding region. Use the same `uiSize` for both states.
+
+Stateful controls can advertise the same geometry without exposing their
+implementation. Keep the accessible name, focus and tap handling on the
+actual button. Do not implement this interface on framed controls.
+
+```dart
+class CopyAction extends StatelessWidget implements TRGhostIconSlot {
+  const CopyAction(this.copy, {super.key});
+  final VoidCallback copy;
+  @override
+  TRUiSize? ghostIconSize(BuildContext context) => null; // inherited
+  @override
+  Widget build(BuildContext context) => TRIconButton(
+    appearance: TRAppearance.ghost,
+    uiSize: ghostIconSize(context),
+    icon: const Icon(Icons.copy), label: 'Copy', onPressed: copy,
+  );
+}
+```
+
+For a `TRCodeBlock` footer, put `CopyAction(copy)` in an end-aligned `Align`
+or at the end of a `Row`. The block owns the gutter and never borrows the
+border or the code's scrollable width. For a fixed icon-only pane header,
+prefer `TRPaneTrailing.icons(CopyAction(copy))`.

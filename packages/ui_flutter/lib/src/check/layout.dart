@@ -242,6 +242,8 @@ extension _LayoutContracts on _CheckVisitor {
           _ => null,
         };
         if ((type == 'TRMenu' && action.constructorName.name?.name == 'icon') ||
+            (type == 'TRSkeleton' &&
+                action.constructorName.name?.name == 'iconAction') ||
             (type == 'TRIconButton' &&
                 _fromTinyrack(element) &&
                 _ownerName(element) == 'TRAppearance' &&

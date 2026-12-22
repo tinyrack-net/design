@@ -1,5 +1,12 @@
 part of 'button_widget.dart';
 
+/// An icon slot with the same outer square and resting glyph as a ghost
+/// button. Use this contract on stateful icon wrappers, never on a framed
+/// control. Resolve the size here and pass it through to the actual button.
+abstract interface class TRGhostIconSlot {
+  TRUiSize? ghostIconSize(BuildContext context);
+}
+
 /// An icon-only Tinyrack action with a required accessible label.
 class TRIconButton extends StatelessWidget {
   const TRIconButton({

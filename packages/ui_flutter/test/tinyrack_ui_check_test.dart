@@ -104,6 +104,8 @@ final zero = ui.TRNavigationRow(label:Text('G'),leading:Padding(padding:EdgeInse
 final outside = Padding(padding:EdgeInsets.all(gap),child:ghost);
 final content = ui.TRNavigationRow(label:outside,trailing:Padding(padding:EdgeInsets.all(gap),child:Text('OK')));
 final shorthand = ui.TRNavigationRow(label:Text("H"),trailing:Padding(padding:EdgeInsets.all(gap),child:ui.TRIconButton(icon:Icon(null),label:"More",onPressed:null,appearance:.ghost)));
+final badSkeleton=ui.TRNavigationRow(label:Text('Loading'),trailing:Padding(padding:EdgeInsets.all(gap),child:ui.TRSkeleton.iconAction()));
+final goodSkeleton=ui.TRNavigationRow(label:Text('Loading'),trailing:ui.TRSkeleton.iconAction());
 Widget dynamicInset(double dx) => ui.TRNavigationRow(label:Text("I"),leading:Padding(padding:EdgeInsets.only(left:dx),child:ghost));
 ''');
       for (final strict in [false, true]) {
@@ -112,7 +114,7 @@ Widget dynamicInset(double dx) => ui.TRNavigationRow(label:Text("I"),leading:Pad
         );
         expect(
           result.violations.where((v) => v.ruleId == rule).map((v) => v.line),
-          unorderedEquals([7, 8, 10, 11, 17]),
+          unorderedEquals([7, 8, 10, 11, 17, 18]),
         );
       }
     },

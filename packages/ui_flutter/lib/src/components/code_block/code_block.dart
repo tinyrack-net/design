@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/optical.dart';
 import '../../providers/code_highlighter.dart';
 import '../../theme.dart';
 import '../code_block_highlighter/code_block_highlighter.dart';
@@ -279,6 +280,29 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
             ],
           );
 
+    const border = TRGeneratedBorders.defaultWidth;
+    const inset = TRGeneratedSpacing.lg;
+    double edge(Widget? item, {bool start = false}) {
+      // Inspect only the edge that the footer explicitly pins. A lone
+      // end-aligned action must not consume the opposite gutter.
+      if (item is Expanded) item = item.child;
+      if (item is Align) {
+        final x = item.alignment.resolve(Directionality.of(context)).x;
+        final left = start == (Directionality.of(context) == TextDirection.ltr);
+        if (x != (left ? -1 : 1)) return inset;
+        item = item.child;
+      }
+      return edgePadding(inset, opticalInset(context, item, start: start));
+    }
+
+    final footer = widget.footer;
+    final group = footer is Row && footer.textDirection == null
+        ? footer.children
+        : null;
+    final paddedBody = Padding(
+      padding: EdgeInsetsDirectional.only(start: inset, end: edge(trailing)),
+      child: body,
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: result?.backgroundColor ?? colors.surfaceMuted,
@@ -289,19 +313,27 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
         borderRadius: BorderRadius.circular(TRGeneratedRadii.lg),
       ),
       child: Padding(
-        // CSS border-box sizing adds the border outside the padding; the
-        // decoration border here paints inside, so widen the inset by it.
+        // The border is never part of the available optical gutter.
         padding: const EdgeInsets.symmetric(
-          horizontal: TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
-          vertical: TRGeneratedSpacing.md + TRGeneratedBorders.defaultWidth,
+          horizontal: border,
+          vertical: TRGeneratedSpacing.md + border,
         ),
-        child: widget.footer == null
-            ? body
+        child: footer == null
+            ? paddedBody
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: TRGeneratedSpacing.xs,
-                children: [body, widget.footer!],
+                children: [
+                  paddedBody,
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: edge(group?.firstOrNull ?? footer, start: true),
+                      end: edge(group?.lastOrNull ?? footer),
+                    ),
+                    child: footer,
+                  ),
+                ],
               ),
       ),
     );
