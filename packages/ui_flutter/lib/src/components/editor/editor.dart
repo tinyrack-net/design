@@ -317,6 +317,7 @@ class _TREditorState extends State<TREditor> {
               content: widget.content,
               actions: Wrap(
                 spacing: TRSpacing.small,
+                runSpacing: TRSpacing.small,
                 alignment: WrapAlignment.end,
                 children: [
                   TRButton(

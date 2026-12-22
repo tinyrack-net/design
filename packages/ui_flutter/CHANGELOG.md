@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Keep `TRTextarea` aligned with text fields through keyboard focus and focus-node changes. Preserve the leading icon slot during button loading, skip unavailable buttons in keyboard traversal, mirror `TRSwitch` thumbs in RTL and separate wrapped `TREditor` actions.
+
 - Add `TRDialog.fixedSize` and `alignment` for stable floating dialogs with a scrolling body.
 
 - `TRChatComposer.secondaryAction` keeps stop and send inline until the draft wraps. `TRChatComposer.dockInsets` leaves transcript edges visible around a floating composer.

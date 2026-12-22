@@ -76,7 +76,19 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
   void initState() {
     super.initState();
     initFocusSource();
+    _focused = _focusNode.hasFocus;
     _focusNode.addListener(_handleFocusChange);
+  }
+
+  @override
+  void didUpdateWidget(TRTextarea oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.focusNode == oldWidget.focusNode) return;
+    (oldWidget.focusNode ?? _internalFocusNode)?.removeListener(
+      _handleFocusChange,
+    );
+    _focusNode.addListener(_handleFocusChange);
+    _focused = _focusNode.hasFocus;
   }
 
   void _handleFocusChange() => setState(() => _focused = _focusNode.hasFocus);
@@ -150,6 +162,10 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
               duration: motionDuration,
               decoration: BoxDecoration(
                 color: chrome.fill,
+                borderRadius: BorderRadius.circular(TRGeneratedRadii.xl),
+              ),
+              // Match TRTextField: focus changes paint, never the content rail.
+              foregroundDecoration: BoxDecoration(
                 border: Border.all(
                   color: chrome.borderColor,
                   width: chrome.borderWidth,

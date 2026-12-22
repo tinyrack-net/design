@@ -761,14 +761,17 @@ void main() {
     }
 
     final solid = await frame(TRFieldAppearance.solid);
-    final solidBorder = (solid.decoration! as BoxDecoration).border!.top;
+    final solidBorder =
+        (solid.foregroundDecoration! as BoxDecoration).border!.top;
     expect(solidBorder.color, isNot(Colors.transparent));
 
     final ghost = await frame(TRFieldAppearance.ghost);
     final ghostDecoration = ghost.decoration! as BoxDecoration;
     expect(ghostDecoration.color, Colors.transparent);
-    expect(ghostDecoration.border!.top.color, Colors.transparent);
-    expect(ghostDecoration.border!.top.width, solidBorder.width);
+    final ghostBorder =
+        (ghost.foregroundDecoration! as BoxDecoration).border!.top;
+    expect(ghostBorder.color, Colors.transparent);
+    expect(ghostBorder.width, solidBorder.width);
   });
 
   testWidgets('dark solid fields strengthen their border on hover', (

@@ -18,6 +18,7 @@ class _FieldAlignmentState extends State<FieldAlignment> {
       icons = false,
       hits = false,
       content = false,
+      saving = false,
       obscure = true;
   final search = TextEditingController(text: 'design');
   @override
@@ -165,6 +166,26 @@ class _FieldAlignmentState extends State<FieldAlignment> {
                                   ),
                                 ),
                                 action: true,
+                              ),
+                              const TRTextField(initialValue: 'Project notes'),
+                              const TRTextarea(
+                                initialValue: 'Project notes',
+                                minLines: 3,
+                              ),
+                              Wrap(
+                                spacing: TRSpacing.small,
+                                runSpacing: TRSpacing.small,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  TRButton(
+                                    leading: const Icon(LucideIcons.save),
+                                    loading: saving,
+                                    onPressed: () =>
+                                        setState(() => saving = true),
+                                    child: const Text('Save'),
+                                  ),
+                                  toggle('Loading', saving, (v) => saving = v),
+                                ],
                               ),
                               sample(
                                 TRNavigationRow(

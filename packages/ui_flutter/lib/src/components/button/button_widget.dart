@@ -248,7 +248,11 @@ class TRButton extends StatelessWidget {
             children: [
               ProgressIndicatorTheme(
                 data: ProgressIndicatorThemeData(color: buttonForeground),
-                child: const TRSpinner(uiSize: TRUiSize.md),
+                // Loading replaces a glyph, not the space allocated to it.
+                child: SizedBox.square(
+                  dimension: TRControlMetrics.iconSizeOf(effectiveUiSize),
+                  child: TRSpinner(uiSize: effectiveUiSize),
+                ),
               ),
               if (!_hideChildWhenLoading) ...[
                 SizedBox(width: gap),

@@ -151,55 +151,63 @@ class _TRButtonInteractionFrameState extends State<_TRButtonInteractionFrame>
         !widget.disabled &&
         _statesController.value.contains(WidgetState.hovered);
     final background = widget.fill(hovered: hovered, pressed: pressed);
-    return Focus(
-      autofocus: widget.autofocus,
-      focusNode: _focusNode,
-      onKeyEvent: _handleKeyEvent,
-      child: Listener(
-        onPointerCancel: widget.disabled ? null : _handlePointerEnd,
-        onPointerDown: widget.disabled ? null : _handlePointerDown,
-        onPointerMove: (event) {
-          if (_touchPress.dragged(
-            event,
-            MediaQuery.maybeGestureSettingsOf(context),
-          )) {
-            _handlePointerEnd(event);
-          }
-        },
-        onPointerUp: widget.disabled ? null : _handlePointerEnd,
-        child: Transform.translate(
-          offset: Offset(
-            0,
-            keyboardPressed ? TRGeneratedMeasurements.controlPressDistance : 0,
-          ),
-          child: AnimatedContainer(
-            curve: motionCurve,
-            duration: motionDuration,
-            transform: Matrix4.translationValues(
+    // Keep the caller's FocusNode policy intact when loading ends.
+    return ExcludeFocus(
+      excluding: widget.disabled,
+      child: Focus(
+        autofocus: widget.autofocus,
+        focusNode: _focusNode,
+        onKeyEvent: _handleKeyEvent,
+        child: Listener(
+          onPointerCancel: widget.disabled ? null : _handlePointerEnd,
+          onPointerDown: widget.disabled ? null : _handlePointerDown,
+          onPointerMove: (event) {
+            if (_touchPress.dragged(
+              event,
+              MediaQuery.maybeGestureSettingsOf(context),
+            )) {
+              _handlePointerEnd(event);
+            }
+          },
+          onPointerUp: widget.disabled ? null : _handlePointerEnd,
+          child: Transform.translate(
+            offset: Offset(
               0,
-              pointerPressed ? TRGeneratedMeasurements.controlPressDistance : 0,
-              0,
+              keyboardPressed
+                  ? TRGeneratedMeasurements.controlPressDistance
+                  : 0,
             ),
-            child: AnimatedOpacity(
+            child: AnimatedContainer(
               curve: motionCurve,
               duration: motionDuration,
-              opacity: widget.opacity,
-              child: AnimatedContainer(
+              transform: Matrix4.translationValues(
+                0,
+                pointerPressed
+                    ? TRGeneratedMeasurements.controlPressDistance
+                    : 0,
+                0,
+              ),
+              child: AnimatedOpacity(
                 curve: motionCurve,
                 duration: motionDuration,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(TRGeneratedRadii.full),
-                  color: background,
-                ),
-                child: CustomPaint(
-                  foregroundPainter: _TRFocusRingPainter(
-                    color: widget.color,
-                    visible: _showRing(context),
+                opacity: widget.opacity,
+                child: AnimatedContainer(
+                  curve: motionCurve,
+                  duration: motionDuration,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(TRGeneratedRadii.full),
+                    color: background,
                   ),
-                  child: widget.builder(
-                    _materialFocusNode,
-                    _statesController,
-                    widget.disabled ? null : _handleNativeActivate,
+                  child: CustomPaint(
+                    foregroundPainter: _TRFocusRingPainter(
+                      color: widget.color,
+                      visible: _showRing(context),
+                    ),
+                    child: widget.builder(
+                      _materialFocusNode,
+                      _statesController,
+                      widget.disabled ? null : _handleNativeActivate,
+                    ),
                   ),
                 ),
               ),

@@ -483,6 +483,17 @@ the trigger, `TRDisclosureIndicator(open: …)` and `TRDisclosureRegion(open: �
 child: …)`. Closing the region immediately excludes focus, pointer input and
 semantics during the animation.
 
+## Control geometry during interaction
+
+Open the Flutter example at `?component=field-alignment`. Tab from the title
+into the notes: `TRTextarea` paints its outline without shifting the text or
+following controls. Change density and toggle Loading: `TRButton` replaces a
+leading glyph with a spinner in the same slot; `TRIconButton` does likewise.
+Disabled and loading commands leave keyboard traversal until enabled. The
+caller supplies the label and callback, not offsets. `TRSwitch` moves from
+logical start to end; toggle RTL to check both directions. `TREditor` owns
+the gap between actions even when they wrap in narrow dialogs.
+
 ## Cross-platform component contract
 
 React and Flutter share semantic tokens and component purposes where both

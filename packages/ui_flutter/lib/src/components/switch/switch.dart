@@ -206,8 +206,8 @@ class _TRSwitchState extends State<TRSwitch>
                         curve: TRMotion.easeOut,
                         duration: travelDuration,
                         alignment: checked
-                            ? Alignment.centerRight
-                            : Alignment.centerLeft,
+                            ? AlignmentDirectional.centerEnd
+                            : AlignmentDirectional.centerStart,
                         child: AnimatedContainer(
                           key: widget.thumbKey,
                           curve: TRMotion.standard,
