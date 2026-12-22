@@ -73,6 +73,8 @@ const publicTypes = <Type>[
   TRChatJumpButton,
   TRChatUsageMeter,
   TRChatRequestCard,
+  TRChatRequestOptions,
+  TRChatRequestSteps,
   TRChatResponse,
   TRChatMessageRow,
   TRChatMessageAlignment,

@@ -17,7 +17,7 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
-  testWidgets('short questions hug the content on the leading edge', (
+  testWidgets('pending requests share one width and the text rail', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -25,6 +25,7 @@ void main() {
         const TRChatRequestCard(
           icon: LucideIcons.keyRound,
           title: 'Tea or coffee?',
+          eyebrow: 'example.com',
           body: Text('Tea'),
         ),
       ),
@@ -38,12 +39,60 @@ void main() {
           .first,
     );
     expect(frame.left, tester.getTopLeft(find.byType(TRChatRequestCard)).dx);
-    expect(frame.width, lessThan(TRMeasurements.measureXl));
-    expect(
-      tester.getTopLeft(find.text('Tea')).dx,
-      frame.left + TRSpacing.large,
-    );
+    // Short and long requests stack on one edge instead of hugging content.
+    expect(frame.width, 420);
+    final rail = frame.left + TRSpacing.large;
+    expect(tester.getTopLeft(find.text('Tea')).dx, rail);
+    expect(tester.getTopLeft(find.text('Tea or coffee?')).dx, rail);
+    expect(tester.getTopLeft(find.byIcon(LucideIcons.keyRound)).dx, rail);
+    // Dense: no badge column, the eyebrow sits directly over the title.
+    final eyebrow = tester.getRect(find.text('example.com'));
+    final title = tester.getRect(find.text('Tea or coffee?'));
+    expect(title.top - eyebrow.bottom, TRSpacing.small);
+    // The border paints inside the inset; it never shifts the content.
+    expect(eyebrow.top - frame.top, TRSpacing.large);
   });
+
+  testWidgets('the primary action sits at the trailing corner', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        TRChatRequestCard(
+          icon: LucideIcons.keyRound,
+          title: 'Sign in?',
+          secondaryActions: [
+            TRButton(onPressed: () {}, child: const Text('Not now')),
+          ],
+          actions: [
+            TRButton(onPressed: () {}, child: const Text('Deny')),
+            TRButton(onPressed: () {}, child: const Text('Allow')),
+          ],
+        ),
+      ),
+    );
+    final frame = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(TRChatRequestCard),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    final buttons = [
+      for (final l in ['Not now', 'Deny', 'Allow'])
+        tester.getRect(
+          find.ancestor(of: find.text(l), matching: find.byType(TRButton)),
+        ),
+    ];
+    final inner = frame.deflate(TRSpacing.large);
+    expect(buttons[0].left, closeTo(inner.left, .01));
+    expect(buttons[2].right, closeTo(inner.right, .01));
+    expect(buttons[2].left - buttons[1].right, closeTo(TRSpacing.small, .01));
+    expect(inner.bottom - buttons[2].bottom, closeTo(0, .01));
+    for (final b in buttons) {
+      expect(b.top, closeTo(buttons[0].top, .01));
+    }
+  });
+
   testWidgets(
     'response keeps its body and height when progress becomes an action',
     (tester) async {
@@ -87,6 +136,7 @@ void main() {
         TRChatRequestCard(
           icon: LucideIcons.shieldQuestion,
           title: 'Run a command?',
+          eyebrow: 'sandbox-1',
           description: 'rm -rf build on sandbox-1',
           body: const Text('details'),
           actions: [
@@ -102,6 +152,7 @@ void main() {
     );
     expect(find.text('Run a command?'), findsOneWidget);
     expect(find.text('rm -rf build on sandbox-1'), findsOneWidget);
+    expect(find.text('sandbox-1'), findsOneWidget);
     expect(find.text('details'), findsOneWidget);
     await tester.tap(find.text('Allow'));
     expect(approved, 1);

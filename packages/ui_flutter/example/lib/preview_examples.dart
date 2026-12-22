@@ -886,18 +886,53 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
       ),
       const SizedBox(height: TRSpacing.medium),
       TRChatRequestCard(
+        icon: LucideIcons.messageCircleQuestionMark,
+        title: _pick(
+          locale,
+          'Which emails should the report include?',
+          '어떤 이메일을 보고서에 포함할까요?',
+          'どのメールをレポートに含めますか？',
+        ),
+        header: TRChatRequestSteps(
+          count: 2,
+          current: 0,
+          onSelect: (_) {},
+          semanticLabels: const ['1', '2'],
+          label: _pick(locale, '1 of 2', '2개 중 1번째', '2件中1件目'),
+        ),
+        body: TRChatRequestOptions(
+          multiple: true,
+          options: [
+            _pick(locale, 'Shopping', '쇼핑', 'ショッピング'),
+            _pick(locale, 'Newsletters', '뉴스레터', 'ニュースレター'),
+          ],
+          selected: const {0},
+          onSelect: (_) {},
+        ),
+        secondaryActions: [
+          TRButton(
+            appearance: TRAppearance.ghost,
+            onPressed: () {},
+            child: Text(_pick(locale, 'Skip', '건너뛰기', 'スキップ')),
+          ),
+        ],
+        actions: [
+          TRButton(
+            intent: TRIntent.primary,
+            onPressed: () {},
+            child: Text(_pick(locale, 'Next', '다음', '次へ')),
+          ),
+        ],
+      ),
+      const SizedBox(height: TRSpacing.medium),
+      TRChatRequestCard(
         icon: LucideIcons.keyRound,
+        eyebrow: 'github.com',
         title: _pick(
           locale,
           'Sign in to GitHub',
           'GitHub 로그인',
           'GitHub にサインイン',
-        ),
-        description: _pick(
-          locale,
-          'Stored in the vault. The assistant never sees it.',
-          '볼트에 저장되며 어시스턴트는 볼 수 없어요.',
-          'ボールトに保存され、アシスタントは見られません。',
         ),
         body: const Column(
           spacing: TRSpacing.medium,
@@ -906,12 +941,14 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
             TRTextField(label: 'Password', obscureText: true, maxLines: 1),
           ],
         ),
-        actions: [
+        secondaryActions: [
           TRButton(
             appearance: TRAppearance.ghost,
             onPressed: () {},
             child: Text(_pick(locale, 'Not now', '나중에', '後で')),
           ),
+        ],
+        actions: [
           TRButton(
             intent: TRIntent.primary,
             onPressed: () {},

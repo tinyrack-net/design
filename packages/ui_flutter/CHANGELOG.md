@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Make `TRChatRequestCard` dense and full width: a muted surface without the intent badge, an optional `eyebrow` context line or custom `header`, a body-size title, and a footer with `secondaryActions` at the start and the primary action at the trailing corner. The default `maxWidth` is now `overlayWidthMd`.
+
+- Add `TRChatRequestOptions` for full-width single- or multiple-choice answer rows with an optional free-text row, and `TRChatRequestSteps` for numbered circular tabs that move between the questions of one request.
+
 - Stack the cells of each `TRTextRows` row when the column leaves less than `measureMd` per cell, so names and values stay readable on a phone.
 
 - Announce `TRStepsRoot` as a list with one item per stage instead of merging every stage into one node, and keep its numerals and the `TRCheckbox` check mark out of accessible names.

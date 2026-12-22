@@ -17,6 +17,7 @@ import '../text/text.dart';
 export 'chat_composer.dart';
 export 'chat_parts.dart';
 export 'chat_request_card.dart';
+export 'chat_request_parts.dart';
 
 /// Reading styles stay independent of toolbar density. Renderers own block
 /// layout and links, and should let MediaQuery scale the text exactly once.
