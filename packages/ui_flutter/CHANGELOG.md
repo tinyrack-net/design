@@ -6,6 +6,9 @@
 
 - Add `TRChatRequestOptions` for full-width single- or multiple-choice answer rows with an optional free-text row, and `TRChatRequestSteps` for numbered circular tabs that move between the questions of one request.
 
+- Add `TRViewerFrame`, `TRViewerToolbar`, `TRViewerAction` and `TRViewerReadout` for file viewers and document editors: a fixed header, a bottom command rail at the header height whose secondary actions fold into one menu on compact panes, find and go-to layers over the body, and tabular readouts that reserve their widest value, and `TRViewerChrome` to fade chrome outside the frame with it, so the body does not move between loading, ready and find states. The `layout/viewer-toolbar` check rejects wrapping or padded rails.
+- Expose `TRMotion.feedback`, the dwell time of an in-place confirmation such as `TRCopyButton`'s "Copied".
+
 - Stack the cells of each `TRTextRows` row when the column leaves less than `measureMd` per cell, so names and values stay readable on a phone.
 
 - Announce `TRStepsRoot` as a list with one item per stage instead of merging every stage into one node, and keep its numerals and the `TRCheckbox` check mark out of accessible names.

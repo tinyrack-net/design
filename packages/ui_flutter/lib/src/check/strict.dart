@@ -22,6 +22,8 @@ const tinyrackRules = {
   'layout/card-inset': 'Let the card own content and heading insets.',
   'layout/card-header':
       'Use a section header rather than composing heading rows.',
+  'layout/viewer-toolbar':
+      'Keep viewer commands in one fixed TRViewerToolbar row.',
   'a11y/action-label': 'Give icon actions a nonempty accessible name.',
   'a11y/nested-action': 'Do not nest interactive buttons.',
   'interaction/raw-action':

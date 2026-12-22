@@ -43,6 +43,10 @@ abstract final class TRMotion {
 
   /// Short-lived confirmation without an error or required action.
   static const toastShort = TRGeneratedMotion.toastShort;
+
+  /// How long an in-place confirmation, such as "Copied", replaces a
+  /// command's label or glyph before it reverts.
+  static const feedback = TRGeneratedMotion.feedback;
   static const standard = TRGeneratedMotion.standard;
   static const easeOut = TRGeneratedMotion.easeOut;
   static const linear = TRGeneratedMotion.linear;

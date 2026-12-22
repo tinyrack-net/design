@@ -492,6 +492,35 @@ final iconRail = ui.TRPaneTrailing.icons(normal,normal,normal);
     );
   });
 
+  test('viewer frames keep one fixed bottom rail', () async {
+    expect(tinyrackRules, contains('layout/viewer-toolbar'));
+    source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+final light = ui.TinyrackTheme.light();
+final dark = ui.TinyrackTheme.dark();
+final find = ui.TRIconButton(icon:Icon(null),label:'Find',onPressed:(){});
+final good = ui.TRViewerFrame(body:SizedBox(),toolbar:ui.TRViewerToolbar(leading:[find,ui.TRViewerReadout('1',reserve:'10')],middle:SizedBox(),trailing:[find]));
+final rail = ui.TRToolbar(wrap:true,children:[find]);
+final custom = ui.TRViewerFrame(body:SizedBox(),toolbar:rail);
+final extra = [Padding(padding:EdgeInsets.zero,child:find)];
+final bad = ui.TRViewerToolbar(leading:[if (true) Wrap(children:[find]), ...extra], trailing:[SizedBox(height:4)]);
+final nested = ui.TRViewerToolbar(leading:[ui.TRToolbar(children:[find])]);
+''');
+    for (final strict in [false, true]) {
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path, strict: strict),
+      );
+      expect(
+        result.violations
+            .where((v) => v.ruleId == 'layout/viewer-toolbar')
+            .map((v) => v.line),
+        unorderedEquals([7, 9, 10, 10, 11]),
+        reason: 'strict: $strict',
+      );
+    }
+  });
+
   test('does not accept local methods that spoof theme setup', () async {
     source('''
       class TinyrackTheme {

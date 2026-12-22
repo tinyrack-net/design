@@ -135,6 +135,7 @@ const previewExampleScenarios = <String, PreviewExampleBuilder>{
   'app-shell-docs': _appShellDocs,
   'app-shell-pane-header': _appShellPaneHeader,
   'document-layout': _documentLayout,
+  'viewer-frame-pdf': _viewerFramePdf,
   'pagination-controlled': _paginationControlled,
   'table-dense-status': _tableDenseStatus,
   'virtual-list-edge-loading': _virtualListEdgeLoading,
@@ -4604,6 +4605,95 @@ Widget _documentLayout(BuildContext context, Locale locale) => SizedBox(
     ),
   ),
 );
+
+Widget _viewerFramePdf(BuildContext context, Locale locale) =>
+    _ViewerFrameExample(locale: locale);
+
+class _ViewerFrameExample extends StatefulWidget {
+  const _ViewerFrameExample({required this.locale});
+  final Locale locale;
+  @override
+  State<_ViewerFrameExample> createState() => _ViewerFrameExampleState();
+}
+
+class _ViewerFrameExampleState extends State<_ViewerFrameExample> {
+  int page = 1;
+  bool finding = false;
+  @override
+  Widget build(BuildContext context) {
+    final locale = widget.locale;
+    return SizedBox(
+      height: TRMeasurements.measureLg,
+      child: TRViewerFrame(
+        header: TRPaneHeader.standard(
+          leading: const TRPaneLeading.custom(Icon(LucideIcons.fileText)),
+          title: const TRPaneTitle.text('release-notes.pdf'),
+          description: const Text('PDF  ·  48 KB'),
+          paneActions: [
+            TRPaneAction(
+              iconOnly: true,
+              label: _pick(locale, 'Close', '닫기', '閉じる'),
+              icon: LucideIcons.x,
+              onPressed: () {},
+            ),
+          ],
+        ),
+        body: Center(
+          child: TRText(_pick(locale, 'Page $page', '$page쪽', '$pageページ')),
+        ),
+        overlay: finding
+            ? Row(
+                spacing: TRSpacing.extraSmall,
+                children: [
+                  Expanded(
+                    child: TRTextField(
+                      autofocus: true,
+                      placeholder: _pick(locale, 'Find', '찾기', '検索'),
+                    ),
+                  ),
+                  TRIconButton(
+                    appearance: TRAppearance.ghost,
+                    label: _pick(locale, 'Close find', '찾기 닫기', '検索を閉じる'),
+                    icon: const Icon(LucideIcons.x),
+                    onPressed: () => setState(() => finding = false),
+                  ),
+                ],
+              )
+            : null,
+        toolbar: TRViewerToolbar(
+          semanticLabel: _pick(locale, 'Page tools', '페이지 도구', 'ページツール'),
+          leading: [
+            TRIconButton(
+              appearance: TRAppearance.ghost,
+              label: _pick(locale, 'Previous page', '이전 쪽', '前のページ'),
+              icon: const Icon(LucideIcons.chevronLeft),
+              onPressed: page == 1 ? null : () => setState(() => page--),
+            ),
+            TRViewerReadout.button(
+              '$page / 12',
+              reserve: '12 / 12',
+              onPressed: () {},
+            ),
+            TRIconButton(
+              appearance: TRAppearance.ghost,
+              label: _pick(locale, 'Next page', '다음 쪽', '次のページ'),
+              icon: const Icon(LucideIcons.chevronRight),
+              onPressed: page == 12 ? null : () => setState(() => page++),
+            ),
+          ],
+          trailing: [
+            TRIconButton(
+              appearance: finding ? TRAppearance.solid : TRAppearance.ghost,
+              label: _pick(locale, 'Find', '찾기', '検索'),
+              icon: const Icon(LucideIcons.search),
+              onPressed: () => setState(() => finding = !finding),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 Widget _appShellPaneHeader(BuildContext context, Locale locale) =>
     TRUiDensityScope(

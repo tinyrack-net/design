@@ -15,6 +15,24 @@ Widget _preview(String id) => MaterialApp(
 );
 
 void main() {
+  testWidgets('viewer frame example keeps the page in place while finding', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_preview('viewer-frame-pdf'));
+    await tester.pumpAndSettle();
+    final page = tester.getRect(find.text('Page 1'));
+    final rail = tester.getRect(find.byType(TRViewerToolbar));
+    await tester.tap(find.bySemanticsLabel('Find').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(TRTextField), findsOneWidget);
+    expect(tester.getRect(find.text('Page 1')), page);
+    expect(tester.getRect(find.byType(TRViewerToolbar)), rail);
+    await tester.tap(find.bySemanticsLabel('Next page'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 12'), findsOneWidget);
+    expect(tester.getRect(find.byType(TRViewerToolbar)), rail);
+  });
+
   testWidgets('pane header example renders localized comfortable chrome', (
     tester,
   ) async {

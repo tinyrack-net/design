@@ -217,6 +217,57 @@ extension _LayoutContracts on _CheckVisitor {
       }
       return;
     }
+    if (owner == 'TRViewerFrame') {
+      final toolbar = _resolve(_arg(node, 'toolbar'));
+      final kind = _widget(toolbar);
+      if (kind != null && kind != 'TRViewerToolbar') {
+        _add(
+          toolbar!,
+          'layout/viewer-toolbar',
+          'A viewer tool bar sized by its content moves the body between states.',
+          'Pass TRViewerToolbar so the rail keeps the header height.',
+        );
+      }
+      return;
+    }
+    if (owner == 'TRViewerToolbar') {
+      void visit(CollectionElement part) {
+        switch (part) {
+          case IfElement():
+            visit(part.thenElement);
+            if (part.elseElement case final other?) visit(other);
+          case ForElement():
+            visit(part.body);
+          case SpreadElement():
+            final items = _resolve(part.expression);
+            if (items is ListLiteral) items.elements.forEach(visit);
+          case Expression():
+            final child = _resolve(part);
+            final kind = _widget(child);
+            final manual = switch (kind) {
+              'Wrap' || 'TRToolbar' || 'Padding' => true,
+              'SizedBox' => _arg(child, 'height') != null,
+              _ => false,
+            };
+            if (manual) {
+              _add(
+                child!,
+                'layout/viewer-toolbar',
+                'Wrapping, nested tool bars or manual insets change the rail height.',
+                'Place commands directly in TRViewerToolbar and move extras into a menu.',
+              );
+            }
+          default:
+            return;
+        }
+      }
+
+      for (final slot in ['leading', 'trailing']) {
+        final children = _resolve(_arg(node, slot));
+        if (children is ListLiteral) children.elements.forEach(visit);
+      }
+      return;
+    }
     if (owner == 'TRSelect' || owner == 'TRSelectFormField') {
       _checkFieldSlot(_arg(node, 'leading'));
       return;

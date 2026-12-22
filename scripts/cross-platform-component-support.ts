@@ -710,6 +710,9 @@ export const flutterPlatformOnlyComponents = {
     reason:
       'Flutter settings edit ordered entries with retained controllers and focus.',
   },
+  viewer_frame: {
+    reason: 'Flutter file viewers and editors own native media, PDF and editor chrome.',
+  },
 } as const satisfies Record<string, PlatformOnlyComponentSupport>;
 
 export function conventionalFlutterComponentName(reactComponent: string) {
