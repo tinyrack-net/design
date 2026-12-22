@@ -32,6 +32,50 @@ Finder _surface(Type surface) => find.descendant(
 
 void main() {
   for (final direction in TextDirection.values) {
+    testWidgets('fixed dialog keeps header and actions stable ($direction)', (
+      t,
+    ) async {
+      List<Rect>? frame;
+      for (final height in [20.0, 1200.0, 20.0]) {
+        await t.pumpWidget(
+          _app(
+            Directionality(
+              textDirection: direction,
+              child: TRDialog(
+                fixedSize: const Size(640, 420),
+                alignment: const Alignment(0, -.2),
+                title: const Text('Title'),
+                actions: const Text('Actions'),
+                content: Center(
+                  child: SizedBox(key: const Key('body'), height: height),
+                ),
+              ),
+            ),
+          ),
+        );
+        final actual = [
+          _surface(TRDialog),
+          find.text('Title'),
+          find.text('Actions'),
+        ].map((f) => t.getRect(f)).toList();
+        expect(actual.first.size, const Size(640, 420));
+        expect(actual, frame ??= actual);
+        if (height < 100) {
+          expectVerticallyCentered(
+            t.getRect(find.byType(TRScrollArea)),
+            t.getRect(find.byKey(const Key('body'))),
+          );
+        }
+        expect(
+          t
+                  .state<ScrollableState>(find.byType(Scrollable))
+                  .position
+                  .maxScrollExtent >
+              0,
+          height > 100,
+        );
+      }
+    });
     for (final alert in [false, true]) {
       testWidgets('dialog ghost action mirrors title ($alert, $direction)', (
         tester,

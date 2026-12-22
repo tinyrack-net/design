@@ -3765,6 +3765,7 @@ Widget _dialogScrollable(BuildContext context, Locale locale) => TRButton(
   onPressed: () => showTRDialog<void>(
     context: context,
     builder: (dialogContext) => TRDialog(
+      fixedSize: const Size(640, 480),
       title: Text(_pick(locale, 'Release notes', '릴리스 노트', 'リリースノート')),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

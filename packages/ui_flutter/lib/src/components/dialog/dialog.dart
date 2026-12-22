@@ -22,9 +22,15 @@ class TRDialog extends StatelessWidget {
     this.content,
     this.actions,
     this.placement = TRDialogPlacement.middle,
+    this.fixedSize,
+    this.alignment,
     this.semanticLabel,
     super.key,
   }) : assert(
+         placement == TRDialogPlacement.middle ||
+             (fixedSize == null && alignment == null),
+       ),
+       assert(
          title != null ||
              description != null ||
              content != null ||
@@ -32,6 +38,13 @@ class TRDialog extends StatelessWidget {
          'A dialog must contain at least one slot.',
        );
 
+  /// Preferred outer size for a floating dialog, limited by available space.
+  /// The dialog owns insets and scrolling. Its body fills the remaining height
+  /// even with short content. Children own focus, actions and accessible labels.
+  final Size? fixedSize;
+
+  /// Optional floating placement within the safe frame. Not used by sheets.
+  final AlignmentGeometry? alignment;
   final Widget? title;
   final Widget? description;
   final Widget? content;
@@ -54,7 +67,7 @@ class TRDialog extends StatelessWidget {
     final maxHeight =
         media.size.height - TRGeneratedSpacing.size4xl - TRGeneratedSpacing.lg;
     final alignment = switch (placement) {
-      TRDialogPlacement.middle => AlignmentDirectional.center,
+      TRDialogPlacement.middle => this.alignment ?? AlignmentDirectional.center,
       TRDialogPlacement.top => AlignmentDirectional.topCenter,
       TRDialogPlacement.bottom => AlignmentDirectional.bottomCenter,
       TRDialogPlacement.start => AlignmentDirectional.centerStart,
@@ -102,7 +115,12 @@ class TRDialog extends StatelessWidget {
           : TRGeneratedMeasurements.overlayWidthMd,
       minWidth: isHorizontalSheet ? media.size.width : sheetWidth,
     );
-    final dialogConstraints = isVerticalSheet
+    final dialogConstraints = fixedSize != null
+        ? BoxConstraints.tightFor(
+            width: fixedSize!.width,
+            height: math.min(fixedSize!.height, math.max(0.0, maxHeight)),
+          )
+        : isVerticalSheet
         ? baseConstraints.copyWith(minHeight: media.size.height)
         : baseConstraints;
 
@@ -208,7 +226,7 @@ class TRDialog extends StatelessWidget {
                           ),
                         if (content case final content?)
                           Flexible(
-                            fit: isVerticalSheet
+                            fit: fixedSize != null || isVerticalSheet
                                 ? FlexFit.tight
                                 : FlexFit.loose,
                             child: SizedBox(
@@ -222,21 +240,32 @@ class TRDialog extends StatelessWidget {
                                 ),
                                 child: TRLayerPartBoundary(
                                   name: 'body',
-                                  child: TRScrollArea(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: TRGeneratedSpacing.md,
-                                    ),
-                                    thumbVisibility: null,
-                                    child: DefaultTextStyle.merge(
-                                      style: TRGeneratedTextStyles.bodySm
-                                          .copyWith(
-                                            color: colors.text,
-                                            fontFamilyFallback:
-                                                TRGeneratedFontFamilies
-                                                    .fallback,
+                                  child: LayoutBuilder(
+                                    builder: (context, constraints) =>
+                                        TRScrollArea(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: TRGeneratedSpacing.md,
                                           ),
-                                      child: content,
-                                    ),
+                                          thumbVisibility: null,
+                                          child: DefaultTextStyle.merge(
+                                            style: TRGeneratedTextStyles.bodySm
+                                                .copyWith(
+                                                  color: colors.text,
+                                                  fontFamilyFallback:
+                                                      TRGeneratedFontFamilies
+                                                          .fallback,
+                                                ),
+                                            child: fixedSize == null
+                                                ? content
+                                                : ConstrainedBox(
+                                                    constraints: BoxConstraints(
+                                                      minHeight:
+                                                          constraints.maxHeight,
+                                                    ),
+                                                    child: content,
+                                                  ),
+                                          ),
+                                        ),
                                   ),
                                 ),
                               ),

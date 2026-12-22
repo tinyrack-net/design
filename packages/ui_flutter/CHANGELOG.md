@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add `TRDialog.fixedSize` and `alignment` for stable floating dialogs with a scrolling body.
+
 - `TRChatComposer.secondaryAction` keeps stop and send inline until the draft wraps. `TRChatComposer.dockInsets` leaves transcript edges visible around a floating composer.
 
 - Keep `TRSkeleton.iconAction` aligned with live menus. Stateful ghost icon wrappers can implement `TRGhostIconSlot` to share optical insets. `TRCodeBlock` aligns footer and trailing actions without changing the code gutter.
