@@ -13,6 +13,9 @@ import 'settings_field.dart';
 
 /// Geometry owned by settings lists (TRSettingsGroup and TRSettingsForm).
 abstract final class SettingsRowMetrics {
+  // Settings rows reach the list clip. A tighter feedback radius cuts off
+  // the focus stroke where the two rounded corners intersect.
+  static const radius = BorderRadius.all(Radius.circular(TRSpacing.large));
   static const inset = TRSpacing.large;
   static const icon = TRGeneratedControlMetrics.xlIconSize;
   static const gap = TRSpacing.large;
@@ -209,6 +212,11 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
     final colors = context.tinyrackTheme;
     final motionDuration = trPressedMotionDuration(context, pressed: _pressed);
     final motionCurve = trPressedMotionCurve(pressed: _pressed);
+    final radius =
+        widget.radius ??
+        (widget.settings
+            ? SettingsRowMetrics.radius
+            : const BorderRadius.all(TRRadii.medium));
     final showFocusRing = focusVisible(hasFocus: _focused);
     final background = widget.enabled && _pressed
         ? colors.surfacePressed
@@ -355,15 +363,11 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
                       color: showFocusRing ? colors.focus : Colors.transparent,
                       width: TRGeneratedBorders.focusWidth,
                     ),
-                    borderRadius:
-                        widget.radius ??
-                        BorderRadius.circular(TRGeneratedRadii.md),
+                    borderRadius: radius,
                   ),
                   decoration: BoxDecoration(
                     color: background,
-                    borderRadius:
-                        widget.radius ??
-                        BorderRadius.circular(TRGeneratedRadii.md),
+                    borderRadius: radius,
                   ),
                   child: rowIconTheme(
                     widget.uiSize,

@@ -7,6 +7,54 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'support/geometry.dart';
 
 void main() {
+  for (final density in TRUiDensity.values) {
+    testWidgets(
+      'Settings clip preserves the entire keyboard ring at $density',
+      (t) async {
+        await t.pumpWidget(
+          MaterialApp(
+            theme: TinyrackTheme.light(),
+            home: Scaffold(
+              body: TRUiDensityScope(
+                density: density,
+                child: const TRSettingsForm(
+                  children: [
+                    TRDisclosureRow(
+                      label: Text('Advanced'),
+                      content: Text('Body'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        final row = find.byType(TRDisclosureRow);
+        final clip = find
+            .ancestor(of: row, matching: find.byType(ClipRRect))
+            .first;
+        final surface = find
+            .descendant(of: row, matching: find.byType(AnimatedContainer))
+            .first;
+        final outer = t.getRect(clip);
+        for (final key in [LogicalKeyboardKey.tab, LogicalKeyboardKey.enter]) {
+          await t.sendKeyEvent(key);
+          await t.pumpAndSettle();
+          final frame = t.widget<AnimatedContainer>(surface);
+          final ring = frame.foregroundDecoration! as BoxDecoration;
+          expect(ring.border!.top.color, t.element(row).tinyrackTheme.focus);
+          expect(ring.borderRadius, t.widget<ClipRRect>(clip).borderRadius);
+          expect(
+            (frame.decoration! as BoxDecoration).borderRadius,
+            ring.borderRadius,
+          );
+          expect(t.getRect(surface), outer);
+          expectVerticallyCentered(outer, t.getRect(find.text('Advanced')));
+        }
+        expect(find.text('Body'), findsOneWidget);
+      },
+    );
+  }
   for (final direction in TextDirection.values) {
     final ltr = direction == TextDirection.ltr;
     double start(Rect rect) => ltr ? rect.left : rect.right;

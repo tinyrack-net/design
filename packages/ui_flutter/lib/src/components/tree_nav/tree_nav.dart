@@ -159,7 +159,7 @@ class _SettingsSurface extends StatelessWidget {
         .map((row) => row is RowListScope ? row.child : row)
         .any((row) => row is TRSettingsRow && row.leading != null);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(TRSpacing.large),
+      borderRadius: SettingsRowMetrics.radius,
       child: ColoredBox(
         color: colors.surfaceMuted,
         child: SettingsRail(

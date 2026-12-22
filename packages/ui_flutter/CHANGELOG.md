@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Match settings row feedback and keyboard focus corners to the enclosing list clip so the stroke stays continuous on disclosure and navigation rows.
+
 - **Breaking:** Replace `TRCollapsible(embedded: true, trigger: …)` with `TRDisclosureRow(label: …)` in lists. Keep `TRCollapsible` for standalone panels. Add `TRDisclosureButton` for short text toggles and `TRDisclosureIndicator` and `TRDisclosureRegion` for custom triggers.
 
 - Tighten request card insets and section gaps. Count option padding inside the row target, keeping touch rows at least 48 logical pixels tall.
