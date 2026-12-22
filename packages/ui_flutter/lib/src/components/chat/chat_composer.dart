@@ -301,20 +301,18 @@ class _TRChatComposerState extends State<TRChatComposer> {
                 );
             return Stack(
               children: [
-                ordered(
-                  1,
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: start * narrow,
-                      end: end * narrow,
-                      bottom: (side + TRSpacing.extraSmall) * t,
-                    ),
-                    child: AnimatedSize(
-                      duration: reduced ? Duration.zero : TRMotion.normal,
-                      alignment: Alignment.bottomCenter,
-                      curve: TRMotion.standard,
-                      child: child,
-                    ),
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: start * narrow,
+                    end: end * narrow,
+                    bottom: (side + TRSpacing.extraSmall) * t,
+                  ),
+                  child: AnimatedSize(
+                    duration: reduced ? Duration.zero : TRMotion.normal,
+                    alignment: Alignment.bottomCenter,
+                    curve: TRMotion.standard,
+                    // Wrap the editor itself so the node keeps its bounds.
+                    child: ordered(1, child!),
                   ),
                 ),
                 if (widget.leading case final leading?) rail(-1, 0, leading),
