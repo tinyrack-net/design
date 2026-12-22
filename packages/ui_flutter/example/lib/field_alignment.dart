@@ -20,6 +20,7 @@ class _FieldAlignmentState extends State<FieldAlignment> {
       content = false,
       largeText = false,
       saving = false,
+      loading = false,
       obscure = true;
   final search = TextEditingController(text: 'design');
   @override
@@ -219,6 +220,42 @@ class _FieldAlignmentState extends State<FieldAlignment> {
                                   onPressed: () {},
                                 ),
                                 whole: true,
+                              ),
+                              toggle(
+                                'Field loading',
+                                loading,
+                                (v) => loading = v,
+                              ),
+                              if (loading)
+                                const TRFieldSkeleton(label: 'Name')
+                              else
+                                const TRTextField(label: 'Name'),
+                              TRSettingsForm(
+                                children: [
+                                  if (loading)
+                                    const TRFieldSkeleton(
+                                      label: 'Notes',
+                                      lines: 3,
+                                    )
+                                  else
+                                    const TRTextarea(
+                                      label: 'Notes',
+                                      minLines: 3,
+                                    ),
+                                  if (loading)
+                                    const TRFieldSkeleton.input(
+                                      label: "Details",
+                                      lines: 2,
+                                      helperText: "Optional",
+                                    )
+                                  else
+                                    const TRTextField(
+                                      label: "Details",
+                                      minLines: 2,
+                                      maxLines: null,
+                                      helperText: "Optional",
+                                    ),
+                                ],
                               ),
                             ],
                           );

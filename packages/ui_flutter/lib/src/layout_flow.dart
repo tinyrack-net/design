@@ -7,6 +7,7 @@ abstract final class TRLayoutGap {
   static const pageInset = TRSpacing.large;
   static const pageBlock = TRSpacing.extraLarge;
   static const feature = TRSpacing.extraLarge;
+  static const pageGroup = TRSpacing.extraLarge;
   static const section = TRSpacing.large;
   static const surface = TRSpacing.large;
   static const field = TRSpacing.large;
@@ -21,6 +22,15 @@ abstract final class TRLayoutGap {
 /// An unframed content column. Each constructor owns only the space between
 /// its children. No leading/trailing inset or additional semantics boundary.
 final class TRFlowColumn extends Column {
+  /// Independently titled blocks of a long page. Do not use between fields
+  /// or around an introduction, which belongs to its first block.
+  const TRFlowColumn.pageGroups({
+    required super.children,
+    super.key,
+    super.mainAxisSize = MainAxisSize.min,
+    super.crossAxisAlignment = CrossAxisAlignment.stretch,
+  }) : super(spacing: TRLayoutGap.pageGroup);
+
   const TRFlowColumn.sections({
     required super.children,
     super.key,

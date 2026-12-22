@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../generated/tokens.g.dart';
+import '../theme.dart';
 import '../tokens.dart';
+import 'settings_field.dart';
 import '../types.dart';
 
 double scaledLabelLine(BuildContext context, TRUiSize size) {
@@ -53,6 +56,23 @@ class TRFieldLayout {
   double get inset => TRControlMetrics.iconInsetOf(size);
   double get glyph => TRControlMetrics.iconSizeOf(size);
 
+  BoxConstraints get textareaConstraints =>
+      BoxConstraints(minHeight: height * 2);
+  EdgeInsets textareaPadding(BuildContext context) => EdgeInsets.symmetric(
+    horizontal: SettingsFieldScope.of(context) ? 0 : inline,
+    vertical: TRGeneratedSpacing.sm,
+  );
+  static const textareaDecoration = InputDecoration(
+    border: InputBorder.none,
+    isCollapsed: true,
+  );
+  TextStyle get textareaStyle => TextStyle(
+    fontFamily: TRGeneratedFontFamilies.body,
+    fontSize: TRControlMetrics.fontSizeOf(size),
+    height: TRGeneratedTypographyLineHeights.sm,
+    letterSpacing: TRGeneratedTypographyTracking.none,
+  );
+
   Widget slot(
     Widget child, {
     required bool leading,
@@ -75,4 +95,47 @@ class TRFieldLayout {
       ),
     );
   }
+}
+
+Widget fieldContent(
+  BuildContext context, {
+  required String? label,
+  required Widget control,
+  bool enabled = true,
+  Widget? support,
+}) {
+  if (label == null && support == null) return control;
+  final settings = SettingsFieldScope.of(context);
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    spacing: settings ? TRSpacing.extraSmall : TRGeneratedControlMetrics.mdGap,
+    children: [
+      if (label != null)
+        Text(
+          label,
+          strutStyle: const StrutStyle(
+            fontFamily: TRGeneratedFontFamilies.body,
+            fontSize: TRGeneratedTypographySizes.xs,
+            fontWeight: TRGeneratedFontWeights.medium,
+            forceStrutHeight: true,
+            height: TRGeneratedTypographyLineHeights.xs,
+          ),
+          style: TextStyle(
+            color: !enabled
+                ? context.tinyrackTheme.textMuted
+                : context.tinyrackTheme.text,
+            fontFamily: TRGeneratedFontFamilies.body,
+            fontSize: TRGeneratedTypographySizes.xs,
+            fontWeight: TRGeneratedFontWeights.medium,
+            height: TRGeneratedTypographyLineHeights.xs,
+            letterSpacing:
+                TRGeneratedTypographyTracking.lg *
+                TRGeneratedTypographySizes.xs,
+          ),
+        ),
+      control,
+      ?support,
+    ],
+  );
 }

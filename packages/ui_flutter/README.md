@@ -688,3 +688,21 @@ arrow direction, skip disabled entries and activate on Enter or Space.
 Toggle selection stays visible on hover and press; mixed checkboxes use a
 minus and mixed semantics. See `example/lib/field_alignment.dart` and the
 chat and tree navigation recipes in `example/lib/preview_examples.dart`.
+
+### Page groups and loading fields
+
+For a page made of independently titled blocks use `TRFlowColumn.pageGroups`.
+It owns only the 24-unit inter-block gap. Keep normal sections and fields at
+16 and a heading and its own body in `.group` (12). Never add an extra gap
+before or after the stack. See `example/lib/card_alignment.dart`.
+
+`TRFieldSkeleton(label: 'Name')` reserves an ordinary field. With `lines: 3`
+it matches `TRTextarea(label: 'Notes', minLines: 3)`. For a growing text
+field, use `TRFieldSkeleton.input(lines: 3, helperText: '…')` and match the
+label, helper and minimum line count. These are minimum, not content-dependent
+heights. No editable, focus node, form entry or separate announcement is
+created. Announce loading once at the parent. Do not set an outer height;
+the field and settings context own the metrics. See `field_alignment.dart`.
+
+A menu's trigger owns its accessible label, expanded state and tap. Keep any
+separate trailing command outside the trigger; it retains independent focus.

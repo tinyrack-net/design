@@ -104,6 +104,26 @@ final d=ui.TRContextMenu.items(items:[],skipTraversal:true,child:ui.TRText('File
     }
   });
 
+  test('loading and real fields own their heights', () async {
+    source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+final light=ui.TinyrackTheme.light();
+final dark=ui.TinyrackTheme.dark();
+final ok=ui.TRFlowColumn.pageGroups(children:[ui.TRFieldSkeleton(lines:3),ui.TRTextarea(minLines:3)]);
+final bad=SizedBox(height:ui.TRMeasurements.measureSm,child:ui.TRFieldSkeleton());
+final fixed=Container(height:ui.TRMeasurements.measureSm,child:ui.TRTextarea());
+''');
+    for (final strict in [false, true]) {
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path, strict: strict),
+      );
+      expect(
+        result.violations.map((v) => v.ruleId),
+        List.filled(2, 'layout/control-height'),
+      );
+    }
+  });
   test('flow and action layouts own only their direct gaps', () async {
     const rule = 'layout/double-spacing';
     expect(tinyrackRules, contains(rule));

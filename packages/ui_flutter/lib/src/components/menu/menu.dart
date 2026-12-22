@@ -365,34 +365,32 @@ class _TRMenuState extends State<TRMenu> {
               anchorSize: _anchorSize,
             ),
             useRootOverlay: widget.useRootOverlay,
-            // A boundary of its own: without it the name and expanded state
-            // merged upward into the nearest container, so inside a navigation
-            // row the row read "Row More" and the trigger had no name.
             builder: (context, menuController, child) {
-              final trigger = Semantics(
-                container: true,
-                button: true,
-                enabled: widget.enabled,
-                expanded: menuController.isOpen || _sheetOpen,
-                label: iconLabel,
-                child: TRMaterialPressable(
-                  enabled: widget.enabled,
-                  builder: (context, states) => TextButton(
-                    autofocus: widget.autofocus,
-                    focusNode: _focusNode,
-                    onPressed: widget.enabled
-                        ? () => _toggle(menuController)
-                        : null,
-                    statesController: states,
-                    style: triggerStyle,
-                    child: square
-                        ? IconTheme.merge(
-                            data: IconThemeData(
-                              size: TRControlMetrics.iconSizeOf(uiSize),
-                            ),
-                            child: widget.trigger,
-                          )
-                        : widget.trigger,
+              // Keep the name and expanded state on the button's tap target,
+              // separate from the surrounding row and its trailing action.
+              final trigger = MergeSemantics(
+                child: Semantics(
+                  expanded: menuController.isOpen || _sheetOpen,
+                  label: iconLabel,
+                  child: TRMaterialPressable(
+                    enabled: widget.enabled,
+                    builder: (context, states) => TextButton(
+                      autofocus: widget.autofocus,
+                      focusNode: _focusNode,
+                      onPressed: widget.enabled
+                          ? () => _toggle(menuController)
+                          : null,
+                      statesController: states,
+                      style: triggerStyle,
+                      child: square
+                          ? IconTheme.merge(
+                              data: IconThemeData(
+                                size: TRControlMetrics.iconSizeOf(uiSize),
+                              ),
+                              child: widget.trigger,
+                            )
+                          : widget.trigger,
+                    ),
                   ),
                 ),
               );

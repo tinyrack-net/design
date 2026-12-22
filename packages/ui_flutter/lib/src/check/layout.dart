@@ -33,6 +33,8 @@ const _controls = {
   'TRDisclosureRow',
   'TRDisclosureButton',
   'TRTextField',
+  'TRTextarea',
+  'TRFieldSkeleton',
   'TRSelect',
   'TRButton',
   'TRIconButton',

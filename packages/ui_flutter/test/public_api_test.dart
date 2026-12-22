@@ -133,6 +133,7 @@ const publicTypes = <Type>[
   TRDropOverlay,
   TRField,
   TRFieldAction,
+  TRFieldSkeleton,
   TRFieldAppearance,
   TRFieldPadding,
   TRFieldset,

@@ -51,6 +51,38 @@ void main() {
           ),
         );
 
+        testWidgets('page groups separate independent headings: $scenario', (
+          tester,
+        ) async {
+          Widget section(String title) => TRFlowColumn.group(
+            children: [
+              TRSectionHeader(title: title),
+              TRSettingsForm(children: [TRTextField(label: title)]),
+            ],
+          );
+          await tester.pumpWidget(
+            app(
+              320,
+              TRFlowColumn.pageGroups(
+                children: [section('Task'), section('Time')],
+              ),
+            ),
+          );
+          final frames = find.byType(TRSettingsForm);
+          final headers = find.byType(TRSectionHeader);
+          final first = tester.getRect(frames.first);
+          final next = tester.getRect(headers.last);
+          final page = tester.getRect(find.byType(TRFlowColumn).first);
+          expectEqualGaps([next.top - first.bottom, TRLayoutGap.pageGroup]);
+          expectEqualGaps([
+            first.top - tester.getBottomLeft(headers.first).dy,
+            tester.getTopLeft(frames.last).dy - next.bottom,
+            TRLayoutGap.group,
+          ]);
+          expect(next.top - first.bottom, greaterThan(TRLayoutGap.section));
+          expect(page.top, tester.getTopLeft(headers.first).dy);
+          expect(page.bottom, tester.getBottomLeft(frames.last).dy);
+        });
         testWidgets('nested flows own only their adjacent gaps: $scenario', (
           tester,
         ) async {

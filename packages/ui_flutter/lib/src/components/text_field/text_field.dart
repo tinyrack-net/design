@@ -9,6 +9,7 @@ import '../../theme.dart';
 import '../../tokens.dart';
 import '../../internal/field_layout.dart';
 import '../button/button.dart';
+import '../skeleton/skeleton.dart';
 import '../disclosure/disclosure.dart' show TRDisclosureButton;
 import '../../types.dart';
 import '../../internal/settings_field.dart';
@@ -166,47 +167,18 @@ class TRTextField extends StatelessWidget {
     final effectiveUiSize = TRUiDensityScope.resolveSize(context, uiSize);
     var registeredValue = controller?.text ?? initialValue ?? '';
     final layout = TRFieldLayout(effectiveUiSize);
-    final settings = SettingsFieldScope.of(context);
-    final horizontalPadding = settings
-        ? 0.0
-        : layout.inline -
-              TRGeneratedFlutterRendering.textFieldPaddingInlineCorrection;
     final editor = context
         .dependOnInheritedWidgetOfExactType<EmbeddedEditorScope>();
+    final settings = SettingsFieldScope.of(context);
     final leading = leadingIcon == null ? prefix : Icon(leadingIcon);
     final action = trailingAction;
-    final fontSize = editor != null
-        ? TRGeneratedTypographySizes.md
-        : switch (effectiveUiSize) {
-            TRUiSize.md => TRGeneratedControlMetrics.mdFontSize,
-            TRUiSize.lg => TRGeneratedControlMetrics.lgFontSize,
-            TRUiSize.xl => TRGeneratedControlMetrics.xlFontSize,
-          };
-    final lineHeight = editor == null
-        ? TRGeneratedTypographyLineHeights.sm
-        : TRGeneratedTypographyLineHeights.md;
-    final rowHeight = editor?.rowHeight;
-    // Search surfaces also participate in popup placement. Keep their native
-    // density at rest and switch to the scaled rail only if the text needs it.
-    final standalone = maxLines == 1 && editor == null && !settings;
-    final target = standalone
-        ? singleLineHeight(context, effectiveUiSize)
-        : layout.height;
-    final single =
-        standalone &&
-        (textInputAction != TextInputAction.search || target > layout.height);
-    final controlHeight = rowHeight ?? target;
-    final scaledLine =
-        MediaQuery.textScalerOf(context).scale(fontSize) * lineHeight;
-    // Paragraph line boxes are snapped to logical pixels. Keep Material's
-    // visual-density correction out of the standalone single-line frame.
-    final verticalPadding = single || rowHeight != null
-        ? ((controlHeight -
-                      (single ? scaledLine.roundToDouble() : scaledLine)) /
-                  2)
-              .clamp(0.0, controlHeight)
-        : (controlHeight - fontSize * lineHeight) / 2 +
-              TRGeneratedFlutterRendering.textFieldPaddingBlockCorrection;
+    final metrics = _inputMetrics(
+      context,
+      layout,
+      editor: editor,
+      maxLines: maxLines,
+      textInputAction: textInputAction,
+    );
     final fillColor = readOnly || enabled == false
         ? context.tinyrackTheme.surfaceMuted
         : context.tinyrackTheme.surface;
@@ -226,22 +198,7 @@ class TRTextField extends StatelessWidget {
         autofocus: autofocus,
         controller: controller,
         scrollController: editor?.scrollController,
-        decoration: InputDecoration(
-          // The adaptive row already resolves its height from the control density.
-          // Applying Material density again shifts the text above the icons.
-          visualDensity: rowHeight == null && !single
-              ? null
-              : VisualDensity.standard,
-          border: InputBorder.none,
-          constraints: BoxConstraints(minHeight: controlHeight),
-          contentPadding: EdgeInsetsDirectional.only(
-            start: editor?.inset ?? horizontalPadding,
-            end: rowHeight == null
-                ? horizontalPadding
-                : editor?.inset ?? horizontalPadding,
-            top: verticalPadding,
-            bottom: verticalPadding,
-          ).resolve(Directionality.of(context)),
+        decoration: metrics.decoration.copyWith(
           disabledBorder: InputBorder.none,
           enabledBorder: InputBorder.none,
           errorBorder: InputBorder.none,
@@ -251,7 +208,6 @@ class TRTextField extends StatelessWidget {
           hintStyle: TextStyle(color: context.tinyrackTheme.textPlaceholder),
           hintText: placeholder,
           hoverColor: Colors.transparent,
-          isCollapsed: true,
           prefixIcon: leading == null
               ? null
               : layout.slot(
@@ -286,7 +242,7 @@ class TRTextField extends StatelessWidget {
         focusNode: resolvedFocusNode,
         initialValue: initialValue,
         keyboardType: keyboardType,
-        textAlignVertical: single ? TextAlignVertical.center : null,
+        textAlignVertical: metrics.single ? TextAlignVertical.center : null,
         maxLines: maxLines,
         minLines: minLines,
         obscureText: obscureText,
@@ -308,12 +264,7 @@ class TRTextField extends StatelessWidget {
         readOnly: readOnly,
         restorationId: restorationId,
         textInputAction: textInputAction,
-        style: TextStyle(
-          fontFamily: TRGeneratedFontFamilies.body,
-          fontSize: fontSize,
-          height: lineHeight,
-          letterSpacing: TRGeneratedTypographyTracking.none,
-        ),
+        style: metrics.style,
         validator: validator,
       ),
     );
@@ -327,77 +278,34 @@ class TRTextField extends StatelessWidget {
       control = FormField<void>(onReset: onReset, builder: (_) => resetControl);
     }
 
-    Widget support(String message) => Text(
-      message,
-      strutStyle: const StrutStyle(
-        fontFamily: TRGeneratedFontFamilies.body,
-        fontSize: TRGeneratedTypographySizes.xs,
-        forceStrutHeight: true,
-        height: TRGeneratedTypographyLineHeights.md,
-      ),
-      style: TextStyle(
-        color: errorText == null
-            ? context.tinyrackTheme.textMuted
-            : context.tinyrackTheme.dangerForeground,
-        fontFamily: TRGeneratedFontFamilies.body,
-        fontSize: TRGeneratedTypographySizes.xs,
-        height: TRGeneratedTypographyLineHeights.md,
-      ),
-    );
+    Widget support(String message) =>
+        _support(context, message, error: errorText != null);
     final supportingText = errorText ?? helperText;
-    final result = label == null && supportingText == null && help == null
-        ? control
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            spacing: settings
-                ? TRSpacing.extraSmall
-                : TRGeneratedControlMetrics.mdGap,
-            children: [
-              if (label case final label?)
-                Text(
-                  label,
-                  strutStyle: const StrutStyle(
-                    fontFamily: TRGeneratedFontFamilies.body,
-                    fontSize: TRGeneratedTypographySizes.xs,
-                    fontWeight: TRGeneratedFontWeights.medium,
-                    forceStrutHeight: true,
-                    height: TRGeneratedTypographyLineHeights.xs,
+    final result = fieldContent(
+      context,
+      label: label,
+      control: control,
+      enabled: enabled != false,
+      support: supportingText == null && help == null
+          ? null
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: TRSpacing.extraSmall,
+              children: [
+                if (supportingText != null) support(supportingText),
+                if (help case final toggle?)
+                  KeyedSubtree(
+                    key: const ValueKey("field-help"),
+                    child: toggle,
                   ),
-                  style: TextStyle(
-                    color: enabled == false
-                        ? context.tinyrackTheme.textMuted
-                        : context.tinyrackTheme.text,
-                    fontFamily: TRGeneratedFontFamilies.body,
-                    fontSize: TRGeneratedTypographySizes.xs,
-                    fontWeight: TRGeneratedFontWeights.medium,
-                    height: TRGeneratedTypographyLineHeights.xs,
-                    letterSpacing:
-                        TRGeneratedTypographyTracking.lg *
-                        TRGeneratedTypographySizes.xs,
-                  ),
-                ),
-              control,
-              if (supportingText != null || help != null)
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: TRSpacing.extraSmall,
-                  children: [
-                    if (supportingText != null) support(supportingText),
-                    if (help case final toggle?)
-                      KeyedSubtree(
-                        key: const ValueKey("field-help"),
-                        child: toggle,
-                      ),
-                    // Keep the toggle adjacent to the editor. Reserve one
-                    // scaled line below it until validation uses that space.
-                    if (supportingText == null && help != null)
-                      ExcludeSemantics(child: support(' ')),
-                  ],
-                ),
-            ],
-          );
+                // Keep the toggle adjacent to the editor. Reserve one
+                // scaled line below it until validation uses that space.
+                if (supportingText == null && help != null)
+                  ExcludeSemantics(child: support(' ')),
+              ],
+            ),
+    );
     return TRFormRegistration(
       name: name,
       value: () => controller?.text ?? registeredValue,
@@ -520,6 +428,170 @@ class _TRTextFieldInteractionFrameState
             borderRadius: BorderRadius.circular(widget.radius),
           ),
           child: widget.childBuilder(_focusNode),
+        ),
+      ),
+    );
+  }
+}
+
+({InputDecoration decoration, TextStyle style, bool single}) _inputMetrics(
+  BuildContext context,
+  TRFieldLayout layout, {
+  EmbeddedEditorScope? editor,
+  int? maxLines = 1,
+  TextInputAction? textInputAction,
+}) {
+  final effectiveUiSize = layout.size;
+  final settings = SettingsFieldScope.of(context);
+  final horizontalPadding = settings
+      ? 0.0
+      : layout.inline -
+            TRGeneratedFlutterRendering.textFieldPaddingInlineCorrection;
+  final fontSize = editor != null
+      ? TRGeneratedTypographySizes.md
+      : TRControlMetrics.fontSizeOf(effectiveUiSize);
+  final lineHeight = editor == null
+      ? TRGeneratedTypographyLineHeights.sm
+      : TRGeneratedTypographyLineHeights.md;
+  final rowHeight = editor?.rowHeight;
+  // Search surfaces also participate in popup placement. Keep their native
+  // density at rest and switch to the scaled rail only if the text needs it.
+  final standalone = maxLines == 1 && editor == null && !settings;
+  final target = standalone
+      ? singleLineHeight(context, effectiveUiSize)
+      : layout.height;
+  final single =
+      standalone &&
+      (textInputAction != TextInputAction.search || target > layout.height);
+  final controlHeight = rowHeight ?? target;
+  final scaledLine =
+      MediaQuery.textScalerOf(context).scale(fontSize) * lineHeight;
+  // Paragraph line boxes are snapped to logical pixels. Keep Material's
+  // visual-density correction out of the standalone single-line frame.
+  final verticalPadding = single || rowHeight != null
+      ? ((controlHeight - (single ? scaledLine.roundToDouble() : scaledLine)) /
+                2)
+            .clamp(0.0, controlHeight)
+      : (controlHeight - fontSize * lineHeight) / 2 +
+            TRGeneratedFlutterRendering.textFieldPaddingBlockCorrection;
+  return (
+    single: single,
+    decoration: InputDecoration(
+      isCollapsed: true,
+      // The adaptive row already resolves its height from the control density.
+      // Applying Material density again shifts the text above the icons.
+      visualDensity: rowHeight == null && !single
+          ? null
+          : VisualDensity.standard,
+      border: InputBorder.none,
+      constraints: BoxConstraints(minHeight: controlHeight),
+      contentPadding: EdgeInsetsDirectional.only(
+        start: editor?.inset ?? horizontalPadding,
+        end: rowHeight == null
+            ? horizontalPadding
+            : editor?.inset ?? horizontalPadding,
+        top: verticalPadding,
+        bottom: verticalPadding,
+      ).resolve(Directionality.of(context)),
+    ),
+    style: TextStyle(
+      fontFamily: TRGeneratedFontFamilies.body,
+      fontSize: fontSize,
+      height: lineHeight,
+      letterSpacing: TRGeneratedTypographyTracking.none,
+    ),
+  );
+}
+
+Widget _support(BuildContext context, String message, {bool error = false}) =>
+    Text(
+      message,
+      strutStyle: const StrutStyle(
+        fontFamily: TRGeneratedFontFamilies.body,
+        fontSize: TRGeneratedTypographySizes.xs,
+        forceStrutHeight: true,
+        height: TRGeneratedTypographyLineHeights.md,
+      ),
+      style: TextStyle(
+        color: !error
+            ? context.tinyrackTheme.textMuted
+            : context.tinyrackTheme.dangerForeground,
+        fontFamily: TRGeneratedFontFamilies.body,
+        fontSize: TRGeneratedTypographySizes.xs,
+        height: TRGeneratedTypographyLineHeights.md,
+      ),
+    );
+
+/// Reserves a labeled input or, for multiple lines, a textarea at its minimum
+/// height. The enclosing loading region owns the accessible announcement.
+class TRFieldSkeleton extends StatelessWidget {
+  const TRFieldSkeleton({this.label, this.lines = 1, this.uiSize, super.key})
+    : _input = lines == 1,
+      helperText = null,
+      assert(lines > 0);
+
+  /// Reserve a growing TRTextField, distinct from the TRTextarea chrome.
+  const TRFieldSkeleton.input({
+    this.label,
+    this.lines = 1,
+    this.helperText,
+    this.uiSize,
+    super.key,
+  }) : _input = true,
+       assert(lines > 0);
+  final bool _input;
+  final String? helperText;
+  final String? label;
+  final int lines;
+  final TRUiSize? uiSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final layout = TRFieldLayout(TRUiDensityScope.resolveSize(context, uiSize));
+    final input = _input
+        ? _inputMetrics(context, layout, maxLines: lines == 1 ? 1 : null)
+        : null;
+    final style = input?.style ?? layout.textareaStyle;
+    // Let Material measure the same collapsed decoration and scaled line boxes
+    // as the editor, without registering an editable, focus target or form field.
+    final measure = InputDecorator(
+      decoration: input?.decoration ?? TRFieldLayout.textareaDecoration,
+      baseStyle: style,
+      textAlignVertical: input?.single == true
+          ? TextAlignVertical.center
+          : null,
+      child: Text('\n' * (lines - 1), style: style),
+    );
+    return ExcludeSemantics(
+      child: IgnorePointer(
+        child: fieldContent(
+          context,
+          label: label,
+          support: helperText == null
+              ? null
+              : Visibility.maintain(
+                  visible: false,
+                  child: _support(context, helperText!),
+                ),
+          control: Stack(
+            children: [
+              Visibility.maintain(
+                visible: false,
+                child: input != null
+                    ? measure
+                    : ConstrainedBox(
+                        constraints: layout.textareaConstraints,
+                        child: Padding(
+                          padding: layout.textareaPadding(context),
+                          child: measure,
+                        ),
+                      ),
+              ),
+              const Positioned.fill(
+                child: TRSkeleton(shape: TRSkeletonShape.rectangle),
+              ),
+            ],
+          ),
         ),
       ),
     );

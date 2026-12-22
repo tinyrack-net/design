@@ -63,7 +63,7 @@ class _CardAlignmentState extends State<CardAlignment> {
                     ),
                     Stack(
                       children: [
-                        TRFlowColumn.sections(
+                        TRFlowColumn.pageGroups(
                           children: [
                             TRCard(
                               padding: TRCardPadding.lg,
