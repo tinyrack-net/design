@@ -540,16 +540,10 @@ const otpSizesSourceEn = String.raw`Column(
   children: const [
     TROtpField(
       defaultValue: '2048',
-      label: 'SM',
-      length: 4,
-      semanticLabel: 'SM verification code',
-      uiSize: TRUiSize.md,
-    ),
-    TROtpField(
-      defaultValue: '2048',
       label: 'MD',
       length: 4,
       semanticLabel: 'MD verification code',
+      uiSize: TRUiSize.md,
     ),
     TROtpField(
       defaultValue: '2048',
@@ -557,6 +551,13 @@ const otpSizesSourceEn = String.raw`Column(
       length: 4,
       semanticLabel: 'LG verification code',
       uiSize: TRUiSize.lg,
+    ),
+    TROtpField(
+      defaultValue: '2048',
+      label: 'XL',
+      length: 4,
+      semanticLabel: 'XL verification code',
+      uiSize: TRUiSize.xl,
     ),
   ],
 )`;
@@ -655,9 +656,9 @@ Column(
 )`;
 
 const otpKoLabels = [
-  ['SM verification code', 'SM 인증 코드'],
   ['MD verification code', 'MD 인증 코드'],
   ['LG verification code', 'LG 인증 코드'],
+  ['XL verification code', 'XL 인증 코드'],
   ['Four digits, numbers only.', '숫자 네 자리만 입력해요.'],
   ['Copy this recovery code.', '이 복구 코드를 복사하세요.'],
   ['Request a new code first.', '새 코드를 먼저 요청하세요.'],
@@ -677,9 +678,9 @@ const otpKoLabels = [
 ] as const;
 
 const otpJaLabels = [
-  ['SM verification code', 'SM 確認コード'],
   ['MD verification code', 'MD 確認コード'],
   ['LG verification code', 'LG 確認コード'],
+  ['XL verification code', 'XL 確認コード'],
   ['Four digits, numbers only.', '数字 4 桁のみです。'],
   ['Copy this recovery code.', 'この復旧コードをコピーしてください。'],
   ['Request a new code first.', '先に新しいコードをリクエストしてください。'],
@@ -1586,9 +1587,9 @@ class AccordionStates extends StatelessWidget {
       id: 'button-sizes',
       title: { en: 'Sizes', ja: 'サイズ', ko: '크기' },
       description: {
-        en: 'Match the button size to its surrounding density with md or lg.',
-        ja: '周囲の密度に合わせて md・lg のサイズを選びます。',
-        ko: '주변 밀도에 맞춰 md and lg 크기를 선택하세요.',
+        en: 'Match the button size to its surrounding density with md, lg, or xl.',
+        ja: '周囲の密度に合わせて md・lg・xl のサイズを選びます。',
+        ko: '주변 밀도에 맞춰 md, lg, xl 크기를 선택하세요.',
       },
       dart: String.raw`Wrap(
   crossAxisAlignment: WrapCrossAlignment.center,
@@ -1741,9 +1742,9 @@ class AccordionStates extends StatelessWidget {
   spacing: TRSpacing.small,
   children: [
     for (final (size, label) in const [
-      (TRUiSize.md, 'Small settings'),
       (TRUiSize.md, 'Medium settings'),
       (TRUiSize.lg, 'Large settings'),
+      (TRUiSize.xl, 'Extra large settings'),
     ])
       TRIconButton(
         uiSize: size,
@@ -1885,9 +1886,9 @@ class _BoldToggleState extends State<BoldToggle> {
   spacing: TRSpacing.small,
   children: [
     for (final (size, label) in const [
-      (TRUiSize.md, 'Small'),
       (TRUiSize.md, 'Medium'),
       (TRUiSize.lg, 'Large'),
+      (TRUiSize.xl, 'Extra large'),
     ])
       TRToggle(uiSize: size, child: Text(label)),
   ],
@@ -2062,15 +2063,15 @@ class _AlignmentGroupState extends State<AlignmentGroup> {
       id: 'badge-sizes',
       title: { en: 'Sizes', ja: 'サイズ', ko: '크기' },
       description: {
-        en: 'Scale the badge with md and lg to sit beside text or headings.',
-        ja: 'md・lg でバッジの大きさを変え、本文や見出しに合わせます。',
-        ko: 'md and lg로 배지 크기를 조절해 본문이나 제목 옆에 맞추세요.',
+        en: 'Scale the badge with TRVisualSize (sm, md, lg, xl) to sit beside text or headings.',
+        ja: 'TRVisualSize（sm、md、lg、xl）でバッジの大きさを変え、本文や見出しに合わせます。',
+        ko: 'TRVisualSize(sm, md, lg, xl)로 배지 크기를 조절해 본문이나 제목 옆에 맞추세요.',
       },
       dart: String.raw`Wrap(
   crossAxisAlignment: WrapCrossAlignment.center,
   spacing: TRSpacing.small,
   children: [
-    for (final size in TRUiSize.values)
+    for (final size in TRVisualSize.values)
       TRBadge(
         variant: TRStatusVariant.success,
         uiSize: size,
@@ -2173,7 +2174,7 @@ TRCodeBlock(
   trailing: TRCopyButton(
     value: 'tinyrack deploy --env prod --region icn --wait',
     appearance: TRAppearance.ghost,
-    uiSize: TRUiSize.sm,
+    uiSize: TRUiSize.md,
   ),
 )`,
     },
@@ -2628,9 +2629,9 @@ Column(
       id: 'tabs-sizes',
       title: { en: 'Sizes', ja: 'サイズ', ko: '크기' },
       description: {
-        en: 'The tab bar scales with md and lg while keeping its active indicator.',
-        ja: 'md・lg でタブバーの大きさが変わり、アクティブなインジケーターは保たれます。',
-        ko: 'md and lg로 탭 바 크기가 바뀌며 활성 표시는 그대로 유지돼요.',
+        en: 'The tab bar scales with md, lg, and xl while keeping its active indicator.',
+        ja: 'md・lg・xl でタブバーの大きさが変わり、アクティブなインジケーターは保たれます。',
+        ko: 'md, lg, xl로 탭 바 크기가 바뀌며 활성 표시는 그대로 유지돼요.',
       },
       dart: String.raw`Column(
   spacing: TRSpacing.large,
@@ -2746,14 +2747,14 @@ Widget checkboxStates() => const Wrap(
     {
       id: 'checkbox-sizes',
       title: {
-        en: 'Medium and large',
-        ja: '小、中、大',
-        ko: '작게, 보통으로, 크게',
+        en: 'Control sizes',
+        ja: 'コントロールのサイズ',
+        ko: '컨트롤 크기',
       },
       description: {
-        en: 'Match md or lg to the density of nearby controls.',
-        ja: '周囲のコントロールの密度に合わせて md、lg を選びます。',
-        ko: '주변 컨트롤 밀도에 맞춰 md and lg를 선택하세요.',
+        en: 'Match md, lg, or xl to the density of nearby controls.',
+        ja: '周囲のコントロールの密度に合わせて md、lg、xl を選びます。',
+        ko: '주변 컨트롤 밀도에 맞춰 md, lg, xl 중에서 고르세요.',
       },
       dart: String.raw`import 'package:material_ui/material_ui.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
@@ -3242,14 +3243,14 @@ class _MonitoringFormState extends State<MonitoringForm> {
     {
       id: 'radio-sizes',
       title: {
-        en: 'Medium and large',
-        ja: '小、中、大',
-        ko: '작게, 보통으로, 크게',
+        en: 'Control sizes',
+        ja: 'コントロールのサイズ',
+        ko: '컨트롤 크기',
       },
       description: {
-        en: 'Match md or lg to the density of the controls around the option.',
-        ja: 'md・lg を、選択肢の周囲にあるコントロールの密度に合わせます。',
-        ko: '옵션 주변 컨트롤의 밀도에 맞춰 md and lg 중에서 고르세요.',
+        en: 'Match md, lg, or xl to the density of the controls around the option.',
+        ja: 'md・lg・xl を、選択肢の周囲にあるコントロールの密度に合わせます。',
+        ko: '옵션 주변 컨트롤의 밀도에 맞춰 md, lg, xl 중에서 고르세요.',
       },
       dart: radioSources(radioSizesSourceEn),
     },
@@ -3805,9 +3806,9 @@ class _MonitoringFormState extends State<MonitoringForm> {
     {
       id: 'textarea-sizes',
       title: {
-        en: 'Medium and large',
-        ja: 'ミディアムとラージ',
-        ko: '보통과 크게',
+        en: 'Control sizes',
+        ja: 'コントロールのサイズ',
+        ko: '컨트롤 크기',
       },
       description: {
         en: 'uiSize changes the typography and inline padding, and the minimum height follows from the matching control height. Pick md for dense screens and lg when the reader edits longer text.',
@@ -3854,14 +3855,14 @@ class _MonitoringFormState extends State<MonitoringForm> {
         ko: '팝업 밀도와 작은 트리거',
       },
       description: {
-        en: 'Popup rows inherit the anchor density even in the root overlay: standard uses sm row metrics and comfortable uses lg. uiSize remains a trigger-only override.',
-        ja: 'ポップアップ行はroot overlayでもアンカーの密度を継承し、standardではsm、comfortableではlgの行メトリクスを使います。uiSizeはトリガーだけを上書きします。',
-        ko: '팝업 행은 root overlay에서도 앵커의 밀도를 이어받아 standard에서는 sm, comfortable에서는 lg 행 지표를 사용해요. uiSize는 트리거만 재정의해요.',
+        en: 'Popup rows inherit the anchor density even in the root overlay: standard defaults to md and comfortable to xl. uiSize remains a trigger-only override.',
+        ja: 'ポップアップ行はroot overlayでもアンカーの密度を継承し、既定サイズはstandardでmd、comfortableでxlです。uiSizeはトリガーだけを上書きします。',
+        ko: '팝업 행은 root overlay에서도 앵커의 밀도를 이어받아 기본 크기는 standard에서 md, comfortable에서 xl이에요. uiSize는 트리거만 재정의해요.',
       },
       dart: String.raw`TRUiDensityScope(
   density: TRUiDensity.comfortable,
   child: TRMenu.icon(
-    uiSize: TRUiSize.sm,
+    uiSize: TRUiSize.md,
     icon: const Icon(Icons.add),
     label: 'New tab',
     menuChildren: [
@@ -4885,7 +4886,7 @@ class _DocumentationNavigationState
     label: 'Minimize window',
     onPressed: minimizeWindow,
     appearance: TRAppearance.ghost,
-    uiSize: TRUiSize.sm,
+    uiSize: TRUiSize.md,
   ),
   child: const Text('Tinyrack'),
 )`,

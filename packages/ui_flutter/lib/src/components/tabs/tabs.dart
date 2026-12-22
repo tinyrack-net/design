@@ -253,7 +253,6 @@ class _TRTabsState extends State<TRTabs> {
         _uncontrolledValue ??
         (widget.tabs.isEmpty ? '' : widget.tabs.first.value);
     final tabHeight = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smHeight,
       TRUiSize.md => TRGeneratedControlMetrics.mdHeight,
       TRUiSize.lg => TRGeneratedControlMetrics.lgHeight,
       TRUiSize.xl => TRGeneratedControlMetrics.xlHeight,
@@ -266,7 +265,6 @@ class _TRTabsState extends State<TRTabs> {
     if (panelBuilder == null) return strip;
 
     final panelPadding = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedSpacing.sm,
       TRUiSize.md => TRGeneratedSpacing.md,
       TRUiSize.lg => TRGeneratedSpacing.lg,
       TRUiSize.xl => TRGeneratedControlMetrics.xlPaddingInline,
@@ -648,23 +646,16 @@ class _TRTabItemState extends State<_TRTabItem>
     final colors = context.tinyrackTheme;
     final interactive = !widget.tab.disabled;
     final fontSize = switch (widget.uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smFontSize,
       TRUiSize.md => TRGeneratedControlMetrics.mdFontSize,
       TRUiSize.lg => TRGeneratedControlMetrics.lgFontSize,
       TRUiSize.xl => TRGeneratedControlMetrics.xlFontSize,
     };
     final lineHeight = switch (widget.uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smLineHeight,
       TRUiSize.md => TRGeneratedControlMetrics.mdLineHeight,
       TRUiSize.lg => TRGeneratedControlMetrics.lgLineHeight,
       TRUiSize.xl => TRGeneratedControlMetrics.xlLineHeight,
     };
-    final closeSize = switch (widget.uiSize) {
-      TRUiSize.sm => TRUiSize.sm,
-      TRUiSize.md => TRUiSize.sm,
-      TRUiSize.lg => TRUiSize.md,
-      TRUiSize.xl => TRUiSize.lg,
-    };
+    final closeSize = widget.uiSize.compactStep;
     final showFocusRing = focusVisible(hasFocus: _focused);
     final motionDuration = touchPressed
         ? trPressedMotionDuration(context, pressed: true)

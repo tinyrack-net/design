@@ -45,6 +45,14 @@ TRUiDensityScope(
 )
 ```
 
+Controls take `TRUiSize.md` (32), `lg` (40) or `xl` (48). Inherit the
+nearest scope rather than picking individual heights. Use
+`TRUiDensityScope.secondaryActionSize(context)` for ancillary commands,
+`size.compactStep` for nested toolbars (floored at `md`). A presentation-only
+`TRVisualSize.sm` remains available to `TRBadge`, `TRSpinner`, `TRAvatar`,
+`TRProgress`, `TRRadialMeter` and `TRQrCode`. Convert a control size with
+`size.visual`, not by ordinal. A small indicator never defines its tap target.
+
 Comfortable density uses 48-pixel `xl` controls, advances typography by one
 semantic step, and enlarges default card padding and status indicators.
 
@@ -55,7 +63,7 @@ To change only the control size, pass `controlSize`. Every control that omits
 TRUiDensityScope(controlSize: TRUiSize.lg, child: const App())
 ```
 Explicit `uiSize` and card padding always win, so compact title-bar actions can
-remain `TRUiSize.sm` inside a comfortable subtree.
+remain `TRUiSize.md` inside a comfortable subtree.
 
 Flutter-rendered popup rows follow the same scope independently from their
 anchor's explicit size: standard density defaults to `TRUiSize.md` and
@@ -583,7 +591,7 @@ TRNavigationSection.heading(
   label: const Text('Projects'),
   action: TRIconButton(
     appearance: TRAppearance.ghost,
-    uiSize: TRUiSize.sm,
+    uiSize: TRUiSize.md,
     icon: const Icon(Icons.add),
     label: 'Create project',
     onPressed: createProject,

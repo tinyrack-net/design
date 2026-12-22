@@ -143,7 +143,6 @@ abstract final class TRControlMetrics {
 
   /// Outer height, and the side of a square icon control.
   static double heightOf(TRUiSize size) => switch (size) {
-    TRUiSize.sm => TRGeneratedControlMetrics.smHeight,
     TRUiSize.md => TRGeneratedControlMetrics.mdHeight,
     TRUiSize.lg => TRGeneratedControlMetrics.lgHeight,
     TRUiSize.xl => TRGeneratedControlMetrics.xlHeight,
@@ -151,13 +150,16 @@ abstract final class TRControlMetrics {
 
   /// Inset between the control edge and its content, excluding the border.
   static double inlinePaddingOf(TRUiSize size) => switch (size) {
-    TRUiSize.sm => TRGeneratedControlMetrics.smPaddingInline,
     TRUiSize.md => TRGeneratedControlMetrics.mdPaddingInline,
     TRUiSize.lg => TRGeneratedControlMetrics.lgPaddingInline,
     TRUiSize.xl => TRGeneratedControlMetrics.xlPaddingInline,
   };
 
-  /// Resting inline inset of a labelled command, including its border.
+  /// A ghost command has no painted border. Its label can therefore match
+  /// the adjacent content rail without shrinking or shifting the hit target.
+  static double ghostInsetOf(TRUiSize size) => inlinePaddingOf(size);
+
+  /// Resting inline inset of a framed command, including its border.
   static double buttonInsetOf(TRUiSize size) =>
       inlinePaddingOf(size) + TRGeneratedBorders.defaultWidth;
 
@@ -167,13 +169,11 @@ abstract final class TRControlMetrics {
 
   /// Gap from a leading glyph to field and navigation labels.
   static double labelGapOf(TRUiSize size) => switch (size) {
-    TRUiSize.sm => TRSpacing.extraSmall,
     TRUiSize.md => TRSpacing.small,
     TRUiSize.lg || TRUiSize.xl => TRSpacing.medium,
   };
 
   static double gapOf(TRUiSize size) => switch (size) {
-    TRUiSize.sm => TRGeneratedControlMetrics.smGap,
     TRUiSize.md => TRGeneratedControlMetrics.mdGap,
     TRUiSize.lg => TRGeneratedControlMetrics.lgGap,
     TRUiSize.xl => TRGeneratedControlMetrics.xlGap,
@@ -181,7 +181,6 @@ abstract final class TRControlMetrics {
 
   /// Size of an icon rendered inside a control.
   static double iconSizeOf(TRUiSize size) => switch (size) {
-    TRUiSize.sm => TRGeneratedControlMetrics.smIconSize,
     TRUiSize.md => TRGeneratedControlMetrics.mdIconSize,
     TRUiSize.lg => TRGeneratedControlMetrics.lgIconSize,
     TRUiSize.xl => TRGeneratedControlMetrics.xlIconSize,
@@ -189,7 +188,6 @@ abstract final class TRControlMetrics {
 
   /// Font size of the label of a control.
   static double fontSizeOf(TRUiSize size) => switch (size) {
-    TRUiSize.sm => TRGeneratedControlMetrics.smFontSize,
     TRUiSize.md => TRGeneratedControlMetrics.mdFontSize,
     TRUiSize.lg => TRGeneratedControlMetrics.lgFontSize,
     TRUiSize.xl => TRGeneratedControlMetrics.xlFontSize,
@@ -197,7 +195,6 @@ abstract final class TRControlMetrics {
 
   /// Line height of the label of a control.
   static double lineHeightOf(TRUiSize size) => switch (size) {
-    TRUiSize.sm => TRGeneratedControlMetrics.smLineHeight,
     TRUiSize.md => TRGeneratedControlMetrics.mdLineHeight,
     TRUiSize.lg => TRGeneratedControlMetrics.lgLineHeight,
     TRUiSize.xl => TRGeneratedControlMetrics.xlLineHeight,

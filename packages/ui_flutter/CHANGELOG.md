@@ -1,5 +1,7 @@
 ## Unreleased
 
+- **Breaking (Flutter):** Controls use `TRUiSize.md/lg/xl`. Replace compact control `sm` with `md`, or inherit density. `TRBadge`, `TRSpinner`, `TRAvatar`, `TRProgress`, `TRRadialMeter` and `TRQrCode` now accept `TRVisualSize.sm/md/lg/xl`. Use `size.visual` when matching a control. Keep compact captions and status marks independent from the action target. Align borderless ghost labels to the content rail.
+
 - Keep standalone single-line fields, select triggers, options and labelled buttons readable at large text scales. Preserve the base control size until labels need more height and center input text and hints.
 
 - Keep `TRTextarea` aligned with text fields through keyboard focus and focus-node changes. Preserve the leading icon slot during button loading, skip unavailable buttons in keyboard traversal, mirror `TRSwitch` thumbs in RTL and separate wrapped `TREditor` actions.

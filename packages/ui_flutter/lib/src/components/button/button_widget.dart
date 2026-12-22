@@ -93,10 +93,11 @@ class TRButton extends StatelessWidget {
           : singleLineHeight(context, effectiveUiSize),
     );
     final padding = EdgeInsets.symmetric(
-      horizontal: TRControlMetrics.buttonInsetOf(effectiveUiSize),
+      horizontal: appearance == TRAppearance.ghost
+          ? TRControlMetrics.ghostInsetOf(effectiveUiSize)
+          : TRControlMetrics.buttonInsetOf(effectiveUiSize),
     );
     final gap = switch (effectiveUiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smGap,
       TRUiSize.md => TRGeneratedControlMetrics.mdGap,
       TRUiSize.lg => TRGeneratedControlMetrics.lgGap,
       TRUiSize.xl => TRGeneratedControlMetrics.xlGap,
@@ -252,7 +253,7 @@ class TRButton extends StatelessWidget {
                 // Loading replaces a glyph, not the space allocated to it.
                 child: SizedBox.square(
                   dimension: TRControlMetrics.iconSizeOf(effectiveUiSize),
-                  child: TRSpinner(uiSize: effectiveUiSize),
+                  child: TRSpinner(uiSize: effectiveUiSize.visual),
                 ),
               ),
               if (!_hideChildWhenLoading) ...[

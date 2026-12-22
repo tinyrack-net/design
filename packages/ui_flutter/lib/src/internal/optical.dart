@@ -32,7 +32,7 @@ double opticalInset(BuildContext context, Widget? child, {bool start = false}) {
     TRIconButton(appearance: TRAppearance.ghost) => icon(child.uiSize),
     final TRGhostIconSlot slot => icon(slot.ghostIconSize(context)),
     TRMenu(label: != null) => icon(child.uiSize),
-    TRButton(appearance: TRAppearance.ghost) => TRControlMetrics.buttonInsetOf(
+    TRButton(appearance: TRAppearance.ghost) => TRControlMetrics.ghostInsetOf(
       TRUiDensityScope.resolveSize(context, child.uiSize),
     ),
     Row() => group(child.children, child.textDirection),

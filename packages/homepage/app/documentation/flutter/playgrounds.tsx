@@ -5,7 +5,8 @@ import type { FlutterPreviewComponent } from './preview-registry.generated.js';
 
 const intents = ['neutral', 'primary', 'info', 'success', 'warning', 'danger'];
 const statusVariants = ['neutral', 'info', 'success', 'warning', 'danger'];
-const sizes = ['md', 'lg'];
+const controlSizes = ['md', 'lg', 'xl'];
+const visualSizes = ['sm', ...controlSizes];
 
 function flutterPlayground(
   component: FlutterPreviewComponent,
@@ -41,7 +42,7 @@ export const buttonPlayground = flutterPlayground(
     disabled: { control: 'boolean' },
     intent: { control: 'select', options: intents },
     loading: { control: 'boolean' },
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: controlSizes },
   },
   {
     ja: { children: 'デプロイ' },
@@ -59,7 +60,7 @@ export const badgePlayground = flutterPlayground(
   'badge',
   { uiSize: 'md', variant: 'success' },
   {
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: visualSizes },
     variant: { control: 'select', options: statusVariants },
   },
 );
@@ -78,7 +79,7 @@ export const iconButtonPlayground = flutterPlayground(
     disabled: { control: 'boolean' },
     intent: { control: 'select', options: intents },
     loading: { control: 'boolean' },
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: controlSizes },
   },
 );
 
@@ -86,7 +87,7 @@ export const spinnerPlayground = flutterPlayground(
   'spinner',
   { uiSize: 'md', variant: 'current' },
   {
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: visualSizes },
     variant: {
       control: 'select',
       options: ['current', 'muted', 'primary', 'danger'],
@@ -158,7 +159,7 @@ export const textFieldPlayground = flutterPlayground(
     errorText: { control: 'text' },
     placeholder: { control: 'text' },
     readOnly: { control: 'boolean' },
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: controlSizes },
     value: { control: 'text' },
     appearance: { control: 'select', options: ['solid', 'ghost', 'plain'] },
   },
@@ -250,7 +251,7 @@ export const autocompletePlayground = flutterPlayground(
     errorText: { control: 'text' },
     placeholder: { control: 'text' },
     readOnly: { control: 'boolean' },
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: controlSizes },
   },
   {
     ja: { placeholder: '地域を検索' },
@@ -282,7 +283,7 @@ export const comboboxPlayground = flutterPlayground(
     layout: { control: 'select', options: ['list', 'grid'] },
     placeholder: { control: 'text' },
     readOnly: { control: 'boolean' },
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: controlSizes },
   },
   {
     ja: { placeholder: 'チャンネルを選択' },
@@ -348,7 +349,7 @@ export const otpFieldPlayground = flutterPlayground(
     length: { control: { max: 8, min: 3, step: 1, type: 'range' } },
     obscureText: { control: 'boolean' },
     readOnly: { control: 'boolean' },
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: controlSizes },
     value: { control: 'text' },
   },
   {
@@ -363,14 +364,14 @@ export const qrCodePlayground = flutterPlayground(
   { data: 'https://tinyrack.net', uiSize: 'md' },
   {
     data: { control: 'text' },
-    uiSize: { control: 'select', options: ['sm', 'md', 'lg'] },
+    uiSize: { control: 'select', options: visualSizes },
   },
 );
 export const radialMeterPlayground = flutterPlayground(
   'radial-meter',
   { uiSize: 'md', value: 72, variant: 'neutral' },
   {
-    uiSize: { control: 'select', options: ['sm', 'md', 'lg'] },
+    uiSize: { control: 'select', options: visualSizes },
     value: { control: { max: 100, min: 0, step: 1, type: 'range' } },
     variant: {
       control: 'select',
@@ -416,7 +417,7 @@ export const sliderPlayground = flutterPlayground(
     disabled: { control: 'boolean' },
     label: { control: 'text' },
     orientation: { control: 'radio', options: ['horizontal', 'vertical'] },
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: controlSizes },
   },
   { ja: { label: 'トラフィック' }, ko: { label: '트래픽' } },
 );
@@ -453,7 +454,7 @@ export const selectPlayground = flutterPlayground(
     open: { control: 'boolean' },
     readOnly: { control: 'boolean' },
     searchable: { control: 'boolean' },
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: controlSizes },
     value: { control: 'select', options: ['', 'stable', 'beta'] },
   },
 );
@@ -499,7 +500,7 @@ export const avatarPlayground = flutterPlayground(
   { shape: 'circle', uiSize: 'md' },
   {
     shape: { control: 'select', options: ['circle', 'square'] },
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: visualSizes },
   },
 );
 
@@ -512,7 +513,7 @@ export const checkboxPlayground = flutterPlayground(
     checked: { control: 'boolean' },
     disabled: { control: 'boolean' },
     indeterminate: { control: 'boolean' },
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: controlSizes },
   },
 );
 
@@ -578,7 +579,7 @@ export const copyButtonPlayground = flutterPlayground(
     idleLabel: { control: 'text' },
     intent: { control: 'select', options: intents },
     resetDelay: { control: { type: 'range', min: 500, max: 5000, step: 250 } },
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: controlSizes },
     value: { control: 'text' },
   },
   {
@@ -627,7 +628,7 @@ export const progressPlayground = flutterPlayground(
   'progress',
   { uiSize: 'md', variant: 'neutral' },
   {
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: visualSizes },
     variant: { control: 'select', options: statusVariants },
   },
 );
@@ -639,7 +640,7 @@ export const radioPlayground = flutterPlayground(
     checked: { control: 'boolean' },
     disabled: { control: 'boolean' },
     readOnly: { control: 'boolean' },
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: controlSizes },
   },
 );
 
@@ -683,7 +684,7 @@ export const switchPlayground = flutterPlayground(
 export const tabsPlayground = flutterPlayground(
   'tabs',
   { uiSize: 'md' },
-  { uiSize: { control: 'select', options: sizes } },
+  { uiSize: { control: 'select', options: controlSizes } },
 );
 
 export const textareaPlayground = flutterPlayground(
@@ -699,7 +700,7 @@ export const textareaPlayground = flutterPlayground(
     disabled: { control: 'boolean' },
     placeholder: { control: 'text' },
     readOnly: { control: 'boolean' },
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: controlSizes },
     appearance: { control: 'select', options: ['solid', 'ghost'] },
   },
 );
@@ -710,7 +711,7 @@ export const togglePlayground = flutterPlayground(
   {
     disabled: { control: 'boolean' },
     pressed: { control: 'boolean' },
-    uiSize: { control: 'select', options: sizes },
+    uiSize: { control: 'select', options: controlSizes },
   },
 );
 

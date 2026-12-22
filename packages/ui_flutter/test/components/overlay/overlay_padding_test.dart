@@ -81,7 +81,7 @@ void main() {
         tester,
       ) async {
         final button = TRButton(
-          uiSize: TRUiSize.sm,
+          uiSize: TRUiSize.md,
           appearance: TRAppearance.ghost,
           onPressed: () {},
           child: const Text('Done'),

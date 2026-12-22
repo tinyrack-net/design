@@ -10,7 +10,7 @@ void main() {
   ) async {
     Widget action(IconData icon) => TRIconButton(
       appearance: TRAppearance.ghost,
-      uiSize: TRUiSize.sm,
+      uiSize: TRUiSize.md,
       icon: Icon(icon),
       label: 'Create',
       onPressed: () {},

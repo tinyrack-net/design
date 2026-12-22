@@ -172,7 +172,6 @@ class TRTextField extends StatelessWidget {
     final fontSize = editor != null
         ? TRGeneratedTypographySizes.md
         : switch (effectiveUiSize) {
-            TRUiSize.sm => TRGeneratedControlMetrics.smFontSize,
             TRUiSize.md => TRGeneratedControlMetrics.mdFontSize,
             TRUiSize.lg => TRGeneratedControlMetrics.lgFontSize,
             TRUiSize.xl => TRGeneratedControlMetrics.xlFontSize,

@@ -305,6 +305,7 @@ const publicTypes = <Type>[
   TRPaneRole,
   TRTypography,
   TRUiSize,
+  TRVisualSize,
   TRWindowFrame,
   TRWindowFrameAddressBar,
   TRWindowFrameBody,

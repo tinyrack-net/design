@@ -685,7 +685,7 @@ void main() {
             title: const Text('Saved'),
             action: TRButton(
               appearance: TRAppearance.ghost,
-              uiSize: TRUiSize.sm,
+              uiSize: TRUiSize.md,
               onPressed: () {},
               child: const Text('Undo'),
             ),

@@ -1,3 +1,5 @@
+import 'generated/tokens.g.dart' show TRGeneratedControlMetrics;
+
 /// The semantic purpose of a Tinyrack control or status.
 enum TRIntent { neutral, primary, info, success, warning, danger }
 
@@ -5,7 +7,36 @@ enum TRIntent { neutral, primary, info, success, warning, danger }
 enum TRAppearance { solid, outline, ghost }
 
 /// The shared control size scale.
-enum TRUiSize { sm, md, lg, xl }
+enum TRUiSize {
+  md,
+  lg,
+  xl;
+
+  /// One step down for nested tools, never below a 32px control.
+  TRUiSize get compactStep => this == xl ? lg : md;
+
+  /// Match an indicator to a control, never the reverse.
+  TRVisualSize get visual => switch (this) {
+    md => TRVisualSize.md,
+    lg => TRVisualSize.lg,
+    xl => TRVisualSize.xl,
+  };
+}
+
+/// Presentation only. A small mark must not shrink its surrounding action.
+enum TRVisualSize {
+  sm,
+  md,
+  lg,
+  xl;
+
+  double get iconSize => switch (this) {
+    TRVisualSize.sm => TRGeneratedControlMetrics.smIconSize,
+    TRVisualSize.md => TRGeneratedControlMetrics.mdIconSize,
+    TRVisualSize.lg => TRGeneratedControlMetrics.lgIconSize,
+    TRVisualSize.xl => TRGeneratedControlMetrics.xlIconSize,
+  };
+}
 
 /// The default visual scale used by an interface subtree.
 enum TRUiDensity { standard, comfortable }

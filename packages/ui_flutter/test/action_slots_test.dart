@@ -135,7 +135,7 @@ void main() {
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: TRButton(
-                        uiSize: TRUiSize.sm,
+                        uiSize: size == TRUiSize.md ? TRUiSize.lg : TRUiSize.md,
                         appearance: TRAppearance.ghost,
                         onPressed: () {},
                         child: const Text('More'),

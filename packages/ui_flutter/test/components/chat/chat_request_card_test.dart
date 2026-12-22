@@ -112,7 +112,7 @@ void main() {
         response(
           TRIconButton(
             icon: const Icon(LucideIcons.copy),
-            uiSize: TRUiSize.sm,
+            uiSize: TRUiSize.md,
             onPressed: () {},
             label: 'Copy',
           ),

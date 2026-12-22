@@ -507,7 +507,6 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
 }
 
 double rowLeafMinHeight(TRUiSize uiSize) => switch (uiSize) {
-  TRUiSize.sm ||
   TRUiSize.md => TRControlMetrics.heightOf(uiSize) + TRSpacing.extraSmall * 2,
   TRUiSize.lg || TRUiSize.xl => TRControlMetrics.heightOf(uiSize),
 };
@@ -529,14 +528,14 @@ TextStyle rowGroupLabelStyle(TRUiSize uiSize) {
 }
 
 TextStyle rowDescriptionStyle(TRUiSize uiSize, {required bool settings}) {
-  final supportingSize = switch (uiSize) {
-    TRUiSize.sm || TRUiSize.md => TRUiSize.sm,
-    TRUiSize.lg => TRUiSize.md,
-    TRUiSize.xl => settings ? TRUiSize.md : TRUiSize.lg,
+  final fontSize = switch (uiSize) {
+    TRUiSize.md => TRGeneratedTypographySizes.xs,
+    TRUiSize.lg => TRControlMetrics.fontSizeOf(TRUiSize.md),
+    TRUiSize.xl => TRControlMetrics.fontSizeOf(
+      settings ? TRUiSize.md : TRUiSize.lg,
+    ),
   };
-  return TRGeneratedTextStyles.caption.copyWith(
-    fontSize: TRControlMetrics.fontSizeOf(supportingSize),
-  );
+  return TRGeneratedTextStyles.caption.copyWith(fontSize: fontSize);
 }
 
 Widget rowIconTheme(TRUiSize uiSize, Widget child) => uiSize == TRUiSize.md

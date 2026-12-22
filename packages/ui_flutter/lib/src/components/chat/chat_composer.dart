@@ -407,10 +407,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
               // Take the actual button bounds, including inline and dense sizes.
               const SizedBox.expand(child: TRSpinner()),
               if (stop != null)
-                const Icon(
-                  LucideIcons.square,
-                  size: TRGeneratedControlMetrics.smIconSize,
-                ),
+                Icon(LucideIcons.square, size: TRVisualSize.sm.iconSize),
             ],
           )
         : Icon(
@@ -441,11 +438,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
         widget.accessory == null &&
         widget.secondaryAction == null &&
         widget.attachments.isEmpty;
-    final toolbarSize = switch (TRUiDensityScope.resolveSize(context, null)) {
-      TRUiSize.xl => TRUiSize.lg,
-      TRUiSize.lg => TRUiSize.md,
-      TRUiSize.md || TRUiSize.sm => TRUiSize.sm,
-    };
+    final toolbarSize = TRUiDensityScope.resolveSize(context, null).compactStep;
     // The plus stroke starts four units into a 24-unit Lucide view box.
     final glyphInset =
         TRControlMetrics.iconInsetOf(toolbarSize) +

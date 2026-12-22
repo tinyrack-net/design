@@ -17,41 +17,41 @@ class TRBadge extends StatelessWidget {
 
   final Widget child;
   final TRStatusVariant variant;
-  final TRUiSize? uiSize;
+  final TRVisualSize? uiSize;
 
   @override
   Widget build(BuildContext context) {
-    final uiSize = TRUiDensityScope.resolveSize(context, this.uiSize);
+    final uiSize = TRUiDensityScope.resolveVisualSize(context, this.uiSize);
     final colors = context.tinyrackTheme;
     final borderWidth = TRGeneratedBorders.defaultWidth;
     final vertical = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedSpacing.size3xs * 2 + borderWidth,
-      TRUiSize.md => TRGeneratedSpacing.size3xs * 3 + borderWidth,
-      TRUiSize.lg => TRGeneratedSpacing.xs + borderWidth,
-      TRUiSize.xl => TRGeneratedSpacing.sm + borderWidth,
+      TRVisualSize.sm => TRGeneratedSpacing.size3xs * 2 + borderWidth,
+      TRVisualSize.md => TRGeneratedSpacing.size3xs * 3 + borderWidth,
+      TRVisualSize.lg => TRGeneratedSpacing.xs + borderWidth,
+      TRVisualSize.xl => TRGeneratedSpacing.sm + borderWidth,
     };
     final horizontal = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedSpacing.xs + borderWidth,
-      TRUiSize.md => TRGeneratedSpacing.sm + borderWidth,
-      TRUiSize.lg => TRGeneratedControlMetrics.lgGap + borderWidth,
-      TRUiSize.xl => TRGeneratedControlMetrics.xlGap + borderWidth,
+      TRVisualSize.sm => TRGeneratedSpacing.xs + borderWidth,
+      TRVisualSize.md => TRGeneratedSpacing.sm + borderWidth,
+      TRVisualSize.lg => TRGeneratedControlMetrics.lgGap + borderWidth,
+      TRVisualSize.xl => TRGeneratedControlMetrics.xlGap + borderWidth,
     };
     final fontSize = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedTypographySizes.size2xs,
-      TRUiSize.md => TRGeneratedTypographySizes.xs,
-      TRUiSize.lg => TRGeneratedTypographySizes.sm,
-      TRUiSize.xl => TRGeneratedTypographySizes.md,
+      TRVisualSize.sm => TRGeneratedTypographySizes.size2xs,
+      TRVisualSize.md => TRGeneratedTypographySizes.xs,
+      TRVisualSize.lg => TRGeneratedTypographySizes.sm,
+      TRVisualSize.xl => TRGeneratedTypographySizes.md,
     };
     final locale = Localizations.localeOf(context).languageCode;
     final letterSpacing = switch ((uiSize, locale)) {
-      (TRUiSize.md, 'en') =>
+      (TRVisualSize.md, 'en') =>
         TRGeneratedBorders.defaultWidth / TRGeneratedSpacing.xs,
-      (TRUiSize.lg, 'en') =>
+      (TRVisualSize.lg, 'en') =>
         -TRGeneratedBorders.defaultWidth / TRGeneratedSpacing.xs,
-      (TRUiSize.lg, 'ko') =>
+      (TRVisualSize.lg, 'ko') =>
         -TRGeneratedBorders.defaultWidth +
             TRGeneratedBorders.defaultWidth / TRGeneratedSpacing.md,
-      (TRUiSize.xl, 'en' || 'ko') => TRGeneratedTypographyTracking.none,
+      (TRVisualSize.xl, 'en' || 'ko') => TRGeneratedTypographyTracking.none,
       _ =>
         TRGeneratedBorders.defaultWidth /
             (TRGeneratedSpacing.sm - TRGeneratedBorders.defaultWidth),

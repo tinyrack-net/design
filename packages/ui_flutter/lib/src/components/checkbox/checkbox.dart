@@ -123,14 +123,11 @@ class _TRCheckboxState extends State<TRCheckbox>
         ? colors.primary
         : generated.controlBorder;
     final size = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedSpacing.sm,
       TRUiSize.md => TRGeneratedSpacing.md,
       TRUiSize.lg => TRGeneratedSpacing.lg,
       TRUiSize.xl => TRGeneratedControlMetrics.xlIconSize,
     };
     final indicatorFontSize = switch (uiSize) {
-      TRUiSize.sm =>
-        TRGeneratedTypographySizes.size2xs - TRGeneratedSpacing.size3xs * 4,
       TRUiSize.md =>
         TRGeneratedTypographySizes.size2xs - TRGeneratedSpacing.size3xs,
       TRUiSize.lg => TRGeneratedTypographySizes.xs,

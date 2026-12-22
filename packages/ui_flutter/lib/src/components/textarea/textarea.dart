@@ -107,7 +107,6 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
     final uiSize = TRUiDensityScope.resolveSize(context, widget.uiSize);
     final colors = context.tinyrackTheme;
     final controlHeight = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smHeight,
       TRUiSize.md => TRGeneratedControlMetrics.mdHeight,
       TRUiSize.lg => TRGeneratedControlMetrics.lgHeight,
       TRUiSize.xl => TRGeneratedControlMetrics.xlHeight,
@@ -117,7 +116,6 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
         ? 0.0
         : TRControlMetrics.inlinePaddingOf(uiSize);
     final fontSize = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smFontSize,
       TRUiSize.md => TRGeneratedControlMetrics.mdFontSize,
       TRUiSize.lg => TRGeneratedControlMetrics.lgFontSize,
       TRUiSize.xl => TRGeneratedControlMetrics.xlFontSize,

@@ -22,26 +22,26 @@ class TRAvatar extends StatelessWidget {
   final ImageProvider? image;
   final String? fallback;
   final TRAvatarShape shape;
-  final TRUiSize? uiSize;
+  final TRVisualSize? uiSize;
 
   @override
   Widget build(BuildContext context) {
-    final uiSize = TRUiDensityScope.resolveSize(context, this.uiSize);
+    final uiSize = TRUiDensityScope.resolveVisualSize(context, this.uiSize);
     final colors = context.tinyrackTheme;
     final generated = Theme.of(context).brightness == Brightness.light
         ? TRGeneratedColors.light
         : TRGeneratedColors.dark;
     final size = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smHeight,
-      TRUiSize.md => TRGeneratedControlMetrics.mdHeight,
-      TRUiSize.lg => TRGeneratedControlMetrics.lgHeight,
-      TRUiSize.xl => TRGeneratedControlMetrics.xlHeight,
+      TRVisualSize.sm => TRGeneratedControlMetrics.smHeight,
+      TRVisualSize.md => TRGeneratedControlMetrics.mdHeight,
+      TRVisualSize.lg => TRGeneratedControlMetrics.lgHeight,
+      TRVisualSize.xl => TRGeneratedControlMetrics.xlHeight,
     };
     final fontSize = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedTypographySizes.size2xs,
-      TRUiSize.md => TRGeneratedTypographySizes.xs,
-      TRUiSize.lg => TRGeneratedTypographySizes.sm,
-      TRUiSize.xl => TRGeneratedTypographySizes.md,
+      TRVisualSize.sm => TRGeneratedTypographySizes.size2xs,
+      TRVisualSize.md => TRGeneratedTypographySizes.xs,
+      TRVisualSize.lg => TRGeneratedTypographySizes.sm,
+      TRVisualSize.xl => TRGeneratedTypographySizes.md,
     };
     final radius = switch (shape) {
       TRAvatarShape.circle => TRGeneratedRadii.full,

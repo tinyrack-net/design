@@ -1044,9 +1044,9 @@ void main() {
           )
           .height;
 
-      expect(controlHeight(TRUiSize.sm), TRGeneratedControlMetrics.smHeight);
       expect(controlHeight(TRUiSize.md), TRGeneratedControlMetrics.mdHeight);
       expect(controlHeight(TRUiSize.lg), TRGeneratedControlMetrics.lgHeight);
+      expect(controlHeight(TRUiSize.xl), TRGeneratedControlMetrics.xlHeight);
     });
   });
 
@@ -1697,7 +1697,7 @@ void main() {
           TRUiDensityScope(
             density: TRUiDensity.comfortable,
             child: TRMenubar(
-              uiSize: TRUiSize.sm,
+              uiSize: TRUiSize.md,
               menus: [
                 TRMenubarMenu(
                   trigger: const Text('File'),
@@ -1713,7 +1713,7 @@ void main() {
 
       expect(
         tester.getSize(find.byType(SubmenuButton)).height,
-        TRControlMetrics.heightOf(TRUiSize.sm),
+        TRControlMetrics.heightOf(TRUiSize.md),
       );
       await tester.tap(find.text('File'));
       await tester.pumpAndSettle();
@@ -1803,9 +1803,10 @@ void main() {
       await tester.pumpWidget(
         _app(
           TRMenubar(
+            uiSize: TRUiSize.lg,
             menus: [
               TRMenubarMenu(
-                uiSize: TRUiSize.sm,
+                uiSize: TRUiSize.md,
                 trigger: const Text('File'),
                 menuChildren: [
                   TRMenuItem(onPressed: () {}, child: const Text('New')),
@@ -1818,7 +1819,7 @@ void main() {
 
       expect(
         tester.getSize(find.byType(SubmenuButton)).height,
-        TRControlMetrics.heightOf(TRUiSize.sm),
+        TRControlMetrics.heightOf(TRUiSize.md),
       );
     });
 

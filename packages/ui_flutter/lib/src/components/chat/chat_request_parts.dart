@@ -281,7 +281,7 @@ class _Glyph extends StatelessWidget {
           : multiple
           ? Icon(
               LucideIcons.check,
-              size: TRGeneratedControlMetrics.smIconSize,
+              size: TRVisualSize.sm.iconSize,
               color: colors.onPrimary,
             )
           : Center(
@@ -478,7 +478,7 @@ class _StepTabState extends State<_StepTab> with TRFocusSourceMixin {
                   child: widget.answered && !current
                       ? Icon(
                           LucideIcons.check,
-                          size: TRGeneratedControlMetrics.smIconSize,
+                          size: TRVisualSize.sm.iconSize,
                           color: foreground,
                         )
                       : Text(

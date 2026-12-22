@@ -26,7 +26,7 @@ class TRProgress extends StatefulWidget {
   final double max;
   final String? label;
   final TRStatusVariant variant;
-  final TRUiSize? uiSize;
+  final TRVisualSize? uiSize;
 
   @override
   State<TRProgress> createState() => _TRProgressState();
@@ -80,7 +80,7 @@ class _TRProgressState extends State<TRProgress>
 
   @override
   Widget build(BuildContext context) {
-    final uiSize = TRUiDensityScope.resolveSize(context, widget.uiSize);
+    final uiSize = TRUiDensityScope.resolveVisualSize(context, widget.uiSize);
     final colors = context.tinyrackTheme;
     final fill = switch (widget.variant) {
       TRStatusVariant.neutral => colors.textMuted,
@@ -90,10 +90,10 @@ class _TRProgressState extends State<TRProgress>
       TRStatusVariant.danger => colors.dangerForeground,
     };
     final height = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedSpacing.size3xs * 2,
-      TRUiSize.md => TRGeneratedSpacing.xs,
-      TRUiSize.lg => TRGeneratedSpacing.sm,
-      TRUiSize.xl => TRGeneratedSpacing.md,
+      TRVisualSize.sm => TRGeneratedSpacing.size3xs * 2,
+      TRVisualSize.md => TRGeneratedSpacing.xs,
+      TRVisualSize.lg => TRGeneratedSpacing.sm,
+      TRVisualSize.xl => TRGeneratedSpacing.md,
     };
     final fraction = _fractionOf(widget);
     final motionDuration = MediaQuery.disableAnimationsOf(context)

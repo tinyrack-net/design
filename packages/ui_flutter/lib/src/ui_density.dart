@@ -51,6 +51,16 @@ class TRUiDensityScope extends InheritedWidget {
         };
   }
 
+  /// Display components inherit control density unless explicitly sized.
+  static TRVisualSize resolveVisualSize(
+    BuildContext context,
+    TRVisualSize? size,
+  ) => size ?? resolveSize(context, null).visual;
+
+  /// Secondary commands retain comfortable touch targets on phones.
+  static TRUiSize secondaryActionSize(BuildContext context) =>
+      of(context) == TRUiDensity.comfortable ? TRUiSize.xl : TRUiSize.md;
+
   /// Resolves optional card padding against the nearest density.
   static TRCardPadding resolveCardPadding(
     BuildContext context,

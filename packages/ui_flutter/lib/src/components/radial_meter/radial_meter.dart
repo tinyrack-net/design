@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
 import '../../theme.dart';
-import '../../tokens.dart';
 import '../../types.dart';
 import '../../ui_density.dart';
 
@@ -38,7 +37,7 @@ class TRRadialMeter extends StatelessWidget {
   final TRStatusVariant variant;
 
   /// Token-backed glyph size.
-  final TRUiSize? uiSize;
+  final TRVisualSize? uiSize;
 
   double get _fraction {
     if (!value.isFinite || !min.isFinite || !max.isFinite || max <= min) {
@@ -49,7 +48,7 @@ class TRRadialMeter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final uiSize = TRUiDensityScope.resolveSize(context, this.uiSize);
+    final uiSize = TRUiDensityScope.resolveVisualSize(context, this.uiSize);
     final colors = context.tinyrackTheme;
     final generated = Theme.of(context).brightness == Brightness.light
         ? TRGeneratedColors.light
@@ -62,12 +61,12 @@ class TRRadialMeter extends StatelessWidget {
       TRStatusVariant.danger => colors.dangerForeground,
     };
     final fraction = _fraction;
-    final size = TRControlMetrics.iconSizeOf(uiSize);
+    final size = uiSize.iconSize;
     final strokeWidth = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedBorders.defaultWidth,
-      TRUiSize.md ||
-      TRUiSize.lg ||
-      TRUiSize.xl => TRGeneratedBorders.strongWidth,
+      TRVisualSize.sm => TRGeneratedBorders.defaultWidth,
+      TRVisualSize.md ||
+      TRVisualSize.lg ||
+      TRVisualSize.xl => TRGeneratedBorders.strongWidth,
     };
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero

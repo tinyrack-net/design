@@ -24,7 +24,7 @@ void main() {
       _DensityHarness(
         density: TRUiDensity.comfortable,
         child: TRButton(
-          uiSize: TRUiSize.sm,
+          uiSize: TRUiSize.md,
           onPressed: () {},
           child: const Text('Deploy'),
         ),
@@ -33,7 +33,7 @@ void main() {
 
     expect(
       tester.getSize(find.byType(TRButton)).height,
-      TRControlMetrics.heightOf(TRUiSize.sm),
+      TRControlMetrics.heightOf(TRUiSize.md),
     );
   });
 
@@ -190,7 +190,7 @@ void main() {
             TRBadge(key: ValueKey('inherited'), child: Text('Ready')),
             TRBadge(
               key: ValueKey('explicit'),
-              uiSize: TRUiSize.md,
+              uiSize: TRVisualSize.md,
               child: Text('Ready'),
             ),
           ],

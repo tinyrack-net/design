@@ -518,7 +518,7 @@ const componentData: Record<
           },
           {
             name: 'uiSize, width',
-            type: 'TRUiSize = md, double?',
+            type: 'TRUiSize?, double?',
             purpose: {
               en: 'Set the control size and optional fixed field width.',
               ko: '컨트롤 크기와 선택적 고정 필드 너비를 정해요.',
@@ -994,7 +994,7 @@ const componentData: Record<
           },
           {
             name: 'uiSize, width',
-            type: 'TRUiSize · TRUiSize.md, double? · null',
+            type: 'TRUiSize?, double?',
             purpose: {
               en: 'Set the control size and an optional fixed field width. Use `layerSize` for the popup.',
               ko: '컨트롤 크기와 선택적인 고정 필드 너비를 정해요. 팝업 크기는 `layerSize`로 지정하세요.',
@@ -1716,11 +1716,11 @@ class _RackFormState extends State<RackForm> {
           },
           {
             name: 'uiSize',
-            type: 'TRUiSize · TRUiSize.md',
+            type: 'TRUiSize? · density default',
             purpose: {
-              en: 'Sets the control size every menu in this bar resolves by default. Use `TRUiSize.sm` for dense application chrome such as a title bar.',
-              ko: '이 바의 모든 메뉴가 기본으로 사용할 컨트롤 크기를 정해요. 제목 표시줄처럼 밀도 높은 애플리케이션 크롬에는 `TRUiSize.sm`을 사용해요.',
-              ja: 'このバー内のすべてのメニューが既定で解決するコントロールサイズを指定します。タイトルバーのような高密度なアプリケーションクロムには `TRUiSize.sm` を使います。',
+              en: 'Sets the control size every menu in this bar resolves by default. Use `TRUiSize.md` for dense application chrome such as a title bar.',
+              ko: '이 바의 모든 메뉴가 기본으로 사용할 컨트롤 크기를 정해요. 제목 표시줄처럼 밀도 높은 애플리케이션 크롬에는 `TRUiSize.md`를 사용하세요.',
+              ja: 'このバー内のすべてのメニューが既定で解決するコントロールサイズを指定します。タイトルバーのような高密度なアプリケーションクロムには `TRUiSize.md` を使います。',
             },
           },
         ],
@@ -1894,9 +1894,9 @@ class _RackFormState extends State<RackForm> {
       {
         axis: { en: 'Length and size', ko: '길이와 크기', ja: '長さとサイズ' },
         choices: {
-          en: '`length` clamps the value and decides when `onCompleted` fires. `uiSize` scales the square slots along the shared control height scale, so `md` and `lg` line up with a neighboring `TRTextField` or `TRButton` of the same size.',
-          ko: '`length`는 값을 잘라내고 `onCompleted`가 호출되는 시점을 결정해요. `uiSize`는 공용 컨트롤 높이 스케일에 맞춰 정사각형 슬롯 크기를 조절하므로, `md`·`lg`가 같은 크기의 `TRTextField`나 `TRButton`과 나란히 맞아요.',
-          ja: '`length` は値を切り詰め、`onCompleted` が呼ばれるタイミングを決めます。`uiSize` は共通のコントロール高さスケールに沿って正方形スロットを拡縮するため、`md`・`lg` が同じサイズの `TRTextField` や `TRButton` と揃います。',
+          en: '`length` clamps the value and decides when `onCompleted` fires. `uiSize` scales the square slots along the shared control height scale, so `md`, `lg`, and `xl` line up with a neighboring `TRTextField` or `TRButton` of the same size.',
+          ko: '`length`는 값을 잘라내고 `onCompleted`가 호출되는 시점을 결정해요. `uiSize`는 공용 컨트롤 높이 스케일에 맞춰 정사각형 슬롯 크기를 조절하므로, `md`·`lg`·`xl` 모두 같은 크기의 `TRTextField`나 `TRButton`과 나란히 맞아요.',
+          ja: '`length` は値を切り詰め、`onCompleted` が呼ばれるタイミングを決めます。`uiSize` は共通のコントロール高さスケールに沿って正方形スロットを拡縮するため、`md`・`lg`・`xl` が同じサイズの `TRTextField` や `TRButton` と揃います。',
         },
       },
     ],
@@ -1982,11 +1982,11 @@ class _RackFormState extends State<RackForm> {
           },
           {
             name: 'uiSize',
-            type: 'TRUiSize · TRUiSize.md',
+            type: 'TRUiSize? · density default',
             purpose: {
-              en: 'Scales the square slots and the default gap to the `md` or `lg` control height. A `separatorBuilder` replaces the gap entirely, so size it yourself there.',
-              ko: '정사각형 슬롯과 기본 간격을 `md`·`lg` 컨트롤 높이에 맞춰 조절해요. `separatorBuilder`는 간격을 완전히 대체하므로, 그 안에서 직접 크기를 정하세요.',
-              ja: '正方形スロットと既定の間隔を `md`・`lg` のコントロール高さに合わせて拡縮します。`separatorBuilder` は間隔をすべて置き換えるため、その中で自分でサイズを決めてください。',
+              en: 'Scales the square slots and the default gap to the `md`, `lg`, or `xl` control height. A `separatorBuilder` replaces the gap entirely, so size it yourself there.',
+              ko: '정사각형 슬롯과 기본 간격을 `md`·`lg`·`xl` 컨트롤 높이에 맞춰 조절해요. `separatorBuilder`는 간격을 완전히 대체하므로, 그 안에서 직접 크기를 정하세요.',
+              ja: '正方形スロットと既定の間隔を `md`・`lg`・`xl` のコントロール高さに合わせて拡縮します。`separatorBuilder` は間隔をすべて置き換えるため、その中で自分でサイズを決めてください。',
             },
           },
           {
@@ -2522,7 +2522,7 @@ class _RackFormState extends State<RackForm> {
           },
           {
             name: 'uiSize',
-            type: 'TRUiSize · TRUiSize.md',
+            type: 'TRUiSize? · density default',
             purpose: {
               en: 'Scales the thumb and the space reserved around the track. The track thickness stays the same at every size. Use `TRUiSize.md` on dense surfaces.',
               ko: '썸과 트랙 주변에 확보되는 공간의 크기를 조절해요. 트랙 두께는 모든 크기에서 같아요. 밀도가 높은 화면에는 `TRUiSize.md`을 쓰세요.',
@@ -3128,9 +3128,9 @@ class _DocsTreeState extends State<DocsTree> {
       {
         axis: { en: 'Size', ko: '크기', ja: 'サイズ' },
         choices: {
-          en: '`md` or `lg`; the default is `md`.',
-          ko: '`md`, `lg` 중에서 고르며 기본값은 `md`예요.',
-          ja: '`md`、`lg` から選びます。デフォルトは `md` です。',
+          en: 'Set `uiSize` to `md`, `lg`, or `xl`, or omit it to follow `TRUiDensityScope`.',
+          ko: '`md`, `lg`, `xl` 중에서 고르세요. 생략하면 `TRUiDensityScope`를 따라요.',
+          ja: '`md`、`lg`、`xl` から選びます。省略すると `TRUiDensityScope` に従います。',
         },
       },
       {
@@ -3212,7 +3212,7 @@ class _BackupChoiceState extends State<BackupChoice> {
           },
           {
             name: 'uiSize, semanticLabel',
-            type: 'TRUiSize, String?',
+            type: 'TRUiSize?, String?',
             purpose: {
               en: 'Set the control size and accessible name.',
               ko: '컨트롤 크기와 접근 가능한 이름을 정해요.',
@@ -3755,11 +3755,11 @@ class _InstallCommandState extends State<InstallCommand> {
           },
           {
             name: 'uiSize',
-            type: 'TRUiSize = TRUiSize.md',
+            type: 'TRUiSize? · density default',
             purpose: {
-              en: 'Sets the control height and typography to `md` or `lg`.',
-              ko: '컨트롤 높이와 타이포그래피를 `md`, `lg`로 지정해요.',
-              ja: 'コントロールの高さとタイポグラフィを `md`、`lg` に設定します。',
+              en: 'Sets the control height and typography to `md`, `lg`, or `xl`.',
+              ko: '컨트롤 높이와 타이포그래피를 `md`, `lg`, `xl` 중 하나로 지정해요.',
+              ja: 'コントロールの高さとタイポグラフィを `md`、`lg`、`xl` に設定します。',
             },
           },
         ],
@@ -4001,9 +4001,9 @@ class _InstallCommandState extends State<InstallCommand> {
       {
         axis: { en: 'Size', ko: '크기', ja: 'サイズ' },
         choices: {
-          en: '`uiSize` takes `TRUiSize.md` or `TRUiSize.lg`; the default is `md`. Match it to the controls around the option.',
-          ko: '`uiSize`는 `TRUiSize.md`, `TRUiSize.lg`를 받고 기본값은 `md`예요. 주변 컨트롤의 밀도에 맞추세요.',
-          ja: '`uiSize` は `TRUiSize.md`・`TRUiSize.lg` を受け取り、既定値は `md` です。周囲のコントロールの密度に合わせてください。',
+          en: 'Set `uiSize` to `md`, `lg`, or `xl`, or omit it to follow `TRUiDensityScope`. Match it to the controls around the option.',
+          ko: '`uiSize`로 `md`, `lg`, `xl` 중 하나를 지정하세요. 생략하면 `TRUiDensityScope`를 따라요. 주변 컨트롤의 밀도에 맞추세요.',
+          ja: '`uiSize` は `md`・`lg`・`xl` を受け取ります。省略すると `TRUiDensityScope` に従います。周囲のコントロールの密度に合わせてください。',
         },
       },
       {
@@ -4095,7 +4095,7 @@ class _InstallCommandState extends State<InstallCommand> {
           },
           {
             name: 'uiSize',
-            type: 'TRUiSize · TRUiSize.md',
+            type: 'TRUiSize? · density default',
             purpose: {
               en: 'Sets the glyph and indicator size.',
               ko: '글리프와 표시점의 크기를 정해요.',
@@ -5028,7 +5028,7 @@ class _BackupSettingState extends State<BackupSetting> {
           },
           {
             name: 'uiSize',
-            type: 'TRUiSize · TRUiSize.md',
+            type: 'TRUiSize? · density default',
             purpose: {
               en: 'Selects the font size, inline padding, and the control height the minimum box height is derived from.',
               ko: '글자 크기와 좌우 패딩, 그리고 최소 상자 높이의 기준이 되는 컨트롤 높이를 정해요.',
@@ -5187,9 +5187,9 @@ class _FormattingBarState extends State<FormattingBar> {
       {
         axis: { en: 'Size', ko: '크기', ja: 'サイズ' },
         choices: {
-          en: '`uiSize` accepts `md` and `lg`; the default is `md`. Each size sets height, inline padding, and text size from the shared control metrics.',
-          ko: '`uiSize`는 `md`, `lg`를 받고 기본값은 `md`예요. 각 크기는 공통 컨트롤 지표에서 높이와 좌우 여백, 글자 크기를 함께 정해요.',
-          ja: '`uiSize` は `md`、`lg` を受け取り、既定値は `md` です。各サイズは共通のコントロール指標から高さ・左右の余白・文字サイズを決めます。',
+          en: '`uiSize` accepts `md`, `lg`, and `xl`; omit it to follow `TRUiDensityScope`. Each size sets height, inline padding, and text size from the shared control metrics.',
+          ko: '`uiSize`로 `md`, `lg`, `xl` 중 하나를 지정하세요. 생략하면 `TRUiDensityScope`를 따라요. 각 크기는 공통 컨트롤 지표에서 높이와 좌우 여백, 글자 크기를 함께 정해요.',
+          ja: '`uiSize` は `md`、`lg`、`xl` を受け取ります。省略すると `TRUiDensityScope` に従います。各サイズは共通のコントロール指標から高さ・左右の余白・文字サイズを決めます。',
         },
       },
       {
@@ -5261,11 +5261,11 @@ class _FormattingBarState extends State<FormattingBar> {
           },
           {
             name: 'uiSize',
-            type: 'TRUiSize · TRUiSize.md',
+            type: 'TRUiSize? · density default',
             purpose: {
-              en: 'Selects the `md` or `lg` control metrics.',
-              ko: '`md`, `lg` 중 컨트롤 지표를 선택해요.',
-              ja: '`md`、`lg` のコントロール指標を選びます。',
+              en: 'Selects the `md`, `lg`, or `xl` control metrics.',
+              ko: '`md`, `lg`, `xl` 중 컨트롤 지표를 선택해요.',
+              ja: '`md`、`lg`、`xl` のコントロール指標を選びます。',
             },
           },
           {
@@ -5899,9 +5899,9 @@ class _AlignmentBarState extends State<AlignmentBar> {
       {
         axis: { en: 'Size', ko: '크기', ja: 'サイズ' },
         choices: {
-          en: '`uiSize` accepts `md` and `lg`; the default is `md`. Each size sets a square target and its icon size from the shared control metrics.',
-          ko: '`uiSize`는 `md`, `lg`를 받고 기본값은 `md`예요. 각 크기는 공통 컨트롤 지표에서 정사각형 터치 영역과 아이콘 크기를 함께 정해요.',
-          ja: '`uiSize` は `md`、`lg` を受け取り、既定値は `md` です。各サイズは共通のコントロール指標から正方形のタップ領域とアイコンサイズを決めます。',
+          en: '`uiSize` accepts `md`, `lg`, and `xl`; omit it to follow `TRUiDensityScope`. Each size sets a square target and its icon size from the shared control metrics.',
+          ko: '`uiSize`로 `md`, `lg`, `xl` 중 하나를 지정하세요. 생략하면 `TRUiDensityScope`를 따라요. 각 크기는 공통 컨트롤 지표에서 정사각형 터치 영역과 아이콘 크기를 함께 정해요.',
+          ja: '`uiSize` は `md`、`lg`、`xl` を受け取ります。省略すると `TRUiDensityScope` に従います。各サイズは共通のコントロール指標から正方形のタップ領域とアイコンサイズを決めます。',
         },
       },
       {
@@ -5973,7 +5973,7 @@ class _AlignmentBarState extends State<AlignmentBar> {
           },
           {
             name: 'uiSize',
-            type: 'TRUiSize · TRUiSize.md',
+            type: 'TRUiSize? · density default',
             purpose: {
               en: 'Sets the square dimension and icon size together. Match it to the controls beside the button.',
               ko: '정사각형 크기와 아이콘 크기를 함께 정해요. 옆에 놓인 컨트롤과 크기를 맞추세요.',
@@ -6005,9 +6005,9 @@ class _AlignmentBarState extends State<AlignmentBar> {
   spinner: {
     title: 'Spinner',
     description: {
-      en: 'Indicate indeterminate or measured progress at a shared control size.',
-      ko: '공통 컨트롤 크기로 진행 중이거나 측정된 진행률을 표시해요.',
-      ja: '共通のコントロールサイズで、不確定または測定済みの進捗を表示します。',
+      en: 'Show indeterminate or measured progress with a circular indicator.',
+      ko: '원형 표시기로 진행 중인 상태나 진행률을 보여줘요.',
+      ja: '円形のインジケーターで進行中の状態や進捗率を表示します。',
     },
     usage: "const TRSpinner(label: 'Loading')",
   },

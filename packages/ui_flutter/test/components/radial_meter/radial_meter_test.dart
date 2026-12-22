@@ -12,7 +12,7 @@ void main() {
           body: TRRadialMeter(
             value: 72,
             semanticLabel: 'Context window',
-            uiSize: TRUiSize.sm,
+            uiSize: TRVisualSize.sm,
           ),
         ),
       ),
@@ -22,7 +22,7 @@ void main() {
     expect(tester.getSemantics(find.byType(TRRadialMeter)).value, '72%');
     expect(
       tester.getSize(find.byType(TRRadialMeter)),
-      Size.square(TRControlMetrics.iconSizeOf(TRUiSize.sm)),
+      Size.square(TRVisualSize.sm.iconSize),
     );
     semantics.dispose();
   });
@@ -40,7 +40,7 @@ void main() {
             max: 100,
             semanticLabel: 'Budget',
             variant: TRStatusVariant.danger,
-            uiSize: TRUiSize.lg,
+            uiSize: TRVisualSize.lg,
           ),
         ),
       ),
@@ -49,7 +49,7 @@ void main() {
     expect(tester.getSemantics(find.byType(TRRadialMeter)).value, '100%');
     expect(
       tester.getSize(find.byType(TRRadialMeter)),
-      Size.square(TRControlMetrics.iconSizeOf(TRUiSize.lg)),
+      Size.square(TRVisualSize.lg.iconSize),
     );
     expect(
       find.descendant(

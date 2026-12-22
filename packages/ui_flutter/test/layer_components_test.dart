@@ -592,7 +592,7 @@ void main() {
               builder: (context, value, child) => TRUiDensityScope(
                 density: value,
                 child: TRMenu.icon(
-                  uiSize: TRUiSize.sm,
+                  uiSize: TRUiSize.lg,
                   icon: const Icon(Icons.add),
                   label: 'New tab',
                   menuChildren: [
@@ -613,7 +613,7 @@ void main() {
         final row = find.widgetWithText(MenuItemButton, 'New session');
         expect(
           tester.getSize(find.byType(TextButton).first),
-          Size.square(TRControlMetrics.heightOf(TRUiSize.sm)),
+          Size.square(TRControlMetrics.heightOf(TRUiSize.lg)),
         );
         expect(
           tester.getSize(row).height,
@@ -641,7 +641,7 @@ void main() {
         expect(row, findsOneWidget, reason: 'an open layer must stay open');
         expect(
           tester.getSize(find.byType(TextButton).first),
-          Size.square(TRControlMetrics.heightOf(TRUiSize.sm)),
+          Size.square(TRControlMetrics.heightOf(TRUiSize.lg)),
         );
         expect(
           tester.getSize(row).height,

@@ -129,12 +129,10 @@ class _TRRadioState extends State<TRRadio>
         ? colors.surface
         : colors.surfaceHover;
     final size = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedSpacing.sm,
       TRUiSize.md => TRGeneratedSpacing.md,
       TRUiSize.lg || TRUiSize.xl => TRGeneratedSpacing.lg,
     };
     final indicatorSize = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedSpacing.size3xs * 2,
       TRUiSize.md => TRGeneratedSpacing.xs,
       TRUiSize.lg || TRUiSize.xl => TRGeneratedSpacing.sm,
     };

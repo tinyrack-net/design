@@ -103,13 +103,18 @@ void main() {
       expect(TRControlMetrics.focusOffset, greaterThan(0));
     });
 
-    test('orders the compact size below the default size', () {
-      expect(TRControlMetrics.heightOf(TRUiSize.sm), 28);
-      expect(TRControlMetrics.inlinePaddingOf(TRUiSize.sm), 8);
-      expect(TRControlMetrics.gapOf(TRUiSize.sm), 4);
-      expect(TRControlMetrics.iconSizeOf(TRUiSize.sm), 14);
-      expect(TRControlMetrics.fontSizeOf(TRUiSize.sm), 12);
-      expect(TRControlMetrics.lineHeightOf(TRUiSize.sm), 16);
+    test('visuals retain the small icon size', () {
+      expect(TRVisualSize.sm.iconSize, 14);
+    });
+
+    test('md is the minimum control size', () {
+      expect(TRUiSize.values.first, TRUiSize.md);
+      expect(TRControlMetrics.heightOf(TRUiSize.md), 32);
+      expect(TRControlMetrics.inlinePaddingOf(TRUiSize.md), 12);
+      expect(TRControlMetrics.gapOf(TRUiSize.md), 6);
+      expect(TRControlMetrics.iconSizeOf(TRUiSize.md), 16);
+      expect(TRControlMetrics.fontSizeOf(TRUiSize.md), 14);
+      expect(TRControlMetrics.lineHeightOf(TRUiSize.md), 20);
       for (final metric in <double Function(TRUiSize)>[
         TRControlMetrics.heightOf,
         TRControlMetrics.inlinePaddingOf,
@@ -118,7 +123,9 @@ void main() {
         TRControlMetrics.fontSizeOf,
         TRControlMetrics.lineHeightOf,
       ]) {
-        expect(metric(TRUiSize.sm), lessThan(metric(TRUiSize.md)));
+        for (final size in TRUiSize.values.skip(1)) {
+          expect(metric(size), greaterThanOrEqualTo(metric(TRUiSize.md)));
+        }
       }
     });
 

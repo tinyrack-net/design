@@ -12,7 +12,7 @@ class TRQrCode extends StatelessWidget {
   const TRQrCode({
     required this.data,
     required this.semanticLabel,
-    this.uiSize = TRUiSize.md,
+    this.uiSize = TRVisualSize.md,
     super.key,
   }) : assert(data.length > 0, 'data must not be empty'),
        assert(semanticLabel.length > 0, 'semanticLabel must not be empty');
@@ -24,17 +24,17 @@ class TRQrCode extends StatelessWidget {
   final String semanticLabel;
 
   /// Token-backed physical size variant.
-  final TRUiSize uiSize;
+  final TRVisualSize uiSize;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.tinyrackTheme;
     final highContrast = MediaQuery.highContrastOf(context);
     final size = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedMeasurements.measureSm,
-      TRUiSize.md => TRGeneratedMeasurements.measureMd,
-      TRUiSize.lg => TRGeneratedMeasurements.measureLg,
-      TRUiSize.xl => TRGeneratedMeasurements.measureXl,
+      TRVisualSize.sm => TRGeneratedMeasurements.measureSm,
+      TRVisualSize.md => TRGeneratedMeasurements.measureMd,
+      TRVisualSize.lg => TRGeneratedMeasurements.measureLg,
+      TRVisualSize.xl => TRGeneratedMeasurements.measureXl,
     };
     final image = QrImage(
       QrCode(

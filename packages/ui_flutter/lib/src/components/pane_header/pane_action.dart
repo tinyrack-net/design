@@ -70,9 +70,7 @@ class _PaneActionRow extends StatelessWidget {
               2 * TRControlMetrics.buttonInsetOf(target) +
               (action.icon == null && !action.loading
                   ? 0
-                  : TRControlMetrics.iconSizeOf(
-                          action.loading ? TRUiSize.md : target,
-                        ) +
+                  : TRControlMetrics.iconSizeOf(target) +
                         TRControlMetrics.gapOf(target)),
         );
       }

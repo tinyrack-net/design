@@ -10,6 +10,7 @@ import '../../internal/motion_boundary.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
+import '../../ui_density.dart';
 import '../button/button.dart';
 import '../focus_ring/focus_ring.dart';
 import '../spinner/spinner.dart';
@@ -107,7 +108,7 @@ class TRChatMessageRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconSize = TRGeneratedControlMetrics.smIconSize;
+    final iconSize = TRVisualSize.sm.iconSize;
     final lineExtent = _scaledLineExtent(context, textVariant);
     final firstLine = alignment == TRChatMessageAlignment.firstLine;
     final leadingInset = firstLine && lineExtent > iconSize
@@ -391,7 +392,7 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                                   )
                                 : Icon(
                                     widget.icon,
-                                    size: TRGeneratedControlMetrics.smIconSize,
+                                    size: TRVisualSize.sm.iconSize,
                                     color: statusColor,
                                   ),
                           ),
@@ -411,7 +412,7 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                                 widget.status == TRChatToolStatus.succeeded)
                               Icon(
                                 LucideIcons.check,
-                                size: TRGeneratedControlMetrics.smIconSize,
+                                size: TRVisualSize.sm.iconSize,
                                 color: statusColor,
                               )
                             else
@@ -527,7 +528,7 @@ class TRChatStatusRow extends StatelessWidget {
                 const SizedBox(width: TRGeneratedSpacing.sm),
                 TRButton(
                   appearance: TRAppearance.ghost,
-                  uiSize: TRUiSize.sm,
+                  uiSize: TRUiDensityScope.secondaryActionSize(context),
                   onPressed: action,
                   child: TRText(actionLabel!, variant: TRTextVariant.bodySm),
                 ),
@@ -597,13 +598,13 @@ class _TRChatStatusGlyph extends StatelessWidget {
         status == TRChatToolStatus.running &&
         !MediaQuery.disableAnimationsOf(context)) {
       return const TRSpinner(
-        uiSize: TRUiSize.sm,
+        uiSize: TRVisualSize.sm,
         variant: TRSpinnerVariant.muted,
       );
     }
     return Icon(
       icon ?? _statusIcon(status),
-      size: TRGeneratedControlMetrics.smIconSize,
+      size: TRVisualSize.sm.iconSize,
       color: _statusColor(context.tinyrackTheme, status),
     );
   }

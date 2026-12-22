@@ -173,7 +173,7 @@ class TRToolbarLink extends StatelessWidget {
       builder: (context, states) => TextButton(
         statesController: states,
         onPressed: onTap,
-        style: TRLayerStyles.item(context, uiSize: TRUiSize.sm),
+        style: TRLayerStyles.item(context, uiSize: TRUiSize.md),
         child: child,
       ),
     ),

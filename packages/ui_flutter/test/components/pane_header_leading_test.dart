@@ -43,7 +43,7 @@ void main() {
                 const Expanded(child: Text('New chat')),
                 TRIconButton(
                   label: 'Jump',
-                  uiSize: TRUiSize.sm,
+                  uiSize: TRUiSize.md,
                   icon: const Icon(LucideIcons.arrowDown),
                   onPressed: () {},
                 ),

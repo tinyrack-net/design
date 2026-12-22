@@ -2329,11 +2329,9 @@ void main() {
     expect(find.text('AB'), findsOneWidget);
   });
 
-  testWidgets('avatar is square-sized to the sm control height', (
-    tester,
-  ) async {
+  testWidgets('avatar is square-sized to the md visual height', (tester) async {
     await tester.pumpWidget(
-      _wrapNarrow(const TRAvatar(fallback: 'AB', uiSize: TRUiSize.md)),
+      _wrapNarrow(const TRAvatar(fallback: 'AB', uiSize: TRVisualSize.md)),
     );
     final size = tester.getSize(find.byType(TRAvatar));
     expect(size.width, TRGeneratedControlMetrics.mdHeight);

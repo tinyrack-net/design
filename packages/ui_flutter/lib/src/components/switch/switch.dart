@@ -97,7 +97,6 @@ class _TRSwitchState extends State<TRSwitch>
       TRUiDensityScope.resolveSize(context, null),
     );
     final (width, height) = switch (uiSize) {
-      TRUiSize.sm => (TRSpacing.extraLarge, TRSpacing.large),
       TRUiSize.md => (
         TRSpacing.extraLarge + TRSpacing.extraSmall,
         TRSpacing.large + TRGeneratedSpacing.size2xs,

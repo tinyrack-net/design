@@ -253,7 +253,7 @@ class _Eyebrow extends StatelessWidget {
       children: [
         Icon(
           icon,
-          size: TRGeneratedControlMetrics.smIconSize,
+          size: TRVisualSize.sm.iconSize,
           color: intent == TRIntent.primary || intent == TRIntent.neutral
               ? colors.textMuted
               : colors.foregroundFor(intent),

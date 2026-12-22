@@ -20,10 +20,10 @@ import 'code_highlighter.dart';
 import 'card_alignment.dart';
 import 'field_alignment.dart';
 import 'preview_bridge.dart';
-import 'preview_examples.dart';
+import 'preview_examples.dart' deferred as examples;
 import 'preview_registry.g.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final query = Uri.base.queryParameters;
   if (query['component'] == 'card-alignment') {
@@ -34,6 +34,8 @@ void main() {
     runApp(const FieldAlignment());
     return;
   }
+  // The interactive playground does not need the whole static recipe catalog.
+  if (query['example'] != null) await examples.loadLibrary();
   timeDilation = query['motion'] == 'true' ? 100 : 1;
   runApp(
     TRCodeHighlighterProvider(
@@ -113,7 +115,8 @@ class _PreviewAppState extends State<PreviewApp> {
         'supportedArgs': _supportedArgs(_component),
       });
       final example = widget.example;
-      if (example != null && !previewExampleScenarios.containsKey(example)) {
+      if (example != null &&
+          !examples.previewExampleScenarios.containsKey(example)) {
         _sendSchemaError('example');
       }
       _sendMetrics();
@@ -292,7 +295,7 @@ class _PreviewAppState extends State<PreviewApp> {
     final intent = TRIntent.values.byName(
       _args['intent'] as String? ?? 'primary',
     );
-    final uiSize = TRUiSize.values.byName(_args['uiSize'] as String? ?? 'md');
+    final uiSize = _controlSize(_args);
     // The preview exposes the resolved public Button recipe rather than
     // renderer-private painters. Bounds and interaction state still come from
     // the live RenderBox above; keeping style values token-backed makes this
@@ -379,12 +382,6 @@ class _PreviewAppState extends State<PreviewApp> {
     final textStyle = TRControlMetrics.labelStyleOf(uiSize);
     final fontSize = textStyle.fontSize;
     final textHeight = textStyle.height;
-    final paddingInline = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smPaddingInline,
-      TRUiSize.md => TRGeneratedControlMetrics.mdPaddingInline,
-      TRUiSize.lg => TRGeneratedControlMetrics.lgPaddingInline,
-      TRUiSize.xl => TRGeneratedControlMetrics.xlPaddingInline,
-    };
     return {
       'backgroundColor': _cssColor(backgroundColor),
       'borderColor': _cssColor(
@@ -399,17 +396,13 @@ class _PreviewAppState extends State<PreviewApp> {
       'focusWidth': TRGeneratedBorders.focusWidth,
       'fontFamily': textStyle.fontFamily,
       'fontSize': fontSize,
-      'gap': switch (_args['uiSize'] as String? ?? 'md') {
-        'sm' => TRGeneratedControlMetrics.smGap,
-        'lg' => TRGeneratedControlMetrics.lgGap,
-        _ => TRGeneratedControlMetrics.mdGap,
-      },
+      'gap': TRControlMetrics.gapOf(uiSize),
       'lineHeight': fontSize == null || textHeight == null
           ? null
           : fontSize * textHeight,
       'fontWeight': textStyle.fontWeight?.value,
       'foregroundColor': _cssColor(foregroundColor),
-      'paddingInline': paddingInline,
+      'paddingInline': TRControlMetrics.inlinePaddingOf(uiSize),
       'pressDistance': _pressed
           ? TRGeneratedMeasurements.controlPressDistance
           : 0,
@@ -681,7 +674,9 @@ class _PreviewAppState extends State<PreviewApp> {
     return false;
   }
 
-  Widget _previewContent(PreviewExampleBuilder? exampleBuilder) {
+  Widget _previewContent(
+    Widget Function(BuildContext, Locale)? exampleBuilder,
+  ) {
     if (exampleBuilder != null) {
       return Builder(builder: (context) => exampleBuilder(context, _locale));
     }
@@ -737,7 +732,7 @@ class _PreviewAppState extends State<PreviewApp> {
   Widget build(BuildContext context) {
     final exampleBuilder = widget.example == null
         ? null
-        : previewExampleScenarios[widget.example];
+        : examples.previewExampleScenarios[widget.example];
     final preview = _previewContent(exampleBuilder);
     _bridge.syncPageBackground(
       _cssColor(
@@ -957,6 +952,21 @@ String _cssColor(Color color) => color.a == 0
     ? 'transparent'
     : '#${(color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0')}';
 
+const _visualComponents = {
+  'avatar',
+  'badge',
+  'progress',
+  'qr-code',
+  'radial-meter',
+  'spinner',
+};
+
+final _controlSizes = TRUiSize.values.asNameMap();
+final _visualSizes = TRVisualSize.values.asNameMap();
+
+TRUiSize _controlSize(Map<String, Object?> args) =>
+    _controlSizes[args['uiSize']] ?? TRUiSize.md;
+
 Map<String, Object?>? _validateArgs(
   String component,
   Map<Object?, Object?> raw,
@@ -1172,7 +1182,9 @@ Map<String, Object?>? _validateArgs(
               'bold',
               'strong',
             }.contains(value),
-      'uiSize' => value is String && const {'sm', 'md', 'lg'}.contains(value),
+      'uiSize' when _visualComponents.contains(component) =>
+        _visualSizes.containsKey(value),
+      'uiSize' => _controlSizes.containsKey(value),
       'length' when component == 'otp-field' =>
         value is num && value >= 3 && value <= 8,
       _ => false,
@@ -1301,9 +1313,8 @@ class PreviewComponent extends StatelessWidget {
             }
           : 'primary',
     );
-    final size = TRUiSize.values.byName(
-      args['uiSize'] is String ? args['uiSize']! as String : 'md',
-    );
+    final size = _controlSize(args);
+    final visualSize = _visualSizes[args['uiSize']] ?? TRVisualSize.md;
     final statusVariant = switch (component) {
       'alert' ||
       'badge' ||
@@ -1945,7 +1956,7 @@ class PreviewComponent extends StatelessWidget {
       'badge' => TRBadge(
         key: measureKey,
         variant: statusVariant,
-        uiSize: size,
+        uiSize: visualSize,
         child: Text(switch (locale) {
           'ko' => '정상',
           'ja' => '正常',
@@ -1959,7 +1970,7 @@ class PreviewComponent extends StatelessWidget {
           'ja' => '読み込み中',
           _ => 'Loading',
         },
-        uiSize: size,
+        uiSize: visualSize,
         variant: TRSpinnerVariant.values.byName(
           args['variant'] is String ? args['variant']! as String : 'current',
         ),
@@ -2067,7 +2078,7 @@ class PreviewComponent extends StatelessWidget {
         shape: args['shape'] == 'square'
             ? TRAvatarShape.square
             : TRAvatarShape.circle,
-        uiSize: size,
+        uiSize: visualSize,
       ),
       'breadcrumbs' => TRBreadcrumbs(
         key: measureKey,
@@ -2183,7 +2194,7 @@ class PreviewComponent extends StatelessWidget {
         key: measureKey,
         width: 320,
         child: TRProgress(
-          uiSize: size,
+          uiSize: visualSize,
           value: args['value'] == 'indeterminate'
               ? null
               : (args['value'] as num?)?.toDouble() ?? 60,
@@ -2200,7 +2211,7 @@ class PreviewComponent extends StatelessWidget {
           'ja' => 'プレビュー QR コード',
           _ => 'Preview QR code',
         },
-        uiSize: size,
+        uiSize: visualSize,
       ),
       'radial-meter' => TRRadialMeter(
         key: measureKey,
@@ -2211,7 +2222,7 @@ class PreviewComponent extends StatelessWidget {
           _ => 'Context usage',
         },
         variant: statusVariant,
-        uiSize: size,
+        uiSize: visualSize,
       ),
       'link' => TRLink(
         key: measureKey,
@@ -3536,11 +3547,7 @@ class _PreviewAutocompleteState extends State<_PreviewAutocomplete> {
               _ => 'Search regions',
             },
       readOnly: widget.args['readOnly'] == true,
-      uiSize: TRUiSize.values.byName(
-        widget.args['uiSize'] is String
-            ? widget.args['uiSize']! as String
-            : 'md',
-      ),
+      uiSize: _controlSize(widget.args),
       items: const [
         TRAutocompleteItem(value: 'seoul', label: 'Seoul'),
         TRAutocompleteItem(value: 'tokyo', label: 'Tokyo'),
@@ -3735,9 +3742,7 @@ class _PreviewComboboxState extends State<_PreviewCombobox> {
                 _ => 'Choose a channel',
               },
         readOnly: args['readOnly'] == true,
-        uiSize: args['uiSize'] is String
-            ? TRUiSize.values.byName(args['uiSize']! as String)
-            : TRUiSize.md,
+        uiSize: _controlSize(args),
         items: [
           const TRComboboxItem(value: 'stable', label: 'Stable'),
           TRComboboxItem(

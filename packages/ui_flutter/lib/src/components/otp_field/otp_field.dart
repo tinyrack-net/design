@@ -197,7 +197,6 @@ class _TROtpFieldState extends State<TROtpField> with TRFocusSourceMixin {
     // up with a neighboring TRTextField or TRButton of the same uiSize.
     final slotSize = TRControlMetrics.heightOf(uiSize);
     final slotGap = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smGap,
       TRUiSize.md => TRGeneratedControlMetrics.mdGap,
       TRUiSize.lg => TRGeneratedControlMetrics.lgGap,
       TRUiSize.xl => TRGeneratedControlMetrics.xlGap,

@@ -33,9 +33,9 @@ IBM Plex Sans、Mono、韓国語、日本語のフォントファイル11個を�
 
 狭い画面やタッチ操作を優先する画面で、UI全体を読みやすく操作しやすくするには
 `TRUiDensityScope`を使ってください。レスポンシブ条件は製品側で決めます。
-スコープは`standard`で既存のデフォルトを維持し、`comfortable`では48pxの
-`TRUiSize.xl`コントロール、1段階大きいタイポグラフィ、広めのデフォルトの
-カード余白とステータス表示を使います。
+コントロールの既定サイズは`standard`では`TRUiSize.md`、`comfortable`では
+`TRUiSize.xl`（高さ48px）です。`comfortable`では文字が1段階大きくなり、
+カードの内側の余白が広がり、ステータス表示も大きくなります。
 
 ```dart
 LayoutBuilder(
@@ -48,13 +48,17 @@ LayoutBuilder(
 );
 ```
 
-サイズを固定するコンポーネントには`uiSize`またはカード余白を直接指定して
-ください。明示した`sm`、`md`、`lg`、`xl`はスコープより優先されます。
-システムのtext scalingは、密度で選ばれたタイポグラフィに引き続き適用されます。
+コントロールのサイズは`md`、`lg`、`xl`から選びます。最小の`TRUiSize.md`は
+高さ32pxで、システムの文字倍率を適用する前のラベルサイズは14pxです。
+特定の領域の既定サイズを変更するには`TRUiDensityScope.controlSize`を指定します。
+個々のコントロールに指定した`uiSize`が優先されます。カードの余白も個別に設定できます。
 
-Flutterが描画するポップアップ行は、アンカーコントロールとは別に密度を解決します。
-`standard`は`TRUiSize.sm`の行メトリクス（高さ28px、ラベル12px）、
-`comfortable`は`TRUiSize.lg`の行メトリクス（高さ40px、ラベル14px）を使います。
+`TRAvatar`、`TRSpinner`、`TRBadge`、`TRProgress`、`TRQrCode`、`TRRadialMeter`の
+`uiSize`には`TRVisualSize`（`sm`、`md`、`lg`、`xl`）を使います。コントロールと同じ
+サイズ区分に揃えるには、`TRSpinner(uiSize: TRUiSize.lg.visual)`のように`TRUiSize.visual`で
+変換します。省略するとスコープの既定サイズに従いますが、`TRQrCode`だけは`TRVisualSize.md`を使います。
+
+Flutterのポップアップ行は、アンカーに指定した`uiSize`ではなく、アンカーのスコープの既定サイズに従います。
 メニュー、サブメニュー、メニューバー、Flutterコンテキストメニュー、Select、
 Autocomplete、Combobox、インライン候補は、root overlayでもアンカーの密度を
 維持します。メニューに明示した`uiSize`は引き続きトリガーだけを変更します。

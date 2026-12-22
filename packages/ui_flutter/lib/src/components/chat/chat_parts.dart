@@ -147,7 +147,7 @@ class TRChatAttachment extends StatelessWidget {
               color: colors.dangerForeground,
             )
           else
-            TRSpinner(uiSize: TRUiSize.md, value: progress),
+            TRSpinner(uiSize: TRVisualSize.md, value: progress),
         ],
       );
     }
@@ -215,7 +215,7 @@ class _RemoveBadge extends StatelessWidget {
       child: TRIconButton(
         label: label,
         appearance: TRAppearance.ghost,
-        uiSize: TRUiSize.sm,
+        uiSize: TRUiSize.md,
         icon: const Icon(LucideIcons.x),
         onPressed: onPressed,
       ),
@@ -329,7 +329,7 @@ class TRChatConnectionDot extends StatelessWidget {
         liveRegion: true,
         child: SizedBox.square(
           // A touch target around the dot so the tooltip can be opened.
-          dimension: TRControlMetrics.heightOf(TRUiSize.sm),
+          dimension: TRControlMetrics.heightOf(TRUiSize.md),
           child: Center(
             child: AnimatedContainer(
               duration: duration,
@@ -392,7 +392,7 @@ class TRChatUsageMeter extends StatelessWidget {
           value: (value ?? 0) * 100,
           semanticLabel: label,
           variant: variant,
-          uiSize: size,
+          uiSize: size.visual,
         ),
       ),
     );

@@ -15,6 +15,54 @@ Widget _preview(String id) => MaterialApp(
 );
 
 void main() {
+  testWidgets('size examples show each supported size once', (tester) async {
+    await tester.pumpWidget(_preview('button-sizes'));
+    expect(
+      tester.widgetList<TRButton>(find.byType(TRButton)).map((w) => w.uiSize),
+      TRUiSize.values,
+    );
+    await tester.pumpWidget(_preview('badge-sizes'));
+    expect(
+      tester.widgetList<TRBadge>(find.byType(TRBadge)).map((w) => w.uiSize),
+      TRVisualSize.values,
+    );
+  });
+
+  testWidgets('playground reserves sm for visuals and accepts xl for both', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    final otpController = TROtpFieldController();
+    addTearDown(controller.dispose);
+    addTearDown(otpController.dispose);
+    Widget playground(String component, String size) => MaterialApp(
+      theme: TinyrackTheme.light(),
+      home: Scaffold(
+        body: preview.PreviewComponent(
+          args: {'uiSize': size},
+          component: component,
+          locale: 'en',
+          measureKey: GlobalKey(),
+          partKeys: {},
+          textFieldController: controller,
+          otpFieldController: otpController,
+          onStateChanged: (_) {},
+        ),
+      ),
+    );
+
+    for (final size in TRVisualSize.values) {
+      await tester.pumpWidget(playground('badge', size.name));
+      expect(tester.widget<TRBadge>(find.byType(TRBadge)).uiSize, size);
+      await tester.pumpWidget(playground('button', size.name));
+      final button = tester.widget<TRButton>(find.byType(TRButton));
+      expect(
+        button.uiSize?.visual,
+        size == TRVisualSize.sm ? TRVisualSize.md : size,
+      );
+    }
+  });
+
   testWidgets('viewer frame example keeps the page in place while finding', (
     tester,
   ) async {
@@ -43,7 +91,19 @@ void main() {
     expect(find.text('Projects'), findsOneWidget);
     expect(find.text('1 active project'), findsOneWidget);
     expect(find.text('Create'), findsOneWidget);
-    expect(find.byType(TRSeparator), findsOneWidget);
+    // The floating pane, unlike an inline header, owns the divider.
+    expect(find.byType(TRFloatingPane), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(TRPaneHeader),
+        matching: find.byType(TRSeparator),
+      ),
+      findsNothing,
+    );
+    expect(
+      tester.getSize(find.widgetWithText(TRButton, 'Create')).height,
+      TRControlMetrics.heightOf(TRUiSize.xl),
+    );
   });
 
   testWidgets('otp field examples build every registered scenario', (

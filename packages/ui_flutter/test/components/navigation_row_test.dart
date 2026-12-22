@@ -55,13 +55,13 @@ void main() {
                 for (final name in ['A', 'B'])
                   TRNavigationRow(
                     compact: true,
-                    uiSize: TRUiSize.md,
+                    uiSize: TRUiSize.lg,
                     selected: name == 'B',
                     label: Text(name),
                     disclosure: false,
                     actionPlaceholder: const Icon(Icons.circle),
                     trailing: TRIconButton(
-                      uiSize: TRUiSize.sm,
+                      uiSize: TRUiSize.md,
                       label: 'Options $name',
                       icon: const Icon(Icons.more_horiz),
                       onPressed: _noop,
@@ -89,7 +89,7 @@ void main() {
         if (scale == 1) {
           expect(
             first.height,
-            TRControlMetrics.heightOf(TRUiSize.sm) + 2 * TRSpacing.extraSmall,
+            TRControlMetrics.heightOf(TRUiSize.md) + 2 * TRSpacing.extraSmall,
           );
         }
         double opacity() => tester

@@ -451,9 +451,9 @@ Widget _buttonSizes(BuildContext context, Locale locale) {
     runSpacing: TRSpacing.small,
     children: [
       for (final (size, label) in const [
-        (TRUiSize.md, 'Small'),
         (TRUiSize.md, 'Medium'),
         (TRUiSize.lg, 'Large'),
+        (TRUiSize.xl, 'Extra large'),
       ])
         TRButton(
           intent: TRIntent.primary,
@@ -590,9 +590,12 @@ Widget _iconButtonSizes(BuildContext context, Locale locale) {
     runSpacing: TRSpacing.small,
     children: [
       for (final (size, label) in [
-        (TRUiSize.md, _pick(locale, 'Small settings', '작은 크기 설정', '小サイズの設定')),
         (TRUiSize.md, _pick(locale, 'Medium settings', '중간 크기 설정', '中サイズの設定')),
         (TRUiSize.lg, _pick(locale, 'Large settings', '큰 크기 설정', '大サイズの設定')),
+        (
+          TRUiSize.xl,
+          _pick(locale, 'Extra large settings', '아주 큰 크기 설정', '特大サイズの設定'),
+        ),
       ])
         TRIconButton(
           uiSize: size,
@@ -676,9 +679,10 @@ Widget _badgeSizes(BuildContext context, Locale locale) {
     runSpacing: TRSpacing.small,
     children: [
       for (final (size, label) in const [
-        (TRUiSize.md, 'Small'),
-        (TRUiSize.md, 'Medium'),
-        (TRUiSize.lg, 'Large'),
+        (TRVisualSize.sm, 'Small'),
+        (TRVisualSize.md, 'Medium'),
+        (TRVisualSize.lg, 'Large'),
+        (TRVisualSize.xl, 'Extra large'),
       ])
         TRBadge(
           variant: TRStatusVariant.success,
@@ -731,7 +735,7 @@ Widget _codeBlockTrailing(BuildContext context, Locale locale) =>
         trailing: TRCopyButton(
           value: 'tinyrack deploy --env prod --region icn --wait',
           appearance: TRAppearance.ghost,
-          uiSize: TRUiSize.sm,
+          uiSize: TRUiSize.md,
         ),
       ),
     );
@@ -1415,9 +1419,9 @@ Widget _otpSizes(BuildContext context, Locale locale) {
     spacing: TRSpacing.large,
     children: [
       for (final (uiSize, label) in <(TRUiSize, String)>[
-        (TRUiSize.md, 'SM'),
         (TRUiSize.md, 'MD'),
         (TRUiSize.lg, 'LG'),
+        (TRUiSize.xl, 'XL'),
       ])
         TROtpField(
           defaultValue: '2048',
@@ -2076,9 +2080,9 @@ Widget _toggleSizes(BuildContext context, Locale locale) {
     runSpacing: TRSpacing.small,
     children: [
       for (final (size, label) in [
-        (TRUiSize.md, _pick(locale, 'Small', '작게', '小')),
         (TRUiSize.md, _pick(locale, 'Medium', '보통', '中')),
         (TRUiSize.lg, _pick(locale, 'Large', '크게', '大')),
+        (TRUiSize.xl, _pick(locale, 'Extra large', '아주 크게', '特大')),
       ])
         TRToggle(uiSize: size, child: Text(label)),
     ],
@@ -3379,7 +3383,7 @@ class _TextareaValidationExampleState
 Widget _menuDensity(BuildContext context, Locale locale) => TRUiDensityScope(
   density: TRUiDensity.comfortable,
   child: TRMenu.icon(
-    uiSize: TRUiSize.sm,
+    uiSize: TRUiSize.md,
     icon: const Icon(Icons.add),
     label: _pick(locale, 'New tab', '새 탭', '新しいタブ'),
     menuChildren: [
@@ -4908,7 +4912,7 @@ Widget _windowFrameTitleBarActions(BuildContext context, Locale locale) =>
           label: _pick(locale, 'Minimize window', '창 최소화', 'ウィンドウを最小化'),
           onPressed: () {},
           appearance: TRAppearance.ghost,
-          uiSize: TRUiSize.sm,
+          uiSize: TRUiSize.md,
         ),
         child: const Text('Tinyrack'),
       ),

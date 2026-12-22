@@ -30,10 +30,9 @@ IBM Plex Sans, Mono, 한국어, 일본어 글꼴 파일 11개를 패키지에 �
 ## UI 밀도
 
 좁거나 터치를 우선하는 화면에서 UI 전체를 더 편하게 읽고 조작하려면
-`TRUiDensityScope`를 사용하세요. 반응형 조건은 제품에서 정해요. scope는
-`standard`에서 기존 기본값을 유지하고, `comfortable`에서 48px
-`TRUiSize.xl` 컨트롤, 한 단계 큰 타이포그래피, 넉넉한 기본 카드 여백과 상태
-표시를 사용해요.
+`TRUiDensityScope`를 사용하세요. 반응형 조건은 제품에서 정해요. 컨트롤의 기본 크기는
+`standard`에서 `TRUiSize.md`, `comfortable`에서 `TRUiSize.xl`(높이 48px)이에요.
+`comfortable`에서는 글자가 한 단계 커지고 카드 안쪽 여백과 상태 표시도 커져요.
 
 ```dart
 LayoutBuilder(
@@ -46,16 +45,20 @@ LayoutBuilder(
 );
 ```
 
-크기를 고정해야 하는 컴포넌트에는 `uiSize`나 카드 여백을 직접 지정하세요.
-명시한 `sm`, `md`, `lg`, `xl`은 scope보다 우선해요. 시스템 text scaling은
-밀도에서 고른 타이포그래피 위에 그대로 적용돼요.
+컨트롤 크기는 `md`, `lg`, `xl` 중에서 고르세요. 가장 작은 `TRUiSize.md`는
+높이가 32px이고 시스템 글자 배율을 적용하기 전 레이블 크기는 14px이에요.
+특정 영역의 기본 크기를 바꾸려면 `TRUiDensityScope.controlSize`를 지정하세요.
+개별 컨트롤에 지정한 `uiSize`가 이 설정보다 우선해요. 카드 여백도 따로 지정할 수 있어요.
 
-Flutter가 그리는 팝업 행은 앵커 컨트롤과 별도로 밀도를 결정해요. `standard`는
-`TRUiSize.sm` 행 지표(높이 28px, 레이블 12px)를 사용하고, `comfortable`은
-`TRUiSize.lg` 행 지표(높이 40px, 레이블 14px)를 사용해요. 메뉴, 중첩 메뉴,
-메뉴바, Flutter 컨텍스트 메뉴, 셀렉트, 자동완성, 콤보박스, 인라인 제안은 root
-overlay에서도 앵커의 밀도를 유지해요. 메뉴에 명시한 `uiSize`는 계속 트리거만
-바꾸며, 특정 팝업을 작게 유지하려면 앵커를 중첩 `standard` scope로 감싸세요.
+`TRAvatar`, `TRSpinner`, `TRBadge`, `TRProgress`, `TRQrCode`, `TRRadialMeter`의
+`uiSize`에는 `TRVisualSize`(`sm`, `md`, `lg`, `xl`)를 사용해요. 컨트롤과 같은 크기 단계를
+쓰려면 `TRSpinner(uiSize: TRUiSize.lg.visual)`처럼 `TRUiSize.visual`로 변환하세요.
+`uiSize`를 생략하면 영역의 기본 크기를 따르지만 `TRQrCode`는 `TRVisualSize.md`를 사용해요.
+
+Flutter 팝업 행은 앵커에 직접 지정한 `uiSize`가 아니라 앵커가 속한 영역의 기본 크기를 따라요.
+메뉴, 중첩 메뉴, 메뉴바, Flutter 컨텍스트 메뉴, 셀렉트, 자동완성, 콤보박스, 인라인 제안은
+루트 오버레이에서도 앵커의 밀도를 유지해요. 메뉴의 `uiSize`는 트리거 크기만 바꿔요.
+특정 팝업을 작게 유지하려면 앵커를 `standard` 밀도의 `TRUiDensityScope`로 감싸세요.
 
 ## 페이지 전환
 

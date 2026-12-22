@@ -12,7 +12,7 @@ void main() {
           body: TRQrCode(
             data: 'https://coder.tinyrack.net/pair#offer=test',
             semanticLabel: 'Pair this daemon',
-            uiSize: TRUiSize.sm,
+            uiSize: TRVisualSize.sm,
           ),
         ),
       ),
@@ -33,7 +33,7 @@ void main() {
             body: TRQrCode(
               data: 'pairing-data',
               semanticLabel: 'Pairing code',
-              uiSize: TRUiSize.lg,
+              uiSize: TRVisualSize.lg,
             ),
           ),
         ),

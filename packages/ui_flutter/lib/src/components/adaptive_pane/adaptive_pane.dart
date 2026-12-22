@@ -319,7 +319,7 @@ class TRNavigationSection extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: TRControlMetrics.heightOf(
-              comfortable ? TRUiSize.xl : TRUiSize.sm,
+              comfortable ? TRUiSize.xl : TRUiSize.md,
             ),
           ),
           child: Row(

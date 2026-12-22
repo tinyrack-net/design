@@ -129,25 +129,21 @@ class _TRToggleState extends State<TRToggle>
         ? colors.primaryForeground
         : generated.controlBorder;
     final height = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smHeight,
       TRUiSize.md => TRGeneratedControlMetrics.mdHeight,
       TRUiSize.lg => TRGeneratedControlMetrics.lgHeight,
       TRUiSize.xl => TRGeneratedControlMetrics.xlHeight,
     };
     final paddingInline = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smPaddingInline,
       TRUiSize.md => TRGeneratedControlMetrics.mdPaddingInline,
       TRUiSize.lg => TRGeneratedControlMetrics.lgPaddingInline,
       TRUiSize.xl => TRGeneratedControlMetrics.xlPaddingInline,
     };
     final fontSize = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smFontSize,
       TRUiSize.md => TRGeneratedControlMetrics.mdFontSize,
       TRUiSize.lg => TRGeneratedControlMetrics.lgFontSize,
       TRUiSize.xl => TRGeneratedControlMetrics.xlFontSize,
     };
     final lineHeight = switch (uiSize) {
-      TRUiSize.sm => TRGeneratedControlMetrics.smLineHeight,
       TRUiSize.md => TRGeneratedControlMetrics.mdLineHeight,
       TRUiSize.lg => TRGeneratedControlMetrics.lgLineHeight,
       TRUiSize.xl => TRGeneratedControlMetrics.xlLineHeight,

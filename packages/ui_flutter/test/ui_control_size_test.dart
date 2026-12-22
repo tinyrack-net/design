@@ -118,13 +118,13 @@ void main() {
       },
     );
 
-    testWidgets('popup rows match $size even from a compact trigger', (
+    testWidgets('popup rows match $size regardless of trigger size', (
       tester,
     ) async {
       await tester.pumpWidget(
         _app(
           TRMenu.icon(
-            uiSize: TRUiSize.sm,
+            uiSize: size == TRUiSize.md ? TRUiSize.lg : TRUiSize.md,
             label: 'More',
             icon: const Icon(LucideIcons.ellipsis),
             menuChildren: [
@@ -211,13 +211,13 @@ void main() {
       _app(
         TRButton(
           key: const ValueKey('button'),
-          uiSize: TRUiSize.sm,
+          uiSize: TRUiSize.md,
           onPressed: () {},
           child: const Text('Save'),
         ),
         controlSize: TRUiSize.lg,
       ),
     );
-    expect(_height(tester, 'button'), TRControlMetrics.heightOf(TRUiSize.sm));
+    expect(_height(tester, 'button'), TRControlMetrics.heightOf(TRUiSize.md));
   });
 }
