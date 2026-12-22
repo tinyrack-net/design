@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep the adaptive `TRChatComposer` editor between its leading and trailing controls in semantics order when a long draft lifts it above them. On the web the reorder moved the focused text field in the DOM, which blurred it so Enter no longer sent.
+
 - Persist `tinyrack_ui_check` analysis summaries in the user cache (`TINYRACK_UI_CHECK_CACHE`, empty for memory only), so repeated strict checks reuse resolved SDK and dependency libraries instead of re-resolving them every run.
 
 - Refined Neutral: shared charcoal actions, neutral selection surfaces, softer

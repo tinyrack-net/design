@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter/services.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -278,35 +279,48 @@ class _TRChatComposerState extends State<TRChatComposer> {
             final narrow = 1 - ((t - .5) * 2).clamp(0.0, 1.0);
             // Anchor to the bottom, not the interpolated editor height: a
             // wrapped line can disappear again while the editor widens.
-            Widget rail(double x, Widget child) => Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: TRSpacing.small,
-                ),
-                child: Align(
-                  alignment: AlignmentDirectional(x, 1),
-                  child: controls(child),
-                ),
-              ),
+            // Keep one traversal order while the editor lifts above the
+            // controls. Geometric ordering would swap them, and Flutter web
+            // moves the focused text field in the DOM, which blurs it.
+            Widget ordered(double order, Widget child) => Semantics(
+              container: true,
+              sortKey: OrdinalSortKey(order),
+              child: child,
             );
+            Widget rail(double x, double order, Widget child) =>
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: TRSpacing.small,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional(x, 1),
+                      child: ordered(order, controls(child)),
+                    ),
+                  ),
+                );
             return Stack(
               children: [
-                Padding(
-                  padding: EdgeInsetsDirectional.only(
-                    start: start * narrow,
-                    end: end * narrow,
-                    bottom: (side + TRSpacing.extraSmall) * t,
-                  ),
-                  child: AnimatedSize(
-                    duration: reduced ? Duration.zero : TRMotion.normal,
-                    alignment: Alignment.bottomCenter,
-                    curve: TRMotion.standard,
-                    child: child,
+                ordered(
+                  1,
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: start * narrow,
+                      end: end * narrow,
+                      bottom: (side + TRSpacing.extraSmall) * t,
+                    ),
+                    child: AnimatedSize(
+                      duration: reduced ? Duration.zero : TRMotion.normal,
+                      alignment: Alignment.bottomCenter,
+                      curve: TRMotion.standard,
+                      child: child,
+                    ),
                   ),
                 ),
-                if (widget.leading case final leading?) rail(-1, leading),
+                if (widget.leading case final leading?) rail(-1, 0, leading),
                 rail(
                   1,
+                  2,
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     spacing: TRSpacing.small,

@@ -1,3 +1,5 @@
+import 'package:flutter/rendering.dart'
+    show DebugSemanticsDumpOrder, SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -640,6 +642,59 @@ void main() {
       expect(sent, ['first', 'second']);
       expect(focus.hasFocus, isFalse);
     }, variant: TargetPlatformVariant.mobile());
+    testWidgets('wrapping into the expanded editor keeps the semantics order', (
+      tester,
+    ) async {
+      // Flutter web mirrors traversal order in the DOM; reordering the
+      // focused text field there blurs it, and Enter stops sending.
+      final semantics = tester.ensureSemantics();
+      final sent = <String>[];
+      await tester.pumpWidget(
+        _app(
+          TRChatComposer(
+            adaptive: true,
+            onSend: sent.add,
+            leading: TRIconButton(
+              label: 'Attach',
+              icon: const Icon(Icons.add),
+              onPressed: () {},
+            ),
+            accessory: const SizedBox.square(dimension: 24),
+          ),
+        ),
+      );
+      // The text field's position among the controls, in traversal order.
+      List<String> order() {
+        final out = <String>[];
+        void visit(SemanticsNode node) {
+          if (node.flagsCollection.isTextField) out.add('field');
+          if (node.label == 'Attach') out.add('attach');
+          for (final child in node.debugListChildrenInOrder(
+            DebugSemanticsDumpOrder.traversalOrder,
+          )) {
+            visit(child);
+          }
+        }
+
+        var root = tester.getSemantics(find.byType(TRChatComposer));
+        while (root.parent != null) {
+          root = root.parent!;
+        }
+        visit(root);
+        return out;
+      }
+
+      await tester.enterText(find.byType(EditableText), 'short');
+      await tester.pumpAndSettle();
+      final collapsed = order();
+      await tester.enterText(find.byType(EditableText), 'long draft ' * 12);
+      await tester.pumpAndSettle();
+      expect(order(), collapsed);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(sent, [('long draft ' * 12).trim()]);
+      semantics.dispose();
+    }, variant: _desktop);
     testWidgets('Enter sends the trimmed text and clears the field', (
       tester,
     ) async {
