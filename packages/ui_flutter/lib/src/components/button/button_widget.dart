@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'dart:ui' show PointerDeviceKind;
+import '../../internal/framed_actions.dart';
 import '../../internal/focus_source.dart';
 import '../../internal/field_layout.dart' show singleLineHeight;
 import '../../internal/press_interaction.dart';
@@ -184,6 +185,8 @@ class TRButton extends StatelessWidget {
     };
     final inset =
         (size.height - TRControlMetrics.lineHeightOf(effectiveUiSize)) / 2;
+    final faceInset = FramedActions.paintInset(context, effectiveUiSize);
+    final insetOutline = faceInset > 0 && appearance == TRAppearance.outline;
     final style = ButtonStyle(
       mouseCursor: WidgetStateMouseCursor.clickable,
       animationDuration: Duration.zero,
@@ -212,7 +215,7 @@ class TRButton extends StatelessWidget {
           width: TRGeneratedBorders.defaultWidth,
         ),
         TRAppearance.outline => BorderSide(
-          color: borderColor,
+          color: insetOutline ? Colors.transparent : borderColor,
           width: TRGeneratedBorders.defaultWidth,
         ),
         TRAppearance.ghost => const BorderSide(
@@ -264,6 +267,11 @@ class TRButton extends StatelessWidget {
           )
         : label;
     return _TRButtonInteractionFrame(
+      faceInset: EdgeInsets.symmetric(
+        vertical: faceInset,
+        horizontal: _hideChildWhenLoading ? faceInset : 0,
+      ),
+      outline: insetOutline ? borderColor : null,
       autofocus: autofocus,
       color: colors.focus,
       disabled: disabled,

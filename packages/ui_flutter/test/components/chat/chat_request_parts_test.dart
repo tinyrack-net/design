@@ -111,7 +111,7 @@ void main() {
     expect(row.top - title.bottom, TRSpacing.extraSmall);
     expect(
       skip.top - tester.getBottomLeft(find.byType(TRChatRequestOptions)).dy,
-      TRSpacing.extraSmall,
+      TRSpacing.medium,
     );
     // Leave room inside the border even when keyboard focus paints outside.
     // The borderless label shares the title rail exactly.

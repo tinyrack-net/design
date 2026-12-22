@@ -87,7 +87,10 @@ void main() {
     expect(buttons[0].left, closeTo(inner.left, .01));
     expect(buttons[2].right, closeTo(inner.right, .01));
     expect(buttons[2].left - buttons[1].right, closeTo(TRSpacing.small, .01));
-    expect(inner.bottom - buttons[2].bottom, closeTo(0, .01));
+    expect(
+      inner.bottom - buttons[2].bottom,
+      closeTo(TRControlMetrics.borderWidth, .01),
+    );
     for (final b in buttons) {
       expect(b.top, closeTo(buttons[0].top, .01));
     }

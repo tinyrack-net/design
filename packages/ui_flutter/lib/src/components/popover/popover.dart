@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../internal/framed_actions.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/layer.dart';
 import '../../internal/optical.dart';
@@ -128,7 +129,10 @@ class TRPopover extends StatelessWidget {
             TRLayerPartBoundary(name: 'content', child: rail.content(content)),
             if (actions case final actions?) ...[
               const SizedBox(height: TRGeneratedSpacing.xs),
-              Align(alignment: AlignmentDirectional.centerEnd, child: actions),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: FramedActions(child: actions),
+              ),
             ],
           ],
         ),

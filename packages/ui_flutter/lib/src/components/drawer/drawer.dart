@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 
+import '../../internal/framed_actions.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/drawer_scroll_region.dart';
 import '../../internal/layer.dart';
@@ -454,10 +455,10 @@ class _TRDrawerState extends State<TRDrawer>
                   ),
                 ),
                 if (widget.actions case final actions?) ...[
-                  const SizedBox(height: TRGeneratedSpacing.sm),
+                  const SizedBox(height: TRGeneratedSpacing.md),
                   Align(
                     alignment: AlignmentDirectional.centerEnd,
-                    child: actions,
+                    child: FramedActions(child: actions),
                   ),
                 ],
               ],

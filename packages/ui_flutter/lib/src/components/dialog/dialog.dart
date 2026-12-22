@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 
+import '../../internal/framed_actions.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/optical.dart';
 import '../../internal/layer.dart';
@@ -276,13 +277,15 @@ class TRDialog extends StatelessWidget {
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
                               edgePadding(rail, start),
-                              TRGeneratedSpacing.sm,
+                              content != null
+                                  ? TRGeneratedSpacing.xs
+                                  : FramedActions.gap(context),
                               edgePadding(rail, end),
                               0,
                             ),
                             child: Align(
                               alignment: AlignmentDirectional.centerEnd,
-                              child: actions,
+                              child: FramedActions(child: actions),
                             ),
                           ),
                       ],

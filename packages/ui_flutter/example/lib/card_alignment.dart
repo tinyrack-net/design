@@ -111,6 +111,30 @@ class _CardAlignmentState extends State<CardAlignment> {
                               child: TRTextField(placeholder: 'Name'),
                             ),
                             const TRListCard(children: [TRText('No header')]),
+                            TRChatRequestCard(
+                              icon: LucideIcons.fileText,
+                              title: 'Read this file?',
+                              body: const TRCodeBlock(code: 'README.md'),
+                              secondaryActions: [
+                                TRButton(
+                                  appearance: TRAppearance.ghost,
+                                  onPressed: () {},
+                                  child: const Text('Deny'),
+                                ),
+                              ],
+                              actions: [
+                                TRButton(
+                                  intent: TRIntent.primary,
+                                  onPressed: () {},
+                                  child: const Text('Allow once'),
+                                ),
+                                const TRMenu.icon(
+                                  label: 'Options',
+                                  icon: Icon(LucideIcons.chevronDown),
+                                  menuChildren: [Text('Scope')],
+                                ),
+                              ],
+                            ),
                           ],
                         ),
                         if (guides)

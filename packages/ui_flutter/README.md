@@ -615,6 +615,18 @@ per-pixel compensation is inferred. A wrapping group shares a single pair
 of insets across runs. Standalone controls without a parent gutter are
 unchanged. Test new surfaces against their neighbors in both directions.
 
+### Framed action faces
+
+A button in a request footer, card footer, mixed settings form, dialog,
+alert, drawer or popover action slot keeps its full activation and semantics
+bounds. The background, outline, press feedback and focus ring follow the
+smaller centered face (32 on a 40 target, 40 on a 48 target at normal text
+scale). Enlarged text takes precedence over the paint inset. Standalone
+buttons retain their full surface. Never add padding to the button or shrink
+its hit bounds. The request card owns separation from the preview and the
+inner border. Keep approvals and their options in `actions`, dismissals in
+`secondaryActions`. Inspect `?component=card-alignment` in both densities.
+
 ### Loading and wrapped commands
 
 Use `const TRSkeleton.iconAction()` instead of a full painted square in the

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
+import '../../internal/framed_actions.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/optical.dart';
 import '../../internal/layer.dart';
@@ -180,15 +181,11 @@ class TRAlertDialog extends StatelessWidget {
                       if (actions.isNotEmpty)
                         Padding(
                           padding: EdgeInsetsDirectional.only(
+                            top: TRGeneratedSpacing.md - TRGeneratedSpacing.sm,
                             start: edgePadding(rail, start),
                             end: edgePadding(rail, end),
                           ),
-                          child: Transform.translate(
-                            offset: Offset(
-                              0,
-                              -TRGeneratedBorders.defaultWidth *
-                                  (locale == 'ko' || locale == 'ja' ? 1 : 1.5),
-                            ),
+                          child: FramedActions(
                             child: Align(
                               alignment: AlignmentDirectional.centerEnd,
                               child: Wrap(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../internal/framed_actions.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/card_layout.dart';
 import '../../internal/optical.dart';
@@ -396,9 +397,11 @@ class TRCardFooter extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: TRGeneratedSpacing.sm,
-    runSpacing: TRGeneratedSpacing.sm,
-    children: children,
+  Widget build(BuildContext context) => FramedActions(
+    child: Wrap(
+      spacing: TRGeneratedSpacing.sm,
+      runSpacing: TRGeneratedSpacing.sm,
+      children: children,
+    ),
   );
 }

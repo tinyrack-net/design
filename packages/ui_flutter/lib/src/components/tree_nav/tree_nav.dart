@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import '../../internal/framed_actions.dart';
 import '../../internal/card_layout.dart';
 import '../../internal/optical.dart';
 import '../../internal/disclosure.dart';
@@ -158,7 +159,7 @@ class _SettingsSurface extends StatelessWidget {
                           edgePadding(inset, opticalInset(context, child)),
                           TRSpacing.medium,
                         ),
-                        child: child,
+                        child: FramedActions(child: child),
                       ),
               ),
             ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../internal/framed_actions.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/optical.dart';
 import '../../theme.dart';
@@ -158,7 +159,12 @@ class TRChatRequestCard extends StatelessWidget {
               borderRadius: const BorderRadius.all(TRRadii.extraLarge),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: TRSpacing.medium),
+              padding: EdgeInsets.only(
+                top: TRSpacing.medium,
+                bottom:
+                    TRSpacing.medium +
+                    (hasFooter ? TRControlMetrics.borderWidth : 0),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
@@ -207,19 +213,17 @@ class TRChatRequestCard extends StatelessWidget {
                       inset(body),
                   ],
                   if (hasFooter) ...[
-                    SizedBox(
-                      height: body is TRChatRequestOptions
-                          ? TRSpacing.extraSmall
-                          : TRSpacing.small,
-                    ),
+                    const SizedBox(height: TRSpacing.medium),
                     Padding(
                       padding: EdgeInsetsDirectional.only(
                         start: edgePadding(rail, start),
                         end: edgePadding(rail, end),
                       ),
-                      child: _Footer(
-                        secondaryActions: secondaryActions,
-                        actions: actions,
+                      child: FramedActions(
+                        child: _Footer(
+                          secondaryActions: secondaryActions,
+                          actions: actions,
+                        ),
                       ),
                     ),
                   ],
@@ -279,19 +283,26 @@ class _Footer extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: TRSpacing.small,
-    children: [
-      ...secondaryActions,
-      Expanded(
-        child: Wrap(
-          alignment: WrapAlignment.end,
-          spacing: TRSpacing.small,
-          runSpacing: TRSpacing.small,
-          children: actions,
-        ),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    Widget group(List<Widget> children, WrapAlignment alignment) => Wrap(
+      alignment: alignment,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: TRSpacing.small,
+      runSpacing: TRSpacing.small,
+      children: children,
+    );
+    final primary = group(actions, WrapAlignment.end);
+    final secondary = group(secondaryActions, WrapAlignment.start);
+    if (secondaryActions.isEmpty) return primary;
+    if (actions.isEmpty) return secondary;
+    // Move the primary group as a unit before separating a command from
+    // its options menu. Both groups get the full width on narrow cards.
+    return OverflowBar(
+      alignment: MainAxisAlignment.spaceBetween,
+      spacing: TRSpacing.small,
+      overflowSpacing: TRSpacing.small,
+      overflowAlignment: OverflowBarAlignment.end,
+      children: [secondary, primary],
+    );
+  }
 }
