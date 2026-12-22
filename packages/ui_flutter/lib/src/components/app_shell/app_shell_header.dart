@@ -26,11 +26,34 @@ class TRAppShellHeader extends StatelessWidget {
       }
       resolvedChildren.add(child);
     }
+    double inset({required bool start}) {
+      Widget? child = start ? children.firstOrNull : children.lastOrNull;
+      if (child is TRAppShellActions) {
+        child = start ? child.children.firstOrNull : child.children.lastOrNull;
+      }
+      final optical = switch (child) {
+        TRAppShellTrigger(appearance: TRAppearance.ghost)
+            when scope.mobile && scope.drawerActive =>
+          TRPaneHeader.glyphInsetOf(context),
+        TRAppShellClose(appearance: TRAppearance.ghost)
+            when scope.isDrawerSurface =>
+          TRPaneHeader.glyphInsetOf(context),
+        TRAppShellSidebarToggle(appearance: TRAppearance.ghost)
+            when !scope.mobile =>
+          TRPaneHeader.glyphInsetOf(context),
+        _ => opticalInset(context, child, start: start),
+      };
+      return edgePadding(TRGeneratedSpacing.lg, optical);
+    }
+
     final content = Padding(
       padding:
           padding ??
           (docsChrome
-              ? const EdgeInsets.symmetric(horizontal: TRGeneratedSpacing.lg)
+              ? EdgeInsetsDirectional.only(
+                  start: inset(start: true),
+                  end: inset(start: false),
+                )
               : EdgeInsets.zero),
       child: Row(spacing: TRGeneratedSpacing.sm, children: resolvedChildren),
     );

@@ -550,3 +550,32 @@ Use `.accessory` for a live label and switch. Reserve `.custom` for integrated
 shell controls, selectors, branding and stateful feedback. Provide accessible
 names and callbacks, not insets, transforms or size overrides. Compatibility
 mode accepts the unnamed constructor; strict mode requires `.standard`.
+
+### Horizontal edges of commands
+
+Let the surface own the inset. A ghost action aligns by its resting icon box
+or text; an outlined or filled action aligns by its frame. Only the outermost
+standard controls in a horizontal Row or Wrap contribute, not their siblings.
+Use `Row.spacing` for gaps, not padding around a command. The control keeps
+its own semantics, focus, hover background and full hit area. Provide an
+accessible label for each icon; headings supply header semantics.
+
+```dart
+TRNavigationSection.heading(
+  label: const Text('Projects'),
+  action: TRIconButton(
+    appearance: TRAppearance.ghost,
+    uiSize: TRUiSize.sm,
+    icon: const Icon(Icons.add),
+    label: 'Create project',
+    onPressed: createProject,
+  ),
+)
+```
+
+The parent never spends more than its available inset. Touch and focus
+clearance take precedence over exact equality. Custom widgets, decorated
+controls and unknown wrappers align by their own box; no glyph-path or
+per-pixel compensation is inferred. A wrapping group shares a single pair
+of insets across runs. Standalone controls without a parent gutter are
+unchanged. Test new surfaces against their neighbors in both directions.

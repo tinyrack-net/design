@@ -97,6 +97,71 @@ Widget _host({
 );
 
 void main() {
+  for (final dir in TextDirection.values) {
+    testWidgets('Viewer overlay and mixed toolbar edges $dir', (t) async {
+      await t.pumpWidget(
+        MaterialApp(
+          theme: TinyrackTheme.light(),
+          home: Scaffold(
+            body: Directionality(
+              textDirection: dir,
+              child: TRViewerFrame(
+                body: const SizedBox.expand(),
+                overlay: Row(
+                  children: [
+                    const Expanded(child: SizedBox(key: _overlay, height: 32)),
+                    TRIconButton(
+                      label: 'Close',
+                      appearance: TRAppearance.ghost,
+                      icon: const Icon(Icons.close),
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+                toolbar: TRViewerToolbar(
+                  leading: const [Text('Tools')],
+                  trailing: [
+                    TRIconButton(
+                      label: 'Find',
+                      appearance: TRAppearance.ghost,
+                      icon: const Icon(Icons.search),
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      void check(Rect outer, Rect first, Rect last) {
+        expectEqualGaps(
+          dir == TextDirection.ltr
+              ? [first.left - outer.left, outer.right - last.right]
+              : [outer.right - first.right, last.left - outer.left],
+        );
+      }
+
+      final surface = t.getRect(
+        find
+            .ancestor(
+              of: find.byKey(_overlay),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      check(
+        surface,
+        t.getRect(find.byKey(_overlay)),
+        t.getRect(find.byIcon(Icons.close)),
+      );
+      check(
+        t.getRect(find.byType(TRViewerToolbar)),
+        t.getRect(find.text('Tools')),
+        t.getRect(find.byIcon(Icons.search)),
+      );
+    });
+  }
   testWidgets('state changes keep the body, rail and readout in place', (
     tester,
   ) async {

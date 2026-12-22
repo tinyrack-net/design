@@ -182,9 +182,93 @@ extension _LayoutContracts on _CheckVisitor {
     visit(raw);
   }
 
+  bool _horizontalInset(Expression? raw) {
+    final inset = _resolve(raw);
+    if (inset is! InstanceCreationExpression ||
+        !{'EdgeInsets', 'EdgeInsetsDirectional'}.contains(_widget(inset))) {
+      return false;
+    }
+    // Unknown runtime values may be zero. Only flag proven horizontal insets.
+    bool nonzero(Expression? value) {
+      final constant = _resolve(value)?.computeConstantValue()?.value;
+      return (constant?.toDoubleValue() ?? constant?.toIntValue() ?? 0) != 0;
+    }
+
+    final args = inset.argumentList.arguments.whereType<Expression>().toList();
+    return switch (inset.constructorName.name?.name) {
+      'all' => nonzero(args.firstOrNull),
+      'fromLTRB' ||
+      'fromSTEB' => args.length == 4 && (nonzero(args[0]) || nonzero(args[2])),
+      'symmetric' => nonzero(_arg(inset, 'horizontal')),
+      'only' => [
+        'start',
+        'end',
+        'left',
+        'right',
+      ].any((name) => nonzero(_arg(inset, name))),
+      _ => false,
+    };
+  }
+
+  void _checkRowActions(Expression? slot) {
+    if (slot == null) return;
+    // Stop at the action itself: popup items, icons and custom content are
+    // not row actions. Check each padded subtree independently of its peers.
+    const wrappers = {
+      'Padding',
+      'AnimatedPadding',
+      'Container',
+      'AnimatedContainer',
+      'Row',
+      'Semantics',
+      'Tooltip',
+      'Flexible',
+      'Expanded',
+      'Align',
+      'Center',
+    };
+    _walkSlot(slot, (part) {
+      final kind = _widget(part);
+      if (!wrappers.contains(kind)) return false;
+      if (!_horizontalInset(_arg(part, 'padding'))) return true;
+      _walkSlot(_arg(part, 'child'), (action) {
+        final type = _widget(action);
+        if (wrappers.contains(type)) return true;
+        final appearance = _resolve(_arg(action, 'appearance'));
+        final element = switch (appearance) {
+          Identifier() => appearance.element,
+          PropertyAccess() => appearance.propertyName.element,
+          DotShorthandPropertyAccess() => appearance.propertyName.element,
+          _ => null,
+        };
+        if ((type == 'TRMenu' && action.constructorName.name?.name == 'icon') ||
+            (type == 'TRIconButton' &&
+                _fromTinyrack(element) &&
+                _ownerName(element) == 'TRAppearance' &&
+                element?.lookupName == 'ghost')) {
+          _add(
+            identical(part.root, slot.root) ? part : slot,
+            'layout/row-action-padding',
+            'Horizontal padding overrides optical alignment of navigation row actions.',
+            'Remove horizontal padding and use Row.spacing between actions.',
+          );
+        }
+        return false;
+      });
+      return false;
+    });
+  }
+
   void _checkLayout(InstanceCreationExpression node) {
     final owner = _widget(node);
     _checkDisclosure(node, owner);
+    if (owner == 'TRNavigationSection') {
+      _checkRowActions(_arg(node, 'action'));
+    }
+    if (owner == 'TRNavigationRow') {
+      _checkRowActions(_arg(node, 'leading'));
+      _checkRowActions(_arg(node, 'trailing'));
+    }
     if (owner == 'TRPaneHeader') {
       if (strict && node.constructorName.name == null) {
         _add(

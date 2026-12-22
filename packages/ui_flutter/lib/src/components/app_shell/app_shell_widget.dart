@@ -6,6 +6,7 @@ import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/optical.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';

@@ -8,6 +8,7 @@ import '../tokens.dart';
 import '../types.dart';
 import 'disclosure.dart';
 import 'focus_source.dart';
+import 'optical.dart';
 import 'press_interaction.dart';
 import 'settings_field.dart';
 
@@ -232,6 +233,16 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
     final contentGap = TRControlMetrics.labelGapOf(widget.uiSize);
     final indicator = _indicator(context, color: foreground);
     final trailing = widget.trailing;
+    final inset = widget.settings
+        ? SettingsRowMetrics.inset
+        : widget.alignToControl
+        ? TRControlMetrics.iconInsetOf(widget.uiSize)
+        : widget.cardInset ?? TRGeneratedSpacing.md;
+    final vertical = widget.settings || widget.explorer
+        ? 0.0
+        : widget.compact
+        ? TRSpacing.extraSmall
+        : rowVerticalPadding(widget.uiSize);
     final showAction =
         widget.keepActionsVisible ||
         _hovered ||
@@ -344,18 +355,20 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
                         ? rowGroupMinHeight(widget.uiSize)
                         : rowLeafMinHeight(widget.uiSize),
                   ),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: widget.settings
-                        ? SettingsRowMetrics.inset
-                        : widget.alignToControl
-                        ? TRControlMetrics.iconInsetOf(widget.uiSize)
-                        : widget.cardInset ?? TRGeneratedSpacing.md,
-                    vertical: widget.settings || widget.explorer
-                        ? 0
-                        : widget.compact
-                        ? TRSpacing.extraSmall
-                        : rowVerticalPadding(widget.uiSize),
-                  ),
+                  padding: EdgeInsetsDirectional.symmetric(vertical: vertical)
+                      .copyWith(
+                        start: edgePadding(
+                          inset,
+                          opticalInset(context, widget.leading, start: true),
+                        ),
+                        end: indicator == null
+                            ? edgePadding(
+                                inset,
+                                opticalInset(context, trailing),
+                              )
+                            : inset,
+                      )
+                      .resolve(Directionality.of(context)),
                   // Keep the ring layer mounted so focus changes do not re-inflate
                   // the row and destroy a trailing control's focus node.
                   foregroundDecoration: BoxDecoration(

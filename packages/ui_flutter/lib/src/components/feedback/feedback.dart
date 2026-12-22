@@ -5,6 +5,7 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/optical.dart';
 import '../../internal/press_interaction.dart';
 import '../../theme.dart';
 import '../../types.dart';
@@ -365,6 +366,13 @@ class _Surface extends StatelessWidget {
       TRStatusVariant.danger => (LucideIcons.circleX, inverse.dangerForeground),
     };
     final action = message.action;
+    final button = action == null
+        ? null
+        : TRButton(
+            appearance: TRAppearance.ghost,
+            onPressed: activate,
+            child: Text(action.label),
+          );
     final text = Text(
       message.text,
       maxLines: action == null ? 3 : null,
@@ -392,13 +400,13 @@ class _Surface extends StatelessWidget {
               horizontal: TRGeneratedSpacing.lg,
               vertical: TRGeneratedSpacing.md,
             )
-          : const EdgeInsetsDirectional.fromSTEB(
+          : EdgeInsetsDirectional.fromSTEB(
               TRGeneratedSpacing.lg,
               TRGeneratedSpacing.sm,
-              TRGeneratedSpacing.sm,
+              edgePadding(TRGeneratedSpacing.lg, opticalInset(context, button)),
               TRGeneratedSpacing.sm,
             ),
-      child: action == null
+      child: button == null
           ? Row(
               mainAxisSize: MainAxisSize.min,
               spacing: TRGeneratedSpacing.sm,
@@ -420,11 +428,7 @@ class _Surface extends StatelessWidget {
                 text,
                 Theme(
                   data: light ? TinyrackTheme.dark() : TinyrackTheme.light(),
-                  child: TRButton(
-                    appearance: TRAppearance.ghost,
-                    onPressed: activate,
-                    child: Text(action.label),
-                  ),
+                  child: button,
                 ),
               ],
             ),

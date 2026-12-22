@@ -96,6 +96,46 @@ void main() {
         ]);
         await tester.pumpWidget(
           host(
+            TRDocumentLayout(
+              page: true,
+              toolbar: TRDocumentToolbar(
+                title: const Text('Document'),
+                actions: [
+                  TRPaneAction(
+                    label: 'Edit',
+                    iconOnly: true,
+                    icon: Icons.edit,
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+              search: TRDocumentSearch(
+                find: field('find'),
+                findActions: [
+                  TRIconButton(
+                    label: 'Close',
+                    appearance: TRAppearance.ghost,
+                    icon: const Icon(Icons.close),
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+              child: block('code'),
+            ),
+          ),
+        );
+        final code = rect('code');
+        final layout = tester.getRect(find.byType(TRDocumentLayout));
+        expectEqualGaps([
+          code.left - layout.left,
+          layout.right - code.right,
+          for (final icon in [Icons.edit, Icons.close])
+            dir == TextDirection.ltr
+                ? layout.right - tester.getRect(find.byIcon(icon)).right
+                : tester.getRect(find.byIcon(icon)).left - layout.left,
+        ]);
+        await tester.pumpWidget(
+          host(
             TRToolbarGroup(
               children: [
                 TRIconButton(

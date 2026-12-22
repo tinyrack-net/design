@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/optical.dart';
 import '../../internal/layer.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
@@ -181,24 +182,22 @@ class TRAlertDialog extends StatelessWidget {
                         ),
                       if (actions.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: TRGeneratedSpacing.md,
+                          padding: EdgeInsetsDirectional.only(
+                            start: edgePadding(
+                              TRGeneratedSpacing.md,
+                              opticalInset(context, actions.first, start: true),
+                            ),
+                            end: edgePadding(
+                              TRGeneratedSpacing.md,
+                              opticalInset(context, actions.last),
+                            ),
                           ),
                           child: Transform.translate(
-                            offset: switch (locale) {
-                              'ko' => const Offset(
-                                TRGeneratedBorders.defaultWidth * 2,
-                                -TRGeneratedBorders.defaultWidth,
-                              ),
-                              'ja' => const Offset(
-                                0,
-                                -TRGeneratedBorders.defaultWidth,
-                              ),
-                              _ => const Offset(
-                                -TRGeneratedBorders.defaultWidth / 2,
-                                -TRGeneratedBorders.defaultWidth * 1.5,
-                              ),
-                            },
+                            offset: Offset(
+                              0,
+                              -TRGeneratedBorders.defaultWidth *
+                                  (locale == 'ko' || locale == 'ja' ? 1 : 1.5),
+                            ),
                             child: Align(
                               alignment: AlignmentDirectional.centerEnd,
                               child: Wrap(

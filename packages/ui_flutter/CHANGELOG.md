@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Align ghost commands by their resting icon or label, keeping full hit targets. Navigation and settings rows, pane and shell headers, dialogs, notifications, snackbars, tabs, request cards and document/viewer chrome now account for the outer action. Add `TRNavigationSection.heading` and `layout/row-action-padding`.
+
 - Keep field help next to the input and reserve one scaled validation line below it so actions stay in place when an error appears.
 
 - **Breaking:** Remove `TRButtonAlignment.contentStart` and the `alignment` argument. Ghost actions retain symmetric padding. `TRDisclosureButton` now uses inline text, a compact chevron and independent focus and hit areas. Use `TRTextField.help` for contextual help.

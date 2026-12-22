@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../internal/optical.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
@@ -159,7 +160,15 @@ class _OverlaySurface extends StatelessWidget {
           boxShadow: const [TRShadows.overlay],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(TRSpacing.small),
+          padding: EdgeInsetsDirectional.fromSTEB(
+            edgePadding(
+              TRSpacing.small,
+              opticalInset(context, child, start: true),
+            ),
+            TRSpacing.small,
+            edgePadding(TRSpacing.small, opticalInset(context, child)),
+            TRSpacing.small,
+          ),
           child: child,
         ),
       ),
@@ -274,17 +283,30 @@ class TRViewerToolbar extends StatelessWidget {
                 height: height,
                 child: LayoutBuilder(
                   builder: (context, box) {
-                    final inset = padded
-                        ? math.max(
-                            TRPaneHeader.inlineInsetFor(box.maxWidth) -
-                                TRPaneHeader.glyphInsetOf(context),
-                            (height - control) / 2,
-                          )
-                        : 0.0;
                     final collapse = box.maxWidth < compactWidth;
+                    // A selected icon and its ghost state share one position,
+                    // including when the action group collapses into a menu.
+                    double paddingFor(Widget? edge, {bool start = false}) {
+                      if (!padded) return 0;
+                      final icon =
+                          edge is TRIconButton ||
+                          (!start && actions.isNotEmpty);
+                      final offset = icon
+                          ? TRPaneHeader.glyphInsetOf(context)
+                          : opticalInset(context, edge, start: start);
+                      return math.max(
+                        edgePadding(
+                          TRPaneHeader.inlineInsetFor(box.maxWidth),
+                          offset,
+                        ),
+                        (height - control) / 2,
+                      );
+                    }
+
                     return Padding(
-                      padding: EdgeInsetsDirectional.symmetric(
-                        horizontal: inset,
+                      padding: EdgeInsetsDirectional.only(
+                        start: paddingFor(leading.firstOrNull, start: true),
+                        end: paddingFor(trailing.lastOrNull),
                       ),
                       child: Row(
                         spacing: gap,

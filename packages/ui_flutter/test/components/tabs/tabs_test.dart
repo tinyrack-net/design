@@ -178,6 +178,40 @@ void main() {
       );
     }
   });
+  for (final dir in TextDirection.values) {
+    for (final pill in [false, true]) {
+      testWidgets('Close glyph meets the label inset $dir pill=$pill', (
+        t,
+      ) async {
+        final tabs = _tabs();
+        await t.pumpWidget(
+          _app(
+            pill ? TRTabs.pills(tabs: tabs) : TRTabs(tabs: tabs),
+            textDirection: dir,
+            textScaler: const TextScaler.linear(1.2),
+          ),
+        );
+        await t.pumpAndSettle();
+        final frame = t.getRect(
+          find.byKey(const ValueKey('tr-tabs-tab-overview')),
+        );
+        final start = t.getRect(find.byIcon(Icons.circle));
+        final close = find.byKey(const ValueKey('tr-tabs-close-overview'));
+        final glyph = t.getRect(
+          find.descendant(of: close, matching: find.byType(Icon)),
+        );
+        final rule = pill
+            ? 0.0
+            : t.getSize(find.byKey(const ValueKey('tr-tabs-rule'))).height;
+        expectEqualGaps(
+          dir == TextDirection.ltr
+              ? [start.left - frame.left, frame.right - rule - glyph.right]
+              : [frame.right - start.right, glyph.left - frame.left - rule],
+        );
+        expectVerticallyCentered(t.getRect(close), glyph);
+      });
+    }
+  }
   group('TRTabs layout', () {
     testWidgets('fills its strip and divides the available width', (
       tester,

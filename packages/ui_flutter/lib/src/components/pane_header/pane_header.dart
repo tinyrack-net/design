@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/optical.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
@@ -128,9 +129,7 @@ class TRPaneHeader extends StatelessWidget {
   /// Distance between an icon control's box and its glyph in [context].
   static double glyphInsetOf(BuildContext context) {
     final size = TRUiDensityScope.resolveSize(context, null);
-    return (TRControlMetrics.heightOf(size) -
-            TRControlMetrics.iconSizeOf(size)) /
-        2;
+    return TRControlMetrics.iconInsetOf(size);
   }
 
   /// How [leading] meets the inline inset.
@@ -198,7 +197,10 @@ class TRPaneHeader extends StatelessWidget {
   }
 
   Widget _build(BuildContext context, double minHeight, double width) {
-    final inset = inlineInsetFor(width);
+    // Centre the content rail before compensating either edge independently.
+    final inset = contentMaxWidth != null && width.isFinite
+        ? math.max(inlineInsetFor(width), (width - contentMaxWidth!) / 2)
+        : inlineInsetFor(width);
     // Anchor the glyph to the content rail, but never leave less space
     // beside the hit target than above it. A full-size phone control thus
     // sits in a square the height of the header, including its focus fill.
@@ -206,12 +208,21 @@ class TRPaneHeader extends StatelessWidget {
         leading != null &&
         leadingAlignment == TRPaneHeaderLeadingAlignment.glyph;
     final size = TRUiDensityScope.resolveSize(context, null);
+    final blockInset = (minHeight - TRControlMetrics.heightOf(size)) / 2;
     final iconInset = math.max(
-      inset - glyphInsetOf(context),
-      (minHeight - TRControlMetrics.heightOf(size)) / 2,
+      edgePadding(inset, glyphInsetOf(context)),
+      blockInset,
     );
     final start = icon ? iconInset : inset;
-    final end = fixedIcons ? iconInset : inset;
+    // Responsive actions only know their painted edge after collapsing labels.
+    final end = paneActions.isNotEmpty
+        ? 0.0
+        : fixedIcons
+        ? iconInset
+        : math.max(
+            blockInset,
+            edgePadding(inset, opticalInset(context, actions.lastOrNull)),
+          );
     assert(actions.isEmpty || paneActions.isEmpty);
     final identity = _TRPaneHeaderIdentity(
       endsWithMenu: title is _MenuTitle && description == null,
@@ -230,6 +241,8 @@ class TRPaneHeader extends StatelessWidget {
         ? _PaneActionRow(
             identity: identity,
             actions: paneActions,
+            endInset: inset,
+            minimumEnd: blockInset,
             title: title,
             leadingWidth: leading == null
                 ? 0
@@ -286,14 +299,7 @@ class TRPaneHeader extends StatelessWidget {
               end,
               TRSpacing.small,
             ),
-            child: contentMaxWidth == null
-                ? content
-                : Align(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: contentMaxWidth!),
-                      child: SizedBox(width: double.infinity, child: content),
-                    ),
-                  ),
+            child: content,
           ),
         ),
         if (divider && _FloatState.of(context) == null)

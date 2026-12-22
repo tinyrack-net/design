@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
+import '../../support/geometry.dart';
 
 /// A daemon failure of the length a caller forwards from a caught exception.
 const _longDescription =
@@ -679,17 +680,58 @@ void main() {
       final insets = <TextDirection, double>{};
       for (final direction in TextDirection.values) {
         final controller = await _mount(tester, direction: direction);
-        controller.show(const TRNotificationData(title: Text('Saved')));
+        controller.show(
+          TRNotificationData(
+            title: const Text('Saved'),
+            action: TRButton(
+              appearance: TRAppearance.ghost,
+              uiSize: TRUiSize.sm,
+              onPressed: () {},
+              child: const Text('Undo'),
+            ),
+          ),
+        );
         await tester.pumpAndSettle();
 
         final card = tester.getRect(find.byType(Dismissible).first);
         final button = tester.getRect(find.byType(TRIconButton).first);
+        final glyph = tester.getRect(
+          find.descendant(
+            of: find.byType(TRIconButton),
+            matching: find.byType(Icon),
+          ),
+        );
+        final title = tester.getRect(find.text('Saved'));
+        final accent = tester.getRect(
+          find
+              .descendant(
+                of: find.byType(TRNotificationRegion),
+                matching: find.byType(ColoredBox),
+              )
+              .first,
+        );
+        final inner = card.deflate(TRControlMetrics.borderWidth);
+        expectEqualGaps(
+          direction == TextDirection.ltr
+              ? [title.left - accent.right, inner.right - glyph.right]
+              : [accent.left - title.right, glyph.left - inner.left],
+        );
         insets[direction] = direction == TextDirection.ltr
             ? card.right - button.right
             : button.left - card.left;
 
-        controller.dismissAll();
+        final undo = tester.getRect(find.text('Undo'));
+        expect(
+          direction == TextDirection.ltr ? undo.left : undo.right,
+          direction == TextDirection.ltr ? title.left : title.right,
+        );
+        await tester.tapAt(
+          direction == TextDirection.ltr
+              ? button.centerRight - const Offset(1, 0)
+              : button.centerLeft + const Offset(1, 0),
+        );
         await tester.pumpAndSettle();
+        expect(find.text('Saved'), findsNothing);
         controller.dispose();
       }
 

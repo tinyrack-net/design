@@ -11,6 +11,7 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/focus_source.dart';
 import '../../internal/press_interaction.dart';
+import '../../internal/optical.dart';
 import '../../theme.dart';
 import '../../types.dart';
 import '../button/button.dart';
@@ -719,6 +720,9 @@ class _TRTabItemState extends State<_TRTabItem>
         : _hovered && interactive
         ? colors.surfaceHover
         : colors.surfaceMuted;
+    final inline = widget.pill
+        ? TRControlMetrics.inlinePaddingOf(widget.uiSize)
+        : TRGeneratedSpacing.sm;
     final tabContent = SizedBox(
       height: widget.stripHeight,
       child: Stack(
@@ -739,10 +743,14 @@ class _TRTabItemState extends State<_TRTabItem>
                       end: BorderSide(color: colors.border),
                     ),
                   ),
-            padding: EdgeInsets.symmetric(
-              horizontal: widget.pill
-                  ? TRControlMetrics.inlinePaddingOf(widget.uiSize)
-                  : TRGeneratedSpacing.sm,
+            padding: EdgeInsetsDirectional.only(
+              start: inline,
+              end: widget.tab.onClose == null
+                  ? inline
+                  : edgePadding(
+                      inline,
+                      TRControlMetrics.iconInsetOf(closeSize),
+                    ),
             ),
             child: SizedBox(
               height: widget.height,

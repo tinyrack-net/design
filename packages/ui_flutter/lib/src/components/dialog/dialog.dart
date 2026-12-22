@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/optical.dart';
 import '../../internal/layer.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
@@ -243,10 +244,16 @@ class TRDialog extends StatelessWidget {
                           ),
                         if (actions case final actions?)
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              TRGeneratedSpacing.md,
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                              edgePadding(
+                                TRGeneratedSpacing.md,
+                                opticalInset(context, actions, start: true),
+                              ),
                               TRGeneratedSpacing.sm,
-                              TRGeneratedSpacing.md,
+                              edgePadding(
+                                TRGeneratedSpacing.md,
+                                opticalInset(context, actions),
+                              ),
                               0,
                             ),
                             child: Align(

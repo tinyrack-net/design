@@ -91,28 +91,9 @@ class TRButton extends StatelessWidget {
       TRUiSize.lg => const Size(0, TRGeneratedControlMetrics.lgHeight),
       TRUiSize.xl => const Size(0, TRGeneratedControlMetrics.xlHeight),
     };
-    final padding = switch (effectiveUiSize) {
-      TRUiSize.sm => const EdgeInsets.symmetric(
-        horizontal:
-            TRGeneratedControlMetrics.smPaddingInline +
-            TRGeneratedBorders.defaultWidth,
-      ),
-      TRUiSize.md => const EdgeInsets.symmetric(
-        horizontal:
-            TRGeneratedControlMetrics.mdPaddingInline +
-            TRGeneratedBorders.defaultWidth,
-      ),
-      TRUiSize.lg => const EdgeInsets.symmetric(
-        horizontal:
-            TRGeneratedControlMetrics.lgPaddingInline +
-            TRGeneratedBorders.defaultWidth,
-      ),
-      TRUiSize.xl => const EdgeInsets.symmetric(
-        horizontal:
-            TRGeneratedControlMetrics.xlPaddingInline +
-            TRGeneratedBorders.defaultWidth,
-      ),
-    };
+    final padding = EdgeInsets.symmetric(
+      horizontal: TRControlMetrics.buttonInsetOf(effectiveUiSize),
+    );
     final gap = switch (effectiveUiSize) {
       TRUiSize.sm => TRGeneratedControlMetrics.smGap,
       TRUiSize.md => TRGeneratedControlMetrics.mdGap,

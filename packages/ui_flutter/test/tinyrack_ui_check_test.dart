@@ -82,6 +82,43 @@ bool compact(f.BoxConstraints c) => c.maxWidth < 600;
       File('${root.path}/lib/main.dart').writeAsStringSync(value);
 
   test(
+    'navigation row padding targets only horizontal ghost actions',
+    () async {
+      const rule = 'layout/row-action-padding';
+      expect(tinyrackRules, contains(rule));
+      source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+const gap = ui.TRSpacing.small;
+final ghost = ui.TRIconButton(icon:Icon(null),label:'Edit',onPressed:null,appearance:ui.TRAppearance.ghost);
+final solid = ui.TRIconButton(icon:Icon(null),label:'Edit',onPressed:null);
+final menu = ui.TRMenu.icon(icon:Icon(null),label:'More',menuChildren:[Padding(padding:EdgeInsets.all(gap),child:ghost)]);
+final leading = ui.TRNavigationRow(label:Text('A'),leading:Padding(padding:EdgeInsets.only(left:gap),child:ghost));
+final items = [if(true) Padding(padding:EdgeInsetsDirectional.only(end:gap),child:menu)];
+final trailing = ui.TRNavigationRow(label:Text('B'),trailing:Row(children:[solid,...items]));
+final rail = ui.TRNavigationRow(label:Text('C'),trailing:Padding(padding:EdgeInsets.symmetric(horizontal:gap),child:Row(children:[ghost, menu])));
+final container = ui.TRNavigationRow(label:Text('D'),leading:Container(padding:EdgeInsets.fromLTRB(0,0,4,0),child:menu));
+final normal = ui.TRNavigationRow(label:Text('E'),trailing:Row(spacing:gap,children:[ghost,menu,Padding(padding:EdgeInsets.all(gap),child:solid)]));
+final vertical = ui.TRNavigationRow(label:Text('F'),leading:Padding(padding:EdgeInsets.symmetric(vertical:gap),child:ghost),trailing:Padding(padding:EdgeInsetsDirectional.fromSTEB(0,4,0,4),child:menu));
+final zero = ui.TRNavigationRow(label:Text('G'),leading:Padding(padding:EdgeInsets.zero,child:ghost),trailing:Padding(padding:EdgeInsets.only(right:0),child:menu));
+final outside = Padding(padding:EdgeInsets.all(gap),child:ghost);
+final content = ui.TRNavigationRow(label:outside,trailing:Padding(padding:EdgeInsets.all(gap),child:Text('OK')));
+final shorthand = ui.TRNavigationRow(label:Text("H"),trailing:Padding(padding:EdgeInsets.all(gap),child:ui.TRIconButton(icon:Icon(null),label:"More",onPressed:null,appearance:.ghost)));
+Widget dynamicInset(double dx) => ui.TRNavigationRow(label:Text("I"),leading:Padding(padding:EdgeInsets.only(left:dx),child:ghost));
+''');
+      for (final strict in [false, true]) {
+        final result = await checkTinyrackProject(
+          TinyrackCheckOptions(root: root.path, strict: strict),
+        );
+        expect(
+          result.violations.where((v) => v.ruleId == rule).map((v) => v.line),
+          unorderedEquals([7, 8, 10, 11, 17]),
+        );
+      }
+    },
+  );
+
+  test(
     'layout contracts follow resolved symbols, collections and local aliases',
     () async {
       source('''

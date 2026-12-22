@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
+import '../../internal/optical.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
@@ -33,25 +36,69 @@ class TRDocumentLayout extends StatelessWidget {
   );
   @override
   Widget build(BuildContext context) {
-    final body = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: TRSpacing.small,
-      children: [
-        ?toolbar,
-        ?search,
-        Expanded(child: child),
-      ],
-    );
-    if (!page) return body;
+    Widget body(double inline) {
+      Widget row(Widget slot) => !page
+          ? slot
+          : Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: edgePadding(
+                  inline,
+                  opticalInset(context, slot, start: true),
+                ),
+                end: edgePadding(inline, _endInset(context, slot)),
+              ),
+              child: slot,
+            );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: TRSpacing.small,
+        children: [
+          if (toolbar case final bar?) row(bar),
+          if (search case final fields?) row(fields),
+          Expanded(
+            child: page
+                ? Padding(
+                    padding: EdgeInsets.symmetric(horizontal: inline),
+                    child: child,
+                  )
+                : child,
+          ),
+        ],
+      );
+    }
+
+    if (!page) return body(0);
     return LayoutBuilder(
       builder: (context, box) => Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: TRPaneHeader.inlineInsetFor(box.maxWidth),
-          vertical: TRSpacing.large,
-        ),
-        child: body,
+        padding: const EdgeInsets.symmetric(vertical: TRSpacing.large),
+        child: body(TRPaneHeader.inlineInsetFor(box.maxWidth)),
       ),
     );
+  }
+
+  double _endInset(BuildContext context, Widget slot) {
+    if (slot is TRDocumentToolbar) {
+      final last = slot.actions.lastOrNull;
+      // Only a fixed icon is guaranteed to stay a glyph at every width.
+      return last != null && last.iconOnly && last.intent != TRIntent.primary
+          ? TRPaneHeader.glyphInsetOf(context)
+          : 0;
+    }
+    if (slot is TRDocumentSearch) {
+      // A shared column must leave room for framed actions on either row.
+      final find = slot.findActions.lastOrNull;
+      final replace = slot.replace == null
+          ? null
+          : slot.replaceActions.lastOrNull;
+      if (find == null || replace == null) {
+        return opticalInset(context, find ?? replace);
+      }
+      return math.min(
+        opticalInset(context, find),
+        opticalInset(context, replace),
+      );
+    }
+    return opticalInset(context, slot);
   }
 }
 

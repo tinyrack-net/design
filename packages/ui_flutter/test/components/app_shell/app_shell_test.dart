@@ -3,8 +3,49 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
+import '../../support/geometry.dart';
 
 void main() {
+  for (final direction in TextDirection.values) {
+    testWidgets('docs header mirrors brand and action glyph ($direction)', (
+      t,
+    ) async {
+      await t.pumpWidget(
+        _app(
+          Directionality(
+            textDirection: direction,
+            child: TRAppShell(
+              chrome: TRAppShellChrome.docs,
+              header: TRAppShellHeader(
+                children: [
+                  const TRAppShellBrand(child: Text('Brand')),
+                  TRAppShellActions(
+                    children: [
+                      TRIconButton(
+                        appearance: TRAppearance.ghost,
+                        label: 'Add',
+                        icon: const Icon(Icons.add),
+                        onPressed: () {},
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              main: const TRAppShellMain(child: Text('Body')),
+            ),
+          ),
+        ),
+      );
+      final header = t.getRect(find.byType(TRAppShellHeader));
+      final brand = t.getRect(find.text('Brand'));
+      final icon = t.getRect(find.byIcon(Icons.add));
+      expectEqualGaps(
+        direction == TextDirection.ltr
+            ? [brand.left - header.left, header.right - icon.right]
+            : [header.right - brand.right, icon.left - header.left],
+      );
+    });
+  }
   test('shell navigation changes at the exact viewport boundary', () {
     for (final (point, width) in [
       (TRAppShellBreakpoint.sm, 768.0),

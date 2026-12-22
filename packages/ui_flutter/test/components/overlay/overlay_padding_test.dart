@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
+import '../../support/geometry.dart';
 
 Widget _app(Widget child, {Size size = const Size(900, 700)}) => MaterialApp(
   theme: TinyrackTheme.light(),
@@ -30,6 +31,44 @@ Finder _surface(Type surface) => find.descendant(
 );
 
 void main() {
+  for (final direction in TextDirection.values) {
+    for (final alert in [false, true]) {
+      testWidgets('dialog ghost action mirrors title ($alert, $direction)', (
+        tester,
+      ) async {
+        final button = TRButton(
+          uiSize: TRUiSize.sm,
+          appearance: TRAppearance.ghost,
+          onPressed: () {},
+          child: const Text('Done'),
+        );
+        const title = Text('Edit');
+        await tester.pumpWidget(
+          _app(
+            Directionality(
+              textDirection: direction,
+              child: alert
+                  ? TRAlertDialog(title: title, actions: [button])
+                  : TRDialog(
+                      title: title,
+                      actions: Wrap(children: [button]),
+                    ),
+            ),
+          ),
+        );
+        final surface = tester.getRect(
+          _surface(alert ? TRAlertDialog : TRDialog),
+        );
+        final heading = tester.getRect(find.text('Edit'));
+        final action = tester.getRect(find.text('Done'));
+        expectEqualGaps(
+          direction == TextDirection.ltr
+              ? [heading.left - surface.left, surface.right - action.right]
+              : [surface.right - heading.right, action.left - surface.left],
+        );
+      });
+    }
+  }
   group('overlay surfaces use the compact box padding', () {
     testWidgets('TRDialog keeps its slots at the compact inline inset', (
       tester,

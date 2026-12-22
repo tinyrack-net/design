@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/optical.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
@@ -196,8 +197,22 @@ class TRChatRequestCard extends StatelessWidget {
                           ? TRSpacing.extraSmall
                           : TRSpacing.small,
                     ),
-                    _inset(
-                      _Footer(
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: edgePadding(
+                          TRSpacing.medium,
+                          opticalInset(
+                            context,
+                            secondaryActions.firstOrNull,
+                            start: true,
+                          ),
+                        ),
+                        end: edgePadding(
+                          TRSpacing.medium,
+                          opticalInset(context, actions.lastOrNull),
+                        ),
+                      ),
+                      child: _Footer(
                         secondaryActions: secondaryActions,
                         actions: actions,
                       ),

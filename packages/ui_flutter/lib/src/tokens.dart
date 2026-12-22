@@ -157,6 +157,10 @@ abstract final class TRControlMetrics {
     TRUiSize.xl => TRGeneratedControlMetrics.xlPaddingInline,
   };
 
+  /// Resting inline inset of a labelled command, including its border.
+  static double buttonInsetOf(TRUiSize size) =>
+      inlinePaddingOf(size) + TRGeneratedBorders.defaultWidth;
+
   /// Centres a glyph on the axis of an adjacent square control.
   static double iconInsetOf(TRUiSize size) =>
       (heightOf(size) - iconSizeOf(size)) / 2;

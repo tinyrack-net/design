@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
+import '../support/geometry.dart';
 
 Widget _app(Widget child, {required double width, TRUiSize? controlSize}) =>
     MaterialApp(
@@ -99,6 +100,74 @@ void main() {
     });
   }
 
+  for (final direction in TextDirection.values) {
+    for (final (width, cap) in [(390.0, null), (720.0, null), (800.0, 680.0)]) {
+      testWidgets(
+        'mixed rail uses the visible last action edge ($width, $direction)',
+        (t) async {
+          for (final custom in [true, false]) {
+            await t.pumpWidget(
+              _app(
+                Directionality(
+                  textDirection: direction,
+                  child: TRPaneHeader.standard(
+                    contentMaxWidth: cap,
+                    title: const TRPaneTitle.text('Edit'),
+                    trailing: custom
+                        ? TRPaneTrailing.custom([
+                            TRButton(
+                              onPressed: () {},
+                              child: const Text('Save'),
+                            ),
+                            TRIconButton(
+                              appearance: TRAppearance.ghost,
+                              label: 'Add',
+                              icon: const Icon(LucideIcons.plus),
+                              onPressed: () {},
+                            ),
+                          ])
+                        : null,
+                    paneActions: custom
+                        ? const []
+                        : [
+                            TRPaneAction(label: 'Save', onPressed: () {}),
+                            TRPaneAction(
+                              label: 'Add',
+                              icon: LucideIcons.plus,
+                              onPressed: () {},
+                            ),
+                          ],
+                  ),
+                ),
+                width: width,
+                controlSize: TRUiSize.md,
+              ),
+            );
+            final pane = t.getRect(find.byType(TRPaneHeader));
+            final title = t.getRect(find.text('Edit'));
+            if (cap != null) {
+              expect(
+                direction == TextDirection.ltr
+                    ? title.left - pane.left
+                    : pane.right - title.right,
+                (pane.width - cap) / 2,
+              );
+            }
+            final edge = t.getRect(
+              !custom && width >= TRPaneHeader.compactWidth
+                  ? find.byType(TRButton).last
+                  : find.byIcon(LucideIcons.plus),
+            );
+            expectEqualGaps(
+              direction == TextDirection.ltr
+                  ? [title.left - pane.left, pane.right - edge.right]
+                  : [pane.right - title.right, edge.left - pane.left],
+            );
+          }
+        },
+      );
+    }
+  }
   for (final direction in TextDirection.values) {
     testWidgets('phone Back control has symmetric edge space ($direction)', (
       tester,

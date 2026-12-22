@@ -7,7 +7,9 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 
 import '../../generated/tokens.g.dart';
 import '../../internal/layer.dart';
+import '../../internal/optical.dart';
 import '../../theme.dart';
+import '../../tokens.dart';
 import '../../types.dart';
 import '../button/button.dart';
 
@@ -612,6 +614,14 @@ class _TRNotificationCardState extends State<_TRNotificationCard>
       TRStatusVariant.warning => generated.warningBorder,
       TRStatusVariant.danger => generated.dangerBorder,
     };
+    final action = widget.data.action;
+    final start = edgePadding(
+      TRGeneratedSpacing.md,
+      opticalInset(context, action, start: true),
+    );
+    final textInset = EdgeInsetsDirectional.only(
+      start: TRGeneratedSpacing.md - start,
+    );
     final card = TRLayerBoundary(
       kind: TRLayerBoundaryKind.notification,
       child: Container(
@@ -647,10 +657,15 @@ class _TRNotificationCardState extends State<_TRNotificationCard>
                 ),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      start,
                       TRGeneratedSpacing.md,
-                      TRGeneratedSpacing.md,
-                      TRGeneratedSpacing.sm,
+                      widget.data.dismissible
+                          ? edgePadding(
+                              TRGeneratedSpacing.md,
+                              TRControlMetrics.iconInsetOf(TRUiSize.md),
+                            )
+                          : TRGeneratedSpacing.md,
                       TRGeneratedSpacing.md,
                     ),
                     child: Row(
@@ -662,79 +677,74 @@ class _TRNotificationCardState extends State<_TRNotificationCard>
                             mainAxisSize: MainAxisSize.min,
                             spacing: TRGeneratedSpacing.xs,
                             children: [
-                              TRLayerPartBoundary(
-                                name: 'title',
-                                child: DefaultTextStyle.merge(
-                                  // A notification reports an outcome; it is not where a
-                                  // stack trace is read. Clamping keeps the card a
-                                  // predictable height whatever a caller passes,
-                                  // so a long message cannot push the stack past
-                                  // the viewport.
-                                  maxLines: _titleMaxLines,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: colors.text,
-                                    fontFamily: TRGeneratedFontFamilies.body,
-                                    fontFamilyFallback:
-                                        TRGeneratedFontFamilies.fallback,
-                                    fontSize: TRGeneratedTypographySizes.sm,
-                                    fontWeight: TRGeneratedFontWeights.strong,
-                                    height:
-                                        TRGeneratedFlutterRendering
-                                            .normalLineMd /
-                                        TRGeneratedTypographySizes.sm,
+                              Padding(
+                                padding: textInset,
+                                child: TRLayerPartBoundary(
+                                  name: 'title',
+                                  child: DefaultTextStyle.merge(
+                                    // A notification reports an outcome; it is not where a
+                                    // stack trace is read. Clamping keeps the card a
+                                    // predictable height whatever a caller passes,
+                                    // so a long message cannot push the stack past
+                                    // the viewport.
+                                    maxLines: _titleMaxLines,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: colors.text,
+                                      fontFamily: TRGeneratedFontFamilies.body,
+                                      fontFamilyFallback:
+                                          TRGeneratedFontFamilies.fallback,
+                                      fontSize: TRGeneratedTypographySizes.sm,
+                                      fontWeight: TRGeneratedFontWeights.strong,
+                                      height:
+                                          TRGeneratedFlutterRendering
+                                              .normalLineMd /
+                                          TRGeneratedTypographySizes.sm,
+                                    ),
+                                    child: widget.data.title,
                                   ),
-                                  child: widget.data.title,
                                 ),
                               ),
                               if (widget.data.description
                                   case final description?)
-                                TRLayerPartBoundary(
-                                  name: 'description',
-                                  child: DefaultTextStyle.merge(
-                                    maxLines: _descriptionMaxLines,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: colors.textMuted,
-                                      fontFamily: TRGeneratedFontFamilies.body,
-                                      fontFamilyFallback:
-                                          TRGeneratedFontFamilies.fallback,
-                                      fontSize: TRGeneratedTypographySizes.xs,
-                                      height:
-                                          TRGeneratedFlutterRendering
-                                              .normalLineMd /
-                                          TRGeneratedTypographySizes.xs,
+                                Padding(
+                                  padding: textInset,
+                                  child: TRLayerPartBoundary(
+                                    name: 'description',
+                                    child: DefaultTextStyle.merge(
+                                      maxLines: _descriptionMaxLines,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: colors.textMuted,
+                                        fontFamily:
+                                            TRGeneratedFontFamilies.body,
+                                        fontFamilyFallback:
+                                            TRGeneratedFontFamilies.fallback,
+                                        fontSize: TRGeneratedTypographySizes.xs,
+                                        height:
+                                            TRGeneratedFlutterRendering
+                                                .normalLineMd /
+                                            TRGeneratedTypographySizes.xs,
+                                      ),
+                                      child: description,
                                     ),
-                                    child: description,
                                   ),
                                 ),
-                              ?widget.data.action,
+                              ?action,
                             ],
                           ),
                         ),
                         if (widget.data.dismissible)
-                          Transform.translate(
-                            // Pulls the ghost button's optical bounds back toward
-                            // the trailing edge. The sign follows the reading
-                            // direction; a fixed negative offset pushed the button
-                            // into the leading border under right-to-left text.
-                            offset: Offset(
-                              Directionality.of(context) == TextDirection.rtl
-                                  ? TRGeneratedSpacing.sm
-                                  : -TRGeneratedSpacing.sm,
-                              0,
-                            ),
-                            child: TRLayerPartBoundary(
-                              name: 'dismissIcon',
-                              child: TRIconButton(
-                                icon: const Icon(LucideIcons.x),
-                                label: MaterialLocalizations.of(
-                                  context,
-                                ).closeButtonTooltip,
-                                onPressed: widget.onDismiss,
-                                appearance: TRAppearance.ghost,
-                                uiSize: TRUiSize.md,
-                              ),
+                          TRLayerPartBoundary(
+                            name: 'dismissIcon',
+                            child: TRIconButton(
+                              icon: const Icon(LucideIcons.x),
+                              label: MaterialLocalizations.of(
+                                context,
+                              ).closeButtonTooltip,
+                              onPressed: widget.onDismiss,
+                              appearance: TRAppearance.ghost,
+                              uiSize: TRUiSize.md,
                             ),
                           ),
                       ],

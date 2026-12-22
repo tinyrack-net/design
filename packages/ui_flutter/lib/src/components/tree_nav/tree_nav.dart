@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../internal/card_layout.dart';
+import '../../internal/optical.dart';
 import '../../internal/disclosure.dart';
 import '../../internal/settings_field.dart';
 import '../switch/switch.dart';
@@ -130,9 +131,17 @@ class TRSettingsForm extends StatelessWidget {
                 child: child is SettingsFullRow
                     ? child
                     : Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: SettingsRowMetrics.inset,
-                          vertical: TRSpacing.medium,
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          edgePadding(
+                            SettingsRowMetrics.inset,
+                            opticalInset(context, child, start: true),
+                          ),
+                          TRSpacing.medium,
+                          edgePadding(
+                            SettingsRowMetrics.inset,
+                            opticalInset(context, child),
+                          ),
+                          TRSpacing.medium,
                         ),
                         child: child,
                       ),

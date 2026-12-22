@@ -113,7 +113,10 @@ void main() {
       skip.top - tester.getBottomLeft(find.byType(TRChatRequestOptions)).dy,
       TRSpacing.extraSmall,
     );
-    expect(skip.left, closeTo(rail, .01));
+    // The transparent hit area can reach the frame but never leave it.
+    // This button's intrinsic inset is one pixel wider than the title rail.
+    expect(skip.left, closeTo(frame.left, .01));
+    expect(tester.getRect(find.text('Skip')).left, closeTo(rail + 1, .01));
     expect(next.right, closeTo(frame.right - TRSpacing.medium, .01));
     expect(next.top, closeTo(skip.top, .01));
   });

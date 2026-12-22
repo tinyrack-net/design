@@ -24,10 +24,13 @@ class _PaneActionRow extends StatelessWidget {
     required this.actions,
     required this.title,
     required this.leadingWidth,
+    this.endInset = 0,
+    this.minimumEnd = 0,
   });
   final Widget identity;
   final Widget title;
   final double leadingWidth;
+  final double endInset, minimumEnd;
   final List<TRPaneAction> actions;
 
   @override
@@ -37,7 +40,8 @@ class _PaneActionRow extends StatelessWidget {
       final target = TRUiDensityScope.resolveSize(context, null);
       final side = TRControlMetrics.heightOf(target);
       final gap = touch ? 0.0 : TRSpacing.small;
-      final compact = constraints.maxWidth < TRPaneHeader.compactWidth;
+      final available = constraints.maxWidth - endInset;
+      final compact = available < TRPaneHeader.compactWidth;
       double measure(String value, TextStyle style) {
         final painter = TextPainter(
           text: TextSpan(text: value, style: style),
@@ -57,16 +61,13 @@ class _PaneActionRow extends StatelessWidget {
               TRTypography.resolve(context, TRTextVariant.headingSm),
             )
           : TRPaneHeader.compactWidth / 3;
-      final budget =
-          constraints.maxWidth - leadingWidth - titleWidth - TRSpacing.medium;
+      final budget = available - leadingWidth - titleWidth - TRSpacing.medium;
       double width(TRPaneAction action, bool collapse) {
         if (action.iconOnly || (collapse && action.icon != null)) return side;
         return math.max(
           side,
           measure(action.label, TRControlMetrics.labelStyleOf(target)) +
-              2 *
-                  (TRControlMetrics.inlinePaddingOf(target) +
-                      TRGeneratedBorders.defaultWidth) +
+              2 * TRControlMetrics.buttonInsetOf(target) +
               (action.icon == null && !action.loading
                   ? 0
                   : TRControlMetrics.iconSizeOf(
@@ -116,41 +117,52 @@ class _PaneActionRow extends StatelessWidget {
       }
 
       final secondary = actions.take(actions.length - 1);
-      return Row(
-        children: [
-          Expanded(child: identity),
-          const SizedBox(width: TRSpacing.medium),
-          _FloatingGroup(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (overflow) ...[
-                  TRMenu.icon(
-                    uiSize: target,
-                    icon: const Icon(LucideIcons.ellipsis),
-                    label: MaterialLocalizations.of(context).moreButtonTooltip,
-                    menuChildren: [
-                      for (final action in secondary)
-                        TRMenuItem(
-                          leadingIcon: action.icon == null
-                              ? null
-                              : Icon(action.icon),
-                          onPressed: action.loading ? null : action.onPressed,
-                          child: Text(action.label),
-                        ),
-                    ],
-                  ),
-                  SizedBox(width: gap),
-                ] else
-                  for (final action in secondary) ...[
-                    button(action, hideSecondary),
-                    SizedBox(width: gap),
-                  ],
-                button(actions.last, hideLast),
-              ],
-            ),
+      final last = button(actions.last, hideLast);
+      return Padding(
+        padding: EdgeInsetsDirectional.only(
+          end: math.max(
+            minimumEnd,
+            edgePadding(endInset, opticalInset(context, last)),
           ),
-        ],
+        ),
+        child: Row(
+          children: [
+            Expanded(child: identity),
+            const SizedBox(width: TRSpacing.medium),
+            _FloatingGroup(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (overflow) ...[
+                    TRMenu.icon(
+                      uiSize: target,
+                      icon: const Icon(LucideIcons.ellipsis),
+                      label: MaterialLocalizations.of(
+                        context,
+                      ).moreButtonTooltip,
+                      menuChildren: [
+                        for (final action in secondary)
+                          TRMenuItem(
+                            leadingIcon: action.icon == null
+                                ? null
+                                : Icon(action.icon),
+                            onPressed: action.loading ? null : action.onPressed,
+                            child: Text(action.label),
+                          ),
+                      ],
+                    ),
+                    SizedBox(width: gap),
+                  ] else
+                    for (final action in secondary) ...[
+                      button(action, hideSecondary),
+                      SizedBox(width: gap),
+                    ],
+                  last,
+                ],
+              ),
+            ),
+          ],
+        ),
       );
     },
   );

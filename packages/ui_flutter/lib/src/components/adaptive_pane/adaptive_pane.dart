@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
 import '../../internal/disclosure.dart';
+import '../../internal/optical.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
@@ -287,7 +288,19 @@ class TRNavigationSection extends StatelessWidget {
     required this.label,
     required this.child,
     super.key,
-  });
+  }) : action = null,
+       _heading = false;
+
+  /// Standalone sidebar heading. The optional control owns its own label,
+  /// focus and target. Reserve the same height even when it is absent.
+  const TRNavigationSection.heading({
+    required this.label,
+    this.action,
+    super.key,
+  }) : child = const SizedBox.shrink(),
+       _heading = true;
+  final Widget? action;
+  final bool _heading;
 
   final Widget label;
   final Widget child;
@@ -295,16 +308,53 @@ class TRNavigationSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final comfortable = TRUiDensityScope.of(context) == TRUiDensity.comfortable;
+    if (_heading) {
+      return Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: TRSpacing.medium,
+          end: edgePadding(TRSpacing.medium, opticalInset(context, action)),
+          top: comfortable ? TRSpacing.small : TRSpacing.large,
+          bottom: TRSpacing.small,
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: TRControlMetrics.heightOf(
+              comfortable ? TRUiSize.xl : TRUiSize.sm,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: DefaultTextStyle.merge(
+                    style: TRTypography.resolve(
+                      context,
+                      TRTextVariant.label,
+                    ).copyWith(color: context.tinyrackTheme.textMuted),
+                    child: label,
+                  ),
+                ),
+              ),
+              ?action,
+            ],
+          ),
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            TRSpacing.medium,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            edgePadding(
+              TRSpacing.medium,
+              opticalInset(context, label, start: true),
+            ),
             comfortable ? TRSpacing.medium : TRSpacing.small,
-            TRSpacing.medium,
+            edgePadding(TRSpacing.medium, opticalInset(context, label)),
             comfortable ? TRSpacing.large : TRSpacing.medium,
-          ),
+          ).resolve(Directionality.of(context)),
           child: DefaultTextStyle.merge(
             style: TRTypography.resolve(
               context,

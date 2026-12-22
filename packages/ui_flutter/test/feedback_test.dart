@@ -55,6 +55,29 @@ void main() {
         (w.decoration as BoxDecoration).boxShadow != null,
   );
   for (final mobile in [false, true]) {
+    testWidgets('snackbar action label mirrors the message inset $mobile', (
+      t,
+    ) async {
+      await t.pumpWidget(app(mobile: mobile));
+      TRSnackbar.show(
+        host,
+        message: 'Saved',
+        actionLabel: 'Undo',
+        onAction: () {},
+      );
+      await t.pumpAndSettle();
+      final card = t.getRect(surface);
+      final message = t.getRect(find.text('Saved'));
+      final action = t.getRect(find.text('Undo'));
+      expectEqualGaps(
+        mobile
+            ? [card.right - message.right, action.left - card.left]
+            : [message.left - card.left, card.right - action.right],
+      );
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+  for (final mobile in [false, true]) {
     testWidgets(
       'compact live toast follows resized composer, keyboard and safe fallback $mobile',
       (t) async {

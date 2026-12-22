@@ -1805,6 +1805,7 @@ class PreviewComponent extends StatelessWidget {
                 size: TRSpacing.small,
               ),
               trailing: TRIconButton(
+                appearance: TRAppearance.ghost,
                 icon: const Icon(Icons.more_horiz),
                 label: MaterialLocalizations.of(context).moreButtonTooltip,
                 onPressed: () {},
