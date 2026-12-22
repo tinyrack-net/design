@@ -10,6 +10,9 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 /// how three window-caption types once lived and died outside this list, so
 /// the list is also checked against what the sources declare.
 const publicTypes = <Type>[
+  TRActionGroup,
+  TRFlowColumn,
+  TRLayoutGap,
   TRAdaptivePane,
   TRAdaptiveLayoutScope,
   TRAdaptiveListDetailLayout,

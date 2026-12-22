@@ -89,7 +89,7 @@ extension _DisclosureContracts on _CheckVisitor {
         );
       }
     }
-    if (owner == 'Column' || owner == 'ListView') {
+    if ({'Column', 'TRFlowColumn', 'ListView'}.contains(owner)) {
       final children = _resolve(_arg(node, 'children'));
       if (children is ListLiteral) {
         String? previous;
@@ -201,6 +201,8 @@ extension _DisclosureContracts on _CheckVisitor {
               'Row',
               'Flex',
               'Wrap',
+              'TRFlowColumn',
+              'TRActionGroup',
               'Expanded',
               'Flexible',
               'Semantics',

@@ -39,9 +39,7 @@ class _CardAlignmentState extends State<CardAlignment> {
                       'Card alignment',
                       variant: TRTextVariant.headingMd,
                     ),
-                    Wrap(
-                      spacing: TRSpacing.small,
-                      runSpacing: TRSpacing.small,
+                    TRActionGroup(
                       children: [
                         for (final (name, active, toggle)
                             in <(String, bool, VoidCallback)>[
@@ -65,9 +63,7 @@ class _CardAlignmentState extends State<CardAlignment> {
                     ),
                     Stack(
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: TRSpacing.large,
+                        TRFlowColumn.sections(
                           children: [
                             TRCard(
                               padding: TRCardPadding.lg,

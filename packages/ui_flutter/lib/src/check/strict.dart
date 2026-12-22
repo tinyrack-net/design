@@ -25,7 +25,7 @@ const tinyrackRules = {
       'Use TRPaneHeader.standard and inherit slot geometry.',
   'layout/field-slot': 'Let fields size and position their icons and actions.',
   'layout/control-height': 'Do not override control height.',
-  'layout/double-spacing': 'Use a single owner for list spacing.',
+  'layout/double-spacing': 'Use a single owner for child spacing.',
   'layout/manual-divider': 'Let the list own separators.',
   'layout/nested-card': 'Keep cards outside divided rows.',
   'layout/row-action-padding':
@@ -71,7 +71,7 @@ extension _StrictContracts on _CheckVisitor {
           'Remove the Padding wrapper.',
         );
       }
-      if ({'Row', 'Column'}.contains(_widget(header))) {
+      if ({'Row', 'Column', 'TRFlowColumn'}.contains(_widget(header))) {
         _add(
           node,
           'layout/card-header',

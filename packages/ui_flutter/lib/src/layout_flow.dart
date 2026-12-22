@@ -1,0 +1,59 @@
+import 'package:material_ui/material_ui.dart';
+import 'tokens.dart';
+
+/// Outer relationships only. Prefer [TRFlowColumn] and [TRActionGroup] over
+/// choosing individual gaps. Rows, cards and controls own their own insets.
+abstract final class TRLayoutGap {
+  static const pageInset = TRSpacing.large;
+  static const pageBlock = TRSpacing.extraLarge;
+  static const feature = TRSpacing.extraLarge;
+  static const section = TRSpacing.large;
+  static const surface = TRSpacing.large;
+  static const field = TRSpacing.large;
+  static const group = TRSpacing.medium;
+  static const heading = TRSpacing.small;
+  static const inline = TRSpacing.small;
+  static const caption = TRSpacing.extraSmall;
+  static const toolbar = TRSpacing.extraSmall;
+  static const action = TRSpacing.small;
+}
+
+/// An unframed content column. Each constructor owns only the space between
+/// its children. No leading/trailing inset or additional semantics boundary.
+final class TRFlowColumn extends Column {
+  const TRFlowColumn.sections({
+    required super.children,
+    super.key,
+    super.mainAxisSize = MainAxisSize.min,
+    super.crossAxisAlignment = CrossAxisAlignment.stretch,
+  }) : super(spacing: TRLayoutGap.section);
+  const TRFlowColumn.fields({
+    required super.children,
+    super.key,
+    super.mainAxisSize = MainAxisSize.min,
+    super.crossAxisAlignment = CrossAxisAlignment.stretch,
+  }) : super(spacing: TRLayoutGap.field);
+  const TRFlowColumn.group({
+    required super.children,
+    super.key,
+    super.mainAxisSize = MainAxisSize.min,
+    super.crossAxisAlignment = CrossAxisAlignment.stretch,
+  }) : super(spacing: TRLayoutGap.group);
+  const TRFlowColumn.related({
+    required super.children,
+    super.key,
+    super.mainAxisSize = MainAxisSize.min,
+    super.crossAxisAlignment = CrossAxisAlignment.stretch,
+  }) : super(spacing: TRLayoutGap.heading);
+}
+
+/// Peer actions wrap in reading order. The enclosing surface still owns
+/// edge clearance, and each action owns its hit target and semantics.
+final class TRActionGroup extends Wrap {
+  const TRActionGroup({
+    required super.children,
+    super.key,
+    super.alignment,
+    super.crossAxisAlignment,
+  }) : super(spacing: TRLayoutGap.action, runSpacing: TRLayoutGap.action);
+}

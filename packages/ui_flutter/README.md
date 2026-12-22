@@ -657,3 +657,16 @@ For a `TRCodeBlock` footer, put `CopyAction(copy)` in an end-aligned `Align`
 or at the end of a `Row`. The block owns the gutter and never borrows the
 border or the code's scrollable width. For a fixed icon-only pane header,
 prefer `TRPaneTrailing.icons(CopyAction(copy))`.
+
+### Composing unframed content
+
+Use `TRFlowColumn.sections` for independent sections, `.fields` for form
+controls, `.group` for one heading/body/footer group, and `.related` for a
+heading with its supporting content. `TRActionGroup` wraps peer commands in
+reading order and owns both axes. See `example/lib/card_alignment.dart`.
+These layouts add no outer padding, focus behavior, or semantics; the parent
+owns edge clearance and the controls own targets, labels and traversal.
+Do not insert spacers between children or substitute flows for divided lists.
+Use `TRLayoutGap` by relationship only when a lazy or custom layout cannot
+use a flow. In particular keep page insets, field spacing and surface padding
+independent even if their defaults match.

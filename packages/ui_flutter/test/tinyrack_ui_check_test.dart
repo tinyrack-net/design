@@ -81,6 +81,53 @@ bool compact(f.BoxConstraints c) => c.maxWidth < 600;
   void source(String value) =>
       File('${root.path}/lib/main.dart').writeAsStringSync(value);
 
+  test('flow and action layouts own only their direct gaps', () async {
+    const rule = 'layout/double-spacing';
+    expect(tinyrackRules, contains(rule));
+    source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+final light = ui.TinyrackTheme.light();
+final dark = ui.TinyrackTheme.dark();
+const gap = ui.TRLayoutGap.section;
+const text = Text('A');
+final row = ui.TRNavigationRow(label:text);
+final flow = ui.TRFlowColumn.sections(children:[row,row]);
+final nested = Row(children:[text,Spacer(),SizedBox(width:gap),text]);
+final content = SizedBox(height:ui.TRLayoutGap.field,child:text);
+final actions = ui.TRActionGroup(children:[content,nested,SizedBox.shrink()]);
+final good = ui.TRFlowColumn.related(children:[actions,content,TRActionGroup(children:[SizedBox(width:gap)])]);
+class TRActionGroup extends Wrap { TRActionGroup({required super.children}); }
+final space = SizedBox(height:gap);
+final extra = [if (true) SizedBox(width:ui.TRLayoutGap.action,child:null)];
+final badFlow = ui.TRFlowColumn.group(children:[text,space,Spacer(),text]);
+final badActions = ui.TRActionGroup(children:[text,...extra,Spacer(),text]);
+final cross = ui.TRFlowColumn.fields(children:[SizedBox(width:gap),text]);
+final other = ui.TRActionGroup(children:[text,SizedBox(height:gap)]);
+final help = ui.TRDisclosureButton(label:text,content:text);
+final detached = ui.TRFlowColumn.fields(children:[ui.TRTextField(label:'A'),help]);
+final divided = ui.TRFlowColumn.sections(children:[row,ui.TRSeparator(),row]);
+final toolbar = ui.TRViewerToolbar(leading:[actions]);
+final card = ui.TRCard(header:flow,child:text);
+''');
+    for (final strict in [false, true]) {
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path, strict: strict),
+      );
+      expect(
+        result.violations.map((v) => v.ruleId),
+        unorderedEquals([
+          ...List.filled(6, rule),
+          'layout/field-help',
+          'layout/manual-divider',
+          'layout/viewer-toolbar',
+          if (strict) 'layout/card-header',
+        ]),
+        reason: 'strict=$strict: ${result.violations}',
+      );
+    }
+  });
+
   test(
     'navigation row padding targets only horizontal ghost actions',
     () async {

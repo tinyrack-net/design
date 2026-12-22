@@ -258,6 +258,7 @@ const _tinyrackTokenOwners = <String>{
   'TRBreakpoints',
   'TRChatTypography',
   'TRControlMetrics',
+  'TRLayoutGap',
   'TRMeasurements',
   'TRMotion',
   'TROpacity',

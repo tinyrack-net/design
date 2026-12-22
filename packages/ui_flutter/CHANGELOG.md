@@ -1,4 +1,5 @@
 ## Unreleased
+- Add TRFlowColumn and TRActionGroup with semantic TRLayoutGap defaults; detect duplicate child spacers in both check modes.
 
 - Give actions in framed slots a smaller painted face without shrinking touch or semantics bounds. Balance approval footer gutters and keep primary commands with their options when wrapping.
 

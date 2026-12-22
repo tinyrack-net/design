@@ -150,7 +150,15 @@ extension _LayoutContracts on _CheckVisitor {
               'Remove the wrapper or explicit size and inherit the header defaults.',
             );
           }
-          if ({'Row', 'Column', 'Wrap', 'Stack', 'Flex'}.contains(kind)) {
+          if ({
+            'Row',
+            'Column',
+            'Wrap',
+            'Stack',
+            'Flex',
+            'TRFlowColumn',
+            'TRActionGroup',
+          }.contains(kind)) {
             visit(_arg(part, 'children'));
           } else if ({
             'Align',
@@ -221,6 +229,7 @@ extension _LayoutContracts on _CheckVisitor {
       'AnimatedContainer',
       'Row',
       'Wrap',
+      'TRActionGroup',
       'TRTooltip',
       'Semantics',
       'Tooltip',
@@ -260,6 +269,31 @@ extension _LayoutContracts on _CheckVisitor {
         return false;
       });
       return false;
+    });
+  }
+
+  void _checkOwnedGaps(InstanceCreationExpression node) {
+    _walkSlot(_arg(node, 'children'), (item) {
+      final kind = _widget(item);
+      // A sized child is content. Keep shrink/expand and unsized placeholders
+      // distinct from boxes with an explicit gap dimension.
+      bool supplied(String name) {
+        final value = _resolve(_arg(item, name));
+        return value != null && value is! NullLiteral;
+      }
+
+      if (kind == 'Spacer' ||
+          (kind == 'SizedBox' &&
+              !supplied('child') &&
+              (supplied('width') || supplied('height')))) {
+        _add(
+          identical(item.root, node.root) ? item : node,
+          'layout/double-spacing',
+          'The parent already supplies the gap between children.',
+          'Remove the spacer or use a custom layout.',
+        );
+      }
+      return false; // Nested layouts own their own children.
     });
   }
 
@@ -353,7 +387,7 @@ extension _LayoutContracts on _CheckVisitor {
             final child = _resolve(part);
             final kind = _widget(child);
             final manual = switch (kind) {
-              'Wrap' || 'TRToolbar' || 'Padding' => true,
+              'Wrap' || 'TRActionGroup' || 'TRToolbar' || 'Padding' => true,
               'SizedBox' => _arg(child, 'height') != null,
               _ => false,
             };
@@ -409,8 +443,10 @@ extension _LayoutContracts on _CheckVisitor {
       );
       return;
     }
+    final flow = owner == 'TRFlowColumn';
+    if (flow || owner == 'TRActionGroup') _checkOwnedGaps(node);
     final group = _groups.contains(owner);
-    if (!group && owner != 'Column' && owner != 'ListView') return;
+    if (!group && !flow && owner != 'Column' && owner != 'ListView') return;
     if (owner == 'TRNavigationGroup' &&
         _resolve(_arg(node, 'divided'))?.toSource() == 'true') {
       _add(
@@ -424,9 +460,10 @@ extension _LayoutContracts on _CheckVisitor {
     if (children is! ListLiteral) return;
     final spacing = _resolve(_arg(node, 'spacing'));
     final spaced =
-        spacing != null &&
-        spacing.toSource() != '0' &&
-        spacing.toSource() != '0.0';
+        flow ||
+        (spacing != null &&
+            spacing.toSource() != '0' &&
+            spacing.toSource() != '0.0');
     final active = <ListLiteral>{};
     bool adjacent = false;
     bool manualDivider = false;
