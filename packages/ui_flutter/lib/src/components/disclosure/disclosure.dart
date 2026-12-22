@@ -242,6 +242,7 @@ class _TRDisclosureButtonState extends State<TRDisclosureButton> {
           alignment: AlignmentDirectional.centerStart,
           child: TRButton(
             appearance: TRAppearance.ghost,
+            alignment: TRButtonAlignment.contentStart,
             uiSize: widget.uiSize,
             onPressed: widget.enabled ? toggle : null,
             // Material merges its child into the button node; the expanded

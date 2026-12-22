@@ -76,6 +76,24 @@ extension _DisclosureContracts on _CheckVisitor {
         );
       }
     }
+    if (owner == 'Padding' ||
+        owner == 'Transform' &&
+            node.constructorName.name?.name == 'translate') {
+      final child = _resolve(_arg(node, 'child'));
+      if (_widget(child) == 'TRDisclosureButton' ||
+          (_widget(child) == 'TRButton' &&
+              _resolve(
+                    _arg(child, 'alignment'),
+                  )?.toSource().endsWith('.contentStart') ==
+                  true)) {
+        _add(
+          node,
+          'layout/content-start',
+          'An inline action already aligns its label to the text column.',
+          'Apply insets to the surrounding group instead.',
+        );
+      }
+    }
     final list = _groups.contains(owner) || owner == 'TRSettingsGroup';
     final proxy = const {
       'Semantics',

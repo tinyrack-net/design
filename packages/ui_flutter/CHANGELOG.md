@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Align `TRDisclosureButton` labels with surrounding text and revealed details. Other ghost buttons can opt in with `TRButtonAlignment.contentStart`. Keep the full target and mirror the feedback gutter in RTL.
+
 - Match settings row feedback and keyboard focus corners to the enclosing list clip so the stroke stays continuous on disclosure and navigation rows.
 
 - **Breaking:** Replace `TRCollapsible(embedded: true, trigger: …)` with `TRDisclosureRow(label: …)` in lists. Keep `TRCollapsible` for standalone panels. Add `TRDisclosureButton` for short text toggles and `TRDisclosureIndicator` and `TRDisclosureRegion` for custom triggers.

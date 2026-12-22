@@ -453,7 +453,7 @@ final width = constraints.maxWidth * 0.7;
 ### Revealing details
 
 Use `TRCollapsible` for a standalone bordered panel and `TRAccordion` to
-coordinate several panels. For a short text toggle, use `TRDisclosureButton`.
+coordinate several panels. For a short text toggle, use `TRDisclosureButton`. Its label and body share the text column. For an inline ghost command use `alignment: TRButtonAlignment.contentStart`. Reserve a start gutter for feedback; inset the group rather than the action. Keep the default surface alignment for toolbars.
 In a list, replace `TRCollapsible(embedded: true, trigger: …)` with
 `TRDisclosureRow(label: …)`. Keep `content` and `description`, and map
 `disabled` to `enabled: !disabled`.

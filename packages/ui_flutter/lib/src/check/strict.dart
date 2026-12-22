@@ -2,6 +2,8 @@ part of 'tinyrack_ui_check.dart';
 
 /// Stable diagnostic identifiers, also used by CLI category selection.
 const tinyrackRules = {
+  'layout/content-start':
+      'Align inline actions with the text column without manual offsets.',
   'interaction/reserved-chevron': 'Do not mark a command as expandable.',
   'layout/disclosure-panel':
       'Keep standalone disclosure panels outside row lists.',

@@ -1043,6 +1043,7 @@ Widget _disclosureRow(BuildContext context, Locale locale) => TRSettingsForm(
 
 Widget _disclosureButton(BuildContext context, Locale locale) =>
     TRDisclosureButton(
+      defaultOpen: true,
       label: Text(_pick(locale, '2 references', '참고 자료 2개', '参考資料 2 件')),
       content: const Text('README.md\nCHANGELOG.md'),
     );

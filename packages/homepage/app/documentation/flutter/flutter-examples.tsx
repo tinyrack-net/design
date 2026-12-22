@@ -1380,6 +1380,7 @@ const disclosureRowSource = String.raw`const TRSettingsForm(
 )`;
 
 const disclosureButtonSource = String.raw`const TRDisclosureButton(
+  defaultOpen: true,
   label: Text('2 references'),
   content: Text('README.md\nCHANGELOG.md'),
 )`;
@@ -1420,9 +1421,9 @@ export const flutterExamples: Partial<
       id: 'collapsible-button',
       title: { en: 'Reference list', ko: '참고 자료 목록', ja: '参考資料の一覧' },
       description: {
-        en: 'Show the count first. Select the label or chevron to reveal the file names below the button.',
-        ko: '먼저 자료 개수만 보여 줘요. 레이블이나 화살표를 누르면 버튼 아래에 파일 이름이 나타나요.',
-        ja: '最初は件数だけを表示します。ラベルか矢印を押すと、ボタンの下にファイル名が表示されます。',
+        en: 'The label lines up with the file names it reveals. For a ghost button beside other text, use `TRButtonAlignment.contentStart`.',
+        ko: '버튼을 펼치면 파일 이름이 버튼 글자와 같은 위치에서 시작해요. 일반 고스트 버튼도 본문에 맞추려면 `TRButtonAlignment.contentStart`를 쓰세요.',
+        ja: '展開すると、ファイル名の先頭がボタンのラベルと揃います。ゴーストボタンを本文に揃えるには `TRButtonAlignment.contentStart` を使います。',
       },
       dart: {
         en: disclosureButtonSource,

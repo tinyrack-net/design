@@ -314,6 +314,9 @@ bool opened = false;
 final raw = ui.TRButton(leading:Icon(LucideIcons.chevronRight),onPressed:()=>setState(()=>opened = !opened),child:text);
 final more = ui.TRNavigationRow(label:text,leading:Icon(LucideIcons.chevronDown));
 final normal = ui.TRNavigationRow(label:text,leading:Icon(LucideIcons.listPlus));
+final inline=ui.TRDisclosureButton(label:text,content:text);
+final wrong=Padding(padding:EdgeInsets.all(ui.TRSpacing.medium),child:inline);
+final aligned=Padding(padding:EdgeInsets.all(ui.TRSpacing.medium),child:Column(children:[text,inline]));
 final next = ui.TRIconButton(label:'Next',onPressed:(){},icon:Icon(LucideIcons.chevronDown));
 final indicator = Icon(DateTime.now().isUtc ? LucideIcons.chevronDown : LucideIcons.chevronUp);
 class TRDisclosureRow extends SizedBox {}
@@ -335,6 +338,7 @@ final unrelated = Center(child:TRDisclosureRow());
             'interaction/manual-disclosure',
             'interaction/manual-disclosure',
             'interaction/reserved-chevron',
+            'layout/content-start',
           ]),
           reason: result.violations.toString(),
         );
