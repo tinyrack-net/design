@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Stack the cells of each `TRTextRows` row when the column leaves less than `measureMd` per cell, so names and values stay readable on a phone.
+
+- Announce `TRStepsRoot` as a list with one item per stage instead of merging every stage into one node, and keep its numerals and the `TRCheckbox` check mark out of accessible names.
+
+- Keep a disabled `TRSwitch` in its own semantics node so it no longer takes over a surrounding row's text and tap.
+
 - Let screen readers and browser accessibility select a `TRRadio` from the node that announces it; the tap now lives on the merged radio semantics.
 
 - Add `TRTextRows` for editing ordered single-line entries such as arguments or name and value pairs.

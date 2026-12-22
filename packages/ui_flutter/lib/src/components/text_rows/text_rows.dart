@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../tokens.dart';
 import '../../types.dart';
+import '../../ui_density.dart';
+import '../../generated/tokens.g.dart';
 import '../button/button.dart';
 import '../field/field.dart';
 import '../text_field/text_field.dart';
@@ -141,64 +143,103 @@ class _TRTextRowsState extends State<TRTextRows> {
     super.dispose();
   }
 
+  /// Below this width per cell, the cells of a row stack.
+  static const _minCellWidth = TRGeneratedMeasurements.measureMd;
+
+  Widget _cell(int i, int j, TextEditingController cell, FocusNode? focusNew) =>
+      Semantics(
+        label: [
+          ?widget.label,
+          '${i + 1}',
+          if (widget.placeholders[j].isNotEmpty) widget.placeholders[j],
+        ].join(' '),
+        child: TRTextField(
+          controller: cell,
+          focusNode: i == _rows.length - 1 && j == 0 ? focusNew : null,
+          autofocus: focusNew != null && i == _rows.length - 1 && j == 0,
+          enabled: !widget.disabled,
+          invalid: widget.invalidRows.contains(i),
+          placeholder: widget.placeholders[j],
+          onChanged: (_) => widget.onChanged(_values),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final focusNew = _focusNew;
+    final cells = widget.placeholders.length;
     return TRField(
       label: widget.label,
       description: widget.description,
       errorText: widget.errorText,
-      control: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        spacing: TRSpacing.small,
-        children: [
-          for (final (i, row) in _rows.indexed)
-            Row(
-              key: ValueKey(row.id),
-              spacing: TRSpacing.small,
-              children: [
-                for (final (j, cell) in row.cells.indexed)
-                  Expanded(
-                    child: Semantics(
-                      label: [
-                        ?widget.label,
-                        '${i + 1}',
-                        if (widget.placeholders[j].isNotEmpty)
-                          widget.placeholders[j],
-                      ].join(' '),
-                      child: TRTextField(
-                        controller: cell,
-                        focusNode: i == _rows.length - 1 && j == 0
-                            ? focusNew
-                            : null,
-                        autofocus:
-                            focusNew != null && i == _rows.length - 1 && j == 0,
-                        enabled: !widget.disabled,
-                        invalid: widget.invalidRows.contains(i),
-                        placeholder: widget.placeholders[j],
-                        onChanged: (_) => widget.onChanged(_values),
-                      ),
-                    ),
+      control: LayoutBuilder(
+        builder: (context, constraints) {
+          // Every cell keeps a usable width: on a narrow column the cells of
+          // a row stack, and rows are set apart by the wider section gap.
+          final gaps = TRSpacing.small * cells;
+          final removeWidth = TRControlMetrics.heightOf(
+            TRUiDensityScope.resolveSize(context, null),
+          );
+          final stacked =
+              cells > 1 &&
+              constraints.maxWidth.isFinite &&
+              (constraints.maxWidth - gaps - removeWidth) / cells <
+                  _minCellWidth;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: TRSpacing.small,
+            children: [
+              for (final (i, row) in _rows.indexed)
+                Padding(
+                  key: ValueKey(row.id),
+                  padding: EdgeInsets.only(
+                    top: stacked && i > 0 ? TRSpacing.small : 0,
                   ),
-                TRIconButton(
-                  appearance: TRAppearance.ghost,
-                  icon: const Icon(LucideIcons.x),
-                  label: widget.removeLabel(i),
-                  onPressed: widget.disabled ? null : () => _remove(i),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: TRSpacing.small,
+                    children: [
+                      Row(
+                        spacing: TRSpacing.small,
+                        children: [
+                          for (final (j, cell) in row.cells.indexed)
+                            if (!stacked || j == 0)
+                              Expanded(child: _cell(i, j, cell, focusNew)),
+                          TRIconButton(
+                            appearance: TRAppearance.ghost,
+                            icon: const Icon(LucideIcons.x),
+                            label: widget.removeLabel(i),
+                            onPressed: widget.disabled
+                                ? null
+                                : () => _remove(i),
+                          ),
+                        ],
+                      ),
+                      // Later cells keep the first cell's column.
+                      if (stacked)
+                        for (final (j, cell) in row.cells.indexed.skip(1))
+                          Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              end: removeWidth + TRSpacing.small,
+                            ),
+                            child: _cell(i, j, cell, focusNew),
+                          ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TRButton(
-              appearance: TRAppearance.ghost,
-              leading: const Icon(LucideIcons.plus),
-              onPressed: widget.disabled ? null : _add,
-              child: Text(widget.addLabel),
-            ),
-          ),
-        ],
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TRButton(
+                  appearance: TRAppearance.ghost,
+                  leading: const Icon(LucideIcons.plus),
+                  onPressed: widget.disabled ? null : _add,
+                  child: Text(widget.addLabel),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

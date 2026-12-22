@@ -151,6 +151,10 @@ class _TRSwitchState extends State<TRSwitch>
       child: Focus(
         autofocus: widget.autofocus,
         focusNode: _focusNode,
+        // A disabled switch is no tab stop. Left focusable, its semantics
+        // would also split a surrounding row and take over the row's text.
+        canRequestFocus: !disabled,
+        skipTraversal: disabled,
         onFocusChange: (focused) => setState(() => _focused = focused),
         onKeyEvent: interactive
             ? (node, event) => _handleSpace(event, toggle)
@@ -158,6 +162,10 @@ class _TRSwitchState extends State<TRSwitch>
         child: touchTarget(
           onTap: interactive ? toggle : null,
           child: Semantics(
+            // A disabled switch has no tap of its own, so its state would
+            // otherwise merge with, and take over, a surrounding row's text.
+            // An enabled one already forms a node with its tap action.
+            container: disabled,
             enabled: !disabled,
             label: widget.semanticLabel,
             toggled: checked,

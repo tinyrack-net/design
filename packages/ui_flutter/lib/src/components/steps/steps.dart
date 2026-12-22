@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsRole;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
@@ -16,8 +18,13 @@ class TRStepsRoot extends StatelessWidget {
     const markerSize = TRGeneratedSpacing.xl;
     const markerInsetBlockStart = 0.0;
 
+    // A list of list items, like the web `ol`: each stage is announced on its
+    // own with its position, rather than merged into one node with its
+    // neighbors. The numeral is decorative.
     return Semantics(
       container: true,
+      role: SemanticsRole.list,
+      explicitChildNodes: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -25,7 +32,9 @@ class TRStepsRoot extends StatelessWidget {
           for (var index = 0; index < children.length; index += 1) ...[
             if (index > 0) const SizedBox(height: TRGeneratedSpacing.xl),
             Semantics(
-              label: 'Step ${index + 1}',
+              container: true,
+              role: SemanticsRole.listItem,
+              explicitChildNodes: true,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: markerSize),
                 child: DecoratedBox(
@@ -51,14 +60,16 @@ class TRStepsRoot extends StatelessWidget {
                               shape: BoxShape.circle,
                             ),
                             child: Center(
-                              child: Text(
-                                '${index + 1}',
-                                style: TextStyle(
-                                  color: colors.onPrimary,
-                                  fontFamily: TRGeneratedFontFamilies.body,
-                                  fontSize: TRGeneratedTypographySizes.sm,
-                                  fontWeight: TRGeneratedFontWeights.strong,
-                                  height: TRGeneratedTypographyLineHeights.xs,
+                              child: ExcludeSemantics(
+                                child: Text(
+                                  '${index + 1}',
+                                  style: TextStyle(
+                                    color: colors.onPrimary,
+                                    fontFamily: TRGeneratedFontFamilies.body,
+                                    fontSize: TRGeneratedTypographySizes.sm,
+                                    fontWeight: TRGeneratedFontWeights.strong,
+                                    height: TRGeneratedTypographyLineHeights.xs,
+                                  ),
                                 ),
                               ),
                             ),

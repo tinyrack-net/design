@@ -11,6 +11,7 @@ void main() {
     TextDirection direction = TextDirection.ltr,
     TRUiDensity density = TRUiDensity.standard,
     double scale = 1,
+    double width = 480,
   }) async {
     var value = initial;
     await t.pumpWidget(
@@ -28,7 +29,7 @@ void main() {
             density: density,
             child: Scaffold(
               body: SizedBox(
-                width: 360,
+                width: width,
                 child: StatefulBuilder(
                   builder: (context, setState) => TRTextRows(
                     label: 'Variables',
@@ -87,7 +88,7 @@ void main() {
             expect(row[0].width, closeTo(row[1].width, .01));
             final ordered = [...row]..sort((a, b) => a.left.compareTo(b.left));
             expect(ordered.first.left, closeTo(0, .01));
-            expect(ordered.last.right, closeTo(360, .01));
+            expect(ordered.last.right, closeTo(480, .01));
             expectEqualGaps([
               for (var i = 1; i < ordered.length; i++)
                 ordered[i].left - ordered[i - 1].right,
@@ -96,7 +97,7 @@ void main() {
             ]);
           }
           expect(
-            direction == TextDirection.ltr ? add.left : 360 - add.right,
+            direction == TextDirection.ltr ? add.left : 480 - add.right,
             closeTo(0, .01),
           );
         }
@@ -130,5 +131,54 @@ void main() {
       t.widget<EditableText>(find.byType(EditableText).first).controller.text,
       'B',
     );
+  });
+
+  testWidgets('a narrow column stacks the cells of each row', (t) async {
+    for (final direction in TextDirection.values) {
+      for (final density in TRUiDensity.values) {
+        for (final scale in [1.0, 1.5]) {
+          await pump(
+            t,
+            [
+              ['A', '1'],
+              ['B', '2'],
+            ],
+            direction: direction,
+            density: density,
+            scale: scale,
+            width: 300,
+          );
+          final fields = find.byType(TRTextField);
+          final removes = find.byType(TRIconButton);
+          final add = t.getRect(find.widgetWithText(TRButton, 'Add'));
+          final cells = [for (var i = 0; i < 4; i++) t.getRect(fields.at(i))];
+          final buttons = [
+            for (var i = 0; i < 2; i++) t.getRect(removes.at(i)),
+          ];
+          for (final rect in cells) {
+            // One column beside the remove buttons.
+            expect(rect.width, closeTo(cells.first.width, .01));
+            expect(rect.left, closeTo(cells.first.left, .01));
+          }
+          expect(cells.first.width, greaterThan(300 / 2));
+          for (var row = 0; row < 2; row++) {
+            final name = cells[row * 2], value = cells[row * 2 + 1];
+            final remove = buttons[row];
+            expect(value.top, greaterThan(name.bottom));
+            // The remove button lines up with the first cell of its row.
+            expectVerticallyCentered(name, remove);
+            final ordered = [name, remove]
+              ..sort((a, b) => a.left.compareTo(b.left));
+            expect(ordered.first.left, closeTo(0, .01));
+            expect(ordered.last.right, closeTo(300, .01));
+          }
+          final within = cells[1].top - cells[0].bottom;
+          final between = cells[2].top - cells[1].bottom;
+          // Rows stay apart from each other more than their own cells.
+          expect(between, greaterThan(within));
+          expectEqualGaps([within, add.top - cells[3].bottom]);
+        }
+      }
+    }
   });
 }

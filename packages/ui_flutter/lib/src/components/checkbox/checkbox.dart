@@ -182,14 +182,17 @@ class _TRCheckboxState extends State<TRCheckbox>
                 ),
                 child: filled
                     ? Center(
-                        child: Text(
-                          widget.indeterminate ? '−' : '✓',
-                          style: TextStyle(
-                            color: colors.onPrimary,
-                            fontFamily: TRGeneratedFontFamilies.body,
-                            fontSize: indicatorFontSize,
-                            fontWeight: TRGeneratedFontWeights.bold,
-                            height: TRGeneratedTypographyLineHeights.xs,
+                        // The checked and mixed states already say this.
+                        child: ExcludeSemantics(
+                          child: Text(
+                            widget.indeterminate ? '−' : '✓',
+                            style: TextStyle(
+                              color: colors.onPrimary,
+                              fontFamily: TRGeneratedFontFamilies.body,
+                              fontSize: indicatorFontSize,
+                              fontWeight: TRGeneratedFontWeights.bold,
+                              height: TRGeneratedTypographyLineHeights.xs,
+                            ),
                           ),
                         ),
                       )
