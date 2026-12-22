@@ -2,6 +2,7 @@ part of 'tinyrack_ui_check.dart';
 
 /// Stable diagnostic identifiers, also used by CLI category selection.
 const tinyrackRules = {
+  'layout/field-help': 'Put contextual disclosures in TRTextField.help.',
   'layout/content-start':
       'Align inline actions with the text column without manual offsets.',
   'interaction/reserved-chevron': 'Do not mark a command as expandable.',

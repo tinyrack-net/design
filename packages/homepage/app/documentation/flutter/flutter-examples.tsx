@@ -1421,9 +1421,9 @@ export const flutterExamples: Partial<
       id: 'collapsible-button',
       title: { en: 'Reference list', ko: '참고 자료 목록', ja: '参考資料の一覧' },
       description: {
-        en: 'The label lines up with the file names it reveals. For a ghost button beside other text, use `TRButtonAlignment.contentStart`.',
-        ko: '버튼을 펼치면 파일 이름이 버튼 글자와 같은 위치에서 시작해요. 일반 고스트 버튼도 본문에 맞추려면 `TRButtonAlignment.contentStart`를 쓰세요.',
-        ja: '展開すると、ファイル名の先頭がボタンのラベルと揃います。ゴーストボタンを本文に揃えるには `TRButtonAlignment.contentStart` を使います。',
+        en: 'The label lines up with the file names it reveals. For field help, pass `TRDisclosureButton` to `TRTextField.help`.',
+        ko: '버튼을 펼치면 파일 이름이 버튼 글자와 같은 위치에서 시작해요. 입력란 도움말은 `TRTextField.help`에 `TRDisclosureButton`을 넣으세요.',
+        ja: '展開すると、ファイル名の先頭がボタンのラベルと揃います。入力欄のヘルプには `TRTextField.help` に `TRDisclosureButton` を指定します。',
       },
       dart: {
         en: disclosureButtonSource,

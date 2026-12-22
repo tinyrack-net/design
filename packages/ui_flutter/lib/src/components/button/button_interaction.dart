@@ -8,7 +8,6 @@ class _TRButtonInteractionFrame extends StatefulWidget {
     required this.fill,
     required this.onActivate,
     required this.opacity,
-    this.contentStart = false,
     this.autofocus = false,
     this.focusNode,
   });
@@ -19,7 +18,6 @@ class _TRButtonInteractionFrame extends StatefulWidget {
     VoidCallback? onPressed,
   )
   builder;
-  final bool contentStart;
   final bool autofocus;
   final Color color;
   final bool disabled;
@@ -152,7 +150,6 @@ class _TRButtonInteractionFrameState extends State<_TRButtonInteractionFrame>
     final hovered =
         !widget.disabled &&
         _statesController.value.contains(WidgetState.hovered);
-    final inline = widget.contentStart;
     final background = widget.fill(hovered: hovered, pressed: pressed);
     return Focus(
       autofocus: widget.autofocus,
@@ -173,18 +170,14 @@ class _TRButtonInteractionFrameState extends State<_TRButtonInteractionFrame>
         child: Transform.translate(
           offset: Offset(
             0,
-            keyboardPressed && !inline
-                ? TRGeneratedMeasurements.controlPressDistance
-                : 0,
+            keyboardPressed ? TRGeneratedMeasurements.controlPressDistance : 0,
           ),
           child: AnimatedContainer(
             curve: motionCurve,
             duration: motionDuration,
             transform: Matrix4.translationValues(
               0,
-              pointerPressed && !inline
-                  ? TRGeneratedMeasurements.controlPressDistance
-                  : 0,
+              pointerPressed ? TRGeneratedMeasurements.controlPressDistance : 0,
               0,
             ),
             child: AnimatedOpacity(

@@ -1,6 +1,6 @@
 ## Unreleased
 
-- Align `TRDisclosureButton` labels with surrounding text and revealed details. Other ghost buttons can opt in with `TRButtonAlignment.contentStart`. Keep the full target and mirror the feedback gutter in RTL.
+- **Breaking:** Remove `TRButtonAlignment.contentStart` and the `alignment` argument. Ghost actions retain symmetric padding. `TRDisclosureButton` now uses inline text, a compact chevron and independent focus and hit areas. Use `TRTextField.help` for contextual help.
 
 - Match settings row feedback and keyboard focus corners to the enclosing list clip so the stroke stays continuous on disclosure and navigation rows.
 

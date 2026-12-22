@@ -9,7 +9,7 @@ void main() {
   for (final dir in TextDirection.values) {
     for (final density in TRUiDensity.values) {
       for (final scale in [1.0, 1.4]) {
-        testWidgets('Ghost label follows field rail: $dir $density $scale', (
+        testWidgets('Inline label follows field rail: $dir $density $scale', (
           t,
         ) async {
           await t.pumpWidget(
@@ -55,14 +55,26 @@ void main() {
           double start(Rect rect) => rtl ? rect.right : rect.left;
           final label = find.text('Help').first;
           final rail = start(t.getRect(find.text('Helper')));
-          final surface = find.byType(TextButton).first;
+          final surface = find
+              .descendant(
+                of: find.byType(TRDisclosureButton),
+                matching: find.byType(GestureDetector),
+              )
+              .first;
+          expect(find.byType(TextButton), findsOneWidget);
+          final ghost = t.getRect(find.byType(TextButton));
+          final command = t.getRect(find.text('Help').last);
+          expectEqualGaps([
+            command.left - ghost.left,
+            ghost.right - command.right,
+          ]);
           final target = t.getRect(surface);
           final title = t.getRect(label);
           expect(start(title), rail);
           expect(start(t.getRect(find.text('Help').last)), isNot(rail));
           expectVerticallyCentered(target, title);
           expect(target.height, t.getSize(find.byType(TextButton).last).height);
-          expect((start(target) - rail) * (rtl ? 1 : -1), greaterThan(0));
+          expect(start(target), rail);
           await t.sendKeyEvent(LogicalKeyboardKey.tab);
           await t.pumpAndSettle();
           expect(t.getRect(label), title);

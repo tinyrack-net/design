@@ -315,6 +315,8 @@ final raw = ui.TRButton(leading:Icon(LucideIcons.chevronRight),onPressed:()=>set
 final more = ui.TRNavigationRow(label:text,leading:Icon(LucideIcons.chevronDown));
 final normal = ui.TRNavigationRow(label:text,leading:Icon(LucideIcons.listPlus));
 final inline=ui.TRDisclosureButton(label:text,content:text);
+final help = ui.TRTextField(label:'Code',help:inline);
+final detached=Column(children:[ui.TRTextField(label:'Code'),inline]);
 final wrong=Padding(padding:EdgeInsets.all(ui.TRSpacing.medium),child:inline);
 final aligned=Padding(padding:EdgeInsets.all(ui.TRSpacing.medium),child:Column(children:[text,inline]));
 final next = ui.TRIconButton(label:'Next',onPressed:(){},icon:Icon(LucideIcons.chevronDown));
@@ -339,6 +341,7 @@ final unrelated = Center(child:TRDisclosureRow());
             'interaction/manual-disclosure',
             'interaction/reserved-chevron',
             'layout/content-start',
+            'layout/field-help',
           ]),
           reason: result.violations.toString(),
         );

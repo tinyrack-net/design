@@ -1,4 +1,3 @@
-import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'dart:ui' show PointerDeviceKind;
@@ -15,9 +14,6 @@ import '../spinner/spinner.dart';
 part 'button_interaction.dart';
 part 'icon_button.dart';
 
-/// Align the painted surface in toolbars or the content in a text column.
-enum TRButtonAlignment { surface, contentStart }
-
 // @tinyrack-preview button
 // @tinyrack-preview icon-button
 /// A Tinyrack command or form action.
@@ -26,7 +22,6 @@ class TRButton extends StatelessWidget {
     required this.child,
     required this.onPressed,
     this.appearance = TRAppearance.solid,
-    this.alignment = TRButtonAlignment.surface,
     this.autofocus = false,
     this.focusNode,
     this.intent = TRIntent.neutral,
@@ -36,12 +31,7 @@ class TRButton extends StatelessWidget {
     this.loadingLabel,
     this.uiSize,
     super.key,
-  }) : assert(
-         alignment == TRButtonAlignment.surface ||
-             appearance == TRAppearance.ghost,
-         'Only ghost buttons can align to the content start.',
-       ),
-       _hideChildWhenLoading = false,
+  }) : _hideChildWhenLoading = false,
        _paddingOverride = null,
        _semanticLabel = null;
 
@@ -58,13 +48,9 @@ class TRButton extends StatelessWidget {
     required this.uiSize,
     this.autofocus = false,
     this.focusNode,
-  }) : alignment = TRButtonAlignment.surface,
-       leading = null,
+  }) : leading = null,
        multiline = false;
 
-  /// For inline ghost actions, align the first glyph with surrounding text.
-  /// The feedback extends into the start gutter, never into the next command.
-  final TRButtonAlignment alignment;
   final Widget child;
 
   /// Optional icon before [child], sized to the control and spaced with the
@@ -99,9 +85,6 @@ class TRButton extends StatelessWidget {
         ? TRGeneratedColors.light
         : TRGeneratedColors.dark;
     final disabled = onPressed == null || loading;
-    final inline =
-        alignment == TRButtonAlignment.contentStart &&
-        appearance == TRAppearance.ghost;
     final size = switch (effectiveUiSize) {
       TRUiSize.sm => const Size(0, TRGeneratedControlMetrics.smHeight),
       TRUiSize.md => const Size(0, TRGeneratedControlMetrics.mdHeight),
@@ -218,17 +201,7 @@ class TRButton extends StatelessWidget {
     };
     final inset =
         (size.height - TRControlMetrics.lineHeightOf(effectiveUiSize)) / 2;
-    // Borrow only the small gutter so the focus ring fits a compact pane.
-    // Preserve the entire horizontal target by moving the balance to the end.
-    const outset = TRSpacing.small;
-    final insets = inline
-        ? EdgeInsetsDirectional.only(
-            start: outset,
-            end: padding.horizontal - outset,
-          ).resolve(Directionality.of(context))
-        : padding;
     final style = ButtonStyle(
-      alignment: inline ? AlignmentDirectional.centerStart : Alignment.center,
       mouseCursor: WidgetStateMouseCursor.clickable,
       animationDuration: Duration.zero,
       backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -244,7 +217,7 @@ class TRButton extends StatelessWidget {
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       padding: WidgetStatePropertyAll(
         _paddingOverride ??
-            (multiline ? insets.copyWith(top: inset, bottom: inset) : insets),
+            (multiline ? padding.copyWith(top: inset, bottom: inset) : padding),
       ),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       textStyle: WidgetStatePropertyAll(
@@ -303,8 +276,7 @@ class TRButton extends StatelessWidget {
             ],
           )
         : label;
-    final frame = _TRButtonInteractionFrame(
-      contentStart: inline,
+    return _TRButtonInteractionFrame(
       autofocus: autofocus,
       color: colors.focus,
       disabled: disabled,
@@ -354,82 +326,5 @@ class TRButton extends StatelessWidget {
         );
       },
     );
-    return inline ? _ContentStart(outset: outset, child: frame) : frame;
-  }
-}
-
-/// Grow the actual Material target, not just its paint. The parent owns the
-/// available gutter and can still clip events outside its own bounds.
-class _ContentStart extends SingleChildRenderObjectWidget {
-  const _ContentStart({required this.outset, required super.child});
-  final double outset;
-  @override
-  _RenderContentStart createRenderObject(BuildContext context) =>
-      _RenderContentStart(outset, Directionality.of(context));
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderContentStart renderObject,
-  ) {
-    renderObject.direction = Directionality.of(context);
-  }
-}
-
-class _RenderContentStart extends RenderShiftedBox {
-  _RenderContentStart(this.outset, this._direction) : super(null);
-  final double outset;
-  TextDirection _direction;
-  set direction(TextDirection value) {
-    if (_direction == value) return;
-    _direction = value;
-    markNeedsLayout();
-  }
-
-  BoxConstraints inner(BoxConstraints c) =>
-      c.copyWith(minWidth: c.minWidth + outset, maxWidth: c.maxWidth + outset);
-  Size outer(Size s) =>
-      Size((s.width - outset).clamp(0.0, double.infinity), s.height);
-  @override
-  Size computeDryLayout(BoxConstraints constraints) =>
-      constraints.constrain(outer(child!.getDryLayout(inner(constraints))));
-  @override
-  double computeMinIntrinsicWidth(double height) =>
-      (child!.getMinIntrinsicWidth(height) - outset).clamp(
-        0.0,
-        double.infinity,
-      );
-  @override
-  double computeMaxIntrinsicWidth(double height) =>
-      (child!.getMaxIntrinsicWidth(height) - outset).clamp(
-        0.0,
-        double.infinity,
-      );
-  @override
-  double computeMinIntrinsicHeight(double width) =>
-      child!.getMinIntrinsicHeight(width + outset);
-  @override
-  double computeMaxIntrinsicHeight(double width) =>
-      child!.getMaxIntrinsicHeight(width + outset);
-  @override
-  void performLayout() {
-    child!.layout(inner(constraints), parentUsesSize: true);
-    size = constraints.constrain(outer(child!.size));
-    (child!.parentData! as BoxParentData).offset = Offset(
-      _direction == TextDirection.ltr ? -outset : 0,
-      0,
-    );
-  }
-
-  @override
-  Rect get paintBounds =>
-      (child!.parentData! as BoxParentData).offset & child!.size;
-  @override
-  bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    if (!paintBounds.contains(position) ||
-        !hitTestChildren(result, position: position)) {
-      return false;
-    }
-    result.add(BoxHitTestEntry(this, position));
-    return true;
   }
 }

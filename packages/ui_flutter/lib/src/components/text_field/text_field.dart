@@ -9,6 +9,7 @@ import '../../theme.dart';
 import '../../tokens.dart';
 import '../../internal/field_layout.dart';
 import '../button/button.dart';
+import '../disclosure/disclosure.dart' show TRDisclosureButton;
 import '../../types.dart';
 import '../../internal/settings_field.dart';
 
@@ -38,6 +39,7 @@ class TRTextField extends StatelessWidget {
     this.errorText,
     this.focusNode,
     this.helperText,
+    this.help,
     this.initialValue,
     this.invalid = false,
     this.keyboardType,
@@ -94,6 +96,21 @@ class TRTextField extends StatelessWidget {
   final String? errorText;
   final FocusNode? focusNode;
   final String? helperText;
+
+  /// Optional disclosure below the helper or error, on the same leading rail.
+  /// The field owns the gap; the disclosure owns its focus, activation and
+  /// expanded semantics independently of the input.
+  ///
+  /// ```dart
+  /// const TRTextField(
+  ///   helperText: 'Enter your workspace URL.',
+  ///   help: TRDisclosureButton(
+  ///     label: Text('Where can I find it?'),
+  ///     content: Text('Copy the URL from workspace settings.'),
+  ///   ),
+  /// )
+  /// ```
+  final TRDisclosureButton? help;
   final String? initialValue;
 
   /// Whether the field paints its invalid emphasis without owning a message.
@@ -290,7 +307,7 @@ class TRTextField extends StatelessWidget {
     }
 
     final supportingText = errorText ?? helperText;
-    final result = label == null && supportingText == null
+    final result = label == null && supportingText == null && help == null
         ? control
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -323,23 +340,32 @@ class TRTextField extends StatelessWidget {
                   ),
                 ),
               control,
-              if (supportingText case final supportingText?)
-                Text(
-                  supportingText,
-                  strutStyle: const StrutStyle(
-                    fontFamily: TRGeneratedFontFamilies.body,
-                    fontSize: TRGeneratedTypographySizes.xs,
-                    forceStrutHeight: true,
-                    height: TRGeneratedTypographyLineHeights.md,
-                  ),
-                  style: TextStyle(
-                    color: errorText == null
-                        ? context.tinyrackTheme.textMuted
-                        : context.tinyrackTheme.dangerForeground,
-                    fontFamily: TRGeneratedFontFamilies.body,
-                    fontSize: TRGeneratedTypographySizes.xs,
-                    height: TRGeneratedTypographyLineHeights.md,
-                  ),
+              if (supportingText != null || help != null)
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: TRSpacing.extraSmall,
+                  children: [
+                    if (supportingText case final supportingText?)
+                      Text(
+                        supportingText,
+                        strutStyle: const StrutStyle(
+                          fontFamily: TRGeneratedFontFamilies.body,
+                          fontSize: TRGeneratedTypographySizes.xs,
+                          forceStrutHeight: true,
+                          height: TRGeneratedTypographyLineHeights.md,
+                        ),
+                        style: TextStyle(
+                          color: errorText == null
+                              ? context.tinyrackTheme.textMuted
+                              : context.tinyrackTheme.dangerForeground,
+                          fontFamily: TRGeneratedFontFamilies.body,
+                          fontSize: TRGeneratedTypographySizes.xs,
+                          height: TRGeneratedTypographyLineHeights.md,
+                        ),
+                      ),
+                    ?help,
+                  ],
                 ),
             ],
           );

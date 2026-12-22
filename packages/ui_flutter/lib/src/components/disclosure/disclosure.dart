@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kPrimaryButton;
 import '../tree_nav/tree_nav.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +10,10 @@ import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 import '../../ui_density.dart';
-import '../button/button.dart';
+import '../../internal/inline_focus.dart';
+import '../../internal/press_interaction.dart';
+import '../../internal/focus_source.dart';
+import '../../generated/tokens.g.dart';
 
 /// Choose a disclosure by where it sits, not by how it should look:
 ///
@@ -221,44 +225,139 @@ class TRDisclosureButton extends StatefulWidget {
   State<TRDisclosureButton> createState() => _TRDisclosureButtonState();
 }
 
-class _TRDisclosureButtonState extends State<TRDisclosureButton> {
+class _TRDisclosureButtonState extends State<TRDisclosureButton>
+    with TRFocusSourceMixin, TRTouchPressStateMixin<TRDisclosureButton> {
+  bool _focused = false, _hovered = false, _space = false;
+  int? _pointer;
+  @override
+  void initState() {
+    super.initState();
+    initFocusSource();
+  }
+
+  @override
+  void dispose() {
+    disposeFocusSource();
+    super.dispose();
+  }
+
+  void _release(PointerEvent e) {
+    if (e.pointer == _pointer) setState(() => _pointer = null);
+  }
+
+  void _toggle() {
+    if (!widget.enabled) return;
+    final next = !(widget.open ?? _uncontrolledOpen);
+    if (widget.open == null) setState(() => _uncontrolledOpen = next);
+    widget.onOpenChange?.call(next);
+  }
+
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    if (!widget.enabled) return KeyEventResult.ignored;
+    if (event.logicalKey == LogicalKeyboardKey.enter) {
+      if (event is KeyDownEvent) _toggle();
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey != LogicalKeyboardKey.space) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent) setState(() => _space = true);
+    if (event is KeyUpEvent && _space) {
+      setState(() => _space = false);
+      _toggle();
+    }
+    return KeyEventResult.handled;
+  }
+
   late bool _uncontrolledOpen = widget.defaultOpen;
 
   @override
   Widget build(BuildContext context) {
     final open = widget.open ?? _uncontrolledOpen;
     final size = TRUiDensityScope.resolveSize(context, widget.uiSize);
-    void toggle() {
-      final next = !open;
-      if (widget.open == null) setState(() => _uncontrolledOpen = next);
-      widget.onOpenChange?.call(next);
-    }
-
+    final colors = context.tinyrackTheme;
+    final ring = focusVisible(hasFocus: _focused);
+    final color = _hovered || ring || open ? colors.text : colors.textMuted;
+    final minHeight = TRControlMetrics.heightOf(size);
+    final ink = Opacity(
+      opacity: !widget.enabled
+          ? TRGeneratedOpacity.disabled
+          : _space || touchPressed || _pointer != null
+          ? TRGeneratedOpacity.hover
+          : 1,
+      child: CustomPaint(
+        foregroundPainter: InlineFocusRingPainter(
+          color: colors.focus,
+          visible: ring,
+        ),
+        child: DefaultTextStyle.merge(
+          style: TRTypography.bodySm.copyWith(color: color),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: TRSpacing.extraSmall,
+            children: [
+              Flexible(child: widget.label),
+              DisclosureChevron(
+                open: open,
+                size: TRSpacing.medium,
+                color: color,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: TRButton(
-            appearance: TRAppearance.ghost,
-            alignment: TRButtonAlignment.contentStart,
-            uiSize: widget.uiSize,
-            onPressed: widget.enabled ? toggle : null,
-            // Material merges its child into the button node; the expanded
-            // state must be part of that node, not of a wrapper.
-            child: Semantics(
-              expanded: open,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: TRControlMetrics.gapOf(size),
-                children: [
-                  Flexible(child: widget.label),
-                  DisclosureChevron(
-                    open: open,
-                    size: disclosureChevronSize(size),
+          child: Semantics(
+            container: true,
+            button: true,
+            enabled: widget.enabled,
+            expanded: open,
+            child: Focus(
+              canRequestFocus: widget.enabled,
+              skipTraversal: !widget.enabled,
+              onKeyEvent: _key,
+              onFocusChange: (v) => setState(() {
+                _focused = v;
+                if (!v) _space = false;
+              }),
+              child: MouseRegion(
+                onEnter: (_) => setState(() => _hovered = true),
+                onExit: (_) => setState(() {
+                  _hovered = false;
+                  _pointer = null;
+                }),
+                child: Listener(
+                  onPointerDown: (e) {
+                    if (widget.enabled &&
+                        e.buttons == kPrimaryButton &&
+                        e.kind == PointerDeviceKind.mouse) {
+                      setState(() => _pointer = e.pointer);
+                    }
+                  },
+                  onPointerCancel: _release,
+                  onPointerUp: _release,
+                  child: touchTarget(
+                    onTap: widget.enabled ? _toggle : null,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: minHeight,
+                        minWidth: minHeight,
+                      ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: ink,
+                      ),
+                    ),
                   ),
-                ],
+                ),
               ),
             ),
           ),

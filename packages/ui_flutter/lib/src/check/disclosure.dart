@@ -80,18 +80,31 @@ extension _DisclosureContracts on _CheckVisitor {
         owner == 'Transform' &&
             node.constructorName.name?.name == 'translate') {
       final child = _resolve(_arg(node, 'child'));
-      if (_widget(child) == 'TRDisclosureButton' ||
-          (_widget(child) == 'TRButton' &&
-              _resolve(
-                    _arg(child, 'alignment'),
-                  )?.toSource().endsWith('.contentStart') ==
-                  true)) {
+      if (_widget(child) == 'TRDisclosureButton') {
         _add(
           node,
           'layout/content-start',
           'An inline action already aligns its label to the text column.',
           'Apply insets to the surrounding group instead.',
         );
+      }
+    }
+    if (owner == 'Column' || owner == 'ListView') {
+      final children = _resolve(_arg(node, 'children'));
+      if (children is ListLiteral) {
+        String? previous;
+        for (final part in children.elements) {
+          final kind = part is Expression ? _widget(_resolve(part)) : null;
+          if (previous == 'TRTextField' && kind == 'TRDisclosureButton') {
+            _add(
+              identical(node.root, part.root) ? part : node,
+              'layout/field-help',
+              'Field help must share the field layout.',
+              'Place the disclosure in TRTextField.help.',
+            );
+          }
+          previous = kind;
+        }
       }
     }
     final list = _groups.contains(owner) || owner == 'TRSettingsGroup';

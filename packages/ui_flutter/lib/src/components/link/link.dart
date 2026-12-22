@@ -1,3 +1,4 @@
+import '../../internal/inline_focus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../internal/focus_source.dart';
@@ -110,7 +111,7 @@ class _TRLinkState extends State<TRLink>
                 duration: motionDuration,
                 opacity: opacity,
                 child: CustomPaint(
-                  foregroundPainter: _TRLinkFocusRingPainter(
+                  foregroundPainter: InlineFocusRingPainter(
                     color: colors.focus,
                     visible: showFocusRing,
                   ),
@@ -137,35 +138,4 @@ class _TRLinkState extends State<TRLink>
       ),
     );
   }
-}
-
-class _TRLinkFocusRingPainter extends CustomPainter {
-  const _TRLinkFocusRingPainter({required this.color, required this.visible});
-
-  final Color color;
-  final bool visible;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (!visible) return;
-    const width = TRGeneratedBorders.focusWidth;
-    const offset = TRGeneratedBorders.focusOffset;
-    final rect = (Offset.zero & size).inflate(offset + width / 2);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        rect,
-        const Radius.circular(
-          TRGeneratedRadii.xs + TRGeneratedBorders.focusOffset + width / 2,
-        ),
-      ),
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_TRLinkFocusRingPainter oldDelegate) =>
-      color != oldDelegate.color || visible != oldDelegate.visible;
 }
