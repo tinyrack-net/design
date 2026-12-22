@@ -51,6 +51,7 @@ class TRChatComposer extends StatefulWidget {
     this.leading,
     this.attachments = const <Widget>[],
     this.accessory,
+    this.secondaryAction,
     this.adaptive = false,
     this.expanded = false,
     this.canSendEmpty = false,
@@ -134,6 +135,24 @@ class TRChatComposer extends StatefulWidget {
 
   /// A compact control just before the send button, such as a usage meter.
   final Widget? accessory;
+
+  /// An additional square toolbar button between [accessory] and send.
+  /// It participates in the collapsed width without forcing a second row.
+  /// Supply a labelled control; the composer keeps editor focus on taps.
+  final Widget? secondaryAction;
+
+  /// Outer inset for a composer dock within the transcript column. Apply
+  /// once around the dock, including any queue or location above the field.
+  static EdgeInsets dockInsets({required bool mobile}) {
+    const desktop = TRSpacing.twoExtraLarge + TRSpacing.small;
+    final horizontal = mobile ? TRSpacing.twoExtraLarge : desktop;
+    return EdgeInsets.fromLTRB(
+      horizontal,
+      0,
+      horizontal,
+      mobile ? TRSpacing.large : desktop,
+    );
+  }
 
   /// Whether a message with no text can be sent, for example when it carries
   /// [attachments].
@@ -219,7 +238,10 @@ class _TRChatComposerState extends State<TRChatComposer> {
   ) {
     final side = TRControlMetrics.heightOf(size);
     final start = widget.leading == null ? 0.0 : side;
-    final end = widget.accessory == null ? side : side * 2 + TRSpacing.small;
+    final end =
+        side +
+        (widget.accessory == null ? 0 : side + TRSpacing.small) +
+        (widget.secondaryAction == null ? 0 : side + TRSpacing.small);
     Widget controls(Widget child) => TRUiDensityScope(
       density: TRUiDensityScope.of(context),
       controlSize: size,
@@ -322,7 +344,12 @@ class _TRChatComposerState extends State<TRChatComposer> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     spacing: TRSpacing.small,
-                    children: [?widget.accessory, send],
+                    children: [
+                      ?widget.accessory,
+                      if (widget.secondaryAction case final action?)
+                        TextFieldTapRegion(child: action),
+                      send,
+                    ],
                   ),
                 ),
               ],
@@ -412,6 +439,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
         widget.toolbar == null &&
         widget.leading == null &&
         widget.accessory == null &&
+        widget.secondaryAction == null &&
         widget.attachments.isEmpty;
     final toolbarSize = switch (TRUiDensityScope.resolveSize(context, null)) {
       TRUiSize.xl => TRUiSize.lg,
@@ -485,6 +513,8 @@ class _TRChatComposerState extends State<TRChatComposer> {
           ),
         ],
         ?widget.accessory,
+        if (widget.secondaryAction case final action?)
+          TextFieldTapRegion(child: action),
         button,
       ],
     );

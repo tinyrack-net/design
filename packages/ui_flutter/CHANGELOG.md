@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `TRChatComposer.secondaryAction` keeps stop and send inline until the draft wraps. `TRChatComposer.dockInsets` leaves transcript edges visible around a floating composer.
+
 - Keep `TRSkeleton.iconAction` aligned with live menus. Stateful ghost icon wrappers can implement `TRGhostIconSlot` to share optical insets. `TRCodeBlock` aligns footer and trailing actions without changing the code gutter.
 
 - Align ghost commands by their resting icon or label, keeping full hit targets. Navigation and settings rows, pane and shell headers, dialogs, notifications, snackbars, tabs, request cards and document/viewer chrome now account for the outer action. Add `TRNavigationSection.heading` and `layout/row-action-padding`.

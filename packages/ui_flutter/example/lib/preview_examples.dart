@@ -1002,6 +1002,11 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
             ),
           ],
         ),
+        secondaryAction: TRIconButton(
+          label: _pick(locale, 'Stop', '중지', '停止'),
+          icon: const Icon(LucideIcons.square),
+          onPressed: () {},
+        ),
         accessory: TRChatUsageMeter(
           value: .42,
           label: _pick(locale, 'Context 42%', '컨텍스트 42%', 'コンテキスト 42%'),

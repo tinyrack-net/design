@@ -203,6 +203,69 @@ void main() {
       expect(find.text('Long model name'), findsOneWidget);
     });
     for (final direction in TextDirection.values) {
+      testWidgets('dock keeps both actions clear of short drafts: $direction', (
+        tester,
+      ) async {
+        final edit = find.byType(EditableText);
+        final stop = find.byIcon(Icons.stop);
+        final dock = GlobalKey();
+        for (final mobile in [false, true]) {
+          await tester.pumpWidget(
+            _app(
+              Directionality(
+                textDirection: direction,
+                child: Padding(
+                  key: dock,
+                  padding: TRChatComposer.dockInsets(mobile: mobile),
+                  child: TRChatComposer(
+                    adaptive: true,
+                    onSend: (_) {},
+                    accessory: const TRChatUsageMeter(
+                      value: .3,
+                      label: 'Context',
+                    ),
+                    secondaryAction: TRIconButton(
+                      label: 'Stop',
+                      icon: const Icon(Icons.stop),
+                      onPressed: () {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final outer = tester.getRect(find.byKey(dock));
+          final frame = _frame(tester);
+          expect(frame.left - outer.left, greaterThan(TRSpacing.extraLarge));
+          expect(outer.right - frame.right, frame.left - outer.left);
+          expect(
+            outer.bottom - frame.bottom,
+            mobile ? TRSpacing.large : frame.left - outer.left,
+          );
+          await tester.enterText(edit, '가');
+          await tester.pumpAndSettle();
+          expect(_frame(tester), frame);
+          expect(
+            tester.getCenter(edit).dy,
+            closeTo(tester.getCenter(stop).dy, 1),
+          );
+          expect(
+            tester
+                .getRect(edit)
+                .overlaps(tester.getRect(find.byType(TRChatUsageMeter))),
+            isFalse,
+          );
+          await tester.enterText(edit, '가' * 60);
+          await tester.pumpAndSettle();
+          expect(
+            tester.getRect(edit).bottom,
+            lessThan(tester.getRect(stop).top),
+          );
+          await tester.enterText(edit, '');
+          await tester.pumpAndSettle();
+        }
+      });
       testWidgets(
         'adaptive draft lifts on wrap and reverses without losing IME: $direction',
         (tester) async {
