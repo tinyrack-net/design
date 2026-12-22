@@ -100,8 +100,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
         child: item.description == null
             ? TRLayerPartBoundary(
                 name: 'item${index}Label',
-                // The row caps its own height, so a label allowed to wrap
-                // overflows it rather than growing the row.
+                // Grow for the scaled line, not the length of the label.
                 child: Text(
                   item.label,
                   maxLines: 1,
@@ -153,8 +152,12 @@ class _TRSelectOptions<T> extends StatelessWidget {
     required bool described,
   }) {
     final colors = context.tinyrackTheme;
-    final resolvedHeight = TRControlMetrics.heightOf(uiSize);
+    final resolvedHeight = singleLineHeight(context, uiSize);
     final rowHeight = math.max(resolvedHeight, minimumRowHeight ?? 0);
+    final gap = TRControlMetrics.gapOf(uiSize);
+    final inset = described
+        ? gap
+        : math.min(gap, (rowHeight - scaledLabelLine(context, uiSize)) / 2);
     Color background(Set<WidgetState> states) {
       if (states.contains(WidgetState.pressed)) return colors.surfacePressed;
       if (states.contains(WidgetState.focused) ||
@@ -190,7 +193,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
       padding: WidgetStatePropertyAll(
         EdgeInsets.symmetric(
           horizontal: TRControlMetrics.inlinePaddingOf(uiSize),
-          vertical: TRControlMetrics.gapOf(uiSize),
+          vertical: inset,
         ),
       ),
       shape: WidgetStatePropertyAll(

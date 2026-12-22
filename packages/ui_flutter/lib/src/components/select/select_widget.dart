@@ -813,7 +813,9 @@ class _TRSelectState<T> extends State<TRSelect<T>>
     final rowSize = TRLayerStyles.rowSizeOf(context);
     final colors = context.tinyrackTheme;
     final layout = TRFieldLayout(uiSize);
-    final controlHeight = layout.height;
+    final controlHeight = widget.iconTrigger == null
+        ? singleLineHeight(context, uiSize)
+        : layout.height;
     final fontSize = TRControlMetrics.fontSizeOf(uiSize);
     final leading = widget.leadingIcon == null
         ? widget.leading
@@ -908,7 +910,11 @@ class _TRSelectState<T> extends State<TRSelect<T>>
           fontFamily: TRGeneratedFontFamilies.body,
           fontFamilyFallback: TRGeneratedFontFamilies.fallback,
           fontSize: fontSize,
-          height: TRGeneratedControlMetrics.mdLineHeight / fontSize,
+          height:
+              (settings
+                  ? TRGeneratedControlMetrics.mdLineHeight
+                  : TRControlMetrics.lineHeightOf(uiSize)) /
+              fontSize,
         ),
       ),
       visualDensity: VisualDensity.standard,
@@ -952,6 +958,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                     selectedLabel.isEmpty
                         ? widget.placeholder ?? ''
                         : selectedLabel,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: selectedLabel.isEmpty
                         ? TextStyle(color: colors.textPlaceholder)

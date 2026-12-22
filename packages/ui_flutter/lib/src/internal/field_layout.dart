@@ -3,6 +3,21 @@ import 'package:material_ui/material_ui.dart';
 import '../tokens.dart';
 import '../types.dart';
 
+double scaledLabelLine(BuildContext context, TRUiSize size) {
+  final font = TRControlMetrics.fontSizeOf(size);
+  final scale = MediaQuery.textScalerOf(context).scale(font) / font;
+  return (TRControlMetrics.lineHeightOf(size) * scale).ceilToDouble();
+}
+
+/// Retain the normal target until the line no longer clears the focus stroke.
+/// Icon-only targets and embedded editors have their own sizing contracts.
+double singleLineHeight(BuildContext context, TRUiSize size) {
+  final height = TRControlMetrics.heightOf(size);
+  final required =
+      scaledLabelLine(context, size) + 2 * TRControlMetrics.focusWidth;
+  return required > height ? required : height;
+}
+
 /// Aligns an embedded editor with adjacent controls while keeping its typography.
 class EmbeddedEditorScope extends InheritedWidget {
   const EmbeddedEditorScope({

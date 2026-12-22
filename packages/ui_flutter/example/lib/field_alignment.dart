@@ -18,6 +18,7 @@ class _FieldAlignmentState extends State<FieldAlignment> {
       icons = false,
       hits = false,
       content = false,
+      largeText = false,
       saving = false,
       obscure = true;
   final search = TextEditingController(text: 'design');
@@ -43,6 +44,14 @@ class _FieldAlignmentState extends State<FieldAlignment> {
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: dark ? TinyrackTheme.dark() : TinyrackTheme.light(),
+    builder: (context, child) => largeText
+        ? MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          )
+        : child!,
     home: Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -84,6 +93,7 @@ class _FieldAlignmentState extends State<FieldAlignment> {
                       toggle('Content', content, (v) => content = v),
                       toggle('RTL', rtl, (v) => rtl = v),
                       toggle('Dark', dark, (v) => dark = v),
+                      toggle('200% text', largeText, (v) => largeText = v),
                     ],
                   ),
                   const TRSeparator(),

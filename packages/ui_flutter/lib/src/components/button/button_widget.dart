@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'dart:ui' show PointerDeviceKind;
 import '../../internal/focus_source.dart';
+import '../../internal/field_layout.dart' show singleLineHeight;
 import '../../internal/press_interaction.dart';
 
 import '../../ui_density.dart';
@@ -85,12 +86,12 @@ class TRButton extends StatelessWidget {
         ? TRGeneratedColors.light
         : TRGeneratedColors.dark;
     final disabled = onPressed == null || loading;
-    final size = switch (effectiveUiSize) {
-      TRUiSize.sm => const Size(0, TRGeneratedControlMetrics.smHeight),
-      TRUiSize.md => const Size(0, TRGeneratedControlMetrics.mdHeight),
-      TRUiSize.lg => const Size(0, TRGeneratedControlMetrics.lgHeight),
-      TRUiSize.xl => const Size(0, TRGeneratedControlMetrics.xlHeight),
-    };
+    final size = Size(
+      0,
+      _hideChildWhenLoading || multiline
+          ? TRControlMetrics.heightOf(effectiveUiSize)
+          : singleLineHeight(context, effectiveUiSize),
+    );
     final padding = EdgeInsets.symmetric(
       horizontal: TRControlMetrics.buttonInsetOf(effectiveUiSize),
     );

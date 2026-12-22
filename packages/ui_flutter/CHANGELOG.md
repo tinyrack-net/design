@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Keep standalone single-line fields, select triggers, options and labelled buttons readable at large text scales. Preserve the base control size until labels need more height and center input text and hints.
+
 - Keep `TRTextarea` aligned with text fields through keyboard focus and focus-node changes. Preserve the leading icon slot during button loading, skip unavailable buttons in keyboard traversal, mirror `TRSwitch` thumbs in RTL and separate wrapped `TREditor` actions.
 
 - Add `TRDialog.fixedSize` and `alignment` for stable floating dialogs with a scrolling body.

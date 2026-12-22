@@ -494,6 +494,13 @@ caller supplies the label and callback, not offsets. `TRSwitch` moves from
 logical start to end; toggle RTL to check both directions. `TREditor` owns
 the gap between actions even when they wrap in narrow dialogs.
 
+Enable **200% text** in the alignment example to compare a single-line
+field, a select and a labelled button. These controls own their height: the
+standard token is the minimum and the scaled label must clear the focus ring.
+Do not pin a text control to an icon's square. The standard square, embedded
+editor, multiline and settings-row layouts retain their own contracts. Select
+options allow one complete line before truncating long labels horizontally.
+
 ## Cross-platform component contract
 
 React and Flutter share semantic tokens and component purposes where both

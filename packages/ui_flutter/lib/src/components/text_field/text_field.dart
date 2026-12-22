@@ -181,15 +181,27 @@ class TRTextField extends StatelessWidget {
         ? TRGeneratedTypographyLineHeights.sm
         : TRGeneratedTypographyLineHeights.md;
     final rowHeight = editor?.rowHeight;
-    final controlHeight = rowHeight ?? layout.height;
-    final verticalPadding = rowHeight == null
-        ? (controlHeight - fontSize * lineHeight) / 2 +
-              TRGeneratedFlutterRendering.textFieldPaddingBlockCorrection
-        : ((rowHeight -
-                      MediaQuery.textScalerOf(context).scale(fontSize) *
-                          lineHeight) /
+    // Search surfaces also participate in popup placement. Keep their native
+    // density at rest and switch to the scaled rail only if the text needs it.
+    final standalone = maxLines == 1 && editor == null && !settings;
+    final target = standalone
+        ? singleLineHeight(context, effectiveUiSize)
+        : layout.height;
+    final single =
+        standalone &&
+        (textInputAction != TextInputAction.search || target > layout.height);
+    final controlHeight = rowHeight ?? target;
+    final scaledLine =
+        MediaQuery.textScalerOf(context).scale(fontSize) * lineHeight;
+    // Paragraph line boxes are snapped to logical pixels. Keep Material's
+    // visual-density correction out of the standalone single-line frame.
+    final verticalPadding = single || rowHeight != null
+        ? ((controlHeight -
+                      (single ? scaledLine.roundToDouble() : scaledLine)) /
                   2)
-              .clamp(0.0, rowHeight);
+              .clamp(0.0, controlHeight)
+        : (controlHeight - fontSize * lineHeight) / 2 +
+              TRGeneratedFlutterRendering.textFieldPaddingBlockCorrection;
     final fillColor = readOnly || enabled == false
         ? context.tinyrackTheme.surfaceMuted
         : context.tinyrackTheme.surface;
@@ -212,7 +224,9 @@ class TRTextField extends StatelessWidget {
         decoration: InputDecoration(
           // The adaptive row already resolves its height from the control density.
           // Applying Material density again shifts the text above the icons.
-          visualDensity: rowHeight == null ? null : VisualDensity.standard,
+          visualDensity: rowHeight == null && !single
+              ? null
+              : VisualDensity.standard,
           border: InputBorder.none,
           constraints: BoxConstraints(minHeight: controlHeight),
           contentPadding: EdgeInsetsDirectional.only(
@@ -266,6 +280,7 @@ class TRTextField extends StatelessWidget {
         focusNode: resolvedFocusNode,
         initialValue: initialValue,
         keyboardType: keyboardType,
+        textAlignVertical: single ? TextAlignVertical.center : null,
         maxLines: maxLines,
         minLines: minLines,
         obscureText: obscureText,
