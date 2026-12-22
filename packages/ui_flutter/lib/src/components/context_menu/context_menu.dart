@@ -127,6 +127,7 @@ class TRContextMenu extends StatefulWidget {
     this.controller,
     this.menuController,
     this.enabled = true,
+    this.skipTraversal = false,
     this.onClose,
     this.onOpen,
     this.useRootOverlay = true,
@@ -140,6 +141,7 @@ class TRContextMenu extends StatefulWidget {
     required List<TRMenuElement> this.items,
     this.menuController,
     this.enabled = true,
+    this.skipTraversal = false,
     this.onClose,
     this.onOpen,
     this.useRootOverlay = true,
@@ -154,6 +156,7 @@ class TRContextMenu extends StatefulWidget {
     required TRMenuElementsBuilder this.itemsBuilder,
     this.menuController,
     this.enabled = true,
+    this.skipTraversal = false,
     this.onClose,
     this.onOpen,
     this.useRootOverlay = true,
@@ -180,6 +183,12 @@ class TRContextMenu extends StatefulWidget {
   final TRContextMenuController? menuController;
 
   final bool enabled;
+
+  /// Skip the menu wrapper in keyboard traversal when the child already
+  /// owns a Tab stop. Menu shortcuts still work from focused descendants.
+  /// Leave false for noninteractive children so the menu stays reachable.
+  final bool skipTraversal;
+
   final VoidCallback? onClose;
   final VoidCallback? onOpen;
   final bool useRootOverlay;
@@ -235,6 +244,7 @@ class _TRContextMenuState extends State<TRContextMenu> {
           );
 
     return FocusableActionDetector(
+      skipTraversal: widget.skipTraversal,
       enabled: widget.enabled,
       shortcuts: const {
         SingleActivator(LogicalKeyboardKey.contextMenu):

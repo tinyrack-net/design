@@ -226,6 +226,46 @@ class _TRTabsState extends State<TRTabs> {
   ScrollController? _internalScrollController;
   final _dropTargetKey = GlobalKey();
   int? _dropIndex;
+  final _tabNodes = <String, FocusNode>{};
+
+  FocusNode _nodeFor(String value) =>
+      _tabNodes.putIfAbsent(value, FocusNode.new);
+
+  @override
+  void didUpdateWidget(TRTabs oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final values = widget.tabs.map((tab) => tab.value).toSet();
+    _tabNodes.removeWhere((value, node) {
+      if (values.contains(value)) return false;
+      node.dispose();
+      return true;
+    });
+  }
+
+  // Arrow navigation is manual: only Enter, Space or a tap selects a tab.
+  void _moveFocus(int from, int delta, {double? extent}) {
+    final tabs = widget.tabs;
+    for (var step = 1; step < tabs.length; step++) {
+      final index = (from + delta * step) % tabs.length;
+      final target = tabs[index];
+      if (target.disabled) continue;
+      // The regular strip builds lazily. Reveal the fixed-extent cell first
+      // so even a wrap across the entire strip can reach an unmounted tab.
+      if (extent != null) {
+        final position = _scrollController.position;
+        final start = extent * index;
+        final lastVisible = start + extent - position.viewportDimension;
+        final offset = position.pixels.clamp(
+          math.min(start, lastVisible),
+          start,
+        );
+        if (offset != position.pixels) position.jumpTo(offset.toDouble());
+      }
+      // FocusNode defers the request until the lazy child attaches.
+      _nodeFor(target.value).requestFocus();
+      return;
+    }
+  }
 
   /// The scrollbar and the list it decorates must share one controller, so a
   /// caller that does not supply one still gets a working scrollbar.
@@ -235,6 +275,9 @@ class _TRTabsState extends State<TRTabs> {
 
   @override
   void dispose() {
+    for (final node in _tabNodes.values) {
+      node.dispose();
+    }
     _internalScrollController?.dispose();
     super.dispose();
   }
@@ -326,7 +369,7 @@ class _TRTabsState extends State<TRTabs> {
                 mainAxisSize: MainAxisSize.min,
                 spacing: TRGeneratedSpacing.sm,
                 children: [
-                  for (final tab in widget.tabs)
+                  for (final (index, tab) in widget.tabs.indexed)
                     ConstrainedBox(
                       key: ValueKey<String>('tr-tabs-tab-${tab.value}'),
                       constraints: BoxConstraints(
@@ -340,6 +383,8 @@ class _TRTabsState extends State<TRTabs> {
                         stripHeight: height,
                         width: constraints.maxWidth,
                         pill: true,
+                        focusNode: _nodeFor(tab.value),
+                        onMove: (delta) => _moveFocus(index, delta),
                         onSelect: () => _select(tab.value),
                       ),
                     ),
@@ -455,6 +500,8 @@ class _TRTabsState extends State<TRTabs> {
             height: tabHeight,
             stripHeight: stripHeight,
             width: tabExtent,
+            focusNode: _nodeFor(tab.value),
+            onMove: (delta) => _moveFocus(index, delta, extent: tabExtent),
             dragConfiguration: widget.dragConfiguration,
             onSelect: () => _select(tab.value),
           );
@@ -548,6 +595,8 @@ class _TRTabItem extends StatefulWidget {
     required this.height,
     required this.stripHeight,
     required this.width,
+    required this.focusNode,
+    required this.onMove,
     required this.onSelect,
     this.pill = false,
     this.dragConfiguration,
@@ -561,6 +610,8 @@ class _TRTabItem extends StatefulWidget {
   final double height;
   final double stripHeight;
   final double width;
+  final FocusNode focusNode;
+  final ValueChanged<int> onMove;
   final VoidCallback onSelect;
   final TRTabsDragConfiguration? dragConfiguration;
 
@@ -573,10 +624,26 @@ class _TRTabItemState extends State<_TRTabItem>
   bool _hovered = false;
   bool _focused = false;
   bool _spaceDown = false;
-  final _focusNode = FocusNode();
 
-  /// Native tab buttons activate Space on key release.
-  KeyEventResult _handleSpace(KeyEvent event, VoidCallback activate) {
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    // A nested close button owns its keyboard interaction.
+    if (!node.hasPrimaryFocus) return KeyEventResult.ignored;
+    const enter = SingleActivator(LogicalKeyboardKey.enter);
+    const arrowLeft = SingleActivator(LogicalKeyboardKey.arrowLeft);
+    const arrowRight = SingleActivator(LogicalKeyboardKey.arrowRight);
+    final keyboard = HardwareKeyboard.instance;
+    if (enter.accepts(event, keyboard)) {
+      widget.onSelect();
+      return KeyEventResult.handled;
+    }
+    if (arrowLeft.accepts(event, keyboard) ||
+        arrowRight.accepts(event, keyboard)) {
+      final left = event.logicalKey == LogicalKeyboardKey.arrowLeft;
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      widget.onMove(left == rtl ? 1 : -1);
+      return KeyEventResult.handled;
+    }
+    // Native tab buttons activate Space on key release.
     if (event.logicalKey != LogicalKeyboardKey.space) {
       return KeyEventResult.ignored;
     }
@@ -584,7 +651,7 @@ class _TRTabItemState extends State<_TRTabItem>
       _spaceDown = true;
     } else if (event is KeyUpEvent && _spaceDown) {
       _spaceDown = false;
-      activate();
+      widget.onSelect();
     }
     return KeyEventResult.handled;
   }
@@ -637,7 +704,6 @@ class _TRTabItemState extends State<_TRTabItem>
   @override
   void dispose() {
     disposeFocusSource();
-    _focusNode.dispose();
     super.dispose();
   }
 
@@ -835,37 +901,28 @@ class _TRTabItemState extends State<_TRTabItem>
             child: selection,
           );
 
-    return CallbackShortcuts(
-      bindings: interactive
-          ? <ShortcutActivator, VoidCallback>{
-              const SingleActivator(LogicalKeyboardKey.enter): widget.onSelect,
-            }
-          : const <ShortcutActivator, VoidCallback>{},
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: Focus(
-          focusNode: _focusNode,
-          canRequestFocus: !widget.pill || interactive,
-          onFocusChange: (focused) {
-            setState(() => _focused = focused);
-            if (widget.pill && focused) _reveal();
-          },
-          onKeyEvent: interactive
-              ? (node, event) => _handleSpace(event, widget.onSelect)
-              : null,
-          child: Semantics(
-            button: true,
-            enabled: interactive,
-            selected: widget.selected,
-            onTap: interactive ? widget.onSelect : null,
-            child: widget.tab.disabled
-                ? Opacity(
-                    opacity: TRGeneratedOpacity.disabled,
-                    child: tabSurface,
-                  )
-                : tabSurface,
-          ),
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Focus(
+        focusNode: widget.focusNode,
+        canRequestFocus: interactive,
+        descendantsAreFocusable: interactive,
+        onFocusChange: (hasFocus) {
+          final focused = widget.focusNode.hasPrimaryFocus;
+          if (!focused) _spaceDown = false;
+          setState(() => _focused = focused);
+          if (widget.pill && hasFocus) _reveal();
+        },
+        onKeyEvent: interactive ? _handleKey : null,
+        child: Semantics(
+          button: true,
+          enabled: interactive,
+          selected: widget.selected,
+          onTap: interactive ? widget.onSelect : null,
+          child: widget.tab.disabled
+              ? Opacity(opacity: TRGeneratedOpacity.disabled, child: tabSurface)
+              : tabSurface,
         ),
       ),
     );

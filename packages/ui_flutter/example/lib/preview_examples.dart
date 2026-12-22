@@ -994,6 +994,7 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
         ),
       ),
       TRChatComposer(
+        loadingLabel: _pick(locale, 'Loading', '불러오는 중', '読み込み中'),
         adaptive: true,
         sendWhileComposing: true,
         leading: TRMenu.icon(
@@ -4837,13 +4838,22 @@ Widget _treeNavNavigation(BuildContext context, Locale locale) {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: TRSpacing.small,
         children: [
-          TRNavigationRow(
-            compact: true,
-            label: Text(_pick(locale, 'Workspace', '작업 공간', 'ワークスペース')),
-            description: const Text(r'C:\Users\winetree94'),
-            leading: const Icon(Icons.folder_outlined),
-            selected: true,
-            onPressed: () {},
+          TRContextMenu(
+            skipTraversal: true,
+            menuChildren: [
+              TRMenuItem(
+                onPressed: () {},
+                child: Text(_pick(locale, 'Open', '열기', '開く')),
+              ),
+            ],
+            child: TRNavigationRow(
+              compact: true,
+              label: Text(_pick(locale, 'Workspace', '작업 공간', 'ワークスペース')),
+              description: const Text(r'C:\Users\winetree94'),
+              leading: const Icon(Icons.folder_outlined),
+              selected: true,
+              onPressed: () {},
+            ),
           ),
           TRTreeNav<String>.controlled(
             value: currentPage,

@@ -465,6 +465,20 @@ class _TRMenuEntryMotionState extends State<_TRMenuEntryMotion>
   );
 }
 
+ButtonStyle _menuItemStyle(BuildContext context) {
+  final style = TRLayerStyles.item(context, showFocusBorder: false);
+  if (MenuController.maybeOf(context) == null) return style;
+  // Material moves focus on pointer hover. After arrow navigation the
+  // stationary pointer still hovers the old row; only focus tracks the target.
+  return style.copyWith(
+    backgroundBuilder: (context, states, child) => style.backgroundBuilder!(
+      context,
+      states.difference(const {WidgetState.hovered}),
+      child,
+    ),
+  );
+}
+
 /// A command in a [TRMenu].
 class TRMenuItem extends StatelessWidget {
   const TRMenuItem({
@@ -502,7 +516,7 @@ class TRMenuItem extends StatelessWidget {
         onPressed: onPressed,
         shortcut: shortcut,
         statesController: states,
-        style: TRLayerStyles.item(context, showFocusBorder: false),
+        style: _menuItemStyle(context),
         trailingIcon: trailingIcon,
         child: child,
       ),
@@ -545,31 +559,36 @@ class TRMenuCheckboxItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onChanged != null;
-    return Semantics(
-      checked: value,
-      enabled: enabled,
-      child: TRMenuItem(
-        closeOnActivate: closeOnActivate,
-        focusNode: focusNode,
-        leadingIcon: _TRMenuIndicator(
-          kind: value == true
-              ? _TRMenuIndicatorKind.check
-              : _TRMenuIndicatorKind.empty,
+    return MergeSemantics(
+      child: Semantics(
+        checked: value ?? false,
+        mixed: tristate && value == null,
+        enabled: enabled,
+        child: TRMenuItem(
+          closeOnActivate: closeOnActivate,
+          focusNode: focusNode,
+          leadingIcon: _TRMenuIndicator(
+            kind: switch (value) {
+              true => _TRMenuIndicatorKind.check,
+              null when tristate => _TRMenuIndicatorKind.mixed,
+              _ => _TRMenuIndicatorKind.empty,
+            },
+          ),
+          onPressed: enabled
+              ? () {
+                  final next = tristate
+                      ? switch (value) {
+                          false => true,
+                          true => null,
+                          null => false,
+                        }
+                      : !(value ?? false);
+                  onChanged?.call(next);
+                }
+              : null,
+          trailingIcon: trailingIcon,
+          child: child,
         ),
-        onPressed: enabled
-            ? () {
-                final next = tristate
-                    ? switch (value) {
-                        false => true,
-                        true => null,
-                        null => false,
-                      }
-                    : !(value ?? false);
-                onChanged?.call(next);
-              }
-            : null,
-        trailingIcon: trailingIcon,
-        child: child,
       ),
     );
   }
@@ -709,7 +728,7 @@ class _TRMenuSubmenuState extends State<TRMenuSubmenu> {
             size: widget.layerSize,
             anchorSize: _anchorSize,
           ),
-          style: TRLayerStyles.item(context, showFocusBorder: false),
+          style: _menuItemStyle(context),
           trailingIcon: widget.trailingIcon,
           useRootOverlay: true,
           child: widget.child,
@@ -751,7 +770,7 @@ class TRMenuGroupLabel extends StatelessWidget {
   }
 }
 
-enum _TRMenuIndicatorKind { empty, check, dot }
+enum _TRMenuIndicatorKind { empty, check, mixed, dot }
 
 class _TRMenuIndicator extends StatelessWidget {
   const _TRMenuIndicator({required this.kind});
@@ -767,8 +786,10 @@ class _TRMenuIndicator extends StatelessWidget {
       dimension: TRGeneratedSpacing.lg,
       child: switch (kind) {
         _TRMenuIndicatorKind.empty => null,
-        _TRMenuIndicatorKind.check => Icon(
-          LucideIcons.check,
+        _TRMenuIndicatorKind.check || _TRMenuIndicatorKind.mixed => Icon(
+          kind == _TRMenuIndicatorKind.check
+              ? LucideIcons.check
+              : LucideIcons.minus,
           color: context.tinyrackTheme.primaryForeground,
           size: TRGeneratedSpacing.lg,
         ),

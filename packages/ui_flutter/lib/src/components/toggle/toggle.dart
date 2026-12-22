@@ -115,16 +115,20 @@ class _TRToggleState extends State<TRToggle>
     }
 
     final showFocusRing = focusVisible(hasFocus: _focused);
-    // The web hover rule outranks the pressed rule by selector specificity,
-    // so a hovered toggle shows the hover fill even while pressed.
     final down = touchPressed && !disabled;
-    final background = down
-        ? colors.surfacePressed
-        : _hovered && !disabled
-        ? colors.surfaceHover
-        : pressed
-        ? generated.surfaceSelected
-        : colors.surface;
+    final hovered = _hovered && !disabled;
+    // Keep selected surfaces one emphasis step ahead of their idle peers.
+    final background = switch ((pressed, down, hovered)) {
+      (true, true, _) => Color.lerp(
+        colors.primaryForeground,
+        colors.surfacePressed,
+        TRGeneratedOpacity.hover,
+      )!,
+      (true, false, true) || (false, true, _) => colors.surfacePressed,
+      (true, false, false) => generated.surfaceSelected,
+      (false, false, true) => colors.surfaceHover,
+      (false, false, false) => colors.surface,
+    };
     final borderColor = pressed
         ? colors.primaryForeground
         : generated.controlBorder;
@@ -195,6 +199,10 @@ class _TRToggleState extends State<TRToggle>
                   foregroundPainter: _TRToggleFocusRingPainter(
                     color: colors.focus,
                     visible: showFocusRing,
+                    // Share the group gap between two clearances and the ring.
+                    offset: grouped
+                        ? (_groupGap - TRGeneratedBorders.focusWidth) / 2
+                        : TRGeneratedBorders.focusOffset,
                   ),
                   child: AnimatedContainer(
                     curve: TRMotion.standard,
@@ -244,7 +252,13 @@ class _TRToggleState extends State<TRToggle>
 }
 
 class _TRToggleFocusRingPainter extends CustomPainter {
-  const _TRToggleFocusRingPainter({required this.color, required this.visible});
+  const _TRToggleFocusRingPainter({
+    required this.color,
+    required this.visible,
+    required this.offset,
+  });
+
+  final double offset;
 
   final Color color;
   final bool visible;
@@ -253,14 +267,11 @@ class _TRToggleFocusRingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (!visible) return;
     const width = TRGeneratedBorders.focusWidth;
-    const offset = TRGeneratedBorders.focusOffset;
     final rect = (Offset.zero & size).inflate(offset + width / 2);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         rect,
-        const Radius.circular(
-          TRGeneratedRadii.full + TRGeneratedBorders.focusOffset + width / 2,
-        ),
+        Radius.circular(TRGeneratedRadii.full + offset + width / 2),
       ),
       Paint()
         ..color = color
@@ -271,8 +282,12 @@ class _TRToggleFocusRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TRToggleFocusRingPainter oldDelegate) =>
-      color != oldDelegate.color || visible != oldDelegate.visible;
+      offset != oldDelegate.offset ||
+      color != oldDelegate.color ||
+      visible != oldDelegate.visible;
 }
+
+const _groupGap = TRGeneratedSpacing.xs;
 
 // @tinyrack-preview toggle-group
 /// Coordinates the pressed state of a set of [TRToggle] children by value.
@@ -460,7 +475,7 @@ class _TRToggleGroupState extends State<TRToggleGroup> {
           child: Flex(
             direction: widget.orientation,
             mainAxisSize: MainAxisSize.min,
-            spacing: TRGeneratedSpacing.xs,
+            spacing: _groupGap,
             children: [
               for (final (index, child) in widget.children.indexed)
                 _TRToggleGroupItemScope(index: index, child: child),

@@ -1,4 +1,5 @@
 ## Unreleased
+- Keep adaptive composer touch and semantics targets inside the frame without growing the painted action. Preserve search width with TRFieldAction.loading. Support arrow navigation in tabs, distinct selected toggle feedback, mixed menu states and TRContextMenu.skipTraversal for focusable children.
 - Add TRFlowColumn and TRActionGroup with semantic TRLayoutGap defaults; detect duplicate child spacers in both check modes.
 
 - Give actions in framed slots a smaller painted face without shrinking touch or semantics bounds. Balance approval footer gutters and keep primary commands with their options when wrapping.

@@ -300,6 +300,21 @@ extension _LayoutContracts on _CheckVisitor {
   void _checkLayout(InstanceCreationExpression node) {
     final owner = _widget(node);
     _checkDisclosure(node, owner);
+    if (owner == 'TRContextMenu' &&
+        _resolve(_arg(node, 'skipTraversal'))?.toSource() == 'true' &&
+        const {
+          'Text',
+          'TRText',
+          'Icon',
+          'Image',
+        }.contains(_widget(_resolve(_arg(node, 'child'))))) {
+      _add(
+        node,
+        'a11y/menu-traversal',
+        'The context menu child has no keyboard target.',
+        'Leave skipTraversal false or supply a focusable child.',
+      );
+    }
     if (owner == 'TRNavigationSection') {
       _checkRowActions(_arg(node, 'action'));
     }

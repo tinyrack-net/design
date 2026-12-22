@@ -670,3 +670,21 @@ Do not insert spacers between children or substitute flows for divided lists.
 Use `TRLayoutGap` by relationship only when a lazy or custom layout cannot
 use a flow. In particular keep page insets, field spacing and surface padding
 independent even if their defaults match.
+
+### Focus and interaction surfaces
+
+`TRFieldAction.loading` keeps a field-owned action slot in place. Supply a
+localized action label for both states. In an adaptive comfortable composer,
+the send/stop control borrows the free half-gap on each side for a single
+larger Material and semantics target; the frame, painted icon and editor
+stay put. During rail transitions and in very tight rows the original target
+wins. Set `TRChatComposer.loadingLabel` for progress without a stop action.
+
+Leave `TRContextMenu.skipTraversal` false for text and other passive targets.
+Set it true for a focusable navigation row: Tab lands on the row; Shift+F10
+or the menu key opens its context menu. The accessibility checker flags
+skipping an unambiguously passive child. `TRTabs` and `.pills` follow visual
+arrow direction, skip disabled entries and activate on Enter or Space.
+Toggle selection stays visible on hover and press; mixed checkboxes use a
+minus and mixed semantics. See `example/lib/field_alignment.dart` and the
+chat and tree navigation recipes in `example/lib/preview_examples.dart`.

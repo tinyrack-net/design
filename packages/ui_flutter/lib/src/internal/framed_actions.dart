@@ -8,7 +8,16 @@ import 'field_layout.dart';
 /// Only a surface that already owns a gutter opts its action slot in.
 /// This affects paint, never the button's layout, semantics or hit bounds.
 class FramedActions extends InheritedWidget {
-  const FramedActions({required super.child, super.key});
+  const FramedActions({required super.child, super.key}) : compactIcon = null;
+
+  /// A fixed-size icon need not reserve a text line at large font scales.
+  /// Keep the element tree stable when sliding across the composer rail.
+  const FramedActions.icon({
+    required super.child,
+    required this.compactIcon,
+    super.key,
+  });
+  final bool? compactIcon;
 
   /// A text-only compact dialog needs less separation than a full-size
   /// decision surface; preserve the small dialog's existing footprint.
@@ -18,11 +27,13 @@ class FramedActions extends InheritedWidget {
       : TRSpacing.medium;
 
   static double paintInset(BuildContext context, TRUiSize size) {
-    if (context.dependOnInheritedWidgetOfExactType<FramedActions>() == null) {
+    final scope = context.dependOnInheritedWidgetOfExactType<FramedActions>();
+    if (scope == null || scope.compactIcon == false) {
       return 0;
     }
     final target = TRControlMetrics.heightOf(size);
     final face = TRControlMetrics.heightOf(size.compactStep);
+    if (scope.compactIcon == true) return (target - face) / 2;
     // At large text scales let the full target paint before clipping a line.
     final required =
         scaledLabelLine(context, size) + 2 * TRControlMetrics.focusWidth;
@@ -30,5 +41,6 @@ class FramedActions extends InheritedWidget {
   }
 
   @override
-  bool updateShouldNotify(FramedActions oldWidget) => false;
+  bool updateShouldNotify(FramedActions oldWidget) =>
+      oldWidget.compactIcon != compactIcon;
 }

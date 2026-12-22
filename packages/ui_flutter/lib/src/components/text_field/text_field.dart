@@ -20,10 +20,16 @@ class TRFieldAction {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.loading = false,
   });
   final IconData icon;
+
+  /// Caller-provided tooltip and accessible name for the current state.
   final String label;
   final VoidCallback? onPressed;
+
+  /// Shows a spinner in the same field-owned slot and blocks activation.
+  final bool loading;
 }
 
 // @tinyrack-preview text-field
@@ -259,6 +265,7 @@ class TRTextField extends StatelessWidget {
                   uiSize: effectiveUiSize,
                   appearance: TRAppearance.ghost,
                   label: action.label,
+                  loading: action.loading,
                   icon: Icon(action.icon),
                   onPressed: enabled == false ? null : action.onPressed,
                 )

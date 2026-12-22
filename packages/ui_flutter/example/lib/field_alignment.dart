@@ -177,7 +177,21 @@ class _FieldAlignmentState extends State<FieldAlignment> {
                                 ),
                                 action: true,
                               ),
-                              const TRTextField(initialValue: 'Project notes'),
+                              sample(
+                                TRTextField(
+                                  initialValue: 'Project notes',
+                                  trailingAction: TRFieldAction(
+                                    icon: LucideIcons.save,
+                                    label: saving
+                                        ? 'Saving notes'
+                                        : 'Save notes',
+                                    loading: saving,
+                                    onPressed: () =>
+                                        setState(() => saving = true),
+                                  ),
+                                ),
+                                action: true,
+                              ),
                               const TRTextarea(
                                 initialValue: 'Project notes',
                                 minLines: 3,

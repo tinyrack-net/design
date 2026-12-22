@@ -81,6 +81,29 @@ bool compact(f.BoxConstraints c) => c.maxWidth < 600;
   void source(String value) =>
       File('${root.path}/lib/main.dart').writeAsStringSync(value);
 
+  test('skip traversal only for an interactive context target', () async {
+    source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+final light=ui.TinyrackTheme.light();
+final dark=ui.TinyrackTheme.dark();
+final text=Text('File');
+final a=ui.TRContextMenu(menuChildren:[],child:text);
+final b=ui.TRContextMenu(menuChildren:[],skipTraversal:true,child:ui.TRNavigationRow(label:text,onPressed:(){}));
+final c=ui.TRContextMenu(menuChildren:[],skipTraversal:true,child:text);
+final d=ui.TRContextMenu.items(items:[],skipTraversal:true,child:ui.TRText('File'));
+''');
+    for (final strict in [false, true]) {
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path, strict: strict),
+      );
+      expect(
+        result.violations.map((v) => v.ruleId),
+        List.filled(2, 'a11y/menu-traversal'),
+      );
+    }
+  });
+
   test('flow and action layouts own only their direct gaps', () async {
     const rule = 'layout/double-spacing';
     expect(tinyrackRules, contains(rule));
