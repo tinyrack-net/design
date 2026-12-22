@@ -2313,8 +2313,11 @@ class PreviewComponent extends StatelessWidget {
         width: 320,
         child: TRCollapsible(
           disabled: args['disabled'] == true,
-          open: args['open'] == true,
-          onOpenChange: (_) => onStateChanged({'pressed': true}),
+          open: args['open'] as bool?,
+          onOpenChange: (next) => onStateChanged({
+            'pressed': true,
+            'args': {'open': next},
+          }),
           trigger: Text(switch (locale) {
             'ko' => '상세 정보',
             'ja' => '詳細',

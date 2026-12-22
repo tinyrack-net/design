@@ -694,6 +694,10 @@ export const flutterPlatformOnlyComponents = {
   adaptive_pane: { reason: 'Flutter owns adaptive navigation panes.' },
   chat: { reason: 'Flutter owns native chat transcript composition.' },
   code_block_highlighter: { reason: 'Flutter owns code highlighting.' },
+  disclosure: {
+    reason:
+      'Flutter settings and card lists own disclosure rows that share navigation row geometry.',
+  },
   drop_overlay: { reason: 'Flutter owns pane-wide file-drop targets.' },
   focus_ring: { reason: 'Flutter composites own a modality-aware painter.' },
   inline_suggestions: { reason: 'Inline suggestions are Flutter-only.' },

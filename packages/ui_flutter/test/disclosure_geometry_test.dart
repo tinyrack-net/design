@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
@@ -7,65 +8,208 @@ import 'support/geometry.dart';
 
 void main() {
   for (final direction in TextDirection.values) {
-    testWidgets('Disclosure header and content align in a list ($direction)', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: TinyrackTheme.light(),
-          home: Scaffold(
-            body: Directionality(
-              textDirection: direction,
-              child: const TRListCard(
-                children: [
-                  TRCollapsible(
-                    embedded: true,
-                    trigger: Text('Title'),
-                    content: Text('Body'),
+    final ltr = direction == TextDirection.ltr;
+    double start(Rect rect) => ltr ? rect.left : rect.right;
+    final glyph = ltr ? LucideIcons.chevronRight : LucideIcons.chevronLeft;
+    for (final density in TRUiDensity.values) {
+      for (final scale in [1.0, 1.8]) {
+        testWidgets(
+          'Disclosure and link share rails through interaction: $direction $density $scale',
+          (t) async {
+            await t.pumpWidget(
+              MaterialApp(
+                theme: TinyrackTheme.light(),
+                home: Scaffold(
+                  body: Directionality(
+                    textDirection: direction,
+                    child: MediaQuery(
+                      data: MediaQueryData(
+                        textScaler: TextScaler.linear(scale),
+                      ),
+                      child: TRUiDensityScope(
+                        density: density,
+                        child: TRListCard(
+                          children: [
+                            const TRDisclosureRow(
+                              label: Text('Title'),
+                              content: Text('Body'),
+                            ),
+                            TRNavigationRow(
+                              label: const Text('Peer'),
+                              onPressed: () {},
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                  Text('Peer'),
-                ],
+                ),
+              ),
+            );
+            final row = find.byType(TRDisclosureRow);
+            Finder surface(Finder owner) => find.descendant(
+              of: owner,
+              matching: find.byType(AnimatedContainer),
+            );
+            final header = surface(row);
+            final peer = surface(find.byType(TRNavigationRow));
+            final frame = t
+                .getRect(find.byType(TRCard))
+                .deflate(TRControlMetrics.borderWidth);
+            final original = t.getRect(header);
+            final title = t.getRect(find.text('Title'));
+            final link = t.getRect(peer);
+            final arrow = find.descendant(
+              of: row,
+              matching: find.byType(AnimatedRotation),
+            );
+            expect(
+              find.descendant(of: arrow, matching: find.byIcon(glyph)),
+              findsOneWidget,
+            );
+            final icon = t.getRect(arrow);
+            final peerIcon = t.getRect(
+              find.descendant(of: peer, matching: find.byIcon(glyph)),
+            );
+            expect(original.size, link.size);
+            expect(start(title), start(t.getRect(find.text('Peer'))));
+            expectVerticallyCentered(original, title);
+            expectVerticallyCentered(original, icon);
+            expect(icon.size, peerIcon.size);
+            expect(icon.left, peerIcon.left);
+            final colors = t.element(row).tinyrackTheme;
+            void verify({
+              Color background = Colors.transparent,
+              bool focused = false,
+              bool open = false,
+            }) {
+              expect(t.getRect(header), original);
+              expect(t.getRect(find.text('Title')), title);
+              expect(t.getRect(arrow), icon);
+              final paint = t.widget<AnimatedContainer>(header);
+              expect((paint.decoration as BoxDecoration).color, background);
+              expect(
+                (paint.foregroundDecoration as BoxDecoration).border!.top.color,
+                focused ? colors.focus : Colors.transparent,
+              );
+              final rows = [t.getRect(row), t.getRect(peer)];
+              expectNoSurfaceOverlap(rows);
+              expectEqualInsets(
+                t
+                    .getRect(find.byType(TRCard))
+                    .deflate(TRControlMetrics.borderWidth),
+                rows,
+                [t.getRect(find.byType(TRSeparator))],
+              );
+              if (!open) {
+                expect(rows.last, link);
+                expect(
+                  t
+                      .getRect(find.byType(TRCard))
+                      .deflate(TRControlMetrics.borderWidth),
+                  frame,
+                );
+              }
+            }
+
+            verify();
+            final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+            await mouse.addPointer(location: Offset.zero);
+            addTearDown(mouse.removePointer);
+            await mouse.moveTo(icon.center);
+            await t.pumpAndSettle();
+            verify(background: colors.surfaceHover);
+            await mouse.down(icon.center);
+            await t.pump(const Duration(milliseconds: 150));
+            await t.pumpAndSettle();
+            verify(background: colors.surfacePressed);
+            await mouse.up();
+            await t.pumpAndSettle();
+            verify(background: colors.surfaceHover, open: true);
+            final body = t.getRect(find.text('Body'));
+            expect(start(body), start(title));
+            expect(body.top, greaterThanOrEqualTo(original.bottom));
+            expect(body.bottom, lessThan(t.getRect(row).bottom));
+            await mouse.moveTo(Offset.zero);
+            await t.tap(find.text('Title'));
+            await t.pumpAndSettle();
+            verify();
+            await t.sendKeyEvent(LogicalKeyboardKey.tab);
+            await t.pumpAndSettle();
+            verify(background: colors.surfaceHover, focused: true);
+          },
+        );
+      }
+    }
+    testWidgets(
+      'Settings placeholder preserves icon rail, label, description and neighbor: $direction',
+      (t) async {
+        Future<void> show(bool loading) async {
+          await t.pumpWidget(
+            MaterialApp(
+              theme: TinyrackTheme.light(),
+              home: Scaffold(
+                body: Directionality(
+                  textDirection: direction,
+                  child: TRSettingsGroup(
+                    children: [
+                      if (loading)
+                        const TRDisclosureRow.placeholder(
+                          label: Text('Title'),
+                          description: Text('Subtitle'),
+                        )
+                      else
+                        const TRDisclosureRow(
+                          label: Text('Title'),
+                          description: Text('Subtitle'),
+                          content: Text('Body'),
+                        ),
+                      TRNavigationRow(
+                        label: const Text('Peer'),
+                        description: const Text('Other'),
+                        leading: const Icon(Icons.lock),
+                        onPressed: () {},
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      );
-      final row = find.byType(TRCollapsible);
-      final header = tester.getRect(row);
-      final title = tester.getRect(find.text('Title'));
-      expect(header.height, 56);
-      expectEqualGaps([title.top - header.top, header.bottom - title.bottom]);
-      expect(
-        tester.getCenter(find.byIcon(LucideIcons.chevronDown)).dy,
-        title.center.dy,
-      );
-      final surface = find.descendant(
-        of: row,
-        matching: find.byType(AnimatedContainer),
-      );
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: Offset.zero);
-      await mouse.moveTo(title.center);
-      await tester.pumpAndSettle();
-      final hover = tester.getRect(surface);
-      final card = tester.getRect(find.byType(TRListCard));
-      expectEqualGaps([header.left - hover.left, hover.right - header.right]);
-      expectEqualGaps([hover.left - card.left, card.right - hover.right]);
-      expect(hover.top, header.top);
-      expect(hover.bottom, header.bottom);
-      expect(tester.getRect(find.text('Title')), title);
-      await mouse.removePointer();
-      await tester.tap(find.text('Title'));
-      await tester.pumpAndSettle();
-      final body = tester.getRect(find.text('Body'));
-      expect(tester.getRect(find.text('Title')), title);
-      expect(body.left, tester.getRect(find.text('Peer')).left);
-      expect(body.right, tester.getRect(find.text('Peer')).right);
-      expectEqualGaps([
-        body.top - header.bottom,
-        tester.getRect(row).bottom - body.bottom,
-      ]);
-    });
+          );
+          await t.pumpAndSettle();
+        }
+
+        final row = find.byType(TRDisclosureRow);
+        final arrow = find.descendant(of: row, matching: find.byIcon(glyph));
+        List<Rect> geometry() => [
+          for (final f in [
+            row,
+            find.text('Title'),
+            find.text('Subtitle'),
+            arrow,
+            find.byType(TRNavigationRow),
+          ])
+            t.getRect(f),
+        ];
+        await show(true);
+        final loading = geometry();
+        expect(loading.first.size, loading.last.size);
+        expectVerticallyCentered(loading.first, loading[3]);
+        expectEqualGaps([
+          loading[1].top - loading.first.top,
+          loading.first.bottom - loading[2].bottom,
+        ]);
+        final rail = start(t.getRect(find.text('Peer')));
+        expect(start(loading[1]), rail);
+        expect(start(loading[2]), rail);
+        await show(false);
+        expect(geometry(), loading);
+        await t.tap(find.text('Subtitle'));
+        await t.pumpAndSettle();
+        expect(start(t.getRect(find.text('Body'))), rail);
+        expect(geometry().sublist(1, 4), loading.sublist(1, 4));
+      },
+    );
   }
 
   for (final density in TRUiDensity.values) {
@@ -113,15 +257,23 @@ void main() {
       final title = tester.getRect(find.text('Title'));
       final subtitle = tester.getRect(find.text('Subtitle'));
       final row = tester.getRect(find.byType(TRCollapsible));
-      expectEqualGaps([
-        first.top - tester.getRect(find.byType(TRAccordion)).top,
-        (next.top - first.bottom) / 2,
-      ]);
+      final headers = find.byType(TRDisclosureRow);
+      final a = tester.getRect(headers.first);
+      final b = tester.getRect(headers.last);
+      expectVerticallyCentered(a, first);
+      expectVerticallyCentered(b, next);
+      expectEqualInsets(
+        tester
+            .getRect(find.byType(TRAccordion))
+            .deflate(TRControlMetrics.borderWidth),
+        [a, b],
+        [tester.getRect(find.byType(TRSeparator))],
+      );
       expectEqualGaps([title.top - row.top, row.bottom - subtitle.bottom]);
       expect(title.left, first.left);
       expect(subtitle.left, first.left);
       expect(subtitle.height, lessThan(title.height));
-      await tester.tapAt(first.topCenter - const Offset(0, 10));
+      await tester.tapAt(a.topCenter + const Offset(0, 1));
       await tester.pumpAndSettle();
       expect(find.text('Content'), findsOneWidget);
       expect(tester.getRect(find.text('First')), first);

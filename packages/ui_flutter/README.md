@@ -450,6 +450,39 @@ reasoned suppression immediately above the expression:
 final width = constraints.maxWidth * 0.7;
 ```
 
+### Revealing details
+
+Use `TRCollapsible` for a standalone bordered panel and `TRAccordion` to
+coordinate several panels. For a short text toggle, use `TRDisclosureButton`.
+In a list, replace `TRCollapsible(embedded: true, trigger: …)` with
+`TRDisclosureRow(label: …)`. Keep `content` and `description`, and map
+`disabled` to `enabled: !disabled`.
+
+```dart
+const TRListCard(
+  children: [
+    TRDisclosureRow(
+      label: Text('Backups'),
+      description: Text('Daily'),
+      content: Text('Last backup: 09:00'),
+    ),
+  ],
+)
+```
+
+Pass the row directly to `TRSettingsGroup`, `TRSettingsForm`, `TRListCard`,
+`TRDividedRows` or `TRNavigationGroup`. The parent owns gaps and dividers.
+Keep labels and descriptions noninteractive: the row is one focus target
+that announces its expanded state. Put controls in `content`. For loading,
+use `TRDisclosureRow.placeholder` with the same label, description and leading
+widget, and announce loading once on the parent.
+
+Use `defaultOpen` for initial state or update `open` from `onOpenChange`.
+For a custom trigger, share one boolean between `Semantics(expanded: …)` on
+the trigger, `TRDisclosureIndicator(open: …)` and `TRDisclosureRegion(open: …,
+child: …)`. Closing the region immediately excludes focus, pointer input and
+semantics during the animation.
+
 ## Cross-platform component contract
 
 React and Flutter share semantic tokens and component purposes where both

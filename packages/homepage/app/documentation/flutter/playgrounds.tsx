@@ -557,8 +557,8 @@ export const codeBlockPlayground = flutterPlayground(
 
 export const collapsiblePlayground = flutterPlayground(
   'collapsible',
-  { disabled: false },
-  { disabled: { control: 'boolean' } },
+  { disabled: false, open: false },
+  { disabled: { control: 'boolean' }, open: { control: 'boolean' } },
 );
 
 export const copyButtonPlayground = flutterPlayground(

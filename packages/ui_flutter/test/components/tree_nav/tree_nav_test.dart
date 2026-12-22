@@ -160,7 +160,10 @@ void main() {
 
         checkRows();
         // Only Root has a disclosure: Lib has its own trailing action and Tmp is empty.
-        expect(find.byIcon(LucideIcons.chevronRight), findsOneWidget);
+        expect(
+          find.byIcon(rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight),
+          findsOneWidget,
+        );
         final root = row('Root');
         final lib = row('Lib');
         final tmp = row('Tmp');

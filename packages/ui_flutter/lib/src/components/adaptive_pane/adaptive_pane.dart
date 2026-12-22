@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/disclosure.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
@@ -269,7 +270,14 @@ class TRNavigationGroup extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: TRSpacing.extraSmall,
-          children: children,
+          children: [
+            for (final child in children)
+              RowListScope(
+                key: rowSlotKey(child),
+                kind: RowListKind.navigation,
+                child: child,
+              ),
+          ],
         );
 }
 

@@ -2,6 +2,15 @@ part of 'tinyrack_ui_check.dart';
 
 /// Stable diagnostic identifiers, also used by CLI category selection.
 const tinyrackRules = {
+  'interaction/reserved-chevron': 'Do not mark a command as expandable.',
+  'layout/disclosure-panel':
+      'Keep standalone disclosure panels outside row lists.',
+  'layout/disclosure-row': 'Disclosure rows need a direct list owner.',
+  'layout/disclosure-content':
+      'Avoid nested card surfaces in disclosure content.',
+  'a11y/disclosure-action':
+      'Disclosure headers are a single activation target.',
+  'interaction/manual-disclosure': 'Use the shared disclosure chevron.',
   'imports/no-private-tinyrack': 'Use only public package entry points.',
   'components/no-material-equivalent':
       'Use the Tinyrack equivalent for platform controls and overlays.',

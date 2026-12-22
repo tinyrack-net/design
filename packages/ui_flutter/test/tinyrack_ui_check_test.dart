@@ -204,6 +204,144 @@ final iconRail = ui.TRPaneTrailing.icons(normal,normal,normal);
     },
   );
 
+  test(
+    'disclosure contracts resolve slots and aliases in both modes with a warm cache',
+    () async {
+      final aliases = File('${root.path}/lib/z_aliases.dart');
+      const imports = '''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+import 'package:lucide_flutter/lucide_flutter.dart' as l;
+''';
+      const declarations = '''
+const text = Text('Details');
+final action = ui.TRButton(onPressed: () {}, child:text);
+const panel = ui.TRCollapsible(trigger:text,content:text);
+const row = ui.TRDisclosureRow(label:text,content:text);
+final open = DateTime.now().isUtc;
+const down = l.LucideIcons.chevronDown;
+''';
+      source('''
+$imports
+import 'z_aliases.dart' as a;
+final light = ui.TinyrackTheme.light();
+final dark = ui.TinyrackTheme.dark();
+Widget skeleton() => const ui.TRDisclosureRow.placeholder(label:a.text);
+final mixed = ui.TRSettingsForm(children:[if(a.open) ...a.items, skeleton()]);
+final list = ui.TRListCard(children:[a.row]);
+final nav = ui.TRNavigationGroup(children:[a.row]);
+final body = Column(children:[a.panel, a.standalone, Icon(a.icon), Icon(a.down),
+  Icon(a.open ? l.LucideIcons.folderOpen : l.LucideIcons.folder),
+  ui.TRDisclosureIndicator(open:a.open),
+  ui.TRDisclosureButton(label:a.text, content:a.action),
+  ui.TRAccordion(items:[ui.TRAccordionItem(value:'one',trigger:a.text,content:a.text)]),
+]);
+final divided = ui.TRDividedRows(children:[for(final _ in [true])
+  ui.TRDisclosureRow(label:a.text, description:Row(children:[a.subtitle]),content:a.details)]);
+''');
+      const expected = {
+        'layout/disclosure-panel',
+        'layout/disclosure-row',
+        'layout/disclosure-content',
+        'a11y/disclosure-action',
+        'interaction/manual-disclosure',
+      };
+      expect(tinyrackRules.keys, containsAll(expected));
+      for (final valid in [false, true]) {
+        aliases.writeAsStringSync(
+          imports +
+              declarations +
+              (valid
+                  ? '''
+const items = [row];
+const standalone = panel;
+const subtitle = text;
+const details = ui.TRDividedRows(children:[row]);
+final icon = open ? down : l.LucideIcons.plus;
+'''
+                  : '''
+const items = [panel];
+const standalone = row;
+final subtitle = action;
+const details = ui.TRListCard(children:[row]);
+final icon = open ? down : l.LucideIcons.chevronRight;
+'''),
+        );
+        for (final strict in [false, true]) {
+          final result = await checkTinyrackProject(
+            TinyrackCheckOptions(root: root.path, strict: strict),
+          );
+          expect(
+            result.violations.map((v) => v.ruleId),
+            unorderedEquals(valid ? <String>[] : expected),
+            reason: 'strict=$strict valid=$valid: ${result.violations}',
+          );
+          expect(
+            result.violations.every((v) => v.path == 'lib/main.dart'),
+            isTrue,
+          );
+        }
+      }
+    },
+  );
+
+  test(
+    'disclosure slots reject wrappers and reset ownership inside content',
+    () async {
+      source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+import 'package:lucide_flutter/lucide_flutter.dart';
+final light = ui.TinyrackTheme.light();
+final dark = ui.TinyrackTheme.dark();
+const text = Text('Details');
+const row = ui.TRDisclosureRow(label:text,content:text);
+class Page extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => ui.TRDisclosureRow(label:text,content:text);
+}
+final list = ui.TRListCard(children:[
+  Padding(padding: EdgeInsets.all(ui.TRSpacing.small),child:row),
+  ui.TRDisclosureRow(label:text,content:row),
+  ui.TRDisclosureRow(label:text,content:ui.TRNavigationGroup(children:[row])),
+  Center(child:ui.TRCollapsible(trigger:text,content:text)),
+]);
+final bad = ui.TRDisclosureRegion(open:true,child:ui.TRSettingsForm(children:[row]));
+final action = ui.TRButton(onPressed:(){},child:text);
+final panel = ui.TRCollapsible(trigger:action,content:action);
+void setState(void Function() apply) => apply();
+bool opened = false;
+final raw = ui.TRButton(leading:Icon(LucideIcons.chevronRight),onPressed:()=>setState(()=>opened = !opened),child:text);
+final more = ui.TRNavigationRow(label:text,leading:Icon(LucideIcons.chevronDown));
+final normal = ui.TRNavigationRow(label:text,leading:Icon(LucideIcons.listPlus));
+final next = ui.TRIconButton(label:'Next',onPressed:(){},icon:Icon(LucideIcons.chevronDown));
+final indicator = Icon(DateTime.now().isUtc ? LucideIcons.chevronDown : LucideIcons.chevronUp);
+class TRDisclosureRow extends SizedBox {}
+final unrelated = Center(child:TRDisclosureRow());
+''');
+      for (final strict in [false, true]) {
+        final result = await checkTinyrackProject(
+          TinyrackCheckOptions(root: root.path, strict: strict),
+        );
+        expect(
+          result.violations.map((v) => v.ruleId),
+          unorderedEquals([
+            'layout/disclosure-row',
+            'layout/disclosure-row',
+            'layout/disclosure-row',
+            'layout/disclosure-panel',
+            'layout/disclosure-content',
+            'a11y/disclosure-action',
+            'interaction/manual-disclosure',
+            'interaction/manual-disclosure',
+            'interaction/reserved-chevron',
+          ]),
+          reason: result.violations.toString(),
+        );
+      }
+    },
+  );
+
   test('a persistent analysis cache reflects edits between runs', () async {
     final cache = Directory.systemTemp.createTempSync('tr-check-cache-');
     addTearDown(() => cache.deleteSync(recursive: true));

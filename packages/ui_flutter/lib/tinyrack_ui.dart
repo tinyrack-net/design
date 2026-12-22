@@ -25,6 +25,7 @@ export 'src/components/combobox/combobox.dart';
 export 'src/components/context_menu/context_menu.dart';
 export 'src/components/copy_button/copy_button.dart';
 export 'src/components/dialog/dialog.dart';
+export 'src/components/disclosure/disclosure.dart';
 export 'src/components/editor/editor.dart';
 export 'src/components/drawer/drawer.dart';
 export 'src/components/drop_overlay/drop_overlay.dart';

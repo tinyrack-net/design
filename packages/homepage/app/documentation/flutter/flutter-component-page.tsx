@@ -3480,11 +3480,51 @@ class _BackupChoiceState extends State<BackupChoice> {
   collapsible: {
     title: 'Collapsible',
     description: {
-      en: 'Reveal or hide a single content panel behind a trigger.',
-      ko: '트리거로 콘텐츠 패널 하나를 펼치거나 접어요.',
-      ja: 'トリガーで 1 つのコンテンツパネルを開閉します。',
+      en: 'Reveal details in a panel, a list row or a short text button.',
+      ko: '패널이나 목록 행, 짧은 텍스트 버튼으로 세부 정보를 펼쳐 보세요.',
+      ja: 'パネル、リストの行、短いテキストボタンで詳細を表示できます。',
     },
     contractRows: [
+      {
+        axis: { en: 'Placement', ko: '배치', ja: '配置' },
+        choices: {
+          en: 'Use `TRCollapsible` for a standalone panel, `TRDisclosureButton` for a short label and `TRAccordion` when several panels share state.',
+          ko: '독립 패널에는 `TRCollapsible`, 짧은 버튼에는 `TRDisclosureButton`을 쓰세요. 여러 패널의 열림 상태를 함께 관리하려면 `TRAccordion`을 쓰세요.',
+          ja: '単独のパネルには `TRCollapsible`、短いラベルのボタンには `TRDisclosureButton` を使います。複数のパネルの開閉をまとめて管理するには `TRAccordion` を使います。',
+        },
+      },
+      {
+        axis: { en: 'List rows', ko: '목록 행', ja: 'リストの行' },
+        choices: {
+          en: 'Pass `TRDisclosureRow` directly to `TRSettingsGroup`, `TRSettingsForm`, `TRListCard`, `TRDividedRows` or `TRNavigationGroup`. The parent owns spacing and dividers. Replace `embedded: true` panels with rows and rename `trigger` to `label`.',
+          ko: '`TRDisclosureRow`를 `TRSettingsGroup`, `TRSettingsForm`, `TRListCard`, `TRDividedRows`, `TRNavigationGroup`의 직접 자식으로 넣으세요. 부모가 간격과 구분선을 관리해요. `embedded: true`를 쓰던 패널은 이 행으로 바꾸고 `trigger` 대신 `label`을 쓰세요.',
+          ja: '`TRDisclosureRow` は `TRSettingsGroup`、`TRSettingsForm`、`TRListCard`、`TRDividedRows`、`TRNavigationGroup` の直下に置きます。間隔と区切り線は親が管理します。`embedded: true` のパネルはこの行に置き換え、`trigger` を `label` に変更してください。',
+        },
+      },
+      {
+        axis: { en: 'State', ko: '상태', ja: '状態' },
+        choices: {
+          en: 'Panels, rows and buttons start closed. Set `defaultOpen: true` to start open, or update `open` from `onOpenChange`. Disable a panel with `disabled: true` and a row or button with `enabled: false`.',
+          ko: '패널과 행, 버튼은 처음에 닫혀 있어요. 처음부터 펼치려면 `defaultOpen: true`를 설정하고, 직접 제어하려면 `onOpenChange`에서 `open`을 갱신하세요. 비활성화할 때는 패널에 `disabled: true`, 행과 버튼에 `enabled: false`를 쓰세요.',
+          ja: 'パネル、行、ボタンは初期状態では閉じています。最初から開くには `defaultOpen: true` を指定します。外部から制御するには `onOpenChange` で `open` を更新します。無効にするにはパネルに `disabled: true`、行とボタンに `enabled: false` を指定します。',
+        },
+      },
+      {
+        axis: { en: 'Keyboard', ko: '키보드', ja: 'キーボード' },
+        choices: {
+          en: 'Focus the row and press Enter or release Space to toggle it. In left-to-right layouts, Right opens and Left closes. The directions reverse in right-to-left layouts.',
+          ko: '행에 포커스를 두고 Enter를 누르거나 스페이스바를 눌렀다 떼면 열림 상태가 바뀌어요. 왼쪽에서 오른쪽으로 읽는 화면에서는 오른쪽 화살표로 열고 왼쪽 화살표로 닫아요. 반대 방향의 화면에서는 두 키의 역할이 바뀌어요.',
+          ja: '行にフォーカスして Enter を押すか、スペースキーを押して離すと開閉できます。左から右に読むレイアウトでは右矢印で開き、左矢印で閉じます。右から左に読む場合は逆になります。',
+        },
+      },
+      {
+        axis: { en: 'Custom triggers', ko: '맞춤 트리거', ja: '独自のトリガー' },
+        choices: {
+          en: 'Use the same `open` value for `TRDisclosureIndicator`, `TRDisclosureRegion` and `Semantics(expanded: open)` on the trigger. As soon as closing starts, the region stops receiving focus and pointer input and leaves the semantics tree.',
+          ko: '`TRDisclosureIndicator`와 `TRDisclosureRegion`, 트리거의 `Semantics(expanded: open)`에 같은 `open` 값을 쓰세요. 접기 시작하면 영역이 포커스와 포인터 입력을 받지 않고 시맨틱 트리에서 빠져요.',
+          ja: '`TRDisclosureIndicator`、`TRDisclosureRegion`、トリガーの `Semantics(expanded: open)` に同じ `open` の値を使います。閉じ始めると領域はフォーカスとポインター入力を受け付けなくなり、セマンティクスツリーから外れます。',
+        },
+      },
       {
         axis: { en: 'Attached edge', ko: '접합 모서리', ja: '接合エッジ' },
         choices: {
@@ -3494,8 +3534,11 @@ class _BackupChoiceState extends State<BackupChoice> {
         },
       },
     ],
-    usage:
-      "const TRCollapsible(\n  trigger: Text('Details'),\n  content: Text('Panel body'),\n)",
+    usage: {
+      en: "const TRCollapsible(\n  trigger: Text('Details'),\n  content: Text('The rack configuration is up to date.'),\n)",
+      ko: "const TRCollapsible(\n  trigger: Text('상세 정보'),\n  content: Text('랙 구성이 최신 상태예요.'),\n)",
+      ja: "const TRCollapsible(\n  trigger: Text('詳細'),\n  content: Text('ラック構成は最新です。'),\n)",
+    },
   },
   'copy-button': {
     title: 'CopyButton',

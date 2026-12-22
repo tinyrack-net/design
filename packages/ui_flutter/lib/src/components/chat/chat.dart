@@ -1,3 +1,4 @@
+import '../../internal/disclosure.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import '../../internal/disclosure_feedback.dart';
@@ -421,17 +422,10 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                               ),
                             const SizedBox(width: TRGeneratedSpacing.xs),
                           ],
-                          AnimatedRotation(
-                            turns: open ? 0.25 : 0,
-                            duration: MediaQuery.disableAnimationsOf(context)
-                                ? Duration.zero
-                                : TRMotion.fast,
-                            curve: TRMotion.standard,
-                            child: Icon(
-                              LucideIcons.chevronRight,
-                              size: TRGeneratedControlMetrics.mdIconSize,
-                              color: colors.textMuted,
-                            ),
+                          DisclosureChevron(
+                            open: open,
+                            size: TRGeneratedControlMetrics.mdIconSize,
+                            color: colors.textMuted,
                           ),
                         ],
                       ),
@@ -453,17 +447,18 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
         // Dragging away cancels activation; it must not select the label
         // when the transcript owns a SelectionArea. Details stay selectable.
         SelectionContainer.disabled(child: header),
-        if (open) ...[
-          const SizedBox(height: TRGeneratedSpacing.sm),
-          Padding(
+        DisclosureRegion(
+          open: open,
+          child: Padding(
             padding: const EdgeInsetsDirectional.only(
+              top: TRGeneratedSpacing.sm,
               bottom: TRGeneratedSpacing.md,
               start:
                   TRGeneratedControlMetrics.mdIconSize + TRGeneratedSpacing.sm,
             ),
             child: widget.details,
           ),
-        ],
+        ),
       ],
     );
   }

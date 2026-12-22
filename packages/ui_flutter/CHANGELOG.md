@@ -1,5 +1,7 @@
 ## Unreleased
 
+- **Breaking:** Replace `TRCollapsible(embedded: true, trigger: …)` with `TRDisclosureRow(label: …)` in lists. Keep `TRCollapsible` for standalone panels. Add `TRDisclosureButton` for short text toggles and `TRDisclosureIndicator` and `TRDisclosureRegion` for custom triggers.
+
 - Tighten request card insets and section gaps. Count option padding inside the row target, keeping touch rows at least 48 logical pixels tall.
 
 - Make `TRChatRequestCard` dense and full width: a muted surface without the intent badge, an optional `eyebrow` context line or custom `header`, a body-size title, and a footer with `secondaryActions` at the start and the primary action at the trailing corner. The default `maxWidth` is now `overlayWidthMd`.

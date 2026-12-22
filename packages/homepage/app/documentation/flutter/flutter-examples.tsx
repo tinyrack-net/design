@@ -1365,9 +1365,72 @@ const radioSources = (sourceEn: string) => ({
   ko: localizeExampleSource(sourceEn, radioKoLabels),
 });
 
+const disclosureRowSource = String.raw`const TRSettingsForm(
+  children: [
+    TRNavigationRow.staticContent(
+      label: Text('Storage'),
+      trailing: Text('12 GB'),
+    ),
+    TRDisclosureRow(
+      label: Text('Backups'),
+      description: Text('Daily'),
+      content: Text('Last backup: 09:00'),
+    ),
+  ],
+)`;
+
+const disclosureButtonSource = String.raw`const TRDisclosureButton(
+  label: Text('2 references'),
+  content: Text('README.md\nCHANGELOG.md'),
+)`;
+
 export const flutterExamples: Partial<
   Record<FlutterPreviewComponent, readonly FlutterExampleEntry[]>
 > = {
+  collapsible: [
+    {
+      id: 'collapsible-row',
+      title: {
+        en: 'Details in a settings row',
+        ko: '설정 행에서 세부 정보 보기',
+        ja: '設定行で詳細を表示',
+      },
+      description: {
+        en: 'The label and description share one focus target that announces the expanded state. Put interactive controls in `content`. Use `TRDisclosureRow.placeholder` to keep the same header height while loading.',
+        ko: '레이블과 설명은 하나의 포커스 대상이고, 스크린 리더가 펼침 상태를 읽어 줘요. 조작할 수 있는 컨트롤은 `content`에 넣으세요. 로딩 중에는 `TRDisclosureRow.placeholder`로 헤더 높이를 유지하세요.',
+        ja: 'ラベルと説明はまとめてフォーカスを受け、スクリーンリーダーが開閉状態を読み上げます。操作できる要素は `content` に置きます。読み込み中は `TRDisclosureRow.placeholder` でヘッダーの高さを保てます。',
+      },
+      dart: {
+        en: disclosureRowSource,
+        ko: localizeExampleSource(disclosureRowSource, [
+          ['Storage', '저장 공간'],
+          ['Backups', '백업'],
+          ['Daily', '매일'],
+          ['Last backup', '마지막 백업'],
+        ]),
+        ja: localizeExampleSource(disclosureRowSource, [
+          ['Storage', 'ストレージ'],
+          ['Backups', 'バックアップ'],
+          ['Daily', '毎日'],
+          ['Last backup', '前回のバックアップ'],
+        ]),
+      },
+    },
+    {
+      id: 'collapsible-button',
+      title: { en: 'Reference list', ko: '참고 자료 목록', ja: '参考資料の一覧' },
+      description: {
+        en: 'Show the count first. Select the label or chevron to reveal the file names below the button.',
+        ko: '먼저 자료 개수만 보여 줘요. 레이블이나 화살표를 누르면 버튼 아래에 파일 이름이 나타나요.',
+        ja: '最初は件数だけを表示します。ラベルか矢印を押すと、ボタンの下にファイル名が表示されます。',
+      },
+      dart: {
+        en: disclosureButtonSource,
+        ko: disclosureButtonSource.replace('2 references', '참고 자료 2개'),
+        ja: disclosureButtonSource.replace('2 references', '参考資料 2 件'),
+      },
+    },
+  ],
   accordion: [
     {
       id: 'accordion-controlled',

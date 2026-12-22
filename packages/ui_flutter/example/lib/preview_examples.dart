@@ -44,6 +44,8 @@ const previewExampleScenarios = <String, PreviewExampleBuilder>{
   'card-variants': _cardVariants,
   'card-recipe': _cardRecipe,
   'chat-composition': _chatComposition,
+  'collapsible-row': _disclosureRow,
+  'collapsible-button': _disclosureButton,
   'accordion-controlled': _accordionControlled,
   'accordion-expansion-states': _accordionExpansionStates,
   'tabs-sizes': _tabsSizes,
@@ -1017,6 +1019,33 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
     ],
   ),
 );
+
+Widget _disclosureRow(BuildContext context, Locale locale) => TRSettingsForm(
+  children: [
+    TRNavigationRow.staticContent(
+      label: Text(_pick(locale, 'Storage', '저장 공간', 'ストレージ')),
+      trailing: const Text('12 GB'),
+    ),
+    TRDisclosureRow(
+      label: Text(_pick(locale, 'Backups', '백업', 'バックアップ')),
+      description: Text(_pick(locale, 'Daily', '매일', '毎日')),
+      content: Text(
+        _pick(
+          locale,
+          'Last backup: 09:00',
+          '마지막 백업: 09:00',
+          '前回のバックアップ: 09:00',
+        ),
+      ),
+    ),
+  ],
+);
+
+Widget _disclosureButton(BuildContext context, Locale locale) =>
+    TRDisclosureButton(
+      label: Text(_pick(locale, '2 references', '참고 자료 2개', '参考資料 2 件')),
+      content: const Text('README.md\nCHANGELOG.md'),
+    );
 
 Widget _accordionControlled(BuildContext context, Locale locale) =>
     _AccordionControlledExample(locale: locale);
@@ -4577,9 +4606,8 @@ Widget _documentLayout(BuildContext context, Locale locale) => SizedBox(
     onRatioChanged: (_) {},
     first: const TRListCard(
       children: [
-        TRCollapsible(
-          embedded: true,
-          trigger: Text('Details'),
+        TRDisclosureRow(
+          label: Text('Details'),
           description: Text('README.md'),
           content: Text('Markdown'),
         ),

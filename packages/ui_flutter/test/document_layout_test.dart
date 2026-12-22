@@ -123,11 +123,7 @@ void main() {
             const TRListCard(
               header: TRSectionHeader(title: 'Tools'),
               children: [
-                TRCollapsible(
-                  embedded: true,
-                  trigger: Text('Details'),
-                  content: Text('Body'),
-                ),
+                TRDisclosureRow(label: Text('Details'), content: Text('Body')),
               ],
             ),
           ),

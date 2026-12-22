@@ -30,6 +30,8 @@ const _groups = {
 };
 const _controls = {
   'TRNavigationRow',
+  'TRDisclosureRow',
+  'TRDisclosureButton',
   'TRTextField',
   'TRSelect',
   'TRButton',
@@ -182,6 +184,7 @@ extension _LayoutContracts on _CheckVisitor {
 
   void _checkLayout(InstanceCreationExpression node) {
     final owner = _widget(node);
+    _checkDisclosure(node, owner);
     if (owner == 'TRPaneHeader') {
       if (strict && node.constructorName.name == null) {
         _add(

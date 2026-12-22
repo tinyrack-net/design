@@ -15,6 +15,7 @@ import 'package:analyzer/src/dart/analysis/byte_store.dart';
 // ignore: implementation_imports
 import 'package:analyzer/src/dart/analysis/file_byte_store.dart';
 
+part 'disclosure.dart';
 part 'layout.dart';
 part 'strict.dart';
 

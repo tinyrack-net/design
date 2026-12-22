@@ -1,12 +1,7 @@
-import '../../internal/disclosure_header.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import '../../internal/focus_source.dart';
-import '../../internal/press_interaction.dart';
 
-import '../../generated/tokens.g.dart';
-import '../../theme.dart';
-import '../../tokens.dart';
+import '../card/card.dart';
+import '../disclosure/disclosure.dart';
 
 /// A single disclosure item within [TRAccordion].
 class TRAccordionItem {
@@ -14,17 +9,26 @@ class TRAccordionItem {
     required this.value,
     required this.trigger,
     required this.content,
+    this.description,
     this.disabled = false,
   });
 
   final String value;
   final Widget trigger;
+
+  /// Optional secondary line inside the item's activation target.
+  final Widget? description;
   final Widget content;
   final bool disabled;
 }
 
 // @tinyrack-preview accordion
-/// A bordered stack of disclosure items with coordinated open state.
+/// A bordered list of [TRDisclosureRow]s with coordinated open state.
+///
+/// The accordion owns only which items are open. Each item is an ordinary
+/// disclosure row, so it has the height, label, chevron, focus and keyboard
+/// behavior of a TRNavigationRow. To coordinate rows inside an existing
+/// settings list, use controlled TRDisclosureRow children instead.
 class TRAccordion extends StatefulWidget {
   const TRAccordion({
     required this.items,
@@ -64,243 +68,20 @@ class _TRAccordionState extends State<TRAccordion> {
 
   @override
   Widget build(BuildContext context) {
-    final generated = Theme.of(context).brightness == Brightness.light
-        ? TRGeneratedColors.light
-        : TRGeneratedColors.dark;
     final open = widget.value?.toSet() ?? _uncontrolledValue;
-    final colors = context.tinyrackTheme;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border.all(
-          color: generated.controlBorder,
-          width: TRGeneratedBorders.defaultWidth,
-        ),
-        borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var index = 0; index < widget.items.length; index += 1)
-              _TRAccordionItemView(
-                item: widget.items[index],
-                open: open.contains(widget.items[index].value),
-                showTopBorder: index > 0,
-                isLast: index == widget.items.length - 1,
-                onToggle: () => _toggle(widget.items[index].value),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TRAccordionItemView extends StatefulWidget {
-  const _TRAccordionItemView({
-    required this.item,
-    required this.open,
-    required this.showTopBorder,
-    required this.isLast,
-    required this.onToggle,
-  });
-
-  final TRAccordionItem item;
-  final bool open;
-  final bool showTopBorder;
-  final bool isLast;
-  final VoidCallback onToggle;
-
-  @override
-  State<_TRAccordionItemView> createState() => _TRAccordionItemViewState();
-}
-
-class _TRAccordionItemViewState extends State<_TRAccordionItemView>
-    with TRFocusSourceMixin, TRTouchPressStateMixin<_TRAccordionItemView> {
-  bool _focused = false;
-  bool _hovered = false;
-  bool _spaceDown = false;
-  final _focusNode = FocusNode();
-
-  /// Native disclosure buttons activate Space on key release.
-  KeyEventResult _handleSpace(KeyEvent event, VoidCallback activate) {
-    if (event.logicalKey != LogicalKeyboardKey.space) {
-      return KeyEventResult.ignored;
-    }
-    if (event is KeyDownEvent) {
-      _spaceDown = true;
-    } else if (event is KeyUpEvent && _spaceDown) {
-      _spaceDown = false;
-      activate();
-    }
-    return KeyEventResult.handled;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    initFocusSource();
-  }
-
-  @override
-  void dispose() {
-    disposeFocusSource();
-    _focusNode.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.tinyrackTheme;
-    final generated = Theme.of(context).brightness == Brightness.light
-        ? TRGeneratedColors.light
-        : TRGeneratedColors.dark;
-    final interactive = !widget.item.disabled;
-    final showFocusRing = focusVisible(hasFocus: _focused);
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final motionDuration = disableAnimations ? Duration.zero : TRMotion.fast;
-    final sizeDuration = disableAnimations ? Duration.zero : TRMotion.normal;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: widget.item.disabled ? colors.surfaceMuted : null,
-        border: widget.showTopBorder
-            ? Border(
-                top: BorderSide(
-                  color: generated.controlBorder,
-                  width: TRGeneratedBorders.defaultWidth,
-                ),
-              )
-            : null,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CallbackShortcuts(
-            bindings: interactive
-                ? {
-                    const SingleActivator(LogicalKeyboardKey.enter):
-                        widget.onToggle,
-                  }
-                : const {},
-            child: Focus(
-              focusNode: _focusNode,
-              onFocusChange: (focused) => setState(() => _focused = focused),
-              onKeyEvent: interactive
-                  ? (node, event) => _handleSpace(event, widget.onToggle)
-                  : null,
-              child: touchTarget(
-                onTap: interactive ? widget.onToggle : null,
-                child: MouseRegion(
-                  onEnter: (_) => setState(() => _hovered = true),
-                  onExit: (_) => setState(() => _hovered = false),
-                  child: AnimatedContainer(
-                    curve: trPressedMotionCurve(pressed: touchPressed),
-                    duration: trPressedMotionDuration(
-                      context,
-                      pressed: touchPressed,
-                    ),
-                    color: touchPressed
-                        ? colors.surfacePressed
-                        : interactive && _hovered
-                        ? colors.surfaceHover
-                        : Colors.transparent,
-                    child: Semantics(
-                      button: true,
-                      enabled: interactive,
-                      expanded: widget.open,
-                      child: AnimatedOpacity(
-                        curve: TRMotion.standard,
-                        duration: motionDuration,
-                        opacity: widget.item.disabled
-                            ? TRGeneratedOpacity.disabled
-                            : 1,
-                        child: CustomPaint(
-                          foregroundPainter: _TRAccordionFocusRingPainter(
-                            color: colors.focus,
-                            visible: showFocusRing,
-                          ),
-                          child: DisclosureHeader(
-                            trigger: widget.item.trigger,
-                            open: widget.open,
-                            insets: const EdgeInsets.symmetric(
-                              horizontal:
-                                  TRGeneratedSpacing.lg +
-                                  TRGeneratedBorders.defaultWidth,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+    return TRListCard(
+      children: [
+        for (final item in widget.items)
+          TRDisclosureRow(
+            key: ValueKey(item.value),
+            label: item.trigger,
+            description: item.description,
+            content: item.content,
+            enabled: !item.disabled,
+            open: open.contains(item.value),
+            onOpenChange: (_) => _toggle(item.value),
           ),
-          AnimatedSize(
-            curve: TRMotion.standard,
-            duration: sizeDuration,
-            child: widget.open
-                ? DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(
-                          color: generated.controlBorder,
-                          width: TRGeneratedBorders.defaultWidth,
-                        ),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
-                        TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
-                        TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
-                        widget.isLast
-                            ? TRGeneratedSpacing.lg +
-                                  TRGeneratedBorders.defaultWidth
-                            : TRGeneratedSpacing.lg,
-                      ),
-                      child: widget.item.content,
-                    ),
-                  )
-                : const SizedBox(width: double.infinity),
-          ),
-        ],
-      ),
+      ],
     );
   }
-}
-
-class _TRAccordionFocusRingPainter extends CustomPainter {
-  const _TRAccordionFocusRingPainter({
-    required this.color,
-    required this.visible,
-  });
-
-  final Color color;
-  final bool visible;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (!visible) return;
-    const width = TRGeneratedBorders.focusWidth;
-    const offset = TRGeneratedBorders.focusOffset;
-    final rect = (Offset.zero & size).deflate(offset + width / 2);
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_TRAccordionFocusRingPainter oldDelegate) =>
-      color != oldDelegate.color || visible != oldDelegate.visible;
 }

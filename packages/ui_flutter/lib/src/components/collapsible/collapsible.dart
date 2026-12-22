@@ -1,14 +1,11 @@
-import '../../internal/disclosure_header.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
-import '../../internal/focus_source.dart';
-import '../../internal/disclosure_feedback.dart';
-import '../../internal/press_interaction.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/disclosure.dart';
+import '../../internal/row_surface.dart';
 import '../../theme.dart';
-import '../../internal/settings_field.dart';
 import '../../tokens.dart';
+import '../../ui_density.dart';
 
 /// The edge of an adjacent surface a [TRCollapsible] visually attaches to.
 ///
@@ -27,7 +24,13 @@ enum TRCollapsibleAttachedEdge {
 }
 
 // @tinyrack-preview collapsible
-/// A single disclosure panel that expands to reveal its content.
+/// A standalone bordered panel that expands to reveal its content, for use
+/// between form fields or on its own.
+///
+/// Inside a list (TRSettingsForm, TRListCard, TRDividedRows or
+/// TRNavigationGroup) use TRDisclosureRow instead; a panel there stacks a
+/// border inside the list surface. The header shares the row label, chevron,
+/// focus and keyboard behavior of TRDisclosureRow.
 class TRCollapsible extends StatefulWidget {
   const TRCollapsible({
     required this.trigger,
@@ -37,15 +40,10 @@ class TRCollapsible extends StatefulWidget {
     this.defaultOpen = false,
     this.onOpenChange,
     this.disabled = false,
-    this.embedded = false,
     this.attachedEdge = TRCollapsibleAttachedEdge.none,
     super.key,
   });
 
-  /// Use inside a divided list. The list owns the border, separators and
-  /// horizontal insets. The trigger keeps keyboard focus and its tap target.
-  /// The feedback background extends into that gutter, not the content.
-  final bool embedded;
   final Widget trigger;
 
   /// Optional secondary line inside the same accessible, clickable header.
@@ -64,47 +62,18 @@ class TRCollapsible extends StatefulWidget {
   State<TRCollapsible> createState() => _TRCollapsibleState();
 }
 
-class _TRCollapsibleState extends State<TRCollapsible>
-    with TRFocusSourceMixin, TRTouchPressStateMixin<TRCollapsible> {
+class _TRCollapsibleState extends State<TRCollapsible> {
   late bool _uncontrolledOpen = widget.defaultOpen;
-  bool _focused = false;
-  bool _hovered = false;
-  bool _spaceDown = false;
-  final _focusNode = FocusNode();
-
-  /// Native disclosure buttons activate Space on key release.
-  KeyEventResult _handleSpace(KeyEvent event, VoidCallback activate) {
-    if (event.logicalKey != LogicalKeyboardKey.space) {
-      return KeyEventResult.ignored;
-    }
-    if (event is KeyDownEvent) {
-      _spaceDown = true;
-    } else if (event is KeyUpEvent && _spaceDown) {
-      _spaceDown = false;
-      activate();
-    }
-    return KeyEventResult.handled;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    initFocusSource();
-  }
-
-  @override
-  void dispose() {
-    disposeFocusSource();
-    _focusNode.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
+    assert(
+      RowListScope.kindOf(context) == null,
+      'TRCollapsible is a standalone panel. Inside TRSettingsForm, '
+      'TRListCard, TRDividedRows or TRNavigationGroup use TRDisclosureRow.',
+    );
     final colors = context.tinyrackTheme;
-    final generated = Theme.of(context).brightness == Brightness.light
-        ? TRGeneratedColors.light
-        : TRGeneratedColors.dark;
+    final size = TRUiDensityScope.resolveSize(context, null);
     final open = widget.open ?? _uncontrolledOpen;
     final interactive = !widget.disabled;
 
@@ -115,181 +84,90 @@ class _TRCollapsibleState extends State<TRCollapsible>
       widget.onOpenChange?.call(next);
     }
 
-    final showFocusRing = focusVisible(hasFocus: _focused);
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final motionDuration = disableAnimations ? Duration.zero : TRMotion.fast;
-    final content = open
-        ? DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(
-                  color: generated.controlBorder,
-                  width: TRGeneratedBorders.defaultWidth,
-                ),
-              ),
-            ),
-            child: Padding(
-              // The divider and the root border paint inside; widen
-              // the insets they overlap. An attached edge has no border,
-              // so its inset stays at the plain token.
-              padding: widget.embedded
-                  ? const EdgeInsets.symmetric(vertical: TRGeneratedSpacing.lg)
-                  : EdgeInsets.fromLTRB(
-                      TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
-                      TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
-                      TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
-                      widget.attachedEdge == TRCollapsibleAttachedEdge.bottom
-                          ? TRGeneratedSpacing.lg
-                          : TRGeneratedSpacing.lg +
-                                TRGeneratedBorders.defaultWidth,
-                    ),
-              child: DefaultTextStyle.merge(
-                style: TextStyle(
-                  color: colors.textMuted,
-                  fontFamily: TRGeneratedFontFamilies.body,
-                  fontSize: TRGeneratedTypographySizes.sm,
-                  height: TRGeneratedTypographyLineHeights.md,
-                ),
-                child: widget.content,
-              ),
-            ),
-          )
-        : const SizedBox(width: double.infinity);
-
-    final borderSide = BorderSide(
-      color: generated.controlBorder,
+    final border = BorderSide(
+      color: colors.border,
       width: TRGeneratedBorders.defaultWidth,
     );
-    const cornerRadius = Radius.circular(TRGeneratedRadii.md);
+    const corner = Radius.circular(TRGeneratedRadii.lg);
     final attachedTop = widget.attachedEdge == TRCollapsibleAttachedEdge.top;
     final attachedBottom =
         widget.attachedEdge == TRCollapsibleAttachedEdge.bottom;
+    final radius = BorderRadius.vertical(
+      top: attachedTop ? Radius.zero : corner,
+      bottom: attachedBottom ? Radius.zero : corner,
+    );
+    final inner = BorderRadius.vertical(
+      top: attachedTop
+          ? Radius.zero
+          : const Radius.circular(
+              TRGeneratedRadii.lg - TRGeneratedBorders.defaultWidth,
+            ),
+      bottom: attachedBottom || open
+          ? Radius.zero
+          : const Radius.circular(
+              TRGeneratedRadii.lg - TRGeneratedBorders.defaultWidth,
+            ),
+    );
+    final inset = TRSpacing.large;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: widget.embedded && SettingsFieldScope.of(context)
-            ? Colors.transparent
-            : colors.surface,
-        border: widget.embedded
-            ? null
-            : Border(
-                top: attachedTop ? BorderSide.none : borderSide,
-                left: borderSide,
-                right: borderSide,
-                bottom: attachedBottom ? BorderSide.none : borderSide,
-              ),
-        borderRadius: BorderRadius.vertical(
-          top: attachedTop ? Radius.zero : cornerRadius,
-          bottom: attachedBottom ? Radius.zero : cornerRadius,
+        color: colors.surface,
+        border: Border(
+          top: attachedTop ? BorderSide.none : border,
+          left: border,
+          right: border,
+          bottom: attachedBottom ? BorderSide.none : border,
         ),
+        borderRadius: radius,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CallbackShortcuts(
-            bindings: interactive
-                ? {const SingleActivator(LogicalKeyboardKey.enter): toggle}
-                : const {},
-            child: Focus(
-              focusNode: _focusNode,
-              onFocusChange: (focused) => setState(() => _focused = focused),
-              onKeyEvent: interactive
-                  ? (node, event) => _handleSpace(event, toggle)
-                  : null,
-              child: touchTarget(
-                onTap: interactive ? toggle : null,
-                child: MouseRegion(
-                  onEnter: (_) => setState(() => _hovered = true),
-                  onExit: (_) => setState(() => _hovered = false),
-                  child: DisclosureFeedback(
-                    bleed: widget.embedded,
-                    pressed: touchPressed,
-                    color: touchPressed
-                        ? colors.surfacePressed
-                        : interactive && _hovered
-                        ? colors.surfaceHover
-                        : Colors.transparent,
-                    child: Semantics(
-                      button: true,
-                      enabled: interactive,
-                      expanded: open,
-                      child: AnimatedOpacity(
-                        curve: TRMotion.standard,
-                        duration: motionDuration,
-                        opacity: widget.disabled
-                            ? TRGeneratedOpacity.disabled
-                            : 1,
-                        child: CustomPaint(
-                          foregroundPainter: _TRCollapsibleFocusRingPainter(
-                            color: colors.focus,
-                            visible: showFocusRing,
-                          ),
-                          child: DisclosureHeader(
-                            trigger: widget.trigger,
-                            description: widget.description,
-                            open: open,
-                            insets: widget.embedded
-                                ? EdgeInsets.zero
-                                : EdgeInsets.fromLTRB(
-                                    TRGeneratedSpacing.lg +
-                                        TRGeneratedBorders.defaultWidth,
-                                    attachedTop
-                                        ? 0
-                                        : TRGeneratedBorders.defaultWidth,
-                                    TRGeneratedSpacing.lg +
-                                        TRGeneratedBorders.defaultWidth,
-                                    attachedBottom
-                                        ? 0
-                                        : TRGeneratedBorders.defaultWidth,
-                                  ),
-                          ),
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: TRGeneratedBorders.defaultWidth,
+          right: TRGeneratedBorders.defaultWidth,
+          top: attachedTop ? 0 : TRGeneratedBorders.defaultWidth,
+          bottom: attachedBottom ? 0 : TRGeneratedBorders.defaultWidth,
+        ),
+        child: Semantics(
+          container: true,
+          explicitChildNodes: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RowSurface(
+                label: widget.trigger,
+                description: widget.description,
+                active: open,
+                enabled: interactive,
+                kind: RowKind.leaf,
+                cardInset: inset,
+                radius: inner,
+                disclosureOpen: open,
+                showDisclosureIndicator: true,
+                onPressed: toggle,
+                uiSize: size,
+              ),
+              DisclosureRegion(
+                open: open,
+                child: DisclosureContentScope(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(border: Border(top: border)),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(inset, inset, inset, inset),
+                      child: DefaultTextStyle.merge(
+                        style: TRTypography.bodySm.copyWith(
+                          color: colors.textMuted,
                         ),
+                        child: widget.content,
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-          if (disableAnimations)
-            content
-          else
-            AnimatedSize(
-              curve: TRMotion.standard,
-              duration: TRMotion.normal,
-              child: content,
-            ),
-        ],
+        ),
       ),
     );
   }
-}
-
-class _TRCollapsibleFocusRingPainter extends CustomPainter {
-  const _TRCollapsibleFocusRingPainter({
-    required this.color,
-    required this.visible,
-  });
-
-  final Color color;
-  final bool visible;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (!visible) return;
-    const width = TRGeneratedBorders.focusWidth;
-    const offset = TRGeneratedBorders.focusOffset;
-    final rect = (Offset.zero & size).deflate(offset + width / 2);
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_TRCollapsibleFocusRingPainter oldDelegate) =>
-      color != oldDelegate.color || visible != oldDelegate.visible;
 }

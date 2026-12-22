@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:lucide_flutter/lucide_flutter.dart';
 import '../../internal/card_layout.dart';
+import '../../internal/disclosure.dart';
 import '../../internal/settings_field.dart';
 import '../switch/switch.dart';
-import '../../internal/focus_source.dart';
-import '../../internal/press_interaction.dart';
+import '../../internal/row_surface.dart';
 
 import '../../generated/tokens.g.dart';
 import '../../theme.dart';
@@ -73,6 +72,11 @@ final class TRTreeNavLeaf<T extends Object> extends TRTreeNavItem<T> {
   final bool showDisclosureIndicator;
 }
 
+/// A full-width row aligned by the settings list.
+abstract interface class TRSettingsRow implements Widget {
+  Widget? get leading;
+}
+
 /// A quiet settings surface. Only rows are accepted: the group owns the
 /// background, clipping, icon rail and edge-to-edge dividers. Rows own activation,
 /// semantics and focus. Text keeps a compact vertical inset when it wraps;
@@ -81,17 +85,20 @@ final class TRTreeNavLeaf<T extends Object> extends TRTreeNavItem<T> {
 /// direction. The unused hit area extends inward, toward the label.
 class TRSettingsGroup extends StatelessWidget {
   const TRSettingsGroup({required this.children, super.key});
-  final List<TRNavigationRow> children;
-
-  static const _inset = TRSpacing.large;
-  static const _icon = TRGeneratedControlMetrics.xlIconSize;
-  static const _gap = TRSpacing.large;
-  static const _single = TRSpacing.threeExtraLarge + TRSpacing.extraSmall;
-  static const _double = TRSpacing.fourExtraLarge;
+  final List<TRSettingsRow> children;
 
   @override
   Widget build(BuildContext context) {
-    return _SettingsSurface(children: children);
+    return _SettingsSurface(
+      children: [
+        for (final row in children)
+          RowListScope(
+            key: rowSlotKey(row),
+            kind: RowListKind.settings,
+            child: row,
+          ),
+      ],
+    );
   }
 }
 
@@ -106,23 +113,30 @@ class TRSettingsForm extends StatelessWidget {
   Widget build(BuildContext context) => _SettingsSurface(
     children: [
       for (final child in children)
-        if (child is TRNavigationRow)
-          child
+        if (child is TRSettingsRow)
+          RowListScope(
+            key: rowSlotKey(child),
+            kind: RowListKind.settings,
+            child: child,
+          )
         else
-          Semantics(
-            key: child.key is ValueKey ? child.key : null,
-            container: true,
-            child: SettingsFieldScope(
-              select: child is SettingsChoice,
-              child: child is SettingsFullRow
-                  ? child
-                  : Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: TRSettingsGroup._inset,
-                        vertical: TRSpacing.medium,
+          RowListScope(
+            key: rowSlotKey(child),
+            kind: RowListKind.settings,
+            child: Semantics(
+              container: true,
+              child: SettingsFieldScope(
+                select: child is SettingsChoice,
+                child: child is SettingsFullRow
+                    ? child
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: SettingsRowMetrics.inset,
+                          vertical: TRSpacing.medium,
+                        ),
+                        child: child,
                       ),
-                      child: child,
-                    ),
+              ),
             ),
           ),
     ],
@@ -134,16 +148,21 @@ class _SettingsSurface extends StatelessWidget {
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
+    assert(
+      !DisclosureContentScope.encloses(context),
+      'A settings list inside disclosure content stacks one surface on '
+      'another. Use TRDividedRows for rows inside the content.',
+    );
     if (children.isEmpty) return const SizedBox.shrink();
     final colors = context.tinyrackTheme;
-    final icons = children.whereType<TRNavigationRow>().any(
-      (row) => row.leading != null,
-    );
+    final icons = children
+        .map((row) => row is RowListScope ? row.child : row)
+        .any((row) => row is TRSettingsRow && row.leading != null);
     return ClipRRect(
       borderRadius: BorderRadius.circular(TRSpacing.large),
       child: ColoredBox(
         color: colors.surfaceMuted,
-        child: _SettingsRail(
+        child: SettingsRail(
           icons: icons,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -169,15 +188,8 @@ class _SettingsSurface extends StatelessWidget {
   }
 }
 
-class _SettingsRail extends InheritedWidget {
-  const _SettingsRail({required this.icons, required super.child});
-  final bool icons;
-  @override
-  bool updateShouldNotify(_SettingsRail oldWidget) => icons != oldWidget.icons;
-}
-
 /// A standalone navigation destination with TreeNav interaction and geometry.
-class TRNavigationRow extends StatelessWidget {
+class TRNavigationRow extends StatelessWidget implements TRSettingsRow {
   const TRNavigationRow({
     required this.label,
     this.description,
@@ -227,6 +239,7 @@ class TRNavigationRow extends StatelessWidget {
 
   final Widget label;
   final Widget? description;
+  @override
   final Widget? leading;
   final Widget? trailing;
   final bool selected;
@@ -285,21 +298,21 @@ class TRNavigationRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveUiSize = TRUiDensityScope.resolveSize(context, uiSize);
-    final rail = context.dependOnInheritedWidgetOfExactType<_SettingsRail>();
+    final rail = outsideDisclosureContent<SettingsRail>(context);
     final checked = this.checked;
     final activate = checked == null
         ? onPressed
         : () => _onChanged?.call(!checked);
     final actionable = enabled && activate != null;
-    return _TRNavigationRowSurface(
+    return RowSurface(
       label: label,
       description: description,
       settings: rail != null,
       leading: rail?.icons == true
           ? SizedBox.square(
-              dimension: TRSettingsGroup._icon,
+              dimension: SettingsRowMetrics.icon,
               child: IconTheme.merge(
-                data: const IconThemeData(size: TRSettingsGroup._icon),
+                data: const IconThemeData(size: SettingsRowMetrics.icon),
                 child: leading ?? const SizedBox.shrink(),
               ),
             )
@@ -322,10 +335,10 @@ class TRNavigationRow extends StatelessWidget {
       actionPlaceholder: actionPlaceholder,
       keepActionsVisible: keepActionsVisible,
       alignToControl: alignToControl,
-      cardInset: CardRowLayout.of(context),
+      cardInset: outsideDisclosureContent<CardRowLayout>(context)?.inset,
       enabled: actionable,
       showDisclosureIndicator: actionable && disclosure,
-      kind: _TRNavigationRowKind.leaf,
+      kind: RowKind.leaf,
       onPressed: actionable ? activate : null,
       uiSize: effectiveUiSize,
     );
@@ -571,7 +584,7 @@ class _TRTreeNavNode<T extends Object> extends StatelessWidget {
     final motionDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : TRMotion.fast;
-    final verticalPadding = explorer ? 0.0 : _treeNavVerticalPadding(uiSize);
+    final verticalPadding = explorer ? 0.0 : rowVerticalPadding(uiSize);
 
     void activate() {
       if (disabled) return;
@@ -597,7 +610,7 @@ class _TRTreeNavNode<T extends Object> extends StatelessWidget {
     }
 
     final emptyFolder = explorer && group != null && group.children.isEmpty;
-    final row = _TRNavigationRowSurface(
+    final row = RowSurface(
       explorer: explorer,
       label: item.label,
       description: item.description,
@@ -608,9 +621,7 @@ class _TRTreeNavNode<T extends Object> extends StatelessWidget {
       enabled: !disabled,
       expanded: expanded,
       showDisclosureIndicator: leaf?.showDisclosureIndicator ?? false,
-      kind: group == null || emptyFolder
-          ? _TRNavigationRowKind.leaf
-          : _TRNavigationRowKind.group,
+      kind: group == null || emptyFolder ? RowKind.leaf : RowKind.group,
       onPressed: emptyFolder ? () => onSelect(item.value) : activate,
       onDirectionalKey: emptyFolder ? null : onDirectionalKey,
       uiSize: uiSize,
@@ -732,477 +743,6 @@ class _ExplorerGuide extends CustomPainter {
       continuation != old.continuation;
 }
 
-enum _TRNavigationRowKind { leaf, group }
-
-class _TRNavigationRowSurface extends StatefulWidget {
-  const _TRNavigationRowSurface({
-    required this.label,
-    required this.active,
-    required this.enabled,
-    required this.kind,
-    required this.onPressed,
-    required this.uiSize,
-    this.description,
-    this.leading,
-    this.trailing,
-    this.selected = false,
-    this.expanded = false,
-    this.cardInset,
-    this.toggled,
-    this.settings = false,
-    this.explorer = false,
-    this.staticContent = false,
-    this.compact = false,
-    this.revealActions = false,
-    this.actionPlaceholder,
-    this.keepActionsVisible = false,
-    this.alignToControl = false,
-    this.showDisclosureIndicator = false,
-    this.onDirectionalKey,
-  });
-
-  final Widget label;
-  final Widget? description;
-  final Widget? leading;
-  final Widget? trailing;
-  final bool selected;
-  final bool active;
-  final double? cardInset;
-  final bool settings;
-  final bool explorer;
-  final bool? toggled;
-  final Widget? actionPlaceholder;
-  final bool keepActionsVisible;
-  final bool staticContent, alignToControl, compact, revealActions;
-  final bool enabled;
-  final bool expanded;
-  final bool showDisclosureIndicator;
-  final _TRNavigationRowKind kind;
-  final VoidCallback? onPressed;
-  final KeyEventResult Function(LogicalKeyboardKey key)? onDirectionalKey;
-  final TRUiSize uiSize;
-
-  @override
-  State<_TRNavigationRowSurface> createState() =>
-      _TRNavigationRowSurfaceState();
-}
-
-class _TRNavigationRowSurfaceState extends State<_TRNavigationRowSurface>
-    with TRFocusSourceMixin {
-  final FocusNode _focusNode = FocusNode();
-  bool _focused = false;
-  bool _focusWithin = false;
-  bool _hovered = false;
-  bool _pressed = false;
-  final _touchPress = TRTouchPressCoordinator();
-
-  @override
-  void initState() {
-    super.initState();
-    initFocusSource();
-    // A trailing control owns its own focus surface. Listening to the row's
-    // primary focus keeps the row ring from appearing for focused descendants.
-    _focusNode.addListener(_handleFocusChange);
-  }
-
-  @override
-  void dispose() {
-    disposeFocusSource();
-    _focusNode
-      ..removeListener(_handleFocusChange)
-      ..dispose();
-    super.dispose();
-  }
-
-  void _handleFocusChange() {
-    final focused = _focusNode.hasPrimaryFocus;
-    if (!mounted ||
-        (focused == _focused && _focusWithin == _focusNode.hasFocus)) {
-      return;
-    }
-    setState(() {
-      _focused = focused;
-      _focusWithin = _focusNode.hasFocus;
-    });
-  }
-
-  void _handlePointerEnter() {
-    if (_hovered) return;
-    setState(() => _hovered = true);
-  }
-
-  void _handlePointerExit() {
-    if (!_hovered && !_pressed) return;
-    _touchPress.cancel();
-    setState(() {
-      _hovered = false;
-      _pressed = false;
-    });
-  }
-
-  void _handlePressChanged(bool pressed) {
-    if (_pressed == pressed) return;
-    if (!pressed) _touchPress.cancel();
-    setState(() => _pressed = pressed);
-  }
-
-  void _handlePointerDown(PointerDownEvent event) {
-    if (_touchPress.begin(event)) _handlePressChanged(true);
-  }
-
-  void _handlePointerEnd(PointerEvent event) {
-    if (_touchPress.end(event)) _handlePressChanged(false);
-  }
-
-  void _activate() {
-    if (!widget.enabled) return;
-    widget.onPressed?.call();
-  }
-
-  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent || !widget.enabled) {
-      return KeyEventResult.ignored;
-    }
-    if (event.logicalKey == LogicalKeyboardKey.enter ||
-        event.logicalKey == LogicalKeyboardKey.space) {
-      _activate();
-      return KeyEventResult.handled;
-    }
-    final directionalResult = widget.onDirectionalKey?.call(event.logicalKey);
-    if (directionalResult == KeyEventResult.handled) return directionalResult!;
-    if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-      FocusScope.of(context).focusInDirection(TraversalDirection.down);
-      return KeyEventResult.handled;
-    }
-    if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-      FocusScope.of(context).focusInDirection(TraversalDirection.up);
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isGroup = widget.kind == _TRNavigationRowKind.group;
-    final colors = context.tinyrackTheme;
-    final motionDuration = trPressedMotionDuration(context, pressed: _pressed);
-    final motionCurve = trPressedMotionCurve(pressed: _pressed);
-    final showFocusRing = focusVisible(hasFocus: _focused);
-    final background = widget.enabled && _pressed
-        ? colors.surfacePressed
-        : widget.enabled && !isGroup && widget.selected && _hovered
-        ? colors.surfaceSelected
-        : widget.enabled &&
-              (_hovered || _focused || (!isGroup && widget.selected))
-        ? colors.surfaceHover
-        : Colors.transparent;
-    final foreground = widget.enabled && (widget.active || _hovered || _focused)
-        ? colors.text
-        : colors.textMuted;
-    final contentGap = TRControlMetrics.labelGapOf(widget.uiSize);
-    final indicator = _indicator(
-      context,
-      color: foreground,
-      motionDuration: motionDuration,
-    );
-    final trailing = widget.trailing;
-    final showAction =
-        widget.keepActionsVisible ||
-        _hovered ||
-        focusVisible(hasFocus: _focusWithin);
-    final fade = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : TRMotion.fast;
-    final accessory = widget.settings && indicator == null && trailing != null
-        ? SettingsTrailingScope(child: trailing)
-        : trailing;
-    final content = _TRTreeNavItemContent(
-      settings: widget.settings,
-      description: widget.description,
-      descriptionStyle:
-          _treeNavDescriptionStyle(
-            widget.uiSize,
-            settings: widget.settings,
-          ).copyWith(
-            color: colors.textMuted,
-            fontFamilyFallback: TRGeneratedFontFamilies.fallback,
-          ),
-      label: widget.label,
-      labelStyle:
-          (isGroup
-                  ? _treeNavGroupLabelStyle(widget.uiSize)
-                  : _treeNavLeafLabelStyle(widget.uiSize))
-              .copyWith(
-                color: widget.settings ? colors.text : foreground,
-                fontWeight: isGroup
-                    ? widget.active
-                          ? TRGeneratedFontWeights.bold
-                          : TRGeneratedFontWeights.medium
-                    : null,
-                fontFamilyFallback: TRGeneratedFontFamilies.fallback,
-                height: isGroup ? TRGeneratedTypographyLineHeights.sm : null,
-              ),
-    );
-
-    final row = MouseRegion(
-      onEnter: widget.enabled ? (_) => _handlePointerEnter() : null,
-      onExit: widget.enabled ? (_) => _handlePointerExit() : null,
-      child: Semantics(
-        // A single settings action must not absorb neighboring descriptions
-        // or inherit the full page's hit area in web semantics.
-        container: widget.settings || widget.toggled != null,
-        toggled: widget.toggled,
-        button: widget.staticContent || widget.toggled != null ? null : true,
-        enabled: widget.staticContent ? null : widget.enabled,
-        selected: isGroup || widget.staticContent || widget.toggled != null
-            ? null
-            : widget.selected,
-        expanded: isGroup ? widget.expanded : null,
-        child: Focus(
-          focusNode: _focusNode,
-          canRequestFocus: widget.enabled,
-          skipTraversal: !widget.enabled,
-          onKeyEvent: _onKey,
-          child: Listener(
-            onPointerCancel: widget.enabled ? _handlePointerEnd : null,
-            onPointerDown: widget.enabled ? _handlePointerDown : null,
-            onPointerMove: (event) {
-              if (_touchPress.dragged(
-                event,
-                MediaQuery.maybeGestureSettingsOf(context),
-              )) {
-                _handlePointerEnd(event);
-              }
-            },
-            onPointerUp: widget.enabled ? _handlePointerEnd : null,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.enabled ? _activate : null,
-              onTapCancel: widget.enabled
-                  ? () => _handlePressChanged(false)
-                  : null,
-              onTapDown: widget.enabled
-                  ? (_) => _handlePressChanged(true)
-                  : null,
-              onTapUp: widget.enabled
-                  ? (_) => _handlePressChanged(false)
-                  : null,
-              child: AnimatedOpacity(
-                curve: motionCurve,
-                duration: motionDuration,
-                opacity: widget.enabled || widget.staticContent
-                    ? 1
-                    : TRGeneratedOpacity.disabled,
-                child: AnimatedContainer(
-                  curve: motionCurve,
-                  duration: motionDuration,
-                  constraints: BoxConstraints(
-                    minHeight: widget.settings
-                        ? (widget.description == null
-                              ? TRSettingsGroup._single
-                              : TRSettingsGroup._double)
-                        : widget.compact || widget.explorer
-                        ? TRControlMetrics.heightOf(widget.uiSize)
-                        : isGroup
-                        ? _treeNavGroupMinHeight(widget.uiSize)
-                        : _treeNavLeafMinHeight(widget.uiSize),
-                  ),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: widget.settings
-                        ? TRSettingsGroup._inset
-                        : widget.alignToControl
-                        ? TRControlMetrics.iconInsetOf(widget.uiSize)
-                        : widget.cardInset ?? TRGeneratedSpacing.md,
-                    vertical: widget.settings || widget.explorer
-                        ? 0
-                        : widget.compact
-                        ? TRSpacing.extraSmall
-                        : _treeNavVerticalPadding(widget.uiSize),
-                  ),
-                  // Keep the ring layer mounted so focus changes do not re-inflate
-                  // the row and destroy a trailing control's focus node.
-                  foregroundDecoration: BoxDecoration(
-                    border: Border.all(
-                      color: showFocusRing ? colors.focus : Colors.transparent,
-                      width: TRGeneratedBorders.focusWidth,
-                    ),
-                    borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
-                  ),
-                  decoration: BoxDecoration(
-                    color: background,
-                    borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
-                  ),
-                  child: _treeNavIconTheme(
-                    widget.uiSize,
-                    Row(
-                      children: [
-                        if (widget.alignToControl && widget.leading != null)
-                          IconTheme.merge(
-                            data: IconThemeData(
-                              size: TRControlMetrics.iconSizeOf(widget.uiSize),
-                            ),
-                            child: widget.leading!,
-                          )
-                        else
-                          ?widget.leading,
-                        if (widget.leading != null)
-                          SizedBox(
-                            width: widget.settings
-                                ? TRSettingsGroup._gap
-                                : contentGap,
-                          ),
-                        Expanded(
-                          child: isGroup
-                              ? Transform.translate(
-                                  offset: const Offset(
-                                    0,
-                                    -TRGeneratedBorders.defaultWidth / 2,
-                                  ),
-                                  child: content,
-                                )
-                              : widget.settings
-                              ? Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: TRSpacing.small,
-                                  ),
-                                  child: content,
-                                )
-                              : content,
-                        ),
-                        if (accessory != null) ...[
-                          SizedBox(width: contentGap),
-                          if (widget.actionPlaceholder != null)
-                            Stack(
-                              children: [
-                                Positioned.fill(
-                                  child: IgnorePointer(
-                                    child: Center(
-                                      child: AnimatedOpacity(
-                                        duration: fade,
-                                        opacity: showAction ? 0 : 1,
-                                        alwaysIncludeSemantics: true,
-                                        child: widget.actionPlaceholder,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                AnimatedOpacity(
-                                  duration: fade,
-                                  opacity: showAction ? 1 : 0,
-                                  alwaysIncludeSemantics: true,
-                                  child: accessory,
-                                ),
-                              ],
-                            )
-                          else if (widget.revealActions)
-                            Opacity(
-                              opacity:
-                                  widget.keepActionsVisible ||
-                                      _hovered ||
-                                      _focusWithin
-                                  ? 1
-                                  : 0,
-                              alwaysIncludeSemantics: true,
-                              child: accessory,
-                            )
-                          else
-                            accessory,
-                        ],
-                        if (indicator != null) ...[
-                          if (widget.trailing != null)
-                            SizedBox(width: contentGap),
-                          indicator,
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    return widget.staticContent
-        ? row
-        : trActionSurface(enabled: widget.enabled, child: row);
-  }
-
-  Widget? _indicator(
-    BuildContext context, {
-    required Color color,
-    required Duration motionDuration,
-  }) {
-    if (widget.kind == _TRNavigationRowKind.group) {
-      if (widget.trailing != null) return null;
-      return AnimatedRotation(
-        duration: motionDuration,
-        curve: TRMotion.standard,
-        turns: widget.expanded ? 0.25 : 0,
-        child: Icon(
-          LucideIcons.chevronRight,
-          color: color,
-          size: _treeNavChevronSize(widget.uiSize),
-        ),
-      );
-    }
-    if (!widget.enabled || !widget.showDisclosureIndicator) return null;
-    return Icon(
-      Directionality.of(context) == TextDirection.rtl
-          ? LucideIcons.chevronLeft
-          : LucideIcons.chevronRight,
-      color: color,
-      size: _treeNavChevronSize(widget.uiSize),
-    );
-  }
-}
-
-double _treeNavLeafMinHeight(TRUiSize uiSize) => switch (uiSize) {
-  TRUiSize.sm ||
-  TRUiSize.md => TRControlMetrics.heightOf(uiSize) + TRSpacing.extraSmall * 2,
-  TRUiSize.lg || TRUiSize.xl => TRControlMetrics.heightOf(uiSize),
-};
-
-double _treeNavGroupMinHeight(TRUiSize uiSize) =>
-    TRControlMetrics.heightOf(uiSize);
-
-double _treeNavVerticalPadding(TRUiSize uiSize) => TRSpacing.small;
-
-double _treeNavChevronSize(TRUiSize uiSize) => uiSize == TRUiSize.md
-    ? TRSpacing.medium
-    : TRControlMetrics.iconSizeOf(uiSize);
-
-TextStyle _treeNavLeafLabelStyle(TRUiSize uiSize) => TRGeneratedTextStyles
-    .bodySm
-    .copyWith(fontSize: TRControlMetrics.fontSizeOf(uiSize));
-
-TextStyle _treeNavGroupLabelStyle(TRUiSize uiSize) {
-  if (uiSize == TRUiSize.md) return TRGeneratedTextStyles.label;
-  final fontSize = TRControlMetrics.fontSizeOf(uiSize);
-  return TRGeneratedTextStyles.label.copyWith(
-    fontSize: fontSize,
-    letterSpacing: TRGeneratedTypographyTracking.lg * fontSize,
-  );
-}
-
-TextStyle _treeNavDescriptionStyle(TRUiSize uiSize, {required bool settings}) {
-  final supportingSize = switch (uiSize) {
-    TRUiSize.sm || TRUiSize.md => TRUiSize.sm,
-    TRUiSize.lg => TRUiSize.md,
-    TRUiSize.xl => settings ? TRUiSize.md : TRUiSize.lg,
-  };
-  return TRGeneratedTextStyles.caption.copyWith(
-    fontSize: TRControlMetrics.fontSizeOf(supportingSize),
-  );
-}
-
-Widget _treeNavIconTheme(TRUiSize uiSize, Widget child) => uiSize == TRUiSize.md
-    ? child
-    : IconTheme.merge(
-        data: IconThemeData(size: TRControlMetrics.iconSizeOf(uiSize)),
-        child: child,
-      );
-
 bool _containsValue<T extends Object>(
   List<TRTreeNavItem<T>> items,
   T? selectedValue,
@@ -1215,44 +755,6 @@ bool _containsValue<T extends Object>(
     }
   }
   return false;
-}
-
-class _TRTreeNavItemContent extends StatelessWidget {
-  const _TRTreeNavItemContent({
-    required this.settings,
-    required this.description,
-    required this.descriptionStyle,
-    required this.label,
-    required this.labelStyle,
-  });
-
-  final Widget? description;
-  final bool settings;
-  final TextStyle descriptionStyle;
-  final Widget label;
-  final TextStyle labelStyle;
-
-  @override
-  Widget build(BuildContext context) {
-    final description = this.description;
-    if (description == null) {
-      return DefaultTextStyle.merge(style: labelStyle, child: label);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        DefaultTextStyle.merge(style: labelStyle, child: label),
-        if (settings) const SizedBox(height: TRGeneratedSpacing.size2xs),
-        DefaultTextStyle.merge(
-          maxLines: settings ? null : 1,
-          overflow: settings ? TextOverflow.clip : TextOverflow.ellipsis,
-          style: descriptionStyle,
-          child: description,
-        ),
-      ],
-    );
-  }
 }
 
 Set<T> _initiallyExpanded<T extends Object>(List<TRTreeNavItem<T>> items) {

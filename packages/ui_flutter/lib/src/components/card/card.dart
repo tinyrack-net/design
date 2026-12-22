@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
 import '../../internal/card_layout.dart';
+import '../../internal/disclosure.dart';
+
 import '../../internal/focus_source.dart';
 import '../text/text.dart';
 import '../tree_nav/tree_nav.dart';
@@ -34,7 +36,7 @@ class TRListCard extends StatelessWidget {
     final extra = CardRowLayout.content - inset;
     final isNavigation =
         navigation ||
-        children.isNotEmpty && children.every((row) => row is TRNavigationRow);
+        children.isNotEmpty && children.every((row) => row is TRSettingsRow);
     final heading = header;
     return TRCard._list(
       inset: inset,
@@ -93,11 +95,22 @@ class TRDividedRows extends StatelessWidget {
         if (i > 0) const TRSeparator(),
         if (_inset case final inset?)
           Padding(
+            key: rowSlotKey(children[i]),
             padding: EdgeInsets.symmetric(horizontal: inset),
-            child: CardContentBoundary(inset: inset, child: children[i]),
+            child: CardContentBoundary(
+              inset: inset,
+              child: RowListScope(
+                kind: RowListKind.divided,
+                child: children[i],
+              ),
+            ),
           )
         else
-          children[i],
+          RowListScope(
+            key: rowSlotKey(children[i]),
+            kind: RowListKind.divided,
+            child: children[i],
+          ),
       ],
     ],
   );
@@ -200,6 +213,10 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
   @override
   Widget build(BuildContext context) {
     final colors = context.tinyrackTheme;
+    assert(
+      !DisclosureContentScope.encloses(context),
+      'Use TRDividedRows instead of a card in disclosure content.',
+    );
     final padding = TRUiDensityScope.resolveCardPadding(
       context,
       widget.padding ?? (widget.header != null ? TRCardPadding.lg : null),
