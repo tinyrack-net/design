@@ -1,4 +1,5 @@
-import 'dart:ui' show PointerDeviceKind, Tristate, SemanticsAction;
+import 'dart:ui'
+    show PointerDeviceKind, Tristate, SemanticsAction, SemanticsRole;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -64,6 +65,7 @@ void main() {
             final semantics = t.getSemantics(
               find.bySemanticsLabel('$title, $trailing'),
             );
+            expect(semantics.getSemanticsData().role, SemanticsRole.status);
             expect(
               semantics.getSemanticsData().hasAction(SemanticsAction.tap),
               isFalse,

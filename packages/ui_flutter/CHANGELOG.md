@@ -1,4 +1,5 @@
 ## Unreleased
+- Expose pending chat activity as a separate accessible status, not part of the preceding reply.
 - Add `TRChatStatusRow.preparing` with the same height, text rails and status position as a compact tool disclosure.
 - Suppress the browser menu only over enabled Flutter TRContextMenu targets on secondary click.
 - Distinguish active card editors from the page and adjacent hovered rows with the Flutter `surfaceEditing` token. Preserve keyboard rings and placeholder contrast.

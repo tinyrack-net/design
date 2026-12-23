@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsRole;
+
 import '../../internal/disclosure.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart' show kPrimaryButton;
@@ -553,6 +555,7 @@ class TRChatStatusRow extends StatelessWidget {
     if (statusLabel case final trailing?) {
       return Semantics(
         container: true,
+        role: SemanticsRole.status,
         label: '$label, $trailing',
         excludeSemantics: true,
         child: _ActivityHeader(
