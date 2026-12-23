@@ -83,7 +83,7 @@ class TRToolbarButton extends StatelessWidget {
     required this.child,
     required this.onPressed,
     this.focusNode,
-    this.selected = false,
+    this._selected,
     this.tooltip,
     super.key,
   });
@@ -91,7 +91,9 @@ class TRToolbarButton extends StatelessWidget {
   final Widget child;
   final VoidCallback? onPressed;
   final FocusNode? focusNode;
-  final bool selected;
+  // A plain command has no selected state, unlike an inactive toggle.
+  final bool? _selected;
+  bool get selected => _selected ?? false;
   final String? tooltip;
 
   @override
@@ -142,7 +144,7 @@ class TRToolbarButton extends StatelessWidget {
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             visualDensity: VisualDensity.standard,
           ),
-          child: child,
+          child: Semantics(selected: _selected, child: child),
         ),
       ),
     );

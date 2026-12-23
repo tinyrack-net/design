@@ -1789,11 +1789,21 @@ class PreviewComponent extends StatelessWidget {
             children: [
               TRToolbarButton(
                 onPressed: () {},
-                child: const Icon(Icons.format_bold, size: 16),
+                selected: true,
+                child: const Icon(
+                  Icons.format_bold,
+                  size: 16,
+                  semanticLabel: 'Bold',
+                ),
               ),
               TRToolbarButton(
                 onPressed: () {},
-                child: const Icon(Icons.format_italic, size: 16),
+                selected: false,
+                child: const Icon(
+                  Icons.format_italic,
+                  size: 16,
+                  semanticLabel: 'Italic',
+                ),
               ),
             ],
           ),

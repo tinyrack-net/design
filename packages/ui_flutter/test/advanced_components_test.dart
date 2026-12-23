@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show SemanticsAction;
+import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +12,41 @@ import 'package:tinyrack_ui/src/internal/layer.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
 
 void main() {
+  testWidgets(
+    'toolbar distinguishes selected formatting from ordinary commands',
+    (t) async {
+      await t.pumpWidget(
+        _app(
+          TRToolbar(
+            children: [
+              TRToolbarButton(
+                selected: true,
+                onPressed: () {},
+                child: const Text('B'),
+              ),
+              TRToolbarButton(
+                selected: false,
+                onPressed: () {},
+                child: const Text('I'),
+              ),
+              TRToolbarButton(onPressed: () {}, child: const Text('S')),
+            ],
+          ),
+        ),
+      );
+      final active = find.text('B'), command = find.text('S');
+      expect(t.getRect(active).center.dy, t.getRect(command).center.dy);
+      expect(
+        t.getSemantics(active).flagsCollection.isSelected,
+        Tristate.isTrue,
+      );
+      expect(
+        t.getSemantics(find.text('I')).flagsCollection.isSelected,
+        Tristate.isFalse,
+      );
+      expect(t.getSemantics(command).flagsCollection.isSelected, Tristate.none);
+    },
+  );
   group('anchored layers', () {
     testWidgets('popover controller opens, Escape closes, and focus restores', (
       tester,
