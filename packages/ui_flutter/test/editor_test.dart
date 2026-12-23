@@ -101,6 +101,23 @@ void main() {
         );
       } else {
         expect(find.byType(TRDialog), findsOneWidget);
+        final cancel = find.widgetWithText(
+          TRButton,
+          MaterialLocalizations.of(
+            tester.element(find.byType(TRDialog)),
+          ).cancelButtonLabel,
+        );
+        final save = find.widgetWithText(TRButton, "Save");
+        expect(
+          tester.widget<TRButton>(cancel).appearance,
+          TRAppearance.outline,
+        );
+        expect(tester.getRect(cancel).height, tester.getRect(save).height);
+        expect(tester.getCenter(cancel).dy, tester.getCenter(save).dy);
+        expect(
+          tester.getRect(save).left - tester.getRect(cancel).right,
+          TRSpacing.small,
+        );
       }
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();

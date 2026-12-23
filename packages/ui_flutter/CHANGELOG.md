@@ -1,4 +1,5 @@
 ## Unreleased
+- Pair the outlined cancel action with the primary editor action on desktop. Keep mobile back navigation unchanged.
 - Allow `TRChatComposer.sendIcon` to identify editing actions without replacing the primary button.
 - Wrap described option labels and instructions instead of truncating permission text in select menus and sheets.
 - Expose active and inactive toolbar toggles to assistive technology without marking ordinary commands selectable.
