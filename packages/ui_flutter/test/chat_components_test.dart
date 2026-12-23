@@ -12,6 +12,54 @@ import 'support/geometry.dart';
 
 void main() {
   testWidgets(
+    'tool history keeps its subject on the label rail, not under the icon',
+    (t) async {
+      for (final direction in TextDirection.values) {
+        for (final scale in [1.0, 2.0]) {
+          await t.pumpWidget(
+            _app(
+              MediaQuery(
+                data: MediaQueryData(
+                  size: const Size(320, 800),
+                  textScaler: TextScaler.linear(scale),
+                ),
+                child: Directionality(
+                  textDirection: direction,
+                  child: const SizedBox(
+                    width: 320,
+                    child: TRChatToolDisclosure(
+                      icon: LucideIcons.file,
+                      compact: true,
+                      label: 'Read',
+                      subject: 'README.md',
+                      status: TRChatToolStatus.succeeded,
+                      statusLabel: 'Done',
+                      details: Text('File'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          final label = t.getRect(find.text('Read'));
+          final subject = t.getRect(find.text('README.md'));
+          expect(subject.top, greaterThanOrEqualTo(label.bottom));
+          expect(subject.left, label.left);
+          expect(subject.right, label.right);
+          expect(
+            find.bySemanticsLabel('Read, README.md, Done'),
+            findsOneWidget,
+          );
+          expect(
+            t.getRect(find.byType(TRChatToolDisclosure)).height,
+            greaterThanOrEqualTo(TRControlMetrics.heightOf(TRUiSize.xl)),
+          );
+        }
+      }
+    },
+  );
+
+  testWidgets(
     'preparation and compact tool occupy identical rails without a fake action',
     (t) async {
       for (final width in [320.0, 800.0]) {

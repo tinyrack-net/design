@@ -245,6 +245,7 @@ class TRChatToolDisclosure extends StatefulWidget {
     required this.statusLabel,
     required this.details,
     this.secondaryLabel,
+    this.subject,
     this.compactSuccess = false,
     this.compact = false,
     this.open,
@@ -258,6 +259,10 @@ class TRChatToolDisclosure extends StatefulWidget {
 
   /// Optional concrete activity shown after [label] in the compact row.
   final String? secondaryLabel;
+
+  /// Optional second line in a tool history list. Supply a safe display name,
+  /// never raw arguments. Omit on the live rail to preserve its height.
+  final String? subject;
 
   final TRChatToolStatus status;
   final String statusLabel;
@@ -332,6 +337,8 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
             if (widget.secondaryLabel case final secondary?
                 when secondary.isNotEmpty)
               secondary,
+            if (widget.subject case final subject? when subject.isNotEmpty)
+              subject,
             widget.statusLabel,
           ].join(', '),
           excludeSemantics: true,
@@ -366,6 +373,7 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                       : Colors.transparent,
                   child: _ActivityHeader(
                     label: displayLabel,
+                    subject: widget.subject,
                     status: widget.status,
                     statusLabel: widget.statusLabel,
                     icon: widget.icon,
@@ -413,12 +421,14 @@ class _ActivityHeader extends StatelessWidget {
     required this.label,
     required this.status,
     required this.statusLabel,
+    this.subject,
     this.icon,
     this.open,
     this.compact = true,
     this.compactSuccess = false,
   });
   final String label, statusLabel;
+  final String? subject;
   final TRChatToolStatus status;
   final IconData? icon;
   final bool? open;
@@ -461,11 +471,24 @@ class _ActivityHeader extends StatelessWidget {
               ),
               const SizedBox(width: TRGeneratedSpacing.sm),
               Expanded(
-                child: _ActivityLabel(
-                  label: label,
-                  status: status,
-                  truncate: true,
-                  animate: !compact,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _ActivityLabel(
+                      label: label,
+                      status: status,
+                      truncate: true,
+                      animate: !compact,
+                    ),
+                    if (subject case final text? when text.isNotEmpty)
+                      TRText(
+                        text,
+                        variant: TRTextVariant.caption,
+                        color: TRTextColor.muted,
+                        truncate: true,
+                      ),
+                  ],
                 ),
               ),
               const SizedBox(width: TRGeneratedSpacing.sm),

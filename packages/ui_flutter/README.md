@@ -566,6 +566,8 @@ label, a trailing status and reserved chevron space. It has no tap action
 and retains the complete accessible label. Keep both in the same list slot
 with the same neighbors; only explicit expansion adds detail height.
 
+Use `subject` for a safe, single-line target below the action in expanded history. The row owns its alignment and includes the untruncated subject in the button name. Keep the live header subject-free.
+
 `TRChatToolDisclosure` accepts an optional `secondaryLabel` for the concrete
 activity after its action label. A running disclosure or `TRChatStatusRow`
 shimmers its visible text while keeping the localized status in semantics;
