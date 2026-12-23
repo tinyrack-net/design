@@ -10,6 +10,7 @@ class TRFloatingPane extends StatefulWidget {
     required this.body,
     this.scrollController,
     this.keepTitle = false,
+    this.titleSurface = true,
     this.alwaysFloating = false,
     super.key,
   });
@@ -28,6 +29,11 @@ class TRFloatingPane extends StatefulWidget {
   /// ```
   final ScrollController? scrollController;
   final bool keepTitle, alwaysFloating;
+
+  /// Set false with [keepTitle] when the pane supplies its own contrast
+  /// (for example a gradient behind the header). The title keeps its resting
+  /// spacing and semantics. Leading and trailing controls retain their surfaces.
+  final bool titleSurface;
 
   /// Zero outside a pane. A nested pane owns its own viewport.
   static double topInsetOf(BuildContext context) =>
@@ -112,6 +118,7 @@ class _TRFloatingPaneState extends State<TRFloatingPane> {
                     return _FloatState(
                       progress: widget.alwaysFloating ? 1 : value,
                       keepTitle: widget.keepTitle,
+                      titleSurface: widget.titleSurface,
                       child: child!,
                     );
                   },
@@ -136,15 +143,18 @@ class _FloatState extends InheritedWidget {
   const _FloatState({
     required this.progress,
     required this.keepTitle,
+    required this.titleSurface,
     required super.child,
   });
   final double progress;
-  final bool keepTitle;
+  final bool keepTitle, titleSurface;
   static _FloatState? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_FloatState>();
   @override
   bool updateShouldNotify(_FloatState oldWidget) =>
-      progress != oldWidget.progress || keepTitle != oldWidget.keepTitle;
+      progress != oldWidget.progress ||
+      keepTitle != oldWidget.keepTitle ||
+      titleSurface != oldWidget.titleSurface;
 }
 
 class _FloatingTitle extends StatelessWidget {
@@ -156,6 +166,7 @@ class _FloatingTitle extends StatelessWidget {
     final state = _FloatState.of(context);
     if (state == null) return child;
     if (state.keepTitle) {
+      if (!state.titleSurface) return child;
       return _FloatingGroup(
         child: Padding(
           // The square menu already owns the space after its glyph. Match

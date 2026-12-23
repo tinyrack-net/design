@@ -49,6 +49,60 @@ void main() {
   });
   for (final direction in TextDirection.values) {
     for (final density in TRUiDensity.values) {
+      testWidgets(
+        'plain pinned title keeps its rail and truncates $direction $density',
+        (tester) async {
+          final title = 'Release review ' * 30;
+          for (final floating in [false, true]) {
+            await tester.pumpWidget(
+              MaterialApp(
+                theme: TinyrackTheme.light(),
+                home: Directionality(
+                  textDirection: direction,
+                  child: TRUiDensityScope(
+                    density: density,
+                    child: TRFloatingPane(
+                      keepTitle: true,
+                      titleSurface: false,
+                      alwaysFloating: floating,
+                      header: TRPaneHeader.standard(
+                        title: TRPaneTitle.text(title),
+                        leading: TRPaneLeading.icon(
+                          label: 'Back',
+                          icon: Icons.arrow_back,
+                          onPressed: () {},
+                        ),
+                        paneActions: [
+                          TRPaneAction(label: 'Save', onPressed: () {}),
+                        ],
+                      ),
+                      body: const SizedBox.expand(),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+            expect(
+              find.byType(BackdropFilter),
+              findsNWidgets(floating ? 2 : 0),
+            );
+            final label = find.text(title);
+            final rect = tester.getRect(label);
+            expect(
+              rect.overlaps(tester.getRect(find.byIcon(Icons.arrow_back))),
+              isFalse,
+            );
+            expect(rect.overlaps(tester.getRect(find.text('Save'))), isFalse);
+            expect(tester.widget<Text>(label).overflow, TextOverflow.ellipsis);
+            expect(tester.widget<Text>(label).maxLines, 1);
+            expect(
+              find.ancestor(of: label, matching: find.byType(Opacity)),
+              findsNothing,
+            );
+          }
+        },
+      );
       testWidgets('persistent surfaces share Back edges $direction $density', (
         tester,
       ) async {

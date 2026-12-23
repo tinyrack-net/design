@@ -1,4 +1,5 @@
 ## Unreleased
+- Allow a persistent `TRFloatingPane` title to omit its surface when the pane already provides contrast.
 - Keep a popover open while a select or another anchored layer inside it is used, and deliver the choice. A tap outside every layer still dismisses it.
 - Expose pending chat activity as a separate accessible status, not part of the preceding reply.
 - Add `TRChatStatusRow.preparing` with the same height, text rails and status position as a compact tool disclosure.
