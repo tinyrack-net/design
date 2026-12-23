@@ -1,3 +1,4 @@
+import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../internal/framed_actions.dart';
@@ -220,6 +221,7 @@ class TRNavigationRow extends StatelessWidget implements TRSettingsRow {
     required this.label,
     this.description,
     this.leading,
+    this.reorderHandle,
     this.trailing,
     this.selected = false,
     this.enabled = true,
@@ -232,7 +234,8 @@ class TRNavigationRow extends StatelessWidget implements TRSettingsRow {
     this.actionPlaceholder,
     this.keepActionsVisible = false,
     super.key,
-  }) : _static = false,
+  }) : assert(leading == null || reorderHandle == null),
+       _static = false,
        checked = null,
        _onChanged = null;
 
@@ -246,7 +249,8 @@ class TRNavigationRow extends StatelessWidget implements TRSettingsRow {
     this.description,
     this.leading,
     super.key,
-  }) : _onChanged = onChanged,
+  }) : reorderHandle = null,
+       _onChanged = onChanged,
        _static = false,
        enabled = onChanged != null,
        onPressed = null,
@@ -267,6 +271,11 @@ class TRNavigationRow extends StatelessWidget implements TRSettingsRow {
   final Widget? description;
   @override
   final Widget? leading;
+
+  /// A drag-only leading slot for a ReorderableListView. The target occupies
+  /// the leading rail, not an additional control plus the row inset. Provide
+  /// keyboard-accessible move commands in [trailing] as well.
+  final ({int index, String label, TRUiSize uiSize})? reorderHandle;
   final Widget? trailing;
   final bool selected;
   final bool enabled;
@@ -305,7 +314,8 @@ class TRNavigationRow extends StatelessWidget implements TRSettingsRow {
     this.uiSize,
     this.description,
     super.key,
-  }) : compact = false,
+  }) : reorderHandle = null,
+       compact = false,
        revealActions = false,
        actionPlaceholder = null,
        keepActionsVisible = false,
@@ -330,11 +340,16 @@ class TRNavigationRow extends StatelessWidget implements TRSettingsRow {
         ? onPressed
         : () => _onChanged?.call(!checked);
     final actionable = enabled && activate != null;
-    return RowSurface(
+    final grip = reorderHandle;
+    final extent = grip == null ? null : TRControlMetrics.heightOf(grip.uiSize);
+    final row = RowSurface(
+      leadingExtent: extent,
       label: label,
       description: description,
       settings: rail != null,
-      leading: rail?.icons == true
+      leading: grip != null
+          ? null
+          : rail?.icons == true
           ? SizedBox.square(
               dimension: SettingsRowMetrics.icon,
               child: IconTheme.merge(
@@ -367,6 +382,39 @@ class TRNavigationRow extends StatelessWidget implements TRSettingsRow {
       kind: RowKind.leaf,
       onPressed: actionable ? activate : null,
       uiSize: effectiveUiSize,
+    );
+    if (grip == null) return row;
+    // Siblings, not nested recognizers: even a stationary press on the grip
+    // must never activate the row. The full row height is available for drag.
+    return Stack(
+      children: [
+        row,
+        Positioned.fill(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SizedBox(
+              width: extent,
+              child: ReorderableDragStartListener(
+                index: grip.index,
+                enabled: enabled,
+                child: MouseRegion(
+                  cursor: enabled
+                      ? SystemMouseCursors.grab
+                      : SystemMouseCursors.basic,
+                  child: Center(
+                    child: Icon(
+                      LucideIcons.gripVertical,
+                      size: TRControlMetrics.iconSizeOf(effectiveUiSize),
+                      color: context.tinyrackTheme.textMuted,
+                      semanticLabel: grip.label,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

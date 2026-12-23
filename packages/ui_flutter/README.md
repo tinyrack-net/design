@@ -557,6 +557,12 @@ standalone destination instead of constructing a one-item tree. It adds a
 direction-aware disclosure indicator whenever the row is actionable and keeps
 trailing controls ahead of that indicator.
 
+Within a `ReorderableListView` with `buildDefaultDragHandles: false`, use
+`TRNavigationRow(key: ValueKey(id), reorderHandle: (index: index, label: moveLabel, uiSize: TRUiDensityScope.secondaryActionSize(context)), label: Text(title), onPressed: edit, trailing: moveMenu)`.
+The drag slot replaces `leading`, shares the row inset and owns its full-height
+hit area in either direction. Supply localized labels and alternative move
+commands in the trailing menu for assistive technology and keyboard users.
+
 Navigation rows use `TRSpacing.small` above and below their content at every UI
 size. `TRTreeNav.uiSize` and `TRNavigationRow.uiSize` override row scale; when
 omitted, both follow `TRUiDensityScope`. Standard density preserves the 40

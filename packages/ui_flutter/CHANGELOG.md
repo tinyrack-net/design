@@ -1,4 +1,5 @@
 ## Unreleased
+- Let `TRNavigationRow.reorderHandle` share the leading rail while keeping drag, activation and trailing menu targets separate.
 - Add `TRCodeBlock.embedded` for selectable, scrollable code aligned with neighboring text inside a shared surface.
 - Keep select option focus strokes above the fill, without bright corners on semantic activation. Share settings row minima across toggle, navigation and choice rows.
 - Align compact settings select values at the trailing edge with a wrapping fallback and matching loading state.

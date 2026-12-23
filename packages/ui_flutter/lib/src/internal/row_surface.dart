@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,6 +58,7 @@ class RowSurface extends StatefulWidget {
     required this.uiSize,
     this.description,
     this.leading,
+    this.leadingExtent,
     this.trailing,
     this.selected = false,
     this.expanded = false,
@@ -80,6 +82,7 @@ class RowSurface extends StatefulWidget {
   final Widget label;
   final Widget? description;
   final Widget? leading;
+  final double? leadingExtent;
   final Widget? trailing;
   final bool selected;
   final bool active;
@@ -300,6 +303,15 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
               ),
     );
 
+    final baseHeight = widget.settings
+        ? (widget.description == null
+              ? SettingsRowMetrics.oneLine
+              : SettingsRowMetrics.twoLine)
+        : widget.compact || widget.explorer
+        ? TRControlMetrics.heightOf(widget.uiSize)
+        : isGroup
+        ? rowGroupMinHeight(widget.uiSize)
+        : rowLeafMinHeight(widget.uiSize);
     final row = MouseRegion(
       onEnter: widget.enabled ? (_) => _handlePointerEnter() : null,
       onExit: widget.enabled ? (_) => _handlePointerExit() : null,
@@ -382,28 +394,22 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
                     constraints: BoxConstraints(
                       minHeight:
                           clearance.vertical +
-                          (widget.settings
-                              ? (widget.description == null
-                                    ? SettingsRowMetrics.oneLine
-                                    : SettingsRowMetrics.twoLine)
-                              : widget.compact || widget.explorer
-                              ? TRControlMetrics.heightOf(widget.uiSize)
-                              : isGroup
-                              ? rowGroupMinHeight(widget.uiSize)
-                              : rowLeafMinHeight(widget.uiSize)),
+                          math.max(widget.leadingExtent ?? 0.0, baseHeight),
                     ),
                     padding:
                         clearance +
                         EdgeInsetsDirectional.symmetric(vertical: vertical)
                             .copyWith(
-                              start: edgePadding(
-                                inset,
-                                opticalInset(
-                                  context,
-                                  widget.leading,
-                                  start: true,
-                                ),
-                              ),
+                              start:
+                                  widget.leadingExtent ??
+                                  edgePadding(
+                                    inset,
+                                    opticalInset(
+                                      context,
+                                      widget.leading,
+                                      start: true,
+                                    ),
+                                  ),
                               end: edgePadding(inset, endInk),
                             )
                             .resolve(Directionality.of(context)),
