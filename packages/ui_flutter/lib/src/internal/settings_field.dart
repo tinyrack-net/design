@@ -234,3 +234,18 @@ Widget textFieldSupport(
     height: TRGeneratedTypographyLineHeights.md,
   ),
 );
+
+/// Only the direct request body borrows its host's rail. Descendant lists
+/// (including popovers) keep their own chrome and measurements.
+class RequestFormRail extends InheritedWidget {
+  const RequestFormRail({required this.inset, required super.child, super.key});
+  final double inset;
+  static double? of(BuildContext context, Widget form) {
+    final host = context.dependOnInheritedWidgetOfExactType<RequestFormRail>();
+    return identical(host?.child, form) ? host?.inset : null;
+  }
+
+  @override
+  bool updateShouldNotify(RequestFormRail oldWidget) =>
+      oldWidget.inset != inset || !identical(oldWidget.child, child);
+}

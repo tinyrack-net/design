@@ -17,6 +17,92 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
+  for (final direction in TextDirection.values) {
+    for (final density in TRUiDensity.values) {
+      testWidgets(
+        'embedded request fields and action faces share rails $direction $density',
+        (t) async {
+          final focus = FocusNode();
+          addTearDown(focus.dispose);
+          await t.pumpWidget(
+            _app(
+              Directionality(
+                textDirection: direction,
+                child: TRUiDensityScope(
+                  density: density,
+                  child: TRChatRequestCard(
+                    title: 'Sign in',
+                    icon: LucideIcons.keyRound,
+                    body: TRSettingsForm(
+                      children: [
+                        TRTextField(label: 'Email', focusNode: focus),
+                        TRNavigationRow.toggle(
+                          label: const Text('Notify'),
+                          checked: true,
+                          onChanged: (_) {},
+                        ),
+                      ],
+                    ),
+                    secondaryActions: [
+                      TRButton(
+                        appearance: TRAppearance.outline,
+                        onPressed: () {},
+                        child: const Text('Later'),
+                      ),
+                    ],
+                    actions: [
+                      TRButton(
+                        intent: TRIntent.primary,
+                        onPressed: () {},
+                        child: const Text('Save'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+          await t.pumpAndSettle();
+          final card = t.getRect(find.byType(TRChatRequestCard));
+          final form = t.getRect(find.byType(TRSettingsForm));
+          final title = t.getRect(find.text('Sign in'));
+          final email = t.getRect(find.text('Email'));
+          final toggle = t.getRect(find.text('Notify'));
+          double start(Rect r) =>
+              direction == TextDirection.ltr ? r.left : r.right;
+          expect(start(email), start(title));
+          expect(start(toggle), start(title));
+          expect(form.left, card.left + TRControlMetrics.borderWidth);
+          expect(form.right, card.right - TRControlMetrics.borderWidth);
+          await t.tapAt(Offset(form.left + 1, email.center.dy));
+          await t.pumpAndSettle();
+          expect(focus.hasPrimaryFocus, isTrue);
+          expect(t.getRect(find.text('Email')), email);
+          Rect face(String label) => t.getRect(
+            find
+                .descendant(
+                  of: find.widgetWithText(TRButton, label),
+                  matching: find.byWidgetPredicate(
+                    (w) =>
+                        w is AnimatedContainer && w.decoration is BoxDecoration,
+                  ),
+                )
+                .first,
+          );
+          expect(face('Later').height, face('Save').height);
+          expect(face('Later').center.dy, face('Save').center.dy);
+          expect(start(face('Later')), start(title));
+          expect(
+            direction == TextDirection.ltr
+                ? card.right - face('Save').right
+                : face('Save').left - card.left,
+            (start(card) - start(face('Later'))).abs(),
+          );
+        },
+      );
+    }
+  }
+
   testWidgets('pending requests share one width and the text rail', (
     tester,
   ) async {
@@ -41,7 +127,7 @@ void main() {
     expect(frame.left, tester.getTopLeft(find.byType(TRChatRequestCard)).dx);
     // Short and long requests stack on one edge instead of hugging content.
     expect(frame.width, 420);
-    final rail = frame.left + TRSpacing.large;
+    final rail = frame.left + TRSpacing.large + TRControlMetrics.borderWidth;
     expect(tester.getTopLeft(find.text('Tea')).dx, rail);
     expect(tester.getTopLeft(find.text('Tea or coffee?')).dx, rail);
     expect(tester.getTopLeft(find.byIcon(LucideIcons.keyRound)).dx, rail);
@@ -89,7 +175,7 @@ void main() {
           find.ancestor(of: find.text(l), matching: find.byType(TRButton)),
         ),
     ];
-    final inner = frame.deflate(TRSpacing.large);
+    final inner = frame.deflate(TRSpacing.large + TRControlMetrics.borderWidth);
     expect(buttons[0].left, closeTo(inner.left, .01));
     expect(buttons[2].right, closeTo(inner.right, .01));
     expect(buttons[2].left - buttons[1].right, closeTo(TRSpacing.small, .01));

@@ -560,6 +560,11 @@ descriptions, and inherited icons.
 `TRWindowFrameTitleBar` takes any widget in its `leading` and `actions` slots,
 so window commands are composed from `TRIconButton`.
 
+Use a direct `TRSettingsForm` body for grouped input in `TRChatRequestCard`.
+The form shares the card's text rail and square field rows, including full-width
+focus feedback and rules. Keep autofill scopes outside the card. Use an outline
+alternative with a filled primary for paired decisions; both retain the full hit target.
+
 `TRChatRequestCard` owns the context, title, supporting copy and body gaps.
 Pass `TRChatRequestOptions` directly: it aligns the editable answer with
 option labels in either direction. Long destinations wrap; never truncate a

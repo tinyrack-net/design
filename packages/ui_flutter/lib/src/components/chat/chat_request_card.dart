@@ -10,6 +10,7 @@ import '../../ui_density.dart';
 import '../button/button.dart';
 import '../../types.dart';
 import '../text/text.dart';
+import '../tree_nav/tree_nav.dart' show TRSettingsForm;
 import 'chat_request_parts.dart';
 
 /// A request from an assistant that waits for the reader: approve an action,
@@ -141,7 +142,7 @@ class TRChatRequestCard extends StatelessWidget {
     final end = insetOf(actions.lastOrNull);
     // Include the painted border and focus clearance. The header is never
     // positioned relative to an individual glyph or a particular language.
-    final rail = surfaceRail(TRSpacing.large, [
+    final rail = surfaceRail(TRSpacing.large + TRControlMetrics.borderWidth, [
       start,
       end,
     ], paintedBorder: true);
@@ -217,6 +218,16 @@ class TRChatRequestCard extends StatelessWidget {
                           horizontal: rail - chatRequestRowInset,
                         ),
                         child: body,
+                      )
+                    else if (body is TRSettingsForm)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: TRControlMetrics.borderWidth,
+                        ),
+                        child: RequestFormRail(
+                          inset: rail - TRControlMetrics.borderWidth,
+                          child: body,
+                        ),
                       )
                     else
                       inset(FramedFields(child: body)),

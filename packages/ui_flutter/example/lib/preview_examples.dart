@@ -953,8 +953,7 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
           'GitHub 로그인',
           'GitHub にサインイン',
         ),
-        body: const Column(
-          spacing: TRSpacing.medium,
+        body: const TRSettingsForm(
           children: [
             TRTextField(label: 'Username'),
             TRTextField(label: 'Password', obscureText: true, maxLines: 1),

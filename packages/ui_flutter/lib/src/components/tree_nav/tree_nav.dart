@@ -103,11 +103,15 @@ class TRSettingsForm extends StatelessWidget {
   const TRSettingsForm({required this.children, super.key});
   final List<Widget> children;
   @override
-  Widget build(BuildContext context) => _SettingsSurface(children: children);
+  Widget build(BuildContext context) => _SettingsSurface(
+    embeddedInset: RequestFormRail.of(context, this),
+    children: children,
+  );
 }
 
 class _SettingsSurface extends StatelessWidget {
-  const _SettingsSurface({required this.children});
+  const _SettingsSurface({required this.children, this.embeddedInset});
+  final double? embeddedInset;
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
@@ -121,26 +125,30 @@ class _SettingsSurface extends StatelessWidget {
     final icons = children.any(
       (row) => row is TRSettingsRow && row.leading != null,
     );
-    final inset = surfaceRail(SettingsRowMetrics.inset, [
-      for (final child in children)
-        if (child is TRNavigationRow)
-          // A menu can become a text command after a partial read. Reserve
-          // the same rail for its placeholder and the loaded action group.
-          if (opticalInset(context, child.trailing) case final offset
-              when offset > 0) ...[
-            offset,
-            TRControlMetrics.ghostInsetOf(
-              TRUiDensityScope.resolveSize(context, child.uiSize),
-            ),
-          ] else
-            0.0
-        else if (child is! TRSettingsRow) ...[
-          opticalInset(context, child, start: true),
-          opticalInset(context, child),
-        ],
-    ]);
+    final inset =
+        embeddedInset ??
+        surfaceRail(SettingsRowMetrics.inset, [
+          for (final child in children)
+            if (child is TRNavigationRow)
+              // A menu can become a text command after a partial read. Reserve
+              // the same rail for its placeholder and the loaded action group.
+              if (opticalInset(context, child.trailing) case final offset
+                  when offset > 0) ...[
+                offset,
+                TRControlMetrics.ghostInsetOf(
+                  TRUiDensityScope.resolveSize(context, child.uiSize),
+                ),
+              ] else
+                0.0
+            else if (child is! TRSettingsRow) ...[
+              opticalInset(context, child, start: true),
+              opticalInset(context, child),
+            ],
+        ]);
     Widget slot(int index, Widget child) {
-      const corners = SettingsRowMetrics.radius;
+      final corners = embeddedInset == null
+          ? SettingsRowMetrics.radius
+          : BorderRadius.zero;
       final radius = BorderRadius.vertical(
         top: index == 0 ? corners.topLeft : Radius.zero,
         bottom: index == children.length - 1 ? corners.bottomLeft : Radius.zero,
@@ -178,33 +186,30 @@ class _SettingsSurface extends StatelessWidget {
       );
     }
 
+    Widget rule() => ColoredBox(
+      color: colors.borderStrong.withValues(alpha: TRGeneratedOpacity.disabled),
+      child: const SizedBox(height: TRGeneratedBorders.defaultWidth),
+    );
+    final content = SettingsRail(
+      icons: icons,
+      inset: inset,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (embeddedInset != null) rule(),
+          for (final (i, row) in children.indexed) ...[
+            if (i > 0) rule(),
+            slot(i, row),
+          ],
+          if (embeddedInset != null) rule(),
+        ],
+      ),
+    );
+    if (embeddedInset != null) return content;
     return ClipRRect(
       borderRadius: SettingsRowMetrics.radius,
-      child: ColoredBox(
-        color: colors.surfaceMuted,
-        child: SettingsRail(
-          icons: icons,
-          inset: inset,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final (i, row) in children.indexed) ...[
-                if (i > 0)
-                  ColoredBox(
-                    color: colors.borderStrong.withValues(
-                      alpha: TRGeneratedOpacity.disabled,
-                    ),
-                    child: const SizedBox(
-                      height: TRGeneratedBorders.defaultWidth,
-                    ),
-                  ),
-                slot(i, row),
-              ],
-            ],
-          ),
-        ),
-      ),
+      child: ColoredBox(color: colors.surfaceMuted, child: content),
     );
   }
 }

@@ -1,4 +1,5 @@
 ## Unreleased
+- Embed request forms without a second surface. Align field labels, full-row feedback and paired action faces to the card frame.
 - Separate request context, title and body, wrap long destinations, and align free-text answers with choice labels without shrinking touch targets.
 - Add `TRCodeBlock(framed: false)` for document panes without changing the fill, text position or default framed appearance.
 - Support an optional second-line subject in tool history, aligned with the action and included in the accessible name.
