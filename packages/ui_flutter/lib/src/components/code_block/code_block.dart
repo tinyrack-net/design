@@ -23,6 +23,7 @@ class TRCodeBlock extends StatefulWidget {
     this.trailing,
     this.footer,
     this.wrap = false,
+    this.framed = true,
     super.key,
   });
 
@@ -38,6 +39,10 @@ class TRCodeBlock extends StatefulWidget {
   final Widget? footer;
 
   final bool wrap;
+
+  /// Set false for a full-bleed document pane. Only the border and corners
+  /// change; the fill, text insets, selection, scrolling and actions are shared.
+  final bool framed;
 
   @override
   State<TRCodeBlock> createState() => _TRCodeBlockState();
@@ -307,11 +312,15 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
     return DecoratedBox(
       decoration: BoxDecoration(
         color: result?.backgroundColor ?? colors.surfaceMuted,
-        border: Border.all(
-          color: generated.border,
-          width: TRGeneratedBorders.defaultWidth,
-        ),
-        borderRadius: BorderRadius.circular(TRGeneratedRadii.lg),
+        border: widget.framed
+            ? Border.all(
+                color: generated.border,
+                width: TRGeneratedBorders.defaultWidth,
+              )
+            : null,
+        borderRadius: widget.framed
+            ? BorderRadius.circular(TRGeneratedRadii.lg)
+            : null,
       ),
       child: Padding(
         // The border is never part of the available optical gutter.

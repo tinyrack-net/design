@@ -9,6 +9,7 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 // The preview highlighter stays outside the published package by design.
 // ignore: avoid_relative_lib_imports
 import '../../../example/lib/code_highlighter.dart';
+import '../../support/geometry.dart';
 
 Widget _app(Widget child, {ThemeMode themeMode = ThemeMode.light}) {
   return MaterialApp(
@@ -29,6 +30,49 @@ TRCodeHighlightResult _highlighted(String value, {Color? color}) {
 }
 
 void main() {
+  for (final theme in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('unframed code keeps the fill and text rails in $theme', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TRCodeBlock(code: 'sample', wrap: true),
+              TRCodeBlock(code: 'sample', wrap: true, framed: false),
+            ],
+          ),
+          themeMode: theme,
+        ),
+      );
+      final blocks = find.byType(TRCodeBlock);
+      final paint = find.descendant(
+        of: blocks,
+        matching: find.byType(DecoratedBox),
+      );
+      BoxDecoration surface(int i) =>
+          tester.widget<DecoratedBox>(paint.at(i)).decoration as BoxDecoration;
+      expect(surface(0).border, isNotNull);
+      expect(surface(0).borderRadius, isNotNull);
+      expect(surface(1).color, surface(0).color);
+      expect(surface(1).border, isNull);
+      expect(surface(1).borderRadius, isNull);
+      final frames = [
+        for (final i in [0, 1]) tester.getRect(paint.at(i)),
+      ];
+      expect(frames.first.bottom, frames.last.top);
+      expect(frames.first.size, frames.last.size);
+      expectEqualGaps([
+        for (final i in [0, 1])
+          tester.getRect(find.text('sample').at(i)).left - frames[i].left,
+      ]);
+      expectEqualGaps([
+        for (final i in [0, 1])
+          tester.getRect(find.text('sample').at(i)).top - frames[i].top,
+      ]);
+    });
+  }
   testWidgets('plain code does not consult a highlighter', (tester) async {
     var calls = 0;
     await tester.pumpWidget(

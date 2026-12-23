@@ -1,4 +1,5 @@
 ## Unreleased
+- Add `TRCodeBlock(framed: false)` for document panes without changing the fill, text position or default framed appearance.
 - Support an optional second-line subject in tool history, aligned with the action and included in the accessible name.
 - Allow a persistent `TRFloatingPane` title to omit its surface when the pane already provides contrast.
 - Keep a popover open while a select or another anchored layer inside it is used, and deliver the choice. A tap outside every layer still dismisses it.
