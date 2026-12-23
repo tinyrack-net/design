@@ -30,6 +30,55 @@ TRCodeHighlightResult _highlighted(String value, {Color? color}) {
 }
 
 void main() {
+  for (final direction in TextDirection.values) {
+    testWidgets('embedded code shares the card text rail in $direction', (
+      t,
+    ) async {
+      for (final density in TRUiDensity.values) {
+        for (final wrap in [true, false]) {
+          for (final scale in [1.0, 1.5]) {
+            await t.pumpWidget(
+              _app(
+                Directionality(
+                  textDirection: direction,
+                  child: MediaQuery(
+                    data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+                    child: TRUiDensityScope(
+                      density: density,
+                      child: TRListCard(
+                        children: [
+                          TRFlowColumn.related(
+                            children: [
+                              const Text('Input'),
+                              TRCodeBlock.embedded(code: 'value', wrap: wrap),
+                              const Text('Result'),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            final first = t.getRect(find.text('Input'));
+            final last = t.getRect(find.text('Result'));
+            final value = t.getRect(find.text('value'));
+            expectEqualGaps([
+              value.top - first.bottom,
+              last.top - value.bottom,
+            ]);
+            expect(value.top, t.getRect(find.byType(TRCodeBlock)).top);
+            expect(value.bottom, t.getRect(find.byType(TRCodeBlock)).bottom);
+            expect(
+              direction == TextDirection.ltr ? value.left : value.right,
+              direction == TextDirection.ltr ? first.left : first.right,
+            );
+          }
+        }
+      }
+    });
+  }
   for (final theme in [ThemeMode.light, ThemeMode.dark]) {
     testWidgets('unframed code keeps the fill and text rails in $theme', (
       tester,

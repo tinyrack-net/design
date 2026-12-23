@@ -26,7 +26,25 @@ class TRCodeBlock extends StatefulWidget {
     this.framed = true,
     this.inset = false,
     super.key,
-  });
+  }) : embedded = false;
+
+  /// Plain content in a parent-owned surface such as a list card. The parent
+  /// owns the background, insets, accessible label and selection area. Code
+  /// keeps its horizontal scrolling, highlighting and optional footer actions.
+  const TRCodeBlock.embedded({
+    required this.code,
+    this.highlighter,
+    this.language,
+    this.onHighlightFailure,
+    this.footer,
+    this.wrap = false,
+    super.key,
+  }) : embedded = true,
+       framed = false,
+       inset = false,
+       trailing = null;
+
+  final bool embedded;
 
   final String code;
   final TRCodeHighlighter? highlighter;
@@ -280,6 +298,16 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
               ),
             ),
           );
+    final footer = widget.footer;
+    if (widget.embedded) {
+      if (footer == null) return code;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: TRGeneratedSpacing.xs,
+        children: [code, footer],
+      );
+    }
     final trailing = widget.trailing;
     final body = trailing == null
         ? code
@@ -293,7 +321,6 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
           );
 
     const border = TRGeneratedBorders.defaultWidth;
-    final footer = widget.footer;
     final start = opticalInset(context, footer, start: true);
     final end = opticalInset(context, footer);
     final command = opticalInset(context, trailing);

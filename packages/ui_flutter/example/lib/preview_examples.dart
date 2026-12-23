@@ -706,6 +706,16 @@ Widget _codeBlockModes(BuildContext context, Locale locale) => const SizedBox(
     spacing: TRSpacing.medium,
     children: [
       TRCodeBlock(code: 'rack-a: healthy'),
+      TRListCard(
+        children: [
+          TRFlowColumn.related(
+            children: [
+              Text('Status'),
+              TRCodeBlock.embedded(code: 'rack-c: healthy'),
+            ],
+          ),
+        ],
+      ),
       TRCodeBlock(code: 'rack-b: healthy', framed: false),
       TRCodeBlock(code: '{\n  "status": "healthy"\n}', language: 'json'),
       TRCodeBlock(code: 'puts "healthy"', language: 'ruby'),
