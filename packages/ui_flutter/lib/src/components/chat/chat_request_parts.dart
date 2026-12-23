@@ -6,6 +6,7 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/disclosure_feedback.dart';
 import '../../internal/focus_source.dart';
+import '../../internal/settings_field.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
@@ -73,15 +74,20 @@ class TRChatRequestOptions extends StatelessWidget {
                 size: TRGeneratedControlMetrics.mdIconSize,
                 color: context.tinyrackTheme.textMuted,
               ),
-              child: TRTextField(
-                controller: other,
-                placeholder: otherPlaceholder,
-                appearance: TRFieldAppearance.ghost,
-                enabled: enabled,
-                maxLines: 1,
-                textInputAction: TextInputAction.done,
-                onEditingComplete: other.clearComposing,
-                onSubmitted: onOtherSubmitted,
+              // The option frame already owns the leading icon and text inset.
+              child: SettingsFieldScope(
+                inset: 0,
+                select: false,
+                child: TRTextField(
+                  controller: other,
+                  placeholder: otherPlaceholder,
+                  appearance: TRFieldAppearance.ghost,
+                  enabled: enabled,
+                  maxLines: 1,
+                  textInputAction: TextInputAction.done,
+                  onEditingComplete: other.clearComposing,
+                  onSubmitted: onOtherSubmitted,
+                ),
               ),
             ),
         ],

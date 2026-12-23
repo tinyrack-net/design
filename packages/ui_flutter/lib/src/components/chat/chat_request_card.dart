@@ -6,6 +6,8 @@ import '../../generated/tokens.g.dart';
 import '../../internal/optical.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
+import '../../ui_density.dart';
+import '../button/button.dart';
 import '../../types.dart';
 import '../text/text.dart';
 import 'chat_request_parts.dart';
@@ -126,14 +128,20 @@ class TRChatRequestCard extends StatelessWidget {
           final text? => _Eyebrow(icon: icon, text: text, intent: intent),
           null => null,
         };
-    final start = opticalInset(
-      context,
-      secondaryActions.firstOrNull,
-      start: true,
-    );
-    final end = opticalInset(context, actions.lastOrNull);
-    // Unlike Material dialogs, this border paints inside the frame.
-    final rail = surfaceRail(TRSpacing.medium, [
+    double insetOf(Widget? action, {bool start = false}) {
+      if (action is TRButton && action.appearance == TRAppearance.ghost) {
+        return RequestActions.ghostInset(
+          TRUiDensityScope.resolveSize(context, action.uiSize),
+        );
+      }
+      return opticalInset(context, action, start: start);
+    }
+
+    final start = insetOf(secondaryActions.firstOrNull, start: true);
+    final end = insetOf(actions.lastOrNull);
+    // Include the painted border and focus clearance. The header is never
+    // positioned relative to an individual glyph or a particular language.
+    final rail = surfaceRail(TRSpacing.large, [
       start,
       end,
     ], paintedBorder: true);
@@ -161,10 +169,10 @@ class TRChatRequestCard extends StatelessWidget {
             ),
             child: Padding(
               padding: EdgeInsets.only(
-                top: TRSpacing.medium,
+                top: TRSpacing.large + TRControlMetrics.borderWidth,
                 bottom:
-                    TRSpacing.medium +
-                    (hasFooter ? TRControlMetrics.borderWidth : 0),
+                    (hasFooter ? TRSpacing.medium : TRSpacing.large) +
+                    TRControlMetrics.borderWidth,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,7 +180,7 @@ class TRChatRequestCard extends StatelessWidget {
                 children: [
                   if (lead != null) ...[
                     inset(lead),
-                    const SizedBox(height: TRSpacing.extraSmall),
+                    const SizedBox(height: TRSpacing.small),
                   ],
                   inset(
                     Semantics(
@@ -185,7 +193,7 @@ class TRChatRequestCard extends StatelessWidget {
                     ),
                   ),
                   if (description case final description?) ...[
-                    const SizedBox(height: TRSpacing.extraSmall),
+                    const SizedBox(height: TRSpacing.small),
                     inset(
                       TRText(
                         description,
@@ -197,8 +205,8 @@ class TRChatRequestCard extends StatelessWidget {
                   if (body case final body?) ...[
                     SizedBox(
                       height: body is TRChatRequestOptions
-                          ? TRSpacing.extraSmall
-                          : TRSpacing.small,
+                          ? TRSpacing.small
+                          : TRSpacing.large,
                     ),
                     // Option rows carry their own inset so their hover ink
                     // reaches closer to the frame while glyphs stay on the
@@ -221,9 +229,11 @@ class TRChatRequestCard extends StatelessWidget {
                         end: edgePadding(rail, end),
                       ),
                       child: FramedActions(
-                        child: _Footer(
-                          secondaryActions: secondaryActions,
-                          actions: actions,
+                        child: RequestActions(
+                          child: _Footer(
+                            secondaryActions: secondaryActions,
+                            actions: actions,
+                          ),
                         ),
                       ),
                     ),
@@ -268,7 +278,6 @@ class _Eyebrow extends StatelessWidget {
             text,
             variant: TRTextVariant.caption,
             color: TRTextColor.muted,
-            truncate: true,
           ),
         ),
       ],

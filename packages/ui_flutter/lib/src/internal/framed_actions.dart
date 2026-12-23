@@ -5,6 +5,18 @@ import '../types.dart';
 import '../ui_density.dart';
 import 'field_layout.dart';
 
+/// Chat cards have one label rail across steps. Symmetric ghost padding
+/// keeps the action target inside the frame without indenting the body.
+class RequestActions extends InheritedWidget {
+  const RequestActions({required super.child, super.key});
+  static double ghostInset(TRUiSize size) =>
+      TRControlMetrics.ghostInsetOf(size.compactStep);
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<RequestActions>() != null;
+  @override
+  bool updateShouldNotify(RequestActions oldWidget) => false;
+}
+
 /// Only a surface that already owns a gutter opts its action slot in.
 /// This affects paint, never the button's layout, semantics or hit bounds.
 class FramedActions extends InheritedWidget {

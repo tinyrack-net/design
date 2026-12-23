@@ -94,7 +94,9 @@ class TRButton extends StatelessWidget {
     );
     final padding = EdgeInsets.symmetric(
       horizontal: appearance == TRAppearance.ghost
-          ? TRControlMetrics.ghostInsetOf(effectiveUiSize)
+          ? (RequestActions.of(context)
+                ? RequestActions.ghostInset(effectiveUiSize)
+                : TRControlMetrics.ghostInsetOf(effectiveUiSize))
           : TRControlMetrics.buttonInsetOf(effectiveUiSize),
     );
     final gap = switch (effectiveUiSize) {

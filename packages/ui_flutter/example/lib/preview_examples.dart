@@ -941,6 +941,12 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
       TRChatRequestCard(
         icon: LucideIcons.keyRound,
         eyebrow: 'github.com',
+        description: _pick(
+          locale,
+          'Use your work account.',
+          '업무용 계정을 사용하세요.',
+          '仕事用のアカウントを使用してください。',
+        ),
         title: _pick(
           locale,
           'Sign in to GitHub',

@@ -560,6 +560,11 @@ descriptions, and inherited icons.
 `TRWindowFrameTitleBar` takes any widget in its `leading` and `actions` slots,
 so window commands are composed from `TRIconButton`.
 
+`TRChatRequestCard` owns the context, title, supporting copy and body gaps.
+Pass `TRChatRequestOptions` directly: it aligns the editable answer with
+option labels in either direction. Long destinations wrap; never truncate a
+host or rely on an icon to identify a service.
+
 Use `TRChatStatusRow.preparing` before a compact tool has details. It shares
 its header with `TRChatToolDisclosure`: one leading glyph, a single-line
 label, a trailing status and reserved chevron space. It has no tap action

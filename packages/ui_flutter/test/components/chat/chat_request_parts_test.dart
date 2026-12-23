@@ -38,6 +38,83 @@ Rect _row(WidgetTester tester, String label) => tester.getRect(
 );
 
 void main() {
+  for (final dir in TextDirection.values) {
+    for (final density in TRUiDensity.values) {
+      testWidgets(
+        'request heading, body, choice and typed answer rails $dir $density',
+        (t) async {
+          final other = TextEditingController();
+          addTearDown(other.dispose);
+          await t.pumpWidget(
+            _app(
+              Directionality(
+                textDirection: dir,
+                child: TRUiDensityScope(
+                  density: density,
+                  child: TRChatRequestCard(
+                    icon: LucideIcons.file,
+                    eyebrow: 'Step 1 of 3',
+                    title: 'Choose',
+                    description: 'Choose several',
+                    body: TRChatRequestOptions(
+                      options: const ['News'],
+                      selected: const {},
+                      onSelect: (_) {},
+                      otherController: other,
+                      otherPlaceholder: 'Other',
+                    ),
+                    secondaryActions: [
+                      TRButton(
+                        appearance: TRAppearance.ghost,
+                        onPressed: () {},
+                        child: const Text('Skip'),
+                      ),
+                    ],
+                    actions: [
+                      TRButton(onPressed: () {}, child: const Text('Next')),
+                    ],
+                  ),
+                ),
+              ),
+              width: 320,
+              screen: 390,
+            ),
+          );
+          double start(Rect r) => dir == TextDirection.ltr ? r.left : r.right;
+          Rect text(String s) => t.getRect(find.text(s));
+          final label = text('News');
+          expect(start(text('Other')), closeTo(start(label), .01));
+          await t.enterText(find.byType(EditableText), 'Typed');
+          await t.pumpAndSettle();
+          expect(
+            start(t.getRect(find.byType(EditableText))),
+            closeTo(start(label), .01),
+          );
+          expect(start(text('Skip')), closeTo(start(text('Choose')), .01));
+          expect(start(text('Choose several')), start(text('Choose')));
+          expect(
+            text('Choose').top - text('Step 1 of 3').bottom,
+            TRSpacing.small,
+          );
+          expect(
+            text('Choose several').top - text('Choose').bottom,
+            TRSpacing.small,
+          );
+          expect(
+            _row(t, 'News').top - text('Choose several').bottom,
+            TRSpacing.small,
+          );
+          expect(
+            t.getRect(find.widgetWithText(TRButton, 'Next')).height,
+            TRControlMetrics.heightOf(
+              TRUiDensityScope.resolveSize(t.element(find.text('Next')), null),
+            ),
+          );
+        },
+      );
+    }
+  }
+
   testWidgets('every part of the card shares one text rail', (tester) async {
     final other = TextEditingController();
     addTearDown(other.dispose);
@@ -108,7 +185,7 @@ void main() {
     // The footer: skip at the start, the primary action at the end.
     final skip = tester.getRect(find.byType(TRButton).first);
     final next = tester.getRect(find.byType(TRButton).last);
-    expect(row.top - title.bottom, TRSpacing.extraSmall);
+    expect(row.top - title.bottom, TRSpacing.small);
     expect(
       skip.top - tester.getBottomLeft(find.byType(TRChatRequestOptions)).dy,
       TRSpacing.medium,

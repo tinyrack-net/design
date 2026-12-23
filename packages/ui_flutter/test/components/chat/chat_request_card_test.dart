@@ -41,16 +41,22 @@ void main() {
     expect(frame.left, tester.getTopLeft(find.byType(TRChatRequestCard)).dx);
     // Short and long requests stack on one edge instead of hugging content.
     expect(frame.width, 420);
-    final rail = frame.left + TRSpacing.medium;
+    final rail = frame.left + TRSpacing.large;
     expect(tester.getTopLeft(find.text('Tea')).dx, rail);
     expect(tester.getTopLeft(find.text('Tea or coffee?')).dx, rail);
     expect(tester.getTopLeft(find.byIcon(LucideIcons.keyRound)).dx, rail);
-    // Dense: no badge column, the eyebrow sits directly over the title.
+    // Context, heading, and body have separate spacing roles.
     final eyebrow = tester.getRect(find.text('example.com'));
     final title = tester.getRect(find.text('Tea or coffee?'));
-    expect(title.top - eyebrow.bottom, TRSpacing.extraSmall);
+    expect(title.top - eyebrow.bottom, TRSpacing.small);
+    final body = tester.getRect(find.text('Tea'));
+    expect(body.top - title.bottom, TRSpacing.large);
+    expect(frame.bottom - body.bottom, eyebrow.top - frame.top);
     // The border paints inside the inset; it never shifts the content.
-    expect(eyebrow.top - frame.top, TRSpacing.medium);
+    expect(
+      eyebrow.top - frame.top,
+      TRSpacing.large + TRControlMetrics.borderWidth,
+    );
   });
 
   testWidgets('the primary action sits at the trailing corner', (tester) async {
@@ -83,12 +89,12 @@ void main() {
           find.ancestor(of: find.text(l), matching: find.byType(TRButton)),
         ),
     ];
-    final inner = frame.deflate(TRSpacing.medium);
+    final inner = frame.deflate(TRSpacing.large);
     expect(buttons[0].left, closeTo(inner.left, .01));
     expect(buttons[2].right, closeTo(inner.right, .01));
     expect(buttons[2].left - buttons[1].right, closeTo(TRSpacing.small, .01));
     expect(
-      inner.bottom - buttons[2].bottom,
+      frame.bottom - buttons[2].bottom - TRSpacing.medium,
       closeTo(TRControlMetrics.borderWidth, .01),
     );
     for (final b in buttons) {
