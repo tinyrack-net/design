@@ -1,4 +1,5 @@
 ## Unreleased
+- Suppress the browser menu only over enabled Flutter TRContextMenu targets on secondary click.
 - Distinguish active card editors from the page and adjacent hovered rows with the Flutter `surfaceEditing` token. Preserve keyboard rings and placeholder contrast.
 - Reserve the editing ring for Tab and Shift+Tab. Pointer editing keeps the fill and caret without hiding validation errors.
 - Apply changed list clearance on the first frame when adjacent keyed rows appear or disappear; animate only interaction paint.

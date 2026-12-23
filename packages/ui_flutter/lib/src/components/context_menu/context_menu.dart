@@ -9,6 +9,8 @@ import '../../internal/layer.dart';
 import '../../tokens.dart';
 import '../../ui_density.dart';
 import '../menu/menu.dart';
+import 'browser_menu_stub.dart'
+    if (dart.library.js_interop) 'browser_menu_web.dart';
 import 'menu_model.dart';
 
 export 'menu_model.dart';
@@ -115,6 +117,7 @@ class TRContextMenuPresenterScope extends InheritedWidget {
 
 // @tinyrack-preview context-menu
 /// Opens menu items at a pointer or keyboard context-menu position.
+/// On web, enabled targets replace the browser menu on right-click.
 ///
 /// The default constructor takes widgets and always draws them with Flutter,
 /// because arbitrary widgets cannot be handed to an operating-system menu. Use
@@ -243,62 +246,65 @@ class _TRContextMenuState extends State<TRContextMenu> {
             child: widget.child,
           );
 
-    return FocusableActionDetector(
-      skipTraversal: widget.skipTraversal,
+    return browserMenuTarget(
       enabled: widget.enabled,
-      shortcuts: const {
-        SingleActivator(LogicalKeyboardKey.contextMenu):
-            _ContextMenuKeyboardIntent(),
-        SingleActivator(LogicalKeyboardKey.f10, shift: true):
-            _ContextMenuKeyboardIntent(),
-      },
-      actions: {
-        _ContextMenuKeyboardIntent: CallbackAction<_ContextMenuKeyboardIntent>(
-          onInvoke: (_) {
-            final box = context.findRenderObject();
-            if (box is! RenderBox) return null;
-            // A keyboard request carries no pointer, so the menu hangs from the
-            // bottom-left of the target the way a system menu does.
-            _openAt(box.localToGlobal(box.size.bottomLeft(Offset.zero)));
-            return null;
-          },
-        ),
-      },
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onSecondaryTapDown: widget.enabled
-            ? (details) => _openAt(details.globalPosition)
-            : null,
-        // A long press means "context menu" only for a pointer without a
-        // secondary button; a held mouse button must never open it.
+      child: FocusableActionDetector(
+        skipTraversal: widget.skipTraversal,
+        enabled: widget.enabled,
+        shortcuts: const {
+          SingleActivator(LogicalKeyboardKey.contextMenu):
+              _ContextMenuKeyboardIntent(),
+          SingleActivator(LogicalKeyboardKey.f10, shift: true):
+              _ContextMenuKeyboardIntent(),
+        },
+        actions: {
+          _ContextMenuKeyboardIntent: CallbackAction<_ContextMenuKeyboardIntent>(
+            onInvoke: (_) {
+              final box = context.findRenderObject();
+              if (box is! RenderBox) return null;
+              // A keyboard request carries no pointer, so the menu hangs from the
+              // bottom-left of the target the way a system menu does.
+              _openAt(box.localToGlobal(box.size.bottomLeft(Offset.zero)));
+              return null;
+            },
+          ),
+        },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          supportedDevices: const {
-            PointerDeviceKind.touch,
-            PointerDeviceKind.stylus,
-          },
-          onLongPressStart: widget.enabled
-              ? (details) {
-                  if (widget.controller == null &&
-                      widget.menuController == null &&
-                      TRAdaptiveActions.supports(
-                        context,
-                        widget.menuChildren,
-                      )) {
-                    unawaited(
-                      TRAdaptiveActions.show(
-                        context,
-                        widget.menuChildren,
-                        onOpen: widget.onOpen,
-                        onClose: widget.onClose,
-                      ),
-                    );
-                  } else {
-                    _openAt(details.globalPosition);
-                  }
-                }
+          onSecondaryTapDown: widget.enabled
+              ? (details) => _openAt(details.globalPosition)
               : null,
-          child: host,
+          // A long press means "context menu" only for a pointer without a
+          // secondary button; a held mouse button must never open it.
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            supportedDevices: const {
+              PointerDeviceKind.touch,
+              PointerDeviceKind.stylus,
+            },
+            onLongPressStart: widget.enabled
+                ? (details) {
+                    if (widget.controller == null &&
+                        widget.menuController == null &&
+                        TRAdaptiveActions.supports(
+                          context,
+                          widget.menuChildren,
+                        )) {
+                      unawaited(
+                        TRAdaptiveActions.show(
+                          context,
+                          widget.menuChildren,
+                          onOpen: widget.onOpen,
+                          onClose: widget.onClose,
+                        ),
+                      );
+                    } else {
+                      _openAt(details.globalPosition);
+                    }
+                  }
+                : null,
+            child: host,
+          ),
         ),
       ),
     );
