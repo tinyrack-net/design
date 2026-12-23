@@ -33,7 +33,8 @@ class TRButton extends StatelessWidget {
     this.loadingLabel,
     this.uiSize,
     super.key,
-  }) : _hideChildWhenLoading = false,
+  }) : _segment = null,
+       _hideChildWhenLoading = false,
        _paddingOverride = null,
        _semanticLabel = null;
 
@@ -47,12 +48,14 @@ class TRButton extends StatelessWidget {
     required this.intent,
     required this.loading,
     required this.loadingLabel,
+    this._segment,
     required this.uiSize,
     this.autofocus = false,
     this.focusNode,
   }) : leading = null,
        multiline = false;
 
+  final bool? _segment;
   final Widget child;
 
   /// Optional icon before [child], sized to the control and spaced with the
@@ -88,7 +91,7 @@ class TRButton extends StatelessWidget {
     final disabled = onPressed == null || loading;
     final size = Size(
       0,
-      _hideChildWhenLoading || multiline
+      (_hideChildWhenLoading && _segment == null) || multiline
           ? TRControlMetrics.heightOf(effectiveUiSize)
           : singleLineHeight(context, effectiveUiSize),
     );
@@ -274,9 +277,11 @@ class TRButton extends StatelessWidget {
           )
         : label;
     return _TRButtonInteractionFrame(
+      segment: _segment,
+      divider: buttonForeground.withValues(alpha: TRGeneratedOpacity.disabled),
       faceInset: EdgeInsets.symmetric(
         vertical: faceInset,
-        horizontal: _hideChildWhenLoading ? faceInset : 0,
+        horizontal: _hideChildWhenLoading && _segment == null ? faceInset : 0,
       ),
       outline: insetOutline ? borderColor : null,
       autofocus: autofocus,
@@ -330,3 +335,27 @@ class TRButton extends StatelessWidget {
     );
   }
 }
+
+/// Internal construction shared only with the split menu. Each half keeps
+/// the normal command interaction, palette and keyboard ownership.
+TRButton menuSegment({
+  required Widget child,
+  required TRUiSize size,
+  required TRIntent intent,
+  required VoidCallback? onPressed,
+  String? label,
+  FocusNode? focusNode,
+}) => TRButton._(
+  label != null,
+  label == null ? null : EdgeInsets.zero,
+  label,
+  segment: label != null,
+  appearance: TRAppearance.solid,
+  intent: intent,
+  loading: false,
+  loadingLabel: null,
+  uiSize: size,
+  focusNode: focusNode,
+  onPressed: onPressed,
+  child: child,
+);

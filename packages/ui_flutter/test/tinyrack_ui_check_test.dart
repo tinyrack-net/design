@@ -223,6 +223,9 @@ final dialog = ui.TRDialog(actions:Wrap(children:[Padding(padding:EdgeInsets.all
 final pane = ui.TRSettingsForm(children:[Align(child:Padding(padding:EdgeInsets.all(gap),child:plain))]);
 final ok = ui.TRDialog(actions:Wrap(spacing:gap, children:[plain, solid]));
 final code = ui.TRCodeBlock(code:'sample',footer:Padding(padding:EdgeInsets.only(left:gap),child:plain));
+final split = ui.TRMenu.split(trigger:Text('Run'),primaryAction:(){},label:'Options',menuChildren:[plain]);
+final badSplit = ui.TRDialog(actions:Wrap(children:[Padding(padding:EdgeInsets.all(gap),child:split)]));
+final goodSplit = ui.TRDialog(actions:Wrap(children:[split]));
 ''');
       for (final strict in [false, true]) {
         final result = await checkTinyrackProject(
@@ -230,7 +233,7 @@ final code = ui.TRCodeBlock(code:'sample',footer:Padding(padding:EdgeInsets.only
         );
         expect(
           result.violations.where((v) => v.ruleId == rule).map((v) => v.line),
-          unorderedEquals([7, 8, 10, 11, 17, 18, 22, 23, 25]),
+          unorderedEquals([7, 8, 10, 11, 17, 18, 22, 23, 25, 27]),
         );
       }
     },

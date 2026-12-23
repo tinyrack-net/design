@@ -6,17 +6,102 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 Widget _app(Widget child) => MaterialApp(
   theme: TinyrackTheme.dark(),
   home: Scaffold(
-    body: MediaQuery(
-      data: const MediaQueryData(disableAnimations: true),
-      child: Align(
-        alignment: Alignment.topLeft,
-        child: SizedBox(width: 420, child: child),
+    body: Builder(
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: 420, child: child),
+        ),
       ),
     ),
   ),
 );
 
 void main() {
+  for (final direction in TextDirection.values) {
+    for (final density in TRUiDensity.values) {
+      testWidgets(
+        'split decision owns two touching targets $direction $density',
+        (t) async {
+          int run = 0, extra = 0;
+          await t.pumpWidget(
+            _app(
+              Directionality(
+                textDirection: direction,
+                child: TRUiDensityScope(
+                  density: density,
+                  child: TRChatRequestCard(
+                    title: 'Run?',
+                    icon: LucideIcons.play,
+                    body: const TRCodeBlock(code: 'run', inset: true),
+                    secondaryActions: [
+                      TRButton(
+                        appearance: TRAppearance.outline,
+                        onPressed: () {},
+                        child: const Text('No'),
+                      ),
+                    ],
+                    actions: [
+                      TRMenu.split(
+                        trigger: const Text('Run'),
+                        primaryAction: () => run++,
+                        label: 'Options',
+                        menuChildren: [
+                          TRMenuItem(
+                            onPressed: () => extra++,
+                            child: const Text('Later'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+          await t.pumpAndSettle();
+          final halves = find.descendant(
+            of: find.byType(TRMenu),
+            matching: find.byType(TRButton),
+          );
+          final left = t.getRect(halves.first), right = t.getRect(halves.last);
+          expect(left.expandToInclude(right), t.getRect(find.byType(TRMenu)));
+          expect(
+            left.width + right.width,
+            t.getSize(find.byType(TRMenu)).width,
+          );
+          expect(left.height, right.height);
+          expect(left.center.dy, t.getCenter(find.text('No')).dy);
+          Finder face(Finder target) => find
+              .descendant(of: target, matching: find.byType(AnimatedContainer))
+              .first;
+          final a = t.getRect(face(halves.first)),
+              b = t.getRect(face(halves.last));
+          expect(a.height, b.height);
+          expect(a.top, b.top);
+          expect(
+            direction == TextDirection.ltr ? a.right : a.left,
+            direction == TextDirection.ltr ? b.left : b.right,
+          );
+          final gesture = await t.startGesture(left.center);
+          await t.pumpAndSettle();
+          expect(t.getRect(face(halves.first)), a);
+          await gesture.up();
+          await t.pumpAndSettle();
+          expect(run, 1);
+          await t.tap(halves.last);
+          await t.pumpAndSettle();
+          expect(run, 1);
+          expect(extra, 0);
+          await t.tap(find.text('Later'));
+          await t.pumpAndSettle();
+          expect(extra, 1);
+          expect(run, 1);
+        },
+      );
+    }
+  }
   for (final direction in TextDirection.values) {
     for (final density in TRUiDensity.values) {
       testWidgets(

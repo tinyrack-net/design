@@ -24,6 +24,7 @@ class TRCodeBlock extends StatefulWidget {
     this.footer,
     this.wrap = false,
     this.framed = true,
+    this.inset = false,
     super.key,
   });
 
@@ -43,6 +44,9 @@ class TRCodeBlock extends StatefulWidget {
   /// Set false for a full-bleed document pane. Only the border and corners
   /// change; the fill, text insets, selection, scrolling and actions are shared.
   final bool framed;
+
+  /// Use the canvas tone against a muted parent surface.
+  final bool inset;
 
   @override
   State<TRCodeBlock> createState() => _TRCodeBlockState();
@@ -311,7 +315,9 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
     );
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: result?.backgroundColor ?? colors.surfaceMuted,
+        color:
+            result?.backgroundColor ??
+            (widget.inset ? colors.surface : colors.surfaceMuted),
         border: widget.framed
             ? Border.all(
                 color: generated.border,

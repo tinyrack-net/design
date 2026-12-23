@@ -1,4 +1,5 @@
 ## Unreleased
+- Add split menu actions and inset code surfaces for muted cards.
 - Embed request forms without a second surface. Align field labels, full-row feedback and paired action faces to the card frame.
 - Separate request context, title and body, wrap long destinations, and align free-text answers with choice labels without shrinking touch targets.
 - Add `TRCodeBlock(framed: false)` for document panes without changing the fill, text position or default framed appearance.

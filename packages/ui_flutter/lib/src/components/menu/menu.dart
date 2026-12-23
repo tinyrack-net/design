@@ -12,6 +12,8 @@ import '../../types.dart';
 import '../focus_ring/focus_ring.dart';
 import '../adaptive_pane/adaptive_pane.dart';
 import '../drawer/drawer.dart';
+import '../button/button_widget.dart' show menuSegment;
+import '../../internal/field_layout.dart' show singleLineHeight;
 
 const _defaultMenuLayerSize = TRLayerSize(
   width: TRLayerWidth.content(
@@ -94,7 +96,9 @@ class TRMenu extends StatefulWidget {
     this.uiSize,
     this.useRootOverlay = true,
     super.key,
-  }) : label = null;
+  }) : primaryAction = null,
+       intent = TRIntent.primary,
+       label = null;
 
   /// Creates a menu whose trigger is a circular icon control.
   ///
@@ -120,9 +124,35 @@ class TRMenu extends StatefulWidget {
     this.uiSize,
     this.useRootOverlay = true,
     super.key,
-  }) : trigger = icon,
+  }) : primaryAction = null,
+       intent = TRIntent.primary,
+       trigger = icon,
        trailingAction = null,
        round = false;
+
+  /// One pill with separate focus and hit targets. Only the trailing control
+  /// opens the menu; [primaryAction] never implicitly selects a menu item.
+  const TRMenu.split({
+    required this.trigger,
+    required VoidCallback this.primaryAction,
+    required String this.label,
+    required this.menuChildren,
+    this.intent = TRIntent.primary,
+    this.enabled = true,
+    this.uiSize,
+    super.key,
+  }) : trailingAction = null,
+       round = false,
+       autofocus = false,
+       controller = null,
+       focusNode = null,
+       layerSize = _defaultMenuLayerSize,
+       onClose = null,
+       onOpen = null,
+       useRootOverlay = true,
+       alignmentOffset = const Offset(0, TRGeneratedSpacing.xs);
+  final VoidCallback? primaryAction;
+  final TRIntent intent;
 
   /// An independent control beside the trigger. The complete row anchors
   /// the popup, including the action and the shared gap. Requires bounded
@@ -250,7 +280,10 @@ class _TRMenuState extends State<TRMenu> {
     final controlSize = TRUiDensityScope.controlSizeOf(context);
     final controller = _controller;
     final colors = context.tinyrackTheme;
-    final height = TRControlMetrics.heightOf(uiSize);
+    final split = widget.primaryAction != null;
+    final height = split
+        ? singleLineHeight(context, uiSize)
+        : TRControlMetrics.heightOf(uiSize);
     final iconLabel = widget.label;
     final square = iconLabel != null;
     final round = widget.round || square;
@@ -321,7 +354,7 @@ class _TRMenuState extends State<TRMenu> {
 
     return SizedBox(
       height: height,
-      width: square ? height : null,
+      width: square && !split ? height : null,
       child: NotificationListener<SizeChangedLayoutNotification>(
         onNotification: (_) {
           _measureAnchor();
@@ -368,6 +401,42 @@ class _TRMenuState extends State<TRMenu> {
             builder: (context, menuController, child) {
               // Keep the name and expanded state on the button's tap target,
               // separate from the surrounding row and its trailing action.
+              if (split) {
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: menuSegment(
+                        size: uiSize,
+                        intent: widget.intent,
+                        onPressed: widget.enabled ? widget.primaryAction : null,
+                        child: widget.trigger,
+                      ),
+                    ),
+                    SizedBox(
+                      width: TRControlMetrics.heightOf(uiSize),
+                      child: MergeSemantics(
+                        child: Semantics(
+                          expanded: menuController.isOpen || _sheetOpen,
+                          child: menuSegment(
+                            size: uiSize,
+                            intent: widget.intent,
+                            label: iconLabel,
+                            focusNode: _focusNode,
+                            onPressed: widget.enabled
+                                ? () => _toggle(menuController)
+                                : null,
+                            child: Icon(
+                              LucideIcons.chevronDown,
+                              size: TRControlMetrics.iconSizeOf(uiSize),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }
               final trigger = MergeSemantics(
                 child: Semantics(
                   expanded: menuController.isOpen || _sheetOpen,

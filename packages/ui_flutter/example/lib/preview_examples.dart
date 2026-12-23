@@ -3394,9 +3394,10 @@ class _TextareaValidationExampleState
 
 Widget _menuDensity(BuildContext context, Locale locale) => TRUiDensityScope(
   density: TRUiDensity.comfortable,
-  child: TRMenu.icon(
+  child: TRMenu.split(
     uiSize: TRUiSize.md,
-    icon: const Icon(Icons.add),
+    trigger: Text(_pick(locale, 'Create', '만들기', '作成')),
+    primaryAction: () {},
     label: _pick(locale, 'New tab', '새 탭', '新しいタブ'),
     menuChildren: [
       TRMenuItem(

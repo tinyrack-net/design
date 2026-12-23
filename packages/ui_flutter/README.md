@@ -754,3 +754,5 @@ divider token. `choiceHint`, `actionDangerText` and `actionSuccessText` must
 stay readable on hover and pressed fills. Guard the rendered controls in both
 schemes, including the quiet resting state. Keep toast reading time independent
 from motion: reduced motion removes automatic travel, not direct gestures.
+
+`TRMenu.split` owns both targets, the shared edge and the divider. Pass the main command as `primaryAction`, its text as `trigger`, and name the separate options button with `label`. No extra gutter between halves. Use `TRCodeBlock(inset: true)` for code on a muted card; the block owns the frame and action gutter.

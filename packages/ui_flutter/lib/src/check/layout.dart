@@ -254,7 +254,11 @@ extension _LayoutContracts on _CheckVisitor {
           DotShorthandPropertyAccess() => appearance.propertyName.element,
           _ => null,
         };
-        if ((type == 'TRMenu' && action.constructorName.name?.name == 'icon') ||
+        if ((type == 'TRMenu' &&
+                const {
+                  'icon',
+                  'split',
+                }.contains(action.constructorName.name?.name)) ||
             (type == 'TRSkeleton' &&
                 action.constructorName.name?.name == 'iconAction') ||
             ((type == 'TRIconButton' || type == 'TRButton') &&

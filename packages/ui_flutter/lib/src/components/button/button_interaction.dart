@@ -5,6 +5,8 @@ class _TRButtonInteractionFrame extends StatefulWidget {
     required this.builder,
     required this.faceInset,
     required this.outline,
+    required this.segment,
+    required this.divider,
     required this.color,
     required this.disabled,
     required this.fill,
@@ -22,6 +24,8 @@ class _TRButtonInteractionFrame extends StatefulWidget {
   builder;
   final EdgeInsets faceInset;
   final Color? outline;
+  final bool? segment;
+  final Color divider;
   final bool autofocus;
   final Color color;
   final bool disabled;
@@ -177,7 +181,7 @@ class _TRButtonInteractionFrameState extends State<_TRButtonInteractionFrame>
           child: Transform.translate(
             offset: Offset(
               0,
-              keyboardPressed
+              keyboardPressed && widget.segment == null
                   ? TRGeneratedMeasurements.controlPressDistance
                   : 0,
             ),
@@ -186,7 +190,7 @@ class _TRButtonInteractionFrameState extends State<_TRButtonInteractionFrame>
               duration: motionDuration,
               transform: Matrix4.translationValues(
                 0,
-                pointerPressed
+                pointerPressed && widget.segment == null
                     ? TRGeneratedMeasurements.controlPressDistance
                     : 0,
                 0,
@@ -221,18 +225,23 @@ class _TRButtonInteractionFrameState extends State<_TRButtonInteractionFrame>
       widget.disabled ? null : _handleNativeActivate,
     );
     final outline = widget.outline;
+    const cap = Radius.circular(TRGeneratedRadii.full);
+    final radius = switch (widget.segment) {
+      null => const BorderRadius.all(cap),
+      final end => BorderRadiusDirectional.horizontal(
+        start: end ? Radius.zero : cap,
+        end: end ? cap : Radius.zero,
+      ).resolve(Directionality.of(context)),
+    };
     final face = AnimatedContainer(
       curve: curve,
       duration: duration,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(TRGeneratedRadii.full),
-        color: fill,
-      ),
+      decoration: BoxDecoration(borderRadius: radius, color: fill),
       // Painting the outline in front keeps its width out of the focus rect.
       foregroundDecoration: outline == null
           ? null
           : BoxDecoration(
-              borderRadius: BorderRadius.circular(TRGeneratedRadii.full),
+              borderRadius: radius,
               border: Border.all(
                 color: outline,
                 width: TRGeneratedBorders.defaultWidth,
@@ -243,7 +252,18 @@ class _TRButtonInteractionFrameState extends State<_TRButtonInteractionFrame>
           color: widget.color,
           visible: _showRing(context),
         ),
-        child: const SizedBox.expand(),
+        child: widget.segment == true
+            ? Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SizedBox(
+                  width: TRGeneratedBorders.defaultWidth,
+                  height: TRControlMetrics.iconSizeOf(
+                    TRUiDensityScope.resolveSize(context, null),
+                  ),
+                  child: ColoredBox(color: widget.divider),
+                ),
+              )
+            : const SizedBox.expand(),
       ),
     );
     // Only the full-size Material button receives input. Keep one stable
