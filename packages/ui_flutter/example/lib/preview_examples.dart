@@ -887,9 +887,14 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
         statusLabel: _pick(locale, 'Running', '실행 중', '実行中'),
         details: const TRCodeBlock(code: r'$ flutter test'),
       ),
-      TRChatStatusRow(
-        label: _pick(locale, 'Running', '실행 중', '実行中'),
-        status: TRChatToolStatus.running,
+      TRChatStatusRow.preparing(
+        label: _pick(
+          locale,
+          'Preparing the next action…',
+          '다음 동작 준비 중…',
+          '次の操作を準備中…',
+        ),
+        statusLabel: _pick(locale, 'Running', '실행 중', '実行中'),
       ),
       const SizedBox(height: TRSpacing.medium),
       TRChatRequestCard(

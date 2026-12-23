@@ -1,4 +1,4 @@
-import 'dart:ui' show PointerDeviceKind, Tristate;
+import 'dart:ui' show PointerDeviceKind, Tristate, SemanticsAction;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +10,89 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import 'support/geometry.dart';
 
 void main() {
+  testWidgets(
+    'preparation and compact tool occupy identical rails without a fake action',
+    (t) async {
+      for (final width in [320.0, 800.0]) {
+        for (final dir in TextDirection.values) {
+          for (final scale in [1.0, 2.0]) {
+            const title = '다음 동작 준비 중… Preparing the next action…';
+            const trailing = '실행 중';
+            Future<void> show(Widget row) async {
+              await t.pumpWidget(
+                _app(
+                  MediaQuery(
+                    data: MediaQueryData(
+                      size: Size(width, 800),
+                      textScaler: TextScaler.linear(scale),
+                    ),
+                    child: Directionality(
+                      textDirection: dir,
+                      child: SizedBox(
+                        width: width,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Above'),
+                            row,
+                            const Text('Below'),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+              await t.pump();
+            }
+
+            List<Object> rails(String text, Finder row) => [
+              t.getRect(find.text('Above')),
+              t.getRect(row),
+              t.getCenter(find.byType(TRSpinner)),
+              t.getRect(find.text(text)),
+              t.getRect(find.text(trailing)),
+              t.getRect(find.text('Below')),
+            ];
+            await show(
+              const TRChatStatusRow.preparing(
+                label: title,
+                statusLabel: trailing,
+              ),
+            );
+            final before = rails(title, find.byType(TRChatStatusRow));
+            final semantics = t.getSemantics(
+              find.bySemanticsLabel('$title, $trailing'),
+            );
+            expect(
+              semantics.getSemanticsData().hasAction(SemanticsAction.tap),
+              isFalse,
+            );
+            await show(
+              const TRChatToolDisclosure(
+                compact: true,
+                icon: LucideIcons.terminal,
+                label: 'Run',
+                status: TRChatToolStatus.running,
+                statusLabel: trailing,
+                details: Text('Details'),
+              ),
+            );
+            expect(rails('Run', find.byType(TRChatToolDisclosure)), before);
+            expect(
+              t
+                  .getSemantics(find.bySemanticsLabel('Run, $trailing'))
+                  .getSemanticsData()
+                  .hasAction(SemanticsAction.tap),
+              isTrue,
+            );
+            expect(t.takeException(), isNull);
+          }
+        }
+      }
+    },
+  );
+
   testWidgets(
     'running status aligns with adjacent small text at every density',
     (tester) async {

@@ -560,6 +560,12 @@ descriptions, and inherited icons.
 `TRWindowFrameTitleBar` takes any widget in its `leading` and `actions` slots,
 so window commands are composed from `TRIconButton`.
 
+Use `TRChatStatusRow.preparing` before a compact tool has details. It shares
+its header with `TRChatToolDisclosure`: one leading glyph, a single-line
+label, a trailing status and reserved chevron space. It has no tap action
+and retains the complete accessible label. Keep both in the same list slot
+with the same neighbors; only explicit expansion adds detail height.
+
 `TRChatToolDisclosure` accepts an optional `secondaryLabel` for the concrete
 activity after its action label. A running disclosure or `TRChatStatusRow`
 shimmers its visible text while keeping the localized status in semantics;

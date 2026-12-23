@@ -293,7 +293,6 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
   Widget build(BuildContext context) {
     final open = widget.open ?? _uncontrolledOpen;
     final colors = context.tinyrackTheme;
-    final statusColor = _statusColor(colors, widget.status);
     final displayLabel = switch (widget.secondaryLabel) {
       final secondary? when secondary.isNotEmpty =>
         '${widget.label} $secondary',
@@ -363,74 +362,14 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                       : _hovered
                       ? colors.surfaceHover
                       : Colors.transparent,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: MediaQuery.sizeOf(context).width >= 600
-                          ? TRGeneratedControlMetrics.lgHeight
-                          : TRGeneratedControlMetrics.xlHeight,
-                    ),
-                    child: Padding(
-                      // The leading rail starts at the transcript edge, like
-                      // TRChatStatusRow. Only the chevron needs an end inset.
-                      padding: const EdgeInsetsDirectional.only(
-                        end: TRGeneratedSpacing.xs,
-                        top: TRGeneratedSpacing.sm,
-                        bottom: TRGeneratedSpacing.sm,
-                      ),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: TRGeneratedControlMetrics.mdIconSize,
-                            child:
-                                widget.compact &&
-                                    widget.status == TRChatToolStatus.running
-                                ? const Center(
-                                    child: _TRChatStatusGlyph(
-                                      icon: null,
-                                      status: TRChatToolStatus.running,
-                                    ),
-                                  )
-                                : Icon(
-                                    widget.icon,
-                                    size: TRVisualSize.sm.iconSize,
-                                    color: statusColor,
-                                  ),
-                          ),
-                          const SizedBox(width: TRGeneratedSpacing.sm),
-                          Expanded(
-                            child: _ActivityLabel(
-                              label: displayLabel,
-                              status: widget.status,
-                              truncate: true,
-                              animate: !widget.compact,
-                            ),
-                          ),
-                          const SizedBox(width: TRGeneratedSpacing.sm),
-                          if (widget.compact ||
-                              widget.status != TRChatToolStatus.running) ...[
-                            if (widget.compactSuccess &&
-                                widget.status == TRChatToolStatus.succeeded)
-                              Icon(
-                                LucideIcons.check,
-                                size: TRVisualSize.sm.iconSize,
-                                color: statusColor,
-                              )
-                            else
-                              _ActivityLabel(
-                                label: widget.statusLabel,
-                                animate: !widget.compact,
-                                status: widget.status,
-                              ),
-                            const SizedBox(width: TRGeneratedSpacing.xs),
-                          ],
-                          DisclosureChevron(
-                            open: open,
-                            size: TRGeneratedControlMetrics.mdIconSize,
-                            color: colors.textMuted,
-                          ),
-                        ],
-                      ),
-                    ),
+                  child: _ActivityHeader(
+                    label: displayLabel,
+                    status: widget.status,
+                    statusLabel: widget.statusLabel,
+                    icon: widget.icon,
+                    compact: widget.compact,
+                    compactSuccess: widget.compactSuccess,
+                    open: open,
                   ),
                 ),
               ),
@@ -465,6 +404,108 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
   }
 }
 
+/// Inert preparation and the interactive header share one measured row.
+/// A null open state reserves the chevron rail without a fake button.
+class _ActivityHeader extends StatelessWidget {
+  const _ActivityHeader({
+    required this.label,
+    required this.status,
+    required this.statusLabel,
+    this.icon,
+    this.open,
+    this.compact = true,
+    this.compactSuccess = false,
+  });
+  final String label, statusLabel;
+  final TRChatToolStatus status;
+  final IconData? icon;
+  final bool? open;
+  final bool compact, compactSuccess;
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.tinyrackTheme;
+    final statusColor = _statusColor(colors, status);
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: MediaQuery.sizeOf(context).width >= 600
+            ? TRGeneratedControlMetrics.lgHeight
+            : TRGeneratedControlMetrics.xlHeight,
+      ),
+      child: Padding(
+        // The leading rail starts at the transcript edge, like
+        // TRChatStatusRow. Only the chevron needs an end inset.
+        padding: const EdgeInsetsDirectional.only(
+          end: TRGeneratedSpacing.xs,
+          top: TRGeneratedSpacing.sm,
+          bottom: TRGeneratedSpacing.sm,
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: [
+              SizedBox(
+                width: TRGeneratedControlMetrics.mdIconSize,
+                child: compact && status == TRChatToolStatus.running
+                    ? const Center(
+                        child: _TRChatStatusGlyph(
+                          icon: null,
+                          status: TRChatToolStatus.running,
+                        ),
+                      )
+                    : Icon(
+                        icon!,
+                        size: TRVisualSize.sm.iconSize,
+                        color: statusColor,
+                      ),
+              ),
+              const SizedBox(width: TRGeneratedSpacing.sm),
+              Expanded(
+                child: _ActivityLabel(
+                  label: label,
+                  status: status,
+                  truncate: true,
+                  animate: !compact,
+                ),
+              ),
+              const SizedBox(width: TRGeneratedSpacing.sm),
+              if (compact || status != TRChatToolStatus.running) ...[
+                if (compactSuccess && status == TRChatToolStatus.succeeded)
+                  Icon(
+                    LucideIcons.check,
+                    size: TRVisualSize.sm.iconSize,
+                    color: statusColor,
+                  )
+                else
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth / 2,
+                    ),
+                    child: _ActivityLabel(
+                      truncate: true,
+                      label: statusLabel,
+                      animate: !compact,
+                      status: status,
+                    ),
+                  ),
+                const SizedBox(width: TRGeneratedSpacing.xs),
+              ],
+              if (open == null)
+                const SizedBox.square(
+                  dimension: TRGeneratedControlMetrics.mdIconSize,
+                )
+              else
+                DisclosureChevron(
+                  open: open!,
+                  size: TRGeneratedControlMetrics.mdIconSize,
+                  color: colors.textMuted,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A compact status entry in a chat transcript.
 ///
 /// A status that reports something the reader can do about it — a step that
@@ -472,6 +513,18 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
 /// [actionLabel] and [onAction]. Without them the row is inert, which is what
 /// most statuses are.
 class TRChatStatusRow extends StatelessWidget {
+  /// A non-interactive running step before details exist. Matches a compact
+  /// tool disclosure, including its trailing status and reserved chevron.
+  const TRChatStatusRow.preparing({
+    required this.label,
+    required String this.statusLabel,
+    super.key,
+  }) : status = TRChatToolStatus.running,
+       icon = null,
+       actionLabel = null,
+       onAction = null;
+  final String? statusLabel;
+
   const TRChatStatusRow({
     required this.label,
     required this.status,
@@ -479,7 +532,8 @@ class TRChatStatusRow extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     super.key,
-  }) : assert(
+  }) : statusLabel = null,
+       assert(
          (actionLabel == null) == (onAction == null),
          'An action needs both a label and a callback.',
        );
@@ -496,6 +550,18 @@ class TRChatStatusRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (statusLabel case final trailing?) {
+      return Semantics(
+        container: true,
+        label: '$label, $trailing',
+        excludeSemantics: true,
+        child: _ActivityHeader(
+          label: label,
+          status: this.status,
+          statusLabel: trailing,
+        ),
+      );
+    }
     final action = onAction;
     // The status text is one accessible name; the action is a control of its
     // own beside it, so the container wraps only the part it describes.
