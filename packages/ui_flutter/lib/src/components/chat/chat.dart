@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/loading_motion.dart';
 import '../../internal/motion_boundary.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
@@ -711,51 +712,24 @@ class _TRChatRunningText extends StatefulWidget {
   State<_TRChatRunningText> createState() => _TRChatRunningTextState();
 }
 
-class _TRChatRunningTextState extends State<_TRChatRunningText>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: TRMotion.loading,
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncAnimation();
-  }
-
-  void _syncAnimation() {
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _controller
-        ..stop()
-        ..value = 0;
-      return;
-    }
-    if (!_controller.isAnimating) _controller.repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
+class _TRChatRunningTextState extends State<_TRChatRunningText> {
   @override
   Widget build(BuildContext context) {
+    final motion = loadingMotion(context);
     if (MediaQuery.disableAnimationsOf(context)) return widget.child;
     final colors = context.tinyrackTheme;
     final textDirection = Directionality.of(context);
     return AnimatedBuilder(
-      animation: _controller,
+      animation: motion,
       child: widget.child,
       builder: (context, child) => TRMotionBoundary(
-        progress: _controller.value,
+        progress: motion.value,
         child: ShaderMask(
           blendMode: BlendMode.srcIn,
           shaderCallback: (bounds) {
             final progress = textDirection == TextDirection.ltr
-                ? _controller.value
-                : 1 - _controller.value;
+                ? motion.value
+                : 1 - motion.value;
             final center = bounds.width * (-1 + 3 * progress);
             return LinearGradient(
               colors: <Color>[

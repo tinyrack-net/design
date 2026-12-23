@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/loading_motion.dart';
 import '../../internal/motion_boundary.dart';
 import '../../tokens.dart';
 import '../../types.dart';
@@ -41,47 +42,10 @@ final class _IconSkeleton extends TRSkeleton implements TRGhostIconSlot {
   TRUiSize? ghostIconSize(BuildContext context) => uiSize;
 }
 
-class _TRSkeletonState extends State<TRSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(vsync: this, duration: TRMotion.loading);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncAnimation();
-  }
-
-  @override
-  void didUpdateWidget(covariant TRSkeleton oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.animate != oldWidget.animate) _syncAnimation();
-  }
-
-  void _syncAnimation() {
-    final shouldAnimate =
-        widget.animate && !MediaQuery.disableAnimationsOf(context);
-    if (shouldAnimate) {
-      if (!_controller.isAnimating) _controller.repeat();
-      return;
-    }
-    _controller.stop();
-    if (_controller.value != 0) _controller.value = 0;
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
+class _TRSkeletonState extends State<TRSkeleton> {
   @override
   Widget build(BuildContext context) {
+    final motion = loadingMotion(context, enabled: widget.animate);
     final generated = Theme.of(context).brightness == Brightness.light
         ? TRGeneratedColors.light
         : TRGeneratedColors.dark;
@@ -111,13 +75,13 @@ class _TRSkeletonState extends State<TRSkeleton>
             color: generated.skeletonFill,
             child: widget.animate
                 ? AnimatedBuilder(
-                    animation: _controller,
+                    animation: motion,
                     builder: (context, child) => TRMotionBoundary(
-                      progress: _controller.value,
+                      progress: motion.value,
                       child: CustomPaint(
                         painter: _TRSkeletonShimmerPainter(
                           highlight: generated.skeletonHighlight,
-                          progress: _controller.value,
+                          progress: motion.value,
                         ),
                       ),
                     ),

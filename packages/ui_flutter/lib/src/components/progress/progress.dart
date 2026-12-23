@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/loading_motion.dart';
 import '../../internal/motion_boundary.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
@@ -32,13 +33,7 @@ class TRProgress extends StatefulWidget {
   State<TRProgress> createState() => _TRProgressState();
 }
 
-class _TRProgressState extends State<TRProgress>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _indeterminate = AnimationController(
-    duration: TRGeneratedMotion.loading,
-    vsync: this,
-  );
-
+class _TRProgressState extends State<TRProgress> {
   static double? _fractionOf(TRProgress widget) {
     if (widget.value == null) return null;
     if (widget.max == widget.min) return 0;
@@ -49,37 +44,8 @@ class _TRProgressState extends State<TRProgress>
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncIndeterminate();
-  }
-
-  @override
-  void didUpdateWidget(covariant TRProgress oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.value != widget.value) _syncIndeterminate();
-  }
-
-  void _syncIndeterminate() {
-    final shouldAnimate =
-        widget.value == null && !MediaQuery.disableAnimationsOf(context);
-    if (shouldAnimate) {
-      if (!_indeterminate.isAnimating) _indeterminate.repeat();
-    } else {
-      _indeterminate
-        ..stop()
-        ..value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _indeterminate.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final motion = loadingMotion(context, enabled: widget.value == null);
     final uiSize = TRUiDensityScope.resolveVisualSize(context, widget.uiSize);
     final colors = context.tinyrackTheme;
     final fill = switch (widget.variant) {
@@ -123,13 +89,13 @@ class _TRProgressState extends State<TRProgress>
                   ? ColoredBox(
                       color: colors.surfaceMuted,
                       child: AnimatedBuilder(
-                        animation: _indeterminate,
+                        animation: motion,
                         builder: (context, child) => TRMotionBoundary(
-                          progress: _indeterminate.value,
+                          progress: motion.value,
                           child: CustomPaint(
                             painter: _TRIndeterminateProgressPainter(
                               color: fill,
-                              progress: _indeterminate.value,
+                              progress: motion.value,
                             ),
                           ),
                         ),

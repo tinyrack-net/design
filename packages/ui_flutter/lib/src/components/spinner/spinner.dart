@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/loading_motion.dart';
 import '../../internal/motion_boundary.dart';
 import '../../theme.dart';
 import '../../types.dart';
@@ -28,43 +29,10 @@ class TRSpinner extends StatefulWidget {
   State<TRSpinner> createState() => _TRSpinnerState();
 }
 
-class _TRSpinnerState extends State<TRSpinner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _rotation = AnimationController(
-    duration: TRGeneratedMotion.loading,
-    vsync: this,
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncAnimation();
-  }
-
-  void _syncAnimation() {
-    if (widget.value != null || MediaQuery.disableAnimationsOf(context)) {
-      _rotation
-        ..stop()
-        ..value = 0;
-    } else if (!_rotation.isAnimating) {
-      _rotation.repeat();
-    }
-  }
-
-  @override
-  void didUpdateWidget(TRSpinner oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.value != widget.value) _syncAnimation();
-  }
-
-  @override
-  void dispose() {
-    _rotation.dispose();
-    super.dispose();
-  }
-
+class _TRSpinnerState extends State<TRSpinner> {
   @override
   Widget build(BuildContext context) {
+    final motion = loadingMotion(context, enabled: widget.value == null);
     final uiSize = TRUiDensityScope.resolveVisualSize(context, widget.uiSize);
     final size = switch (uiSize) {
       TRVisualSize.sm => TRGeneratedSpinnerMetrics.sizeSm,
@@ -82,16 +50,13 @@ class _TRSpinnerState extends State<TRSpinner>
     final spinner = SizedBox.square(
       dimension: size,
       child: AnimatedBuilder(
-        animation: _rotation,
+        animation: motion,
         child: CustomPaint(
           painter: _TRSpinnerPainter(color: color, value: widget.value),
         ),
         builder: (context, child) => TRMotionBoundary(
-          progress: _rotation.value,
-          child: Transform.rotate(
-            angle: _rotation.value * 2 * pi,
-            child: child,
-          ),
+          progress: motion.value,
+          child: Transform.rotate(angle: motion.value * 2 * pi, child: child),
         ),
       ),
     );
