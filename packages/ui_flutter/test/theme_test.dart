@@ -560,10 +560,11 @@ void main() {
           expect((solidFrame.decoration! as BoxDecoration).color, fill);
           expect(solid.style?.foregroundColor?.resolve({}), onColor);
           expect(solid.style?.side?.resolve({})?.color, Colors.transparent);
-          expect(
-            outline.style?.foregroundColor?.resolve({}),
-            colors.foregroundFor(intent),
-          );
+          expect(outline.style?.foregroundColor?.resolve({}), switch (intent) {
+            TRIntent.success => generated.actionSuccessText,
+            TRIntent.danger => generated.actionDangerText,
+            _ => colors.foregroundFor(intent),
+          });
         }
       }
     },
@@ -729,7 +730,7 @@ void main() {
     expect((solid.decoration! as BoxDecoration).color, colors.surface);
     final solidBorder =
         (solid.foregroundDecoration! as BoxDecoration).border!.top;
-    expect(solidBorder.color, TRGeneratedColors.light.controlBorder);
+    expect(solidBorder.color, TRGeneratedColors.light.inputEdge);
 
     // Ghost stops painting the resting frame but keeps the border box at the
     // same width, so switching appearance never moves the field's metrics.
@@ -806,11 +807,11 @@ void main() {
 
     expect(
       await hoveredBorder(const TRTextField(), find.byType(TRTextField)),
-      TRGeneratedColors.dark.borderStrong,
+      TRGeneratedColors.dark.focus,
     );
     expect(
       await hoveredBorder(const TRTextarea(), find.byType(TRTextarea)),
-      TRGeneratedColors.dark.borderStrong,
+      TRGeneratedColors.dark.focus,
     );
   });
 

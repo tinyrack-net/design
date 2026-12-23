@@ -3,6 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 final class TRGeneratedColorTheme {
   const TRGeneratedColorTheme({
+    required this.actionDangerText,
+    required this.actionSuccessText,
+    required this.choiceHint,
+    required this.inputEdge,
+    required this.inputEdgeHover,
     required this.surface,
     required this.surfaceMuted,
     required this.surfaceHover,
@@ -75,6 +80,11 @@ final class TRGeneratedColorTheme {
     required this.scrim,
   });
 
+  final Color actionDangerText;
+  final Color actionSuccessText;
+  final Color choiceHint;
+  final Color inputEdge;
+  final Color inputEdgeHover;
   final Color surface;
   final Color surfaceMuted;
   final Color surfaceHover;
@@ -149,6 +159,11 @@ final class TRGeneratedColorTheme {
 
 abstract final class TRGeneratedColors {
   static const light = TRGeneratedColorTheme(
+    actionDangerText: Color(0xff991b1b),
+    actionSuccessText: Color(0xff166534),
+    choiceHint: Color(0xff5d625e),
+    inputEdge: Color(0xff707570),
+    inputEdgeHover: Color(0xff5d625e),
     surface: Color(0xffffffff),
     surfaceMuted: Color(0xfff7f8f7),
     surfaceHover: Color(0xfff2f4f2),
@@ -222,6 +237,11 @@ abstract final class TRGeneratedColors {
   );
 
   static const dark = TRGeneratedColorTheme(
+    actionDangerText: Color(0xfffecaca),
+    actionSuccessText: Color(0xff86efac),
+    choiceHint: Color(0xffd3d7d3),
+    inputEdge: Color(0xffa6aba7),
+    inputEdgeHover: Color(0xffd3d7d3),
     surface: Color(0xff191b1a),
     surfaceMuted: Color(0xff232523),
     surfaceHover: Color(0xff2c302d),

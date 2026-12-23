@@ -1,5 +1,51 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "semanticColors": {
+    "light": {
+      "actionDangerText": {
+        "$type": "color",
+        "$value": "{palettes.red.800}"
+      },
+      "actionSuccessText": {
+        "$type": "color",
+        "$value": "{palettes.green.800}"
+      },
+      "choiceHint": {
+        "$type": "color",
+        "$value": "{palettes.neutral.600}"
+      },
+      "inputEdge": {
+        "$type": "color",
+        "$value": "{palettes.neutral.500}"
+      },
+      "inputEdgeHover": {
+        "$type": "color",
+        "$value": "{palettes.neutral.600}"
+      }
+    },
+    "dark": {
+      "actionDangerText": {
+        "$type": "color",
+        "$value": "{palettes.red.200}"
+      },
+      "actionSuccessText": {
+        "$type": "color",
+        "$value": "{palettes.green.300}"
+      },
+      "choiceHint": {
+        "$type": "color",
+        "$value": "{palettes.neutral.300}"
+      },
+      "inputEdge": {
+        "$type": "color",
+        "$value": "{palettes.neutral.400}"
+      },
+      "inputEdgeHover": {
+        "$type": "color",
+        "$value": "{palettes.neutral.300}"
+      }
+    }
+  },
   "breakpoints": {
     "adaptiveCompact": {
       "$type": "dimension",

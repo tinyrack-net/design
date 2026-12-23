@@ -165,10 +165,25 @@ class TRCard extends StatefulWidget {
     this.semanticContainer = true,
     this.variant = TRCardVariant.defaultVariant,
     super.key,
-  }) : _listInset = null;
+  }) : _listInset = null,
+       _media = false;
+
+  /// Edge-to-edge media. The card clips the inner surface to the inner
+  /// border arc; the outer owner still handles interaction and naming.
+  const TRCard.media({
+    required this.child,
+    this.focused = false,
+    this.semanticContainer = true,
+    super.key,
+  }) : _listInset = null,
+       _media = true,
+       header = null,
+       padding = TRCardPadding.none,
+       variant = TRCardVariant.defaultVariant;
 
   const TRCard._list({required this.child, required double inset})
     : _listInset = inset,
+      _media = false,
       header = null,
       focused = false,
       padding = null,
@@ -176,6 +191,7 @@ class TRCard extends StatefulWidget {
       variant = TRCardVariant.defaultVariant;
 
   final Widget? header;
+  final bool _media;
   final double? _listInset;
   final Widget child;
 
@@ -233,7 +249,19 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
         };
     // Support the documented header/content/footer column and direct slots.
     // Move padding inside the column, never paint outside its hit-test box.
-    final body = widget.child;
+    const innerRadius = TRGeneratedRadii.lg - TRGeneratedBorders.defaultWidth;
+    final body = widget._media
+        ? ClipRRect(
+            borderRadius: const BorderRadius.all(
+              Radius.elliptical(
+                innerRadius,
+                innerRadius -
+                    TRGeneratedFlutterRendering.cardBlockInsetCorrection,
+              ),
+            ),
+            child: widget.child,
+          )
+        : widget.child;
     final slots = body is Column ? body.children : [body];
     final footer = slots.lastOrNull;
     final start =

@@ -107,6 +107,15 @@ class _CardAlignmentState extends State<CardAlignment> {
                               child: TRTextField(placeholder: 'Name'),
                             ),
                             const TRListCard(children: [TRText('No header')]),
+                            TRCard.media(
+                              child: ColoredBox(
+                                color: context.tinyrackTheme.surfaceMuted,
+                                child: const SizedBox(
+                                  height: TRMeasurements.measureXs,
+                                  child: Center(child: Icon(LucideIcons.image)),
+                                ),
+                              ),
+                            ),
                             TRChatRequestCard(
                               icon: LucideIcons.fileText,
                               title: 'Read this file?',

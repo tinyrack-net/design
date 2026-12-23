@@ -60,7 +60,8 @@ void main() {
             .border!
             .top;
         final quiet = BorderSide(
-          color: colors.borderStrong,
+          color: (dark ? TRGeneratedColors.dark : TRGeneratedColors.light)
+              .inputEdgeHover,
           width: TRGeneratedBorders.defaultWidth,
         );
         final strong = BorderSide(
@@ -140,9 +141,12 @@ void main() {
       'solid frames prioritize invalid, focus, interactive hover, then rest',
       () {
         const solid = TRFieldAppearance.solid;
+        for (final chrome in [resolve(solid), resolve(solid, open: true)]) {
+          expect(chrome.fill, solidFill);
+          expect(chrome.borderColor, TRGeneratedColors.light.inputEdge);
+          expect(chrome.borderWidth, TRGeneratedBorders.defaultWidth);
+        }
         for (final chrome in [
-          resolve(solid),
-          resolve(solid, open: true),
           resolve(solid, hovered: true, readOnly: true),
           resolve(solid, hovered: true, focused: true, enabled: false),
         ]) {
@@ -150,7 +154,10 @@ void main() {
           expect(chrome.borderColor, TRGeneratedColors.light.controlBorder);
           expect(chrome.borderWidth, TRGeneratedBorders.defaultWidth);
         }
-        expect(resolve(solid, hovered: true).borderColor, _colors.borderStrong);
+        expect(
+          resolve(solid, hovered: true).borderColor,
+          TRGeneratedColors.light.inputEdgeHover,
+        );
         final focus = resolve(solid, hovered: true, focused: true);
         expect(focus.borderColor, _colors.focus);
         expect(focus.borderWidth, TRGeneratedBorders.focusWidth);
@@ -320,14 +327,14 @@ void main() {
           .whereType<BoxDecoration>()
           .first;
       final side = style.side!.resolve({})!;
-      expect(side.color, tokens.controlBorder);
+      expect(side.color, tokens.inputEdge);
       expect(side, frame.border!.top);
       expect(side.width, TRGeneratedBorders.defaultWidth);
       final shape = style.shape!.resolve({})! as RoundedRectangleBorder;
       expect(shape.borderRadius, frame.borderRadius);
       expect(
         style.side!.resolve({WidgetState.hovered})!.color,
-        tokens.borderStrong,
+        tokens.inputEdgeHover,
       );
     });
   }
@@ -346,7 +353,7 @@ void main() {
     expect(style.backgroundColor!.resolve(<WidgetState>{}), _colors.surface);
     expect(
       style.side!.resolve(<WidgetState>{})!.color,
-      TRGeneratedColors.light.controlBorder,
+      TRGeneratedColors.light.inputEdge,
     );
   });
 

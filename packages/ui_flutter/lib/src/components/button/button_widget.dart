@@ -82,7 +82,6 @@ class TRButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveUiSize = TRUiDensityScope.resolveSize(context, uiSize);
     final colors = context.tinyrackTheme;
-    final foreground = colors.foregroundFor(intent);
     final generated = Theme.of(context).brightness == Brightness.light
         ? TRGeneratedColors.light
         : TRGeneratedColors.dark;
@@ -112,9 +111,15 @@ class TRButton extends StatelessWidget {
             TRIntent.warning => generated.onWarning,
             TRIntent.danger => generated.onDanger,
           }
-        : intent == TRIntent.neutral
-        ? colors.textMuted
-        : foreground;
+        // Keep ink constant through the fill transition, including keyboard
+        // Space and touch. The ordinary danger red on dark pressed red and
+        // the light success/danger pairs otherwise fall below 4.5:1.
+        : switch (intent) {
+            TRIntent.neutral => colors.textMuted,
+            TRIntent.danger => generated.actionDangerText,
+            TRIntent.success => generated.actionSuccessText,
+            _ => colors.foregroundFor(intent),
+          };
     Color fill({required bool hovered, required bool pressed}) {
       if (appearance != TRAppearance.solid) {
         final hoverColor = switch (intent) {

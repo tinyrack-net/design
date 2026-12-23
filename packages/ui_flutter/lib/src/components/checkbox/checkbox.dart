@@ -121,6 +121,8 @@ class _TRCheckboxState extends State<TRCheckbox>
         ? colors.dangerBorder
         : filled
         ? colors.primary
+        : interactive
+        ? generated.inputEdge
         : generated.controlBorder;
     final size = switch (uiSize) {
       TRUiSize.md => TRGeneratedSpacing.md,

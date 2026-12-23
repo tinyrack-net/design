@@ -919,6 +919,12 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       ),
       visualDensity: VisualDensity.standard,
     );
+    // Use one quiet ink that remains readable even on the pressed surface.
+    final hintInk = !interactive
+        ? colors.textPlaceholder
+        : Theme.of(context).brightness == Brightness.light
+        ? TRGeneratedColors.light.choiceHint
+        : TRGeneratedColors.dark.choiceHint;
     final triggerContent = Row(
       mainAxisSize: !settings && widget.width == null
           ? MainAxisSize.min
@@ -948,7 +954,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                             : selectedLabel,
                         style: TRGeneratedTextStyles.caption.copyWith(
                           color: widget.enabled
-                              ? colors.textMuted
+                              ? hintInk
                               : colors.textPlaceholder,
                         ),
                       ),
@@ -961,7 +967,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: selectedLabel.isEmpty
-                        ? TextStyle(color: colors.textPlaceholder)
+                        ? TextStyle(color: hintInk)
                         : null,
                   ),
           ),

@@ -16,8 +16,16 @@ class TRFieldset extends StatelessWidget {
     this.legend,
     this.disabled = false,
     super.key,
-  });
+  }) : _filled = false;
 
+  const TRFieldset.filled({
+    required this.children,
+    this.legend,
+    this.disabled = false,
+    super.key,
+  }) : _filled = true;
+
+  final bool _filled;
   final List<Widget> children;
   final String? legend;
   final bool disabled;
@@ -59,7 +67,9 @@ class TRFieldset extends StatelessWidget {
       enabled: !disabled,
       child: AnimatedOpacity(
         curve: TRMotion.standard,
-        duration: TRMotion.fast,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : TRMotion.fast,
         opacity: disabled ? TRGeneratedOpacity.disabled : 1,
         child: Stack(
           children: [
@@ -67,6 +77,7 @@ class TRFieldset extends StatelessWidget {
               padding: EdgeInsets.only(top: legendOverlap),
               child: DecoratedBox(
                 decoration: BoxDecoration(
+                  color: _filled ? colors.surface : null,
                   border: Border.all(
                     color: generated.controlBorder,
                     width: TRGeneratedBorders.defaultWidth,

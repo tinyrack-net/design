@@ -100,8 +100,7 @@ class TRFeedbackRegion extends StatefulWidget {
   State<TRFeedbackRegion> createState() => _Region();
 }
 
-class _Region extends State<TRFeedbackRegion>
-    with SingleTickerProviderStateMixin {
+class _Region extends State<TRFeedbackRegion> with TickerProviderStateMixin {
   final anchors = <_Anchor>{};
   final pending = <_Message>[];
   late final motion = AnimationController(
@@ -111,10 +110,65 @@ class _Region extends State<TRFeedbackRegion>
   );
   _Message? current;
   Timer? timer;
-  final elapsed = Stopwatch();
+  final elapsed = WidgetsBinding.instance.samplingClock.stopwatch();
   late Duration lifetime;
   Rect? anchor;
   bool watching = false, hovered = false, focused = false;
+
+  bool reduced = false;
+  late final swipe = AnimationController(vsync: this, lowerBound: -1, value: 0);
+  double? swipeTarget;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    reduced = MediaQuery.disableAnimationsOf(context);
+    if (!reduced || current == null) return;
+    // Only settle autonomous motion. A live drag has no target yet.
+    if (motion.status == AnimationStatus.reverse ||
+        (swipeTarget != null && swipeTarget != 0)) {
+      finish();
+      return;
+    }
+    motion.value = 1;
+    if (swipeTarget == 0) resetSwipe();
+  }
+
+  void resetSwipe() {
+    swipeTarget = null;
+    swipe.value = 0;
+  }
+
+  void settleSwipe(double? velocity) {
+    // Match Dismissible's horizontal distance and fling thresholds.
+    final x = swipe.value;
+    final dismiss =
+        velocity != null &&
+        (velocity.abs() >= 700 ? velocity * x > 0 : x.abs() > 0.4);
+    final target = dismiss ? x.sign : 0.0;
+    if (reduced || target == x) {
+      if (dismiss) {
+        finish();
+      } else {
+        resetSwipe();
+      }
+      return;
+    }
+    swipeTarget = target;
+    swipe
+        .animateTo(
+          target,
+          duration: TRGeneratedMotion.slow * (target - x).abs(),
+        )
+        .then((_) {
+          if (swipeTarget != target) return;
+          if (dismiss) {
+            finish();
+          } else {
+            resetSwipe();
+          }
+        });
+  }
 
   // Sample only frames that already exist (e.g. keyboard or composer resizing).
   // No polling ticker and no rebuild while the measured rectangle is stable.
@@ -162,7 +216,12 @@ class _Region extends State<TRFeedbackRegion>
         ? TRGeneratedMotion.toast * 4
         : next.duration;
     watch();
-    motion.forward(from: fresh ? 0 : motion.value);
+    resetSwipe();
+    if (reduced) {
+      motion.value = 1;
+    } else {
+      motion.forward(from: fresh ? 0 : motion.value);
+    }
     schedule();
   }
 
@@ -175,15 +234,22 @@ class _Region extends State<TRFeedbackRegion>
       return;
     }
     elapsed.start();
-    timer = Timer(
-      lifetime - elapsed.elapsed,
-      () => motion.reverse().whenComplete(finish),
-    );
+    timer = Timer(lifetime - elapsed.elapsed, () {
+      if (reduced) {
+        finish();
+      } else {
+        final exiting = current;
+        motion.reverse().then((_) {
+          if (mounted && current == exiting) finish();
+        });
+      }
+    });
   }
 
   void finish() {
     elapsed.stop();
     motion.stop();
+    resetSwipe();
     timer?.cancel();
     hovered = focused = false;
     setState(() => current = null);
@@ -193,6 +259,7 @@ class _Region extends State<TRFeedbackRegion>
   @override
   void dispose() {
     timer?.cancel();
+    swipe.dispose();
     motion.dispose();
     super.dispose();
   }
@@ -240,7 +307,6 @@ class _Region extends State<TRFeedbackRegion>
                   left + width / 2,
                   math.max(left + width / 2, right - width / 2),
                 );
-                final reduced = media.disableAnimations;
                 final action = message.action;
                 Widget surface = _Surface(
                   message: message,
@@ -254,15 +320,38 @@ class _Region extends State<TRFeedbackRegion>
                   if (mounted && current == message) finish();
                 }
 
-                surface = Dismissible(
-                  key: ObjectKey(message),
-                  resizeDuration: null,
-                  onDismissed: (_) => dismiss(),
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    excludeFromSemantics: true,
-                    onTap: dismiss,
-                    child: trActionSurface(enabled: true, child: surface),
+                final body = trActionSurface(enabled: true, child: surface);
+                surface = SlideTransition(
+                  position: swipe.drive(
+                    Tween(begin: Offset.zero, end: const Offset(1, 0)),
+                  ),
+                  child: Builder(
+                    key: ObjectKey(message),
+                    builder: (card) => GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      onTap: dismiss,
+                      onHorizontalDragStart: (_) {
+                        if (current != message) return;
+                        swipe.stop();
+                        swipeTarget = null;
+                      },
+                      onHorizontalDragUpdate: (details) {
+                        if (current != message) return;
+                        swipe.value += details.primaryDelta! / card.size!.width;
+                      },
+                      onHorizontalDragEnd: (details) {
+                        if (current == message) {
+                          settleSwipe(details.primaryVelocity);
+                        }
+                      },
+                      onHorizontalDragCancel: () {
+                        if (current == message && swipeTarget == null) {
+                          settleSwipe(null);
+                        }
+                      },
+                      child: body,
+                    ),
                   ),
                 );
                 if (action != null) {
@@ -313,11 +402,9 @@ class _Region extends State<TRFeedbackRegion>
                             animation: motion,
                             child: surface,
                             builder: (_, child) {
-                              final t = reduced
-                                  ? 1.0
-                                  : TRGeneratedMotion.easeOut.transform(
-                                      motion.value,
-                                    );
+                              final t = TRGeneratedMotion.easeOut.transform(
+                                motion.value,
+                              );
                               return Opacity(
                                 opacity: t,
                                 child: Transform.translate(

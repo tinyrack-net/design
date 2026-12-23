@@ -124,6 +124,27 @@ final fixed=Container(height:ui.TRMeasurements.measureSm,child:ui.TRTextarea());
       );
     }
   });
+  test('rounded surfaces own their clipping and background', () async {
+    source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+final light=ui.TinyrackTheme.light();final dark=ui.TinyrackTheme.dark();
+final a=ui.TRCard.media(child:ClipRRect(child:Text('test')));
+final b=ui.TRCard.media(child:Text('test'));
+final c=ui.TRSurface(child:ui.TRFieldset(children:[]));
+final d=ui.TRFieldset.filled(children:[]);
+final e=ui.TRSurface.page(child:ui.TRFieldset(children:[]));
+''');
+    for (final strict in [false, true]) {
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path, strict: strict),
+      );
+      expect(
+        result.violations.map((v) => v.ruleId),
+        unorderedEquals(['layout/card-inset', 'layout/fieldset-fill']),
+      );
+    }
+  });
   test('flow and action layouts own only their direct gaps', () async {
     const rule = 'layout/double-spacing';
     expect(tinyrackRules, contains(rule));

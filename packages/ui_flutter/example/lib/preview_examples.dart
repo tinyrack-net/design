@@ -1386,7 +1386,7 @@ Widget _fieldsetStates(BuildContext context, Locale locale) {
 Widget _fieldsetComposition(BuildContext context, Locale locale) {
   return SizedBox(
     width: 340,
-    child: TRFieldset(
+    child: TRFieldset.filled(
       legend: _pick(locale, 'Incident notifications', '장애 알림', 'インシデント通知'),
       children: [
         _fieldsetOption(

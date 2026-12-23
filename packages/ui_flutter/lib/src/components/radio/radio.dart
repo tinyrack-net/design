@@ -121,6 +121,8 @@ class _TRRadioState extends State<TRRadio>
         ? colors.dangerBorder
         : checked
         ? (_hovered && interactive ? generated.primaryHover : colors.primary)
+        : interactive
+        ? generated.inputEdge
         : generated.controlBorder;
     final down = touchPressed && interactive;
     final background = down

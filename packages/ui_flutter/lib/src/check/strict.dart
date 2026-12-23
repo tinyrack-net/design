@@ -2,6 +2,8 @@ part of 'tinyrack_ui_check.dart';
 
 /// Stable diagnostic identifiers, also used by CLI category selection.
 const tinyrackRules = {
+  'layout/fieldset-fill':
+      'Let a filled fieldset own its background and border.',
   'a11y/menu-traversal': 'Keep a keyboard target for context menu shortcuts.',
   'layout/field-help': 'Put contextual disclosures in TRTextField.help.',
   'layout/content-start':

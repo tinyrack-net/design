@@ -302,6 +302,26 @@ extension _LayoutContracts on _CheckVisitor {
   void _checkLayout(InstanceCreationExpression node) {
     final owner = _widget(node);
     _checkDisclosure(node, owner);
+    if (owner == 'TRCard' &&
+        node.constructorName.name?.name == 'media' &&
+        _widget(_resolve(_arg(node, 'child'))) == 'ClipRRect') {
+      _add(
+        node,
+        'layout/card-inset',
+        'A media card already clips its inner border.',
+        'Remove the second ClipRRect.',
+      );
+    }
+    if (owner == 'TRSurface' &&
+        node.constructorName.name == null &&
+        _widget(_resolve(_arg(node, 'child'))) == 'TRFieldset') {
+      _add(
+        node,
+        'layout/fieldset-fill',
+        'A square surface behind the rounded fieldset paints past its corners.',
+        'Use TRFieldset.filled for an opaque panel.',
+      );
+    }
     if (owner == 'TRContextMenu' &&
         _resolve(_arg(node, 'skipTraversal'))?.toSource() == 'true' &&
         const {

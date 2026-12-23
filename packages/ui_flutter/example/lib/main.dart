@@ -300,7 +300,6 @@ class _PreviewAppState extends State<PreviewApp> {
     // renderer-private painters. Bounds and interaction state still come from
     // the live RenderBox above; keeping style values token-backed makes this
     // protocol stable across Flutter renderer implementations.
-    final foreground = colors.foregroundFor(intent);
     final foregroundColor = appearance == TRAppearance.solid
         ? switch (intent) {
             TRIntent.neutral => colors.text,
@@ -310,9 +309,12 @@ class _PreviewAppState extends State<PreviewApp> {
             TRIntent.warning => generated.onWarning,
             TRIntent.danger => generated.onDanger,
           }
-        : intent == TRIntent.neutral
-        ? colors.textMuted
-        : foreground;
+        : switch (intent) {
+            TRIntent.neutral => colors.textMuted,
+            TRIntent.danger => generated.actionDangerText,
+            TRIntent.success => generated.actionSuccessText,
+            _ => colors.foregroundFor(intent),
+          };
     final hoverColor = switch (intent) {
       TRIntent.neutral || TRIntent.primary => generated.surfaceHover,
       TRIntent.info => generated.infoSurfaceHover,

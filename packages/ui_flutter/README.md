@@ -706,3 +706,19 @@ the field and settings context own the metrics. See `field_alignment.dart`.
 
 A menu's trigger owns its accessible label, expanded state and tap. Keep any
 separate trailing command outside the trigger; it retains independent focus.
+
+### Rounded surfaces and contrast
+
+Use `TRCard.media` for a flush attachment preview. It owns clipping against
+both inner border radii, including the fractional vertical correction. The
+caller owns the tap target, accessible name and focus state. Never add a
+second `ClipRRect`. For a floating group over a transcript, replace a square
+`TRSurface` behind a fieldset with `TRFieldset.filled`. It owns the rounded
+fill, border and insets; the group still owns scrolling and announcements.
+Examples: `card_alignment.dart` and the fieldset preview.
+
+Editable outlines and unselected indicators use `inputEdge`, not the quiet
+divider token. `choiceHint`, `actionDangerText` and `actionSuccessText` must
+stay readable on hover and pressed fills. Guard the rendered controls in both
+schemes, including the quiet resting state. Keep toast reading time independent
+from motion: reduced motion removes automatic travel, not direct gestures.

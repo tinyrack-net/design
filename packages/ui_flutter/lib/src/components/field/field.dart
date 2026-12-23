@@ -48,7 +48,9 @@ class TRField extends StatelessWidget {
           ),
         AnimatedOpacity(
           curve: TRMotion.standard,
-          duration: TRMotion.fast,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : TRMotion.fast,
           opacity: disabled ? TRGeneratedOpacity.disabled : 1,
           child: control,
         ),

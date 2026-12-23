@@ -1,4 +1,5 @@
 ## Unreleased
+- Strengthen editable outlines and choice/action text contrast without darkening decorative dividers. Add TRCard.media and TRFieldset.filled. Settle feedback motion immediately when animation is disabled.
 - Separate titled page groups from nested field spacing. Add TRFieldSkeleton, TRFieldSkeleton.input and labeled textareas with shared field metrics. Keep menu names, expanded state and activation on one accessible trigger.
 - Keep adaptive composer touch and semantics targets inside the frame without growing the painted action. Preserve search width with TRFieldAction.loading. Support arrow navigation in tabs, distinct selected toggle feedback, mixed menu states and TRContextMenu.skipTraversal for focusable children.
 - Add TRFlowColumn and TRActionGroup with semantic TRLayoutGap defaults; detect duplicate child spacers in both check modes.
