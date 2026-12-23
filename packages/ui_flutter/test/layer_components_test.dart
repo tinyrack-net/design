@@ -1827,4 +1827,48 @@ void main() {
       );
     });
   });
+
+  testWidgets(
+    'a select inside a popover delivers its choice and keeps it open',
+    (tester) async {
+      final controller = TRPopoverController();
+      addTearDown(controller.dispose);
+      String? chosen;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: TinyrackTheme.light(),
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: TRPopover(
+                controller: controller,
+                trigger: const Text('Setup'),
+                content: TRSelect<String>(
+                  items: const [
+                    TRSelectItem(value: 'a', label: 'Alpha'),
+                    TRSelectItem(value: 'b', label: 'Beta'),
+                  ],
+                  defaultValue: 'a',
+                  onValueChange: (value) => chosen = value,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Setup'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Alpha'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Beta'));
+      await tester.pumpAndSettle();
+      expect(chosen, 'b');
+      expect(controller.isOpen, isTrue);
+
+      // A tap outside every layer still dismisses the popover.
+      await tester.tapAt(const Offset(780, 580));
+      await tester.pumpAndSettle();
+      expect(controller.isOpen, isFalse);
+    },
+  );
 }

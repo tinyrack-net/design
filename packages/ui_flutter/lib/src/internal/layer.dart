@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
@@ -413,6 +414,26 @@ typedef TRAnchoredLayerTriggerBuilder =
       VoidCallback toggleLayer,
     );
 
+/// Tap groups of the layers enclosing an anchored layer.
+///
+/// A layer opened from inside another, such as a select in a popover, paints
+/// outside its parent. Joining the enclosing groups keeps a tap in it from
+/// counting as a tap outside the parent, which would dismiss both before the
+/// choice is delivered.
+class _TRLayerTapGroups extends InheritedWidget {
+  const _TRLayerTapGroups({required this.groups, required super.child});
+
+  final List<Object> groups;
+
+  static List<Object> of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_TRLayerTapGroups>()?.groups ??
+      const [];
+
+  @override
+  bool updateShouldNotify(_TRLayerTapGroups oldWidget) =>
+      !listEquals(groups, oldWidget.groups);
+}
+
 /// Collision-aware anchored overlay used by non-menu Tinyrack layers.
 class TRAnchoredLayer extends StatefulWidget {
   const TRAnchoredLayer({
@@ -591,6 +612,7 @@ class _TRAnchoredLayerState extends State<TRAnchoredLayer> {
     // input channel but never saw Backspace, Delete, or Select All. The
     // trigger's scope is always inside whatever shortcuts the app installs
     // around it.
+    final enclosingGroups = _TRLayerTapGroups.of(context);
     final layerFocusParent = FocusScope.of(context, createDependency: false);
     final target = TapRegion(
       groupId: _tapRegionGroup,
@@ -629,7 +651,10 @@ class _TRAnchoredLayerState extends State<TRAnchoredLayer> {
           Widget layer = TRUiDensityScope(
             density: density,
             controlSize: controlSize,
-            child: Builder(builder: widget.layerBuilder),
+            child: _TRLayerTapGroups(
+              groups: [...enclosingGroups, _tapRegionGroup],
+              child: Builder(builder: widget.layerBuilder),
+            ),
           );
           if (widget.requestFocus) {
             layer = FocusScope(
@@ -653,6 +678,9 @@ class _TRAnchoredLayerState extends State<TRAnchoredLayer> {
                 : null,
             child: layer,
           );
+          for (final group in enclosingGroups) {
+            layer = TapRegion(groupId: group, child: layer);
+          }
           layer = ConstrainedBox(
             constraints: widget.size.constraintsFor(
               anchorSize: anchor.size,
