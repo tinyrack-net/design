@@ -103,6 +103,7 @@ Widget fieldContent(
   required Widget control,
   bool enabled = true,
   Widget? support,
+  bool separateHelp = false,
 }) {
   if (label == null && support == null) return control;
   final settings = SettingsFieldScope.of(context);
@@ -112,29 +113,34 @@ Widget fieldContent(
     spacing: settings ? TRSpacing.extraSmall : TRGeneratedControlMetrics.mdGap,
     children: [
       if (label != null)
-        Text(
-          label,
-          strutStyle: const StrutStyle(
-            fontFamily: TRGeneratedFontFamilies.body,
-            fontSize: TRGeneratedTypographySizes.xs,
-            fontWeight: TRGeneratedFontWeights.medium,
-            forceStrutHeight: true,
-            height: TRGeneratedTypographyLineHeights.xs,
-          ),
-          style: TextStyle(
-            color: !enabled
-                ? context.tinyrackTheme.textMuted
-                : context.tinyrackTheme.text,
-            fontFamily: TRGeneratedFontFamilies.body,
-            fontSize: TRGeneratedTypographySizes.xs,
-            fontWeight: TRGeneratedFontWeights.medium,
-            height: TRGeneratedTypographyLineHeights.xs,
-            letterSpacing:
-                TRGeneratedTypographyTracking.lg *
-                TRGeneratedTypographySizes.xs,
+        ExcludeSemantics(
+          excluding: separateHelp,
+          child: Text(
+            label,
+            strutStyle: const StrutStyle(
+              fontFamily: TRGeneratedFontFamilies.body,
+              fontSize: TRGeneratedTypographySizes.xs,
+              fontWeight: TRGeneratedFontWeights.medium,
+              forceStrutHeight: true,
+              height: TRGeneratedTypographyLineHeights.xs,
+            ),
+            style: TextStyle(
+              color: !enabled
+                  ? context.tinyrackTheme.textMuted
+                  : context.tinyrackTheme.text,
+              fontFamily: TRGeneratedFontFamilies.body,
+              fontSize: TRGeneratedTypographySizes.xs,
+              fontWeight: TRGeneratedFontWeights.medium,
+              height: TRGeneratedTypographyLineHeights.xs,
+              letterSpacing:
+                  TRGeneratedTypographyTracking.lg *
+                  TRGeneratedTypographySizes.xs,
+            ),
           ),
         ),
-      control,
+      // A disclosure adds a separate focus boundary. Keep the label on the
+      // editable node without folding the help button into its actions.
+      Semantics(label: separateHelp ? label : null, child: control),
       ?support,
     ],
   );

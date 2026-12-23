@@ -285,6 +285,7 @@ class TRTextField extends StatelessWidget {
       context,
       label: label,
       control: control,
+      separateHelp: help != null,
       enabled: enabled != false,
       support: supportingText == null && help == null
           ? null
