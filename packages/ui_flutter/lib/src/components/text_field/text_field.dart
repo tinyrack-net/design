@@ -35,7 +35,7 @@ class TRFieldAction {
 
 // @tinyrack-preview text-field
 /// A themed text input that preserves Flutter form and editing contracts.
-class TRTextField extends StatelessWidget {
+class TRTextField extends StatelessWidget implements SettingsTextInput {
   const TRTextField({
     this.appearance = TRFieldAppearance.solid,
     this.autovalidateMode,
@@ -99,8 +99,11 @@ class TRTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final bool autofocus;
   final TextEditingController? controller;
+  @override
   final bool? enabled;
+  @override
   final String? errorText;
+  @override
   final FocusNode? focusNode;
   final String? helperText;
 
@@ -125,6 +128,7 @@ class TRTextField extends StatelessWidget {
   /// [errorText] already implies this. Set it directly when an enclosing
   /// component renders the message instead, so the frame and the explanation
   /// do not have to live at the same width.
+  @override
   final bool invalid;
   final TextInputType? keyboardType;
   final String? label;
@@ -150,6 +154,7 @@ class TRTextField extends StatelessWidget {
   final TRFieldAction? trailingAction;
   final Widget? prefix;
   final String? placeholder;
+  @override
   final bool readOnly;
   final String? restorationId;
 
@@ -169,7 +174,7 @@ class TRTextField extends StatelessWidget {
     final layout = TRFieldLayout(effectiveUiSize);
     final editor = context
         .dependOnInheritedWidgetOfExactType<EmbeddedEditorScope>();
-    final settings = SettingsFieldScope.of(context);
+    final row = SettingsTextRow.of(context, this);
     final leading = leadingIcon == null ? prefix : Icon(leadingIcon);
     final action = trailingAction;
     final metrics = _inputMetrics(
@@ -183,16 +188,23 @@ class TRTextField extends StatelessWidget {
         ? context.tinyrackTheme.surfaceMuted
         : context.tinyrackTheme.surface;
     final textField = _TRTextFieldInteractionFrame(
-      appearance: settings ? TRFieldAppearance.plain : appearance,
+      appearance: row != null
+          ? TRFieldAppearance.plain
+          : FramedFields.resolve(
+              context,
+              appearance,
+              search: textInputAction == TextInputAction.search,
+            ),
       enabled: enabled != false,
-      error: errorText != null || invalid,
+      error: row == null && (invalid || errorText != null),
       radius: maxLines == 1 && textInputAction == TextInputAction.search
           ? TRGeneratedRadii.full
           : TRGeneratedRadii.xl,
       fillColor: fillColor,
-      focusNode: focusNode,
+      focusNode: row?.focusNode ?? focusNode,
       readOnly: readOnly,
       childBuilder: (resolvedFocusNode) => TextFormField(
+        statesController: row?.states,
         autovalidateMode: autovalidateMode,
         autofillHints: autofillHints,
         autofocus: autofocus,
@@ -279,7 +291,7 @@ class TRTextField extends StatelessWidget {
     }
 
     Widget support(String message) =>
-        _support(context, message, error: errorText != null);
+        textFieldSupport(context, message, error: errorText != null);
     final supportingText = errorText ?? helperText;
     final result = fieldContent(
       context,
@@ -396,7 +408,10 @@ class _TRTextFieldInteractionFrameState
       brightness: Theme.of(context).brightness,
       enabled: widget.enabled,
       error: widget.error,
-      focused: editing && TRFocusSource.instance.isFieldTraversal,
+      focused:
+          editing &&
+          (widget.appearance == TRFieldAppearance.ghost ||
+              TRFocusSource.instance.isFieldTraversal),
       editing: editing,
       hovered: _hovered,
       readOnly: widget.readOnly,
@@ -504,25 +519,6 @@ class _TRTextFieldInteractionFrameState
   );
 }
 
-Widget _support(BuildContext context, String message, {bool error = false}) =>
-    Text(
-      message,
-      strutStyle: const StrutStyle(
-        fontFamily: TRGeneratedFontFamilies.body,
-        fontSize: TRGeneratedTypographySizes.xs,
-        forceStrutHeight: true,
-        height: TRGeneratedTypographyLineHeights.md,
-      ),
-      style: TextStyle(
-        color: !error
-            ? context.tinyrackTheme.textMuted
-            : context.tinyrackTheme.dangerForeground,
-        fontFamily: TRGeneratedFontFamilies.body,
-        fontSize: TRGeneratedTypographySizes.xs,
-        height: TRGeneratedTypographyLineHeights.md,
-      ),
-    );
-
 /// Reserves a labeled input or, for multiple lines, a textarea at its minimum
 /// height. The enclosing loading region owns the accessible announcement.
 class TRFieldSkeleton extends StatelessWidget {
@@ -572,7 +568,7 @@ class TRFieldSkeleton extends StatelessWidget {
               ? null
               : Visibility.maintain(
                   visible: false,
-                  child: _support(context, helperText!),
+                  child: textFieldSupport(context, helperText!),
                 ),
           control: Stack(
             children: [

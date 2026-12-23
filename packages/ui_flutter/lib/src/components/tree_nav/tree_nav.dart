@@ -95,7 +95,9 @@ class TRSettingsGroup extends StatelessWidget {
 
 /// Mixed settings rows. Each direct child is one logical row, not a card.
 /// The group owns spacing, clipping and rules. Fields retain validation,
-/// focus and semantics; labeled selects activate across the entire row.
+/// focus and semantics. Direct text inputs share hover and focus paint with
+/// the row; tapping the label or gutter focuses the editor. Accessory actions
+/// remain independent. Labeled selects activate across the entire row.
 /// Use [TRSettingsGroup] for navigation-only lists.
 class TRSettingsForm extends StatelessWidget {
   const TRSettingsForm({required this.children, super.key});
@@ -137,33 +139,45 @@ class _SettingsSurface extends StatelessWidget {
           opticalInset(context, child),
         ],
     ]);
-    Widget slot(Widget child) => RowListScope(
-      key: rowSlotKey(child),
-      kind: RowListKind.settings,
-      child: child is TRSettingsRow
-          ? child
-          : Semantics(
-              container: true,
-              child: SettingsFieldScope(
-                inset: inset,
-                select: child is SettingsChoice,
-                child: child is SettingsFullRow
-                    ? child
-                    : Padding(
-                        padding: EdgeInsetsDirectional.fromSTEB(
-                          edgePadding(
-                            inset,
-                            opticalInset(context, child, start: true),
+    Widget slot(int index, Widget child) {
+      const corners = SettingsRowMetrics.radius;
+      final radius = BorderRadius.vertical(
+        top: index == 0 ? corners.topLeft : Radius.zero,
+        bottom: index == children.length - 1 ? corners.bottomLeft : Radius.zero,
+      );
+      return RowListScope(
+        radius: radius,
+        key: rowSlotKey(child),
+        kind: RowListKind.settings,
+        child: child is TRSettingsRow
+            ? child
+            : Semantics(
+                container: true,
+                child: SettingsFieldScope(
+                  inset: inset,
+                  select: child is SettingsChoice,
+                  child: child is SettingsFullRow
+                      ? child
+                      : SettingsTextRow.wrap(
+                          child,
+                          Padding(
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                              edgePadding(
+                                inset,
+                                opticalInset(context, child, start: true),
+                              ),
+                              TRSpacing.medium,
+                              edgePadding(inset, opticalInset(context, child)),
+                              TRSpacing.medium,
+                            ),
+                            child: FramedActions(child: child),
                           ),
-                          TRSpacing.medium,
-                          edgePadding(inset, opticalInset(context, child)),
-                          TRSpacing.medium,
                         ),
-                        child: FramedActions(child: child),
-                      ),
+                ),
               ),
-            ),
-    );
+      );
+    }
+
     return ClipRRect(
       borderRadius: SettingsRowMetrics.radius,
       child: ColoredBox(
@@ -185,7 +199,7 @@ class _SettingsSurface extends StatelessWidget {
                       height: TRGeneratedBorders.defaultWidth,
                     ),
                   ),
-                slot(row),
+                slot(i, row),
               ],
             ],
           ),

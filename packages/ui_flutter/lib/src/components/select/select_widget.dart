@@ -19,6 +19,7 @@ import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 import '../../internal/settings_field.dart';
+import '../../internal/disclosure.dart';
 import '../adaptive_pane/adaptive_pane.dart';
 import '../drawer/drawer.dart';
 import '../button/button.dart';
@@ -821,6 +822,11 @@ class _TRSelectState<T> extends State<TRSelect<T>>
         ? widget.leading
         : Icon(widget.leadingIcon);
     final settings = SettingsFieldScope.selectOf(context);
+    final appearance = settings
+        ? TRFieldAppearance.ghost
+        : FramedFields.resolve(context, widget.appearance);
+    final corners = settings ? RowListScope.radiusOf(context) : null;
+    final supportingText = widget.errorText ?? widget.helperText;
     final flush = settings || widget.padding == TRFieldPadding.none;
     final selectedValue = _selectedValue;
     final interactive = widget.enabled && !widget.readOnly;
@@ -839,7 +845,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       final hovered = states.contains(WidgetState.hovered);
       final error = widget.errorText != null;
       return resolveFieldChrome(
-        appearance: settings ? TRFieldAppearance.ghost : widget.appearance,
+        appearance: appearance,
         colors: colors,
         solidFill: !interactive
             ? colors.surfaceMuted
@@ -860,6 +866,19 @@ class _TRSelectState<T> extends State<TRSelect<T>>
         readOnly: widget.readOnly,
       );
     }
+
+    Widget support(String message) => Text(
+      message,
+      style: TextStyle(
+        color: widget.errorText == null
+            ? colors.textMuted
+            : colors.dangerForeground,
+        fontFamily: TRGeneratedFontFamilies.body,
+        fontFamilyFallback: TRGeneratedFontFamilies.fallback,
+        fontSize: TRGeneratedTypographySizes.xs,
+        height: TRGeneratedTypographyLineHeights.md,
+      ),
+    );
 
     final triggerStyle = ButtonStyle(
       mouseCursor: WidgetStateMouseCursor.clickable,
@@ -886,6 +905,10 @@ class _TRSelectState<T> extends State<TRSelect<T>>
             ? EdgeInsets.symmetric(
                 horizontal: SettingsFieldScope.insetOf(context),
                 vertical: TRSpacing.small,
+              ).copyWith(
+                bottom: supportingText == null
+                    ? TRSpacing.small
+                    : TRSpacing.medium,
               )
             : EdgeInsetsDirectional.only(
                 start: flush || leading != null ? 0 : layout.inline,
@@ -893,11 +916,13 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(
-            widget.appearance == TRFieldAppearance.ghost
-                ? TRGeneratedRadii.full
-                : TRGeneratedRadii.xl,
-          ),
+          borderRadius:
+              corners ??
+              BorderRadius.circular(
+                widget.appearance == TRFieldAppearance.ghost
+                    ? TRGeneratedRadii.full
+                    : TRGeneratedRadii.xl,
+              ),
         ),
       ),
       side: WidgetStateProperty.resolveWith((states) {
@@ -1084,14 +1109,28 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                           onPressed: interactive ? _toggleMenu : null,
                           style: triggerStyle,
                           child: settings
-                              ? ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    minHeight: widget.label == null
-                                        ? TRSpacing.twoExtraLarge +
-                                              TRSpacing.extraSmall
-                                        : TRSpacing.threeExtraLarge,
-                                  ),
-                                  child: triggerContent,
+                              ? Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        minHeight: widget.label == null
+                                            ? TRSpacing.twoExtraLarge +
+                                                  TRSpacing.extraSmall
+                                            : TRSpacing.threeExtraLarge,
+                                      ),
+                                      child: triggerContent,
+                                    ),
+                                    if (supportingText != null)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: TRSpacing.small,
+                                        ),
+                                        child: support(supportingText),
+                                      ),
+                                  ],
                                 )
                               : triggerContent,
                         ),
@@ -1100,17 +1139,16 @@ class _TRSelectState<T> extends State<TRSelect<T>>
             ),
           ),
     );
-    final supportingText = widget.errorText ?? widget.helperText;
-    if ((settings || widget.label == null) && supportingText == null) {
+    if (settings || (widget.label == null && supportingText == null)) {
       return select;
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-      spacing: settings ? 0 : TRGeneratedControlMetrics.mdGap,
+      spacing: TRGeneratedControlMetrics.mdGap,
       children: [
-        if (!settings && widget.label != null)
+        if (widget.label != null)
           Text(
             widget.label!,
             style: TextStyle(
@@ -1126,30 +1164,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
             ),
           ),
         select,
-        if (supportingText case final supportingText?)
-          Padding(
-            // A full-row settings trigger owns its own insets. Align the
-            // supporting line with that rail and clear the next divider.
-            padding: settings
-                ? EdgeInsets.only(
-                    left: SettingsFieldScope.insetOf(context),
-                    right: SettingsFieldScope.insetOf(context),
-                    bottom: TRSpacing.medium,
-                  )
-                : EdgeInsets.zero,
-            child: Text(
-              supportingText,
-              style: TextStyle(
-                color: widget.errorText == null
-                    ? colors.textMuted
-                    : colors.dangerForeground,
-                fontFamily: TRGeneratedFontFamilies.body,
-                fontFamilyFallback: TRGeneratedFontFamilies.fallback,
-                fontSize: TRGeneratedTypographySizes.xs,
-                height: TRGeneratedTypographyLineHeights.md,
-              ),
-            ),
-          ),
+        if (supportingText != null) support(supportingText),
       ],
     );
   }

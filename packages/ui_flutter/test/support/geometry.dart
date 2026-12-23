@@ -47,3 +47,25 @@ void expectNoSurfaceOverlap(List<Rect> surfaces) {
     );
   }
 }
+
+/// Row surfaces and separators tile the complete inner frame without gaps.
+void expectFullBleed(Rect interior, List<Rect> rows, List<Rect> dividers) {
+  expect(dividers, hasLength(rows.length - 1));
+  var top = interior.top;
+  for (final (i, row) in rows.indexed) {
+    expect(row.left, interior.left);
+    expect(row.right, interior.right);
+    expect(row.top, top);
+    expect(row.height, greaterThan(0));
+    top = row.bottom;
+    if (i < dividers.length) {
+      final line = dividers[i];
+      expect(line.left, interior.left);
+      expect(line.right, interior.right);
+      expect(line.top, top);
+      expect(line.height, greaterThan(0));
+      top = line.bottom;
+    }
+  }
+  expect(top, interior.bottom);
+}

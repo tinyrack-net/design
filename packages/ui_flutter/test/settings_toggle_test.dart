@@ -163,19 +163,23 @@ void main() {
       final edge = Offset(a.right - 4, a.center.dy);
       await mouse.moveTo(edge);
       await t.pumpAndSettle();
-      expect(
-        t
-            .widget<Container>(
-              find
-                  .descendant(
-                    of: radios.first,
-                    matching: find.byType(Container),
+      BoxDecoration fill(Finder radio) =>
+          t
+                  .widget<Container>(
+                    find
+                        .descendant(of: radio, matching: find.byType(Container))
+                        .first,
                   )
-                  .first,
-            )
-            .color,
-        isNot(Colors.transparent),
+                  .decoration!
+              as BoxDecoration;
+      expect(
+        fill(radios.first).color,
+        t.element(radios.first).tinyrackTheme.surfaceHover,
       );
+      expect(fill(radios.first).borderRadius, BorderRadius.zero);
+      final last = fill(radios.last).borderRadius! as BorderRadius;
+      expect(last.topLeft, Radius.zero);
+      expect(last.bottomLeft.x, greaterThan(0));
       await t.tapAt(edge);
       await t.pumpAndSettle();
       expect(choice, 'one');

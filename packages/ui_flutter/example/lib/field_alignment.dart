@@ -233,6 +233,13 @@ class _FieldAlignmentState extends State<FieldAlignment> {
                               TRSettingsForm(
                                 children: [
                                   if (loading)
+                                    const TRFieldSkeleton(label: 'Name')
+                                  else
+                                    const TRTextField(
+                                      label: 'Name',
+                                      placeholder: 'Select the label or gutter',
+                                    ),
+                                  if (loading)
                                     const TRFieldSkeleton(
                                       label: 'Notes',
                                       lines: 3,

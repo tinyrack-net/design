@@ -8,6 +8,7 @@ import '../../internal/press_interaction.dart';
 import '../../internal/form_registry.dart';
 import '../../theme.dart';
 import '../../internal/settings_field.dart';
+import '../../internal/disclosure.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 
@@ -140,10 +141,20 @@ class _TRRadioState extends State<TRRadio>
     };
     final motionDuration = trPressedMotionDuration(context, pressed: down);
 
+    final settings = SettingsFieldScope.of(context);
+    final corners = settings ? RowListScope.radiusOf(context) : null;
+    final radius = BorderRadius.vertical(
+      top: rovingIndex <= 0 ? corners?.topLeft ?? Radius.zero : Radius.zero,
+      bottom:
+          rovingScope == null ||
+              rovingIndex == rovingScope.focusNodes.length - 1
+          ? corners?.bottomLeft ?? Radius.zero
+          : Radius.zero,
+    );
     final glyph = CustomPaint(
       foregroundPainter: _TRRadioFocusRingPainter(
         color: colors.focus,
-        visible: showFocusRing,
+        visible: !settings && showFocusRing,
       ),
       child: AnimatedContainer(
         curve: TRMotion.standard,
@@ -173,7 +184,6 @@ class _TRRadioState extends State<TRRadio>
       ),
     );
     final label = widget.label;
-    final settings = SettingsFieldScope.of(context);
     final body = TRTypography.resolve(context, TRTextVariant.body);
     final lineExtent =
         MediaQuery.textScalerOf(context).scale(body.fontSize!) * body.height!;
@@ -213,13 +223,25 @@ class _TRRadioState extends State<TRRadio>
                     vertical: TRSpacing.medium,
                   )
                 : null,
-            color: !settings
+            foregroundDecoration: settings && showFocusRing
+                ? BoxDecoration(
+                    borderRadius: radius,
+                    border: Border.all(
+                      color: colors.focus,
+                      width: TRGeneratedBorders.focusWidth,
+                    ),
+                  )
+                : null,
+            decoration: !settings
                 ? null
-                : down
-                ? colors.surfacePressed
-                : interactive && _hovered
-                ? colors.surfaceHover
-                : Colors.transparent,
+                : BoxDecoration(
+                    borderRadius: radius,
+                    color: down
+                        ? colors.surfacePressed
+                        : interactive && _hovered
+                        ? colors.surfaceHover
+                        : Colors.transparent,
+                  ),
             child: MergeSemantics(
               child: Semantics(
                 checked: checked,

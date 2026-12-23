@@ -7,6 +7,72 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'support/geometry.dart';
 
 void main() {
+  testWidgets('Titled list and embedded rows bound feedback to the trigger', (
+    t,
+  ) async {
+    var taps = 0;
+    await t.pumpWidget(
+      MaterialApp(
+        theme: TinyrackTheme.dark(),
+        home: Scaffold(
+          body: TRListCard(
+            header: const Text('Heading'),
+            children: [
+              TRDisclosureRow(
+                label: const Text('Expand'),
+                content: TRDividedRows(
+                  children: [
+                    TRNavigationRow(
+                      label: const Text('Nested'),
+                      onPressed: () => taps++,
+                    ),
+                    const TRDisclosureRow(
+                      label: Text('More'),
+                      content: Text('Detail'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final frames = find.byType(AnimatedContainer);
+    void corners(int index, BorderRadius expected) {
+      final surface = t.widget<AnimatedContainer>(frames.at(index));
+      for (final paint in [surface.decoration, surface.foregroundDecoration]) {
+        expect((paint as BoxDecoration).borderRadius, expected);
+      }
+    }
+
+    final closed = t.getRect(frames.first);
+    final bottom = BorderRadius.vertical(
+      bottom: Radius.circular(TRRadii.large.x - TRControlMetrics.borderWidth),
+    );
+    corners(0, bottom);
+    await t.tapAt(closed.centerLeft + const Offset(1, 0));
+    await t.pumpAndSettle();
+    expect(t.getRect(frames.first), closed);
+    for (var i = 0; i < 3; i++) {
+      corners(i, BorderRadius.zero);
+    }
+    final embedded = t.getRect(find.byType(TRDividedRows).last);
+    final link = t.getRect(frames.at(1));
+    expectFullBleed(
+      embedded,
+      [link, t.getRect(frames.last)],
+      [t.getRect(find.byType(TRSeparator))],
+    );
+    expect(embedded.left, t.getTopLeft(find.text('Expand')).dx);
+    await t.tapAt(link.bottomCenter - const Offset(0, 1));
+    await t.pumpAndSettle();
+    expect(taps, 1);
+    await t.tapAt(closed.center);
+    await t.pumpAndSettle();
+    corners(0, bottom);
+    expect(t.getRect(frames.first), closed);
+  });
   for (final density in TRUiDensity.values) {
     testWidgets(
       'Settings clip preserves the entire keyboard ring at $density',
@@ -43,7 +109,16 @@ void main() {
           final frame = t.widget<AnimatedContainer>(surface);
           final ring = frame.foregroundDecoration! as BoxDecoration;
           expect(ring.border!.top.color, t.element(row).tinyrackTheme.focus);
-          expect(ring.borderRadius, t.widget<ClipRRect>(clip).borderRadius);
+          final corners = t
+              .widget<ClipRRect>(clip)
+              .borderRadius
+              .resolve(TextDirection.ltr);
+          expect(
+            ring.borderRadius,
+            key == LogicalKeyboardKey.enter
+                ? BorderRadius.vertical(top: corners.topLeft)
+                : corners,
+          );
           expect(
             (frame.decoration! as BoxDecoration).borderRadius,
             ring.borderRadius,
@@ -142,7 +217,7 @@ void main() {
               );
               final rows = [t.getRect(row), t.getRect(peer)];
               expectNoSurfaceOverlap(rows);
-              expectEqualInsets(
+              expectFullBleed(
                 t
                     .getRect(find.byType(TRCard))
                     .deflate(TRControlMetrics.borderWidth),
@@ -310,7 +385,7 @@ void main() {
       final b = tester.getRect(headers.last);
       expectVerticallyCentered(a, first);
       expectVerticallyCentered(b, next);
-      expectEqualInsets(
+      expectFullBleed(
         tester
             .getRect(find.byType(TRAccordion))
             .deflate(TRControlMetrics.borderWidth),

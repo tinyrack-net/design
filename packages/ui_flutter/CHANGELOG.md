@@ -1,4 +1,5 @@
 ## Unreleased
+- Let list and settings rows own edge-to-edge hover and focus, rounding only exposed corners. Frame direct fields at row level, including labels and validation. Flatten nested card inputs and add `TRTextarea.errorText` and `invalid`.
 - Keep a text field’s accessible name on the input when it has expandable help. The disclosure remains a separate action after typing.
 - Strengthen editable outlines and choice/action text contrast without darkening decorative dividers. Add TRCard.media and TRFieldset.filled. Settle feedback motion immediately when animation is disabled.
 - Separate titled page groups from nested field spacing. Add TRFieldSkeleton, TRFieldSkeleton.input and labeled textareas with shared field metrics. Keep menu names, expanded state and activation on one accessible trigger.

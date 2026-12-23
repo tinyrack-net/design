@@ -21,8 +21,21 @@ enum RowListKind {
 /// disclosure row can tell whether it is the slot itself or was composed into
 /// other content, and a standalone panel can tell that it sits in a list.
 class RowListScope extends InheritedWidget {
-  const RowListScope({required this.kind, required super.child, super.key});
+  const RowListScope({
+    required this.kind,
+    this.radius,
+    this.clearance = EdgeInsets.zero,
+    required super.child,
+    super.key,
+  });
   final RowListKind kind;
+  final BorderRadius? radius;
+
+  /// Former separator gaps, now inside the target rather than outside it.
+  final EdgeInsets clearance;
+
+  static BorderRadius? radiusOf(BuildContext context) =>
+      outsideDisclosureContent<RowListScope>(context)?.radius;
 
   /// The nearest list, unless disclosure content starts closer.
   static RowListKind? kindOf(BuildContext context) {
@@ -60,7 +73,10 @@ class RowListScope extends InheritedWidget {
   }
 
   @override
-  bool updateShouldNotify(RowListScope oldWidget) => oldWidget.kind != kind;
+  bool updateShouldNotify(RowListScope oldWidget) =>
+      oldWidget.kind != kind ||
+      oldWidget.radius != radius ||
+      oldWidget.clearance != clearance;
 }
 
 /// Keeps a keyed row matched to its state when a list wraps it in a slot.

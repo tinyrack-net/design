@@ -13,12 +13,14 @@ import '../../internal/settings_field.dart';
 
 // @tinyrack-preview textarea
 /// A themed multi-line text input.
-class TRTextarea extends StatefulWidget {
+class TRTextarea extends StatefulWidget implements SettingsTextInput {
   const TRTextarea({
     this.appearance = TRFieldAppearance.solid,
     this.autofocus = false,
     this.controller,
     this.enabled = true,
+    this.errorText,
+    this.invalid = false,
     this.focusNode,
     this.initialValue,
     this.label,
@@ -43,7 +45,17 @@ class TRTextarea extends StatefulWidget {
 
   final bool autofocus;
   final TextEditingController? controller;
+  @override
   final bool enabled;
+
+  /// Validation message below the editor. Also marks the field invalid.
+  @override
+  final String? errorText;
+
+  /// Show invalid emphasis when a parent supplies the error message.
+  @override
+  final bool invalid;
+  @override
   final FocusNode? focusNode;
   final String? initialValue;
   final String? label;
@@ -51,6 +63,7 @@ class TRTextarea extends StatefulWidget {
   final String? name;
   final ValueChanged<String>? onChanged;
   final String? placeholder;
+  @override
   final bool readOnly;
 
   /// Overrides the size supplied by [TRUiDensityScope].
@@ -109,19 +122,26 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
   Widget build(BuildContext context) {
     final uiSize = TRUiDensityScope.resolveSize(context, widget.uiSize);
     final colors = context.tinyrackTheme;
-    final settings = SettingsFieldScope.of(context);
+    final row = SettingsTextRow.of(context, widget);
     final layout = TRFieldLayout(uiSize);
     final interactive = widget.enabled && !widget.readOnly;
     final editing = widget.enabled && _focused;
+    final appearance = row != null
+        ? TRFieldAppearance.plain
+        : FramedFields.resolve(context, widget.appearance);
     final chrome = resolveFieldChrome(
-      appearance: settings ? TRFieldAppearance.plain : widget.appearance,
+      appearance: appearance,
       colors: colors,
       solidFill: widget.readOnly || !widget.enabled
           ? colors.surfaceMuted
           : colors.surface,
       brightness: Theme.of(context).brightness,
       enabled: widget.enabled,
-      focused: editing && TRFocusSource.instance.isFieldTraversal,
+      error: row == null && (widget.invalid || widget.errorText != null),
+      focused:
+          editing &&
+          (appearance == TRFieldAppearance.ghost ||
+              TRFocusSource.instance.isFieldTraversal),
       editing: editing,
       hovered: _hovered,
       readOnly: widget.readOnly,
@@ -133,6 +153,9 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
     return fieldContent(
       context,
       label: widget.label,
+      support: widget.errorText == null
+          ? null
+          : textFieldSupport(context, widget.errorText!, error: true),
       enabled: widget.enabled,
       control: TRFormRegistration(
         name: widget.name,
@@ -178,7 +201,7 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
                     hoverColor: Colors.transparent,
                   ),
                   enabled: widget.enabled,
-                  focusNode: _focusNode,
+                  focusNode: row?.focusNode ?? _focusNode,
                   maxLines: null,
                   minLines: widget.minLines,
                   onChanged: widget.onChanged,

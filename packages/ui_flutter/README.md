@@ -424,7 +424,18 @@ are not.
 
 Use `TRListCard` for a bordered list and `TRSectionHeader` for shared titles.
 The title, description and empty state follow the large card content inset.
-Navigation surfaces extend past that edge; the list owns vertical clearance.
+Interactive rows include the list clearance in their hit targets. Hover, press,
+selection and focus meet the separators with square corners. Only the first
+and last exposed edges follow the frame; a heading or revealed content owns
+its own outside edge. Undivided navigation remains independent.
+
+Give `TRSettingsForm`, `TRListCard` and `TRDividedRows` direct fields rather
+than wrapping each field in another surface. The row owns feedback around the
+label, editor and support text. Clicking the gutter or label focuses the
+editor without adding a second semantics action; help and accessories keep
+their own targets. Nested fields in cards, request bodies and disclosures use
+ghost chrome locally. An independent search box keeps its search border.
+Standalone fields keep their own appearance.
 Horizontal dividers span the inner frame. Narrow embedded columns and vertical
 separators keep their local bounds.
 Set `navigation: true` for wrapped navigation rows, including loading rows.

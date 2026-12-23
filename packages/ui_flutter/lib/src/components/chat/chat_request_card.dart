@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../internal/framed_actions.dart';
+import '../../internal/settings_field.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/optical.dart';
 import '../../theme.dart';
@@ -210,7 +211,7 @@ class TRChatRequestCard extends StatelessWidget {
                         child: body,
                       )
                     else
-                      inset(body),
+                      inset(FramedFields(child: body)),
                   ],
                   if (hasFooter) ...[
                     const SizedBox(height: TRSpacing.medium),

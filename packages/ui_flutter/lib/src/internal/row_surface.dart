@@ -220,11 +220,19 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
     final colors = context.tinyrackTheme;
     final motionDuration = trPressedMotionDuration(context, pressed: _pressed);
     final motionCurve = trPressedMotionCurve(pressed: _pressed);
-    final radius =
+    final slot = outsideDisclosureContent<RowListScope>(context);
+    final clearance = slot?.clearance ?? EdgeInsets.zero;
+    final corners =
         widget.radius ??
+        slot?.radius ??
         (widget.settings
             ? SettingsRowMetrics.radius
             : const BorderRadius.all(TRRadii.medium));
+    final radius =
+        widget.disclosureOpen == true &&
+            (slot?.radius != null || widget.settings)
+        ? corners.copyWith(bottomLeft: Radius.zero, bottomRight: Radius.zero)
+        : corners;
     final showFocusRing = focusVisible(hasFocus: _focused);
     final background = widget.enabled && _pressed
         ? colors.surfacePressed
@@ -242,9 +250,10 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
     final trailing = widget.trailing;
     final inset = widget.settings
         ? SettingsRail.of(context)!.inset
-        : widget.alignToControl
-        ? TRControlMetrics.iconInsetOf(widget.uiSize)
-        : widget.cardInset ?? TRGeneratedSpacing.md;
+        : widget.cardInset ??
+              (widget.alignToControl
+                  ? TRControlMetrics.iconInsetOf(widget.uiSize)
+                  : TRGeneratedSpacing.md);
     final endInk = indicator == null ? opticalInset(context, trailing) : 0.0;
     final vertical = widget.settings && endInk > 0
         ? ghostClearance
@@ -355,25 +364,33 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
                   curve: motionCurve,
                   duration: motionDuration,
                   constraints: BoxConstraints(
-                    minHeight: widget.settings
-                        ? (widget.description == null
-                              ? SettingsRowMetrics.oneLine
-                              : SettingsRowMetrics.twoLine)
-                        : widget.compact || widget.explorer
-                        ? TRControlMetrics.heightOf(widget.uiSize)
-                        : isGroup
-                        ? rowGroupMinHeight(widget.uiSize)
-                        : rowLeafMinHeight(widget.uiSize),
+                    minHeight:
+                        clearance.vertical +
+                        (widget.settings
+                            ? (widget.description == null
+                                  ? SettingsRowMetrics.oneLine
+                                  : SettingsRowMetrics.twoLine)
+                            : widget.compact || widget.explorer
+                            ? TRControlMetrics.heightOf(widget.uiSize)
+                            : isGroup
+                            ? rowGroupMinHeight(widget.uiSize)
+                            : rowLeafMinHeight(widget.uiSize)),
                   ),
-                  padding: EdgeInsetsDirectional.symmetric(vertical: vertical)
-                      .copyWith(
-                        start: edgePadding(
-                          inset,
-                          opticalInset(context, widget.leading, start: true),
-                        ),
-                        end: edgePadding(inset, endInk),
-                      )
-                      .resolve(Directionality.of(context)),
+                  padding:
+                      clearance +
+                      EdgeInsetsDirectional.symmetric(vertical: vertical)
+                          .copyWith(
+                            start: edgePadding(
+                              inset,
+                              opticalInset(
+                                context,
+                                widget.leading,
+                                start: true,
+                              ),
+                            ),
+                            end: edgePadding(inset, endInk),
+                          )
+                          .resolve(Directionality.of(context)),
                   // Keep the ring layer mounted so focus changes do not re-inflate
                   // the row and destroy a trailing control's focus node.
                   foregroundDecoration: BoxDecoration(

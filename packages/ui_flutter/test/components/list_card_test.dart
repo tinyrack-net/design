@@ -6,6 +6,56 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import '../support/geometry.dart';
 
 void main() {
+  testWidgets('Mixed card keeps the field and navigation on the same rail', (
+    t,
+  ) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    await t.pumpWidget(
+      MaterialApp(
+        theme: TinyrackTheme.light(),
+        home: Scaffold(
+          body: TRListCard(
+            children: [
+              TRTextField(label: 'Name', focusNode: focus),
+              TRNavigationRow(label: const Text('Next'), onPressed: () {}),
+            ],
+          ),
+        ),
+      ),
+    );
+    final inner = t
+        .getRect(find.byType(TRCard))
+        .deflate(TRControlMetrics.borderWidth);
+    final line = t.getRect(find.byType(TRSeparator));
+    final nav = t.getRect(find.byType(TRNavigationRow));
+    final field = find
+        .ancestor(
+          of: find.byType(TRTextField),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is DecoratedBox &&
+                w.position == DecorationPosition.foreground,
+          ),
+        )
+        .first;
+    expectFullBleed(inner, [t.getRect(field), nav], [line]);
+    expect(
+      t.getTopLeft(find.text('Name')).dx,
+      t.getTopLeft(find.text('Next')).dx,
+    );
+    await t.tapAt(inner.topCenter + const Offset(0, 1));
+    await t.pumpAndSettle();
+    expect(focus.hasPrimaryFocus, isTrue);
+    final ring = t.widget<DecoratedBox>(field).decoration as BoxDecoration;
+    expect(
+      ring.borderRadius,
+      BorderRadius.vertical(
+        top: Radius.circular(TRRadii.large.x - TRControlMetrics.borderWidth),
+      ),
+    );
+    expect(t.getRect(find.byType(TRNavigationRow)), nav);
+  });
   testWidgets(
     'horizontal dividers reach only the nearest full-width card frame',
     (t) async {
@@ -239,12 +289,42 @@ void main() {
                 ),
             ];
             final original = surfaces();
+            final colors = t.element(find.byType(TRCard)).tinyrackTheme;
+            final arc = Radius.circular(
+              TRRadii.large.x - TRControlMetrics.borderWidth,
+            );
+            final frames = find.byType(AnimatedContainer);
+            BoxDecoration fill(int index) =>
+                t.widget<AnimatedContainer>(frames.at(index)).decoration!
+                    as BoxDecoration;
+            BoxDecoration ring(int index) =>
+                t
+                        .widget<AnimatedContainer>(frames.at(index))
+                        .foregroundDecoration!
+                    as BoxDecoration;
+            expect(fill(0).color, colors.surfaceHover);
+
             void verify() {
               final rects = surfaces();
               expect(rects, original);
+              for (var i = 0; i < count; i++) {
+                final expected = BorderRadius.vertical(
+                  top: i == 0 ? arc : Radius.zero,
+                  bottom: i == count - 1 ? arc : Radius.zero,
+                );
+                expect(fill(i).borderRadius, expected);
+                expect(ring(i).borderRadius, expected);
+                final label = t.getRect(find.text('Row $i'));
+                expect(
+                  direction == TextDirection.ltr
+                      ? label.left - interior.left
+                      : interior.right - label.right,
+                  TRSpacing.large,
+                );
+              }
               expect(find.byType(TRSeparator), findsNWidgets(count - 1));
               expectNoSurfaceOverlap(rects);
-              expectEqualInsets(interior, rects, [
+              expectFullBleed(interior, rects, [
                 for (var i = 0; i < count - 1; i++)
                   t.getRect(find.byType(TRSeparator).at(i)),
               ]);
@@ -252,16 +332,27 @@ void main() {
             }
 
             verify();
-            await mouse.moveTo(original.last.center);
+            final edge = original.last.centerLeft + const Offset(1, 0);
+            await mouse.moveTo(edge);
             await t.pumpAndSettle();
             verify();
-            await mouse.down(original.last.center);
+            expect(
+              fill(count - 1).color,
+              count == 1 ? colors.surfaceSelected : colors.surfaceHover,
+            );
+            await mouse.down(edge);
+            await t.pump(const Duration(milliseconds: 150));
             await t.pumpAndSettle();
             verify();
+            expect(fill(count - 1).color, colors.surfacePressed);
             await mouse.up();
+            await mouse.moveTo(Offset.zero);
             await t.sendKeyEvent(LogicalKeyboardKey.tab);
             await t.pumpAndSettle();
             verify();
+            expect([
+              for (var i = 0; i < count; i++) ring(i).border!.top.color,
+            ], contains(colors.focus));
           }
         });
       }

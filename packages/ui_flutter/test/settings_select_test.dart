@@ -48,6 +48,15 @@ void main() {
             );
             final row = t.getRect(find.byType(TRSelect<int>));
             final support = t.getRect(find.text(error ? 'Error' : 'Help'));
+            final button = find.byType(TextButton);
+            expect(t.getRect(button), row);
+            final style = t.widget<TextButton>(button).style!;
+            final shape =
+                style.shape!.resolve({WidgetState.hovered})!
+                    as RoundedRectangleBorder;
+            final radius = shape.borderRadius.resolve(direction);
+            expect(radius.topLeft.x, greaterThan(0));
+            expect(radius.bottomLeft, Radius.zero);
             final label = t.getRect(find.text('Retention'));
             final next = t.getRect(find.text('Next'));
             double start(Rect rect) => direction == TextDirection.ltr
