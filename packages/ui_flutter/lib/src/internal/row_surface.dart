@@ -363,34 +363,6 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
                 child: AnimatedContainer(
                   curve: motionCurve,
                   duration: motionDuration,
-                  constraints: BoxConstraints(
-                    minHeight:
-                        clearance.vertical +
-                        (widget.settings
-                            ? (widget.description == null
-                                  ? SettingsRowMetrics.oneLine
-                                  : SettingsRowMetrics.twoLine)
-                            : widget.compact || widget.explorer
-                            ? TRControlMetrics.heightOf(widget.uiSize)
-                            : isGroup
-                            ? rowGroupMinHeight(widget.uiSize)
-                            : rowLeafMinHeight(widget.uiSize)),
-                  ),
-                  padding:
-                      clearance +
-                      EdgeInsetsDirectional.symmetric(vertical: vertical)
-                          .copyWith(
-                            start: edgePadding(
-                              inset,
-                              opticalInset(
-                                context,
-                                widget.leading,
-                                start: true,
-                              ),
-                            ),
-                            end: edgePadding(inset, endInk),
-                          )
-                          .resolve(Directionality.of(context)),
                   // Keep the ring layer mounted so focus changes do not re-inflate
                   // the row and destroy a trailing control's focus node.
                   foregroundDecoration: BoxDecoration(
@@ -404,88 +376,122 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
                     color: background,
                     borderRadius: radius,
                   ),
-                  child: rowIconTheme(
-                    widget.uiSize,
-                    Row(
-                      children: [
-                        if (widget.alignToControl && widget.leading != null)
-                          IconTheme.merge(
-                            data: IconThemeData(
-                              size: TRControlMetrics.iconSizeOf(widget.uiSize),
+                  // A keyed row can gain or lose a neighbour in one frame.
+                  // Animate paint only, never interpolate the list clearance.
+                  child: Container(
+                    constraints: BoxConstraints(
+                      minHeight:
+                          clearance.vertical +
+                          (widget.settings
+                              ? (widget.description == null
+                                    ? SettingsRowMetrics.oneLine
+                                    : SettingsRowMetrics.twoLine)
+                              : widget.compact || widget.explorer
+                              ? TRControlMetrics.heightOf(widget.uiSize)
+                              : isGroup
+                              ? rowGroupMinHeight(widget.uiSize)
+                              : rowLeafMinHeight(widget.uiSize)),
+                    ),
+                    padding:
+                        clearance +
+                        EdgeInsetsDirectional.symmetric(vertical: vertical)
+                            .copyWith(
+                              start: edgePadding(
+                                inset,
+                                opticalInset(
+                                  context,
+                                  widget.leading,
+                                  start: true,
+                                ),
+                              ),
+                              end: edgePadding(inset, endInk),
+                            )
+                            .resolve(Directionality.of(context)),
+                    child: rowIconTheme(
+                      widget.uiSize,
+                      Row(
+                        children: [
+                          if (widget.alignToControl && widget.leading != null)
+                            IconTheme.merge(
+                              data: IconThemeData(
+                                size: TRControlMetrics.iconSizeOf(
+                                  widget.uiSize,
+                                ),
+                              ),
+                              child: widget.leading!,
+                            )
+                          else
+                            ?widget.leading,
+                          if (widget.leading != null)
+                            SizedBox(
+                              width: widget.settings
+                                  ? SettingsRowMetrics.gap
+                                  : contentGap,
                             ),
-                            child: widget.leading!,
-                          )
-                        else
-                          ?widget.leading,
-                        if (widget.leading != null)
-                          SizedBox(
-                            width: widget.settings
-                                ? SettingsRowMetrics.gap
-                                : contentGap,
+                          Expanded(
+                            child: isGroup
+                                ? Transform.translate(
+                                    offset: const Offset(
+                                      0,
+                                      -TRGeneratedBorders.defaultWidth / 2,
+                                    ),
+                                    child: content,
+                                  )
+                                : widget.settings
+                                ? Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: TRSpacing.small - vertical,
+                                    ),
+                                    child: content,
+                                  )
+                                : content,
                           ),
-                        Expanded(
-                          child: isGroup
-                              ? Transform.translate(
-                                  offset: const Offset(
-                                    0,
-                                    -TRGeneratedBorders.defaultWidth / 2,
-                                  ),
-                                  child: content,
-                                )
-                              : widget.settings
-                              ? Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    vertical: TRSpacing.small - vertical,
-                                  ),
-                                  child: content,
-                                )
-                              : content,
-                        ),
-                        if (accessory != null) ...[
-                          SizedBox(width: contentGap),
-                          if (widget.actionPlaceholder != null)
-                            Stack(
-                              children: [
-                                Positioned.fill(
-                                  child: IgnorePointer(
-                                    child: Center(
-                                      child: AnimatedOpacity(
-                                        duration: fade,
-                                        opacity: showAction ? 0 : 1,
-                                        alwaysIncludeSemantics: true,
-                                        child: widget.actionPlaceholder,
+                          if (accessory != null) ...[
+                            SizedBox(width: contentGap),
+                            if (widget.actionPlaceholder != null)
+                              Stack(
+                                children: [
+                                  Positioned.fill(
+                                    child: IgnorePointer(
+                                      child: Center(
+                                        child: AnimatedOpacity(
+                                          duration: fade,
+                                          opacity: showAction ? 0 : 1,
+                                          alwaysIncludeSemantics: true,
+                                          child: widget.actionPlaceholder,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                AnimatedOpacity(
-                                  duration: fade,
-                                  opacity: showAction ? 1 : 0,
-                                  alwaysIncludeSemantics: true,
-                                  child: accessory,
-                                ),
-                              ],
-                            )
-                          else if (widget.revealActions)
-                            Opacity(
-                              opacity:
-                                  widget.keepActionsVisible ||
-                                      _hovered ||
-                                      _focusWithin
-                                  ? 1
-                                  : 0,
-                              alwaysIncludeSemantics: true,
-                              child: accessory,
-                            )
-                          else
-                            accessory,
+                                  AnimatedOpacity(
+                                    duration: fade,
+                                    opacity: showAction ? 1 : 0,
+                                    alwaysIncludeSemantics: true,
+                                    child: accessory,
+                                  ),
+                                ],
+                              )
+                            else if (widget.revealActions)
+                              Opacity(
+                                opacity:
+                                    widget.keepActionsVisible ||
+                                        _hovered ||
+                                        _focusWithin
+                                    ? 1
+                                    : 0,
+                                alwaysIncludeSemantics: true,
+                                child: accessory,
+                              )
+                            else
+                              accessory,
+                          ],
+                          if (indicator != null) ...[
+                            if (widget.trailing != null)
+                              SizedBox(width: contentGap),
+                            indicator,
+                          ],
                         ],
-                        if (indicator != null) ...[
-                          if (widget.trailing != null)
-                            SizedBox(width: contentGap),
-                          indicator,
-                        ],
-                      ],
+                      ),
                     ),
                   ),
                 ),

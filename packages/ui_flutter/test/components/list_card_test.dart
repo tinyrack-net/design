@@ -6,6 +6,38 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import '../support/geometry.dart';
 
 void main() {
+  testWidgets('a keyed row gets its new divider clearance on the first frame', (
+    t,
+  ) async {
+    const key = ValueKey('task');
+    Future<void> show(int count) => t.pumpWidget(
+      MaterialApp(
+        theme: TinyrackTheme.light(),
+        home: Scaffold(
+          body: TRDividedRows(
+            children: [
+              TRNavigationRow(
+                key: key,
+                label: const Text('Task'),
+                onPressed: () {},
+              ),
+              if (count > 1)
+                TRNavigationRow(label: const Text('Second'), onPressed: () {}),
+            ],
+          ),
+        ),
+      ),
+    );
+    for (final count in [1, 2, 1]) {
+      await show(count);
+      final first = t.getRect(find.byKey(key));
+      final list = t.getRect(find.byType(TRDividedRows));
+      await t.pumpAndSettle();
+      expect(t.getRect(find.byKey(key)), first);
+      expect(t.getRect(find.byType(TRDividedRows)), list);
+    }
+  });
+
   testWidgets('Mixed card keeps the field and navigation on the same rail', (
     t,
   ) async {

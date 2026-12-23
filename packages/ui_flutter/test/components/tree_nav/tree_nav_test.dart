@@ -379,7 +379,10 @@ void main() {
       );
 
       for (final label in ['Group', 'Leaf']) {
-        expect(_row(tester, label).constraints?.minHeight, 48);
+        expect(
+          (_row(tester, label).child! as Container).constraints?.minHeight,
+          48,
+        );
         expect(
           DefaultTextStyle.of(tester.element(find.text(label))).style.fontSize,
           16,
@@ -437,8 +440,14 @@ void main() {
         ),
       ),
     );
-    expect(_row(tester, 'Group').constraints?.minHeight, 32);
-    expect(_row(tester, 'Leaf').constraints?.minHeight, 40);
+    expect(
+      (_row(tester, 'Group').child! as Container).constraints?.minHeight,
+      32,
+    );
+    expect(
+      (_row(tester, 'Leaf').child! as Container).constraints?.minHeight,
+      40,
+    );
     expect(
       DefaultTextStyle.of(tester.element(find.text('Group'))).style.fontSize,
       12,
@@ -457,8 +466,14 @@ void main() {
     await tester.pumpWidget(
       _app(const TRTreeNav<String>(items: items, uiSize: TRUiSize.xl)),
     );
-    expect(_row(tester, 'Group').constraints?.minHeight, 48);
-    expect(_row(tester, 'Leaf').constraints?.minHeight, 48);
+    expect(
+      (_row(tester, 'Group').child! as Container).constraints?.minHeight,
+      48,
+    );
+    expect(
+      (_row(tester, 'Leaf').child! as Container).constraints?.minHeight,
+      48,
+    );
     expect(
       DefaultTextStyle.of(tester.element(find.text('Group'))).style.fontSize,
       16,

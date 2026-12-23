@@ -1,4 +1,5 @@
 ## Unreleased
+- Apply changed list clearance on the first frame when adjacent keyed rows appear or disappear; animate only interaction paint.
 - Let list and settings rows own edge-to-edge hover and focus, rounding only exposed corners. Frame direct fields at row level, including labels and validation. Flatten nested card inputs and add `TRTextarea.errorText` and `invalid`.
 - Keep a text field’s accessible name on the input when it has expandable help. The disclosure remains a separate action after typing.
 - Strengthen editable outlines and choice/action text contrast without darkening decorative dividers. Add TRCard.media and TRFieldset.filled. Settle feedback motion immediately when animation is disabled.

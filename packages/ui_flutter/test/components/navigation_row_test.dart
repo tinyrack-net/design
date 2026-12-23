@@ -249,7 +249,7 @@ void main() {
 
     for (final label in ['One line', 'Two lines']) {
       expect(
-        _row(tester, label).padding,
+        (_row(tester, label).child! as Container).padding,
         const EdgeInsets.symmetric(
           horizontal: TRSpacing.medium,
           vertical: TRSpacing.small,
@@ -301,7 +301,7 @@ void main() {
         ),
       );
       expect(
-        _row(tester, uiSize.name).padding,
+        (_row(tester, uiSize.name).child! as Container).padding,
         const EdgeInsets.symmetric(
           horizontal: TRSpacing.medium,
           vertical: TRSpacing.small,
