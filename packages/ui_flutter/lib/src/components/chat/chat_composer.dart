@@ -67,6 +67,7 @@ class TRChatComposer extends StatefulWidget {
     this.sendEnabled = true,
     this.sendWhileComposing = false,
     this.sendLabel = 'Send',
+    this.sendIcon = LucideIcons.arrowUp,
     this.stopLabel = 'Stop',
     this.loadingLabel = 'Loading',
     super.key,
@@ -166,6 +167,10 @@ class TRChatComposer extends StatefulWidget {
 
   /// Most lines the field grows to before it scrolls.
   final int maxLines;
+
+  /// Glyph for the primary action. Pair it with a matching [sendLabel].
+  /// Stop and progress indicators always take precedence.
+  final IconData sendIcon;
 
   /// Accessible name of the send button.
   final String sendLabel;
@@ -445,8 +450,8 @@ class _TRChatComposerState extends State<TRChatComposer> {
             ],
           )
         : Icon(
-            stop == null ? LucideIcons.arrowUp : LucideIcons.square,
-            key: ValueKey(stop != null),
+            stop == null ? widget.sendIcon : LucideIcons.square,
+            key: ValueKey(stop == null ? widget.sendIcon : LucideIcons.square),
           );
     // A single focus and hit target switches commands immediately. Only the
     // decorative glyph fades, never a second live button or tooltip.

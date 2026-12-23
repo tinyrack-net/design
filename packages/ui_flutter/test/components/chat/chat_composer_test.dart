@@ -1,3 +1,4 @@
+import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:flutter/rendering.dart'
     show DebugSemanticsDumpOrder, SemanticsNode;
 import 'package:flutter/services.dart';
@@ -36,6 +37,41 @@ Rect _frame(WidgetTester tester) => tester.getRect(
 
 void main() {
   setUpAll(_loadFonts);
+  testWidgets('save uses the same primary target and yields to stop', (
+    t,
+  ) async {
+    final input = TextEditingController(text: 'edited');
+    addTearDown(input.dispose);
+    String? saved;
+    Future<void> show({bool edit = false, bool running = false}) async {
+      await t.pumpWidget(
+        _app(
+          TRChatComposer(
+            controller: input,
+            sendIcon: edit ? LucideIcons.save : LucideIcons.arrowUp,
+            sendLabel: edit ? 'Save' : 'Send',
+            running: running,
+            onStop: () {},
+            onSend: (text) => saved = text,
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+    }
+
+    await show();
+    final target = t.getRect(find.byType(TRIconButton));
+    expect(find.byIcon(LucideIcons.arrowUp), findsOneWidget);
+    await show(edit: true);
+    expect(t.getRect(find.byType(TRIconButton)), target);
+    expectVerticallyCentered(target, t.getRect(find.byIcon(LucideIcons.save)));
+    expect(find.bySemanticsLabel('Save'), findsOneWidget);
+    await t.tap(find.byIcon(LucideIcons.save));
+    expect(saved, 'edited');
+    await show(edit: true, running: true);
+    expect(find.byIcon(LucideIcons.save), findsNothing);
+    expect(find.byIcon(LucideIcons.square), findsOneWidget);
+  });
   testWidgets('forwards rich keyboard input and custom paste toolbar', (
     tester,
   ) async {

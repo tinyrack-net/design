@@ -1,4 +1,5 @@
 ## Unreleased
+- Allow `TRChatComposer.sendIcon` to identify editing actions without replacing the primary button.
 - Wrap described option labels and instructions instead of truncating permission text in select menus and sheets.
 - Expose active and inactive toolbar toggles to assistive technology without marking ordinary commands selectable.
 - Fit adaptive settings choices to their contents, anchor inline popups at the value edge, and align sheet titles with simple option labels.

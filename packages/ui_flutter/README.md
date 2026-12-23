@@ -723,6 +723,8 @@ the send/stop control borrows the free half-gap on each side for a single
 larger Material and semantics target; the frame, painted icon and editor
 stay put. During rail transitions and in very tight rows the original target
 wins. Set `TRChatComposer.loadingLabel` for progress without a stop action.
+For an editing composer, use `TRChatComposer(sendIcon: LucideIcons.save, sendLabel: localizedSave, onSend: saveEdit)`.
+The primary button keeps its hit area and uses the label for accessibility and hover help. The callback still receives trimmed text and clears the field; stop and progress retain their own icons.
 
 Leave `TRContextMenu.skipTraversal` false for text and other passive targets.
 Set it true for a focusable navigation row: Tab lands on the row; Shift+F10
