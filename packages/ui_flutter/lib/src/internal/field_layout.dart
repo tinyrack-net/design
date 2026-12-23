@@ -6,6 +6,18 @@ import '../tokens.dart';
 import 'settings_field.dart';
 import '../types.dart';
 
+/// Hint contrast follows the editing surface, irrespective of input device.
+TextStyle editorHint(BuildContext context, {required bool framed}) {
+  final colors = context.tinyrackTheme;
+  final normal = TextStyle(color: colors.textPlaceholder);
+  if (!framed || Theme.of(context).brightness == Brightness.dark) return normal;
+  return WidgetStateTextStyle.resolveWith(
+    (states) => states.contains(WidgetState.focused)
+        ? TextStyle(color: colors.textMuted)
+        : normal,
+  );
+}
+
 double scaledLabelLine(BuildContext context, TRUiSize size) {
   final font = TRControlMetrics.fontSizeOf(size);
   final scale = MediaQuery.textScalerOf(context).scale(font) / font;

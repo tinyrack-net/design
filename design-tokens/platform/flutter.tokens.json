@@ -14,6 +14,19 @@
         "$type": "color",
         "$value": "{palettes.neutral.600}"
       },
+      "surfaceEditing": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9254901960784314, 0.9372549019607843, 0.9254901960784314],
+          "hex": "#ecefec"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "#ecefec"
+          }
+        }
+      },
       "inputEdge": {
         "$type": "color",
         "$value": "{palettes.neutral.500}"
@@ -35,6 +48,19 @@
       "choiceHint": {
         "$type": "color",
         "$value": "{palettes.neutral.300}"
+      },
+      "surfaceEditing": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.18823529411764706, 0.2, 0.18823529411764706],
+          "hex": "#303330"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "#303330"
+          }
+        }
       },
       "inputEdge": {
         "$type": "color",

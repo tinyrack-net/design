@@ -176,6 +176,7 @@ class _SettingsTextRowState extends State<SettingsTextRow>
               appearance: TRFieldAppearance.ghost,
               colors: colors,
               solidFill: colors.surface,
+              editingFill: editingSurface(context),
               brightness: Theme.of(context).brightness,
               enabled: enabled,
               readOnly: input.readOnly,

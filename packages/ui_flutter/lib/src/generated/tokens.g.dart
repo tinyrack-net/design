@@ -6,6 +6,7 @@ final class TRGeneratedColorTheme {
     required this.actionDangerText,
     required this.actionSuccessText,
     required this.choiceHint,
+    required this.surfaceEditing,
     required this.inputEdge,
     required this.inputEdgeHover,
     required this.surface,
@@ -83,6 +84,7 @@ final class TRGeneratedColorTheme {
   final Color actionDangerText;
   final Color actionSuccessText;
   final Color choiceHint;
+  final Color surfaceEditing;
   final Color inputEdge;
   final Color inputEdgeHover;
   final Color surface;
@@ -162,6 +164,7 @@ abstract final class TRGeneratedColors {
     actionDangerText: Color(0xff991b1b),
     actionSuccessText: Color(0xff166534),
     choiceHint: Color(0xff5d625e),
+    surfaceEditing: Color(0xffecefec),
     inputEdge: Color(0xff707570),
     inputEdgeHover: Color(0xff5d625e),
     surface: Color(0xffffffff),
@@ -240,6 +243,7 @@ abstract final class TRGeneratedColors {
     actionDangerText: Color(0xfffecaca),
     actionSuccessText: Color(0xff86efac),
     choiceHint: Color(0xffd3d7d3),
+    surfaceEditing: Color(0xff303330),
     inputEdge: Color(0xffa6aba7),
     inputEdgeHover: Color(0xffd3d7d3),
     surface: Color(0xff191b1a),

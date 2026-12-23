@@ -437,7 +437,8 @@ their own targets. Nested fields in cards, request bodies and disclosures use
 ghost chrome locally. An independent search box keeps its search border.
 Standalone fields keep their own resting appearance. Tab and Shift+Tab show the
 editing ring. Clicking or tapping an editor keeps the caret and active fill
-without a focus ring; validation errors remain visible.
+without a focus ring; validation errors remain visible. The editing fill is
+distinct from the page, the resting card and a hovered neighbor.
 Horizontal dividers span the inner frame. Narrow embedded columns and vertical
 separators keep their local bounds.
 Set `navigation: true` for wrapped navigation rows, including loading rows.

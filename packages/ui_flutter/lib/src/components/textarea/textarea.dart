@@ -132,6 +132,7 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
     final chrome = resolveFieldChrome(
       appearance: appearance,
       colors: colors,
+      editingFill: editingSurface(context),
       solidFill: widget.readOnly || !widget.enabled
           ? colors.surfaceMuted
           : colors.surface,
@@ -193,7 +194,11 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
                     enabledBorder: InputBorder.none,
                     filled: false,
                     focusedBorder: InputBorder.none,
-                    hintStyle: TextStyle(color: colors.textPlaceholder),
+                    hintStyle: editorHint(
+                      context,
+                      framed:
+                          row != null || appearance == TRFieldAppearance.ghost,
+                    ),
                     hintText: widget.placeholder,
                     hoverColor: Colors.transparent,
                   ),

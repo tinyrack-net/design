@@ -18,6 +18,14 @@ class TRFieldChrome {
   final double borderWidth;
 }
 
+/// Ghost text editors have their own active surface. Selection, hover and
+/// the page background must remain distinguishable while typing.
+Color editingSurface(BuildContext context) =>
+    (Theme.of(context).brightness == Brightness.light
+            ? TRGeneratedColors.light
+            : TRGeneratedColors.dark)
+        .surfaceEditing;
+
 /// Resolves the chrome a field paints for the current interaction state.
 ///
 /// Controls supply their fill and interaction state, never their own border
@@ -31,6 +39,7 @@ TRFieldChrome resolveFieldChrome({
   required TRFieldAppearance appearance,
   required TinyrackThemeData colors,
   required Color solidFill,
+  Color? editingFill,
   required Brightness brightness,
   bool enabled = true,
   bool error = false,
@@ -84,14 +93,14 @@ TRFieldChrome resolveFieldChrome({
   }
   if (error && (focused || editing)) {
     return TRFieldChrome(
-      fill: colors.surface,
+      fill: editingFill ?? colors.surface,
       borderColor: colors.dangerForeground,
       borderWidth: TRGeneratedBorders.focusWidth,
     );
   }
   if (focused) {
     return TRFieldChrome(
-      fill: colors.surface,
+      fill: editingFill ?? colors.surface,
       borderColor: focusColor,
       borderWidth: TRGeneratedBorders.focusWidth,
     );
@@ -121,7 +130,7 @@ TRFieldChrome resolveFieldChrome({
   }
   if (editing) {
     return TRFieldChrome(
-      fill: colors.surface,
+      fill: editingFill ?? colors.surface,
       borderColor: Colors.transparent,
       borderWidth: TRGeneratedBorders.defaultWidth,
     );

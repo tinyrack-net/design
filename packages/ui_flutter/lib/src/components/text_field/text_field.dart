@@ -187,14 +187,15 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
     final fillColor = readOnly || enabled == false
         ? context.tinyrackTheme.surfaceMuted
         : context.tinyrackTheme.surface;
+    final effectiveAppearance = row != null
+        ? TRFieldAppearance.plain
+        : FramedFields.resolve(
+            context,
+            appearance,
+            search: textInputAction == TextInputAction.search,
+          );
     final textField = _TRTextFieldInteractionFrame(
-      appearance: row != null
-          ? TRFieldAppearance.plain
-          : FramedFields.resolve(
-              context,
-              appearance,
-              search: textInputAction == TextInputAction.search,
-            ),
+      appearance: effectiveAppearance,
       enabled: enabled != false,
       error: row == null && (invalid || errorText != null),
       radius: maxLines == 1 && textInputAction == TextInputAction.search
@@ -217,7 +218,11 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
           filled: false,
           focusedBorder: InputBorder.none,
           focusedErrorBorder: InputBorder.none,
-          hintStyle: TextStyle(color: context.tinyrackTheme.textPlaceholder),
+          hintStyle: editorHint(
+            context,
+            framed:
+                row != null || effectiveAppearance == TRFieldAppearance.ghost,
+          ),
           hintText: placeholder,
           hoverColor: Colors.transparent,
           prefixIcon: leading == null
@@ -405,6 +410,7 @@ class _TRTextFieldInteractionFrameState
       appearance: widget.appearance,
       colors: theme,
       solidFill: widget.fillColor,
+      editingFill: editingSurface(context),
       brightness: Theme.of(context).brightness,
       enabled: widget.enabled,
       error: widget.error,

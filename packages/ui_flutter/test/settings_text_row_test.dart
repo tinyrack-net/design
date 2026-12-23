@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
+import 'package:tinyrack_ui/src/generated/tokens.g.dart';
 import 'support/geometry.dart';
 
 void main() {
@@ -280,6 +281,7 @@ void main() {
                 children: [
                   TRTextField(
                     label: 'Title',
+                    placeholder: 'Sample title',
                     focusNode: focus,
                     suffix: IconButton(
                       focusNode: accessory,
@@ -350,7 +352,22 @@ void main() {
       expect(box(2).borderRadius, isNot(BorderRadius.zero));
       expect(box(1).borderRadius, BorderRadius.zero);
       expect(edge(0), Colors.transparent);
-      expect(box(0, border: false).color, colors.surface);
+      final editing =
+          (direction == TextDirection.ltr
+                  ? TRGeneratedColors.light
+                  : TRGeneratedColors.dark)
+              .surfaceEditing;
+      expect(box(0, border: false).color, editing);
+      expect(editing, isNot(colors.surface));
+      expect(editing, isNot(colors.surfaceMuted));
+      expect(editing, isNot(colors.surfaceHover));
+      final ink = t.widget<Text>(find.text('Sample title')).style!.color!;
+      final levels = [ink.computeLuminance(), editing.computeLuminance()]
+        ..sort();
+      expect(
+        (levels.last + .05) / (levels.first + .05),
+        greaterThanOrEqualTo(4.5),
+      );
       expect(edge(1), colors.dangerBorder);
       final inner = t.widget<AnimatedContainer>(
         find
@@ -386,7 +403,7 @@ void main() {
         isTrue,
       );
       expect(edge(2), Colors.transparent);
-      expect(box(2, border: false).color, colors.surface);
+      expect(box(2, border: false).color, editing);
       await t.enterText(find.byType(TRTextarea), 'Edited');
       await t.pumpAndSettle();
       expect(find.text('Edited'), findsOneWidget);
