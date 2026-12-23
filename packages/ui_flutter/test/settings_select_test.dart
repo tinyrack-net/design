@@ -1,3 +1,4 @@
+import "package:flutter/rendering.dart" show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,7 +41,8 @@ void main() {
                                   TRSelectItem(
                                     value: 1,
                                     label: 'Read',
-                                    description: 'View only',
+                                    description:
+                                        'Read across all projects without changing the original files.',
                                   ),
                                   TRSelectItem(
                                     value: 2,
@@ -64,6 +66,13 @@ void main() {
           await t.tap(find.text('Access'));
           await t.pumpAndSettle();
           final item = t.getRect(find.widgetWithText(MenuItemButton, 'Edit'));
+          final longText = find.text(
+            "Read across all projects without changing the original files.",
+          );
+          final paragraph = t.renderObject<RenderParagraph>(longText);
+          expect(paragraph.didExceedMaxLines, isFalse);
+          final hit = t.getRect(find.widgetWithText(MenuItemButton, "Read"));
+          expect(hit.contains(t.getRect(longText).bottomCenter), isTrue);
           if (mobile) {
             final title = t.getRect(
               find.descendant(

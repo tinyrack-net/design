@@ -122,11 +122,16 @@ class _TRSelectOptions<T> extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(item.label, overflow: TextOverflow.ellipsis),
+                      Text(
+                        item.label,
+                        softWrap: true,
+                        overflow: TextOverflow.clip,
+                      ),
                       const SizedBox(height: TRGeneratedSpacing.size2xs),
                       Text(
                         item.description!,
-                        overflow: TextOverflow.ellipsis,
+                        softWrap: true,
+                        overflow: TextOverflow.clip,
                         style: TextStyle(
                           color: context.tinyrackTheme.textMuted,
                           fontFamily: TRGeneratedFontFamilies.body,
