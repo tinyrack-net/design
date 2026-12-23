@@ -29,6 +29,8 @@ const _groups = {
   'TRSettingsForm',
 };
 const _controls = {
+  'TRWindowControl',
+  'TRDesktopTitleBar',
   'TRNavigationRow',
   'TRDisclosureRow',
   'TRDisclosureButton',

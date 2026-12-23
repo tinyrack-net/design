@@ -489,6 +489,9 @@ abstract final class TRGeneratedMeasurements {
   static const double skeletonRectangleHeight = 64.0;
   static const double overlayWidthLg = 580.0;
   static const double sidebarCompactWidth = 272.0;
+  static const double desktopTitleHeight = 36.0;
+  static const double windowControlWidth = 46.0;
+  static const double windowGlyphSize = 10.0;
   static const double previewStatusHeight = 44.0;
   static const double previewGestureHeight = 34.0;
   static const double previewGestureWidth = 134.0;

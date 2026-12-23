@@ -19,6 +19,7 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import 'code_highlighter.dart';
 import 'card_alignment.dart';
 import 'field_alignment.dart';
+import 'desktop_title_bar.dart';
 import 'preview_bridge.dart';
 import 'preview_examples.dart' deferred as examples;
 import 'preview_registry.g.dart';
@@ -28,6 +29,10 @@ Future<void> main() async {
   final query = Uri.base.queryParameters;
   if (query['component'] == 'card-alignment') {
     runApp(const CardAlignment());
+    return;
+  }
+  if (query['component'] == 'desktop-title-bar') {
+    runApp(DesktopTitleBarExample(dark: query['theme'] == 'dark'));
     return;
   }
   if (query['component'] == 'field-alignment') {

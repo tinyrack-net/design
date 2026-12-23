@@ -25,6 +25,7 @@ export 'src/components/collapsible/collapsible.dart';
 export 'src/components/combobox/combobox.dart';
 export 'src/components/context_menu/context_menu.dart';
 export 'src/components/copy_button/copy_button.dart';
+export 'src/components/desktop_title_bar/desktop_title_bar.dart';
 export 'src/components/dialog/dialog.dart';
 export 'src/components/disclosure/disclosure.dart';
 export 'src/components/editor/editor.dart';

@@ -694,6 +694,9 @@ export const flutterPlatformOnlyComponents = {
   adaptive_pane: { reason: 'Flutter owns adaptive navigation panes.' },
   chat: { reason: 'Flutter owns native chat transcript composition.' },
   code_block_highlighter: { reason: 'Flutter owns code highlighting.' },
+  desktop_title_bar: {
+    reason: 'Flutter owns native desktop menus and window controls.',
+  },
   disclosure: {
     reason:
       'Flutter settings and card lists own disclosure rows that share navigation row geometry.',

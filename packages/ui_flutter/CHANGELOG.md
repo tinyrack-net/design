@@ -1,4 +1,5 @@
 ## Unreleased
+- Add TRDesktopTitleBar with responsive desktop menus and full-height TRWindowControl actions.
 - Add `TRSelect.loading` to preserve settings row geometry during initial reads, and flag wrappers that break full-row select layout.
 - Add split menu actions and inset code surfaces for muted cards.
 - Embed request forms without a second surface. Align field labels, full-row feedback and paired action faces to the card frame.

@@ -198,6 +198,21 @@
       "$value": { "value": 17, "unit": "rem" },
       "$extensions": { "net.tinyrack": { "output": "17rem" } }
     },
+    "desktop-title-height": {
+      "$type": "dimension",
+      "$value": { "value": 2.25, "unit": "rem" },
+      "$extensions": { "net.tinyrack": { "output": "2.25rem" } }
+    },
+    "window-control-width": {
+      "$type": "dimension",
+      "$value": { "value": 2.875, "unit": "rem" },
+      "$extensions": { "net.tinyrack": { "output": "2.875rem" } }
+    },
+    "window-glyph-size": {
+      "$type": "dimension",
+      "$value": { "value": 0.625, "unit": "rem" },
+      "$extensions": { "net.tinyrack": { "output": "0.625rem" } }
+    },
     "preview-status-height": {
       "$type": "dimension",
       "$value": { "value": 2.75, "unit": "rem" },

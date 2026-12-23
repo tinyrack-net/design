@@ -81,6 +81,28 @@ bool compact(f.BoxConstraints c) => c.maxWidth < 600;
   void source(String value) =>
       File('${root.path}/lib/main.dart').writeAsStringSync(value);
 
+  test('window controls own their height and require action labels', () async {
+    source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+final light=ui.TinyrackTheme.light();
+final dark=ui.TinyrackTheme.dark();
+final close=ui.TRWindowControl(label:'Close', action:ui.TRWindowControlAction.close,onPressed:(){});
+final bad=SizedBox(height:ui.TRSpacing.large,child:close);
+final unnamed=ui.TRWindowControl(label:' ',action:ui.TRWindowControlAction.minimize,onPressed:(){});
+final good=Row(children:[close]);
+''');
+    for (final strict in [false, true]) {
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path, strict: strict),
+      );
+      expect(result.violations.map((v) => v.ruleId), [
+        'layout/control-height',
+        if (strict) 'a11y/action-label',
+      ]);
+    }
+  });
+
   test('settings selects stay direct rows in both modes', () async {
     const rule = 'layout/settings-select';
     File('${root.path}/lib/other.dart').writeAsStringSync('''

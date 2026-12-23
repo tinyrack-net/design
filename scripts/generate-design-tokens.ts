@@ -694,6 +694,9 @@ function dartOutput() {
   const layerMeasurements = {
     overlayWidthLg: requiredLayerMeasurement('overlay-width-lg'),
     sidebarCompactWidth: requiredLayerMeasurement('sidebar-compact-width'),
+    desktopTitleHeight: requiredLayerMeasurement('desktop-title-height'),
+    windowControlWidth: requiredLayerMeasurement('window-control-width'),
+    windowGlyphSize: requiredLayerMeasurement('window-glyph-size'),
     previewStatusHeight: requiredLayerMeasurement('preview-status-height'),
     previewGestureHeight: requiredLayerMeasurement('preview-gesture-height'),
     previewGestureWidth: requiredLayerMeasurement('preview-gesture-width'),
