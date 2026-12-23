@@ -435,7 +435,9 @@ label, editor and support text. Clicking the gutter or label focuses the
 editor without adding a second semantics action; help and accessories keep
 their own targets. Nested fields in cards, request bodies and disclosures use
 ghost chrome locally. An independent search box keeps its search border.
-Standalone fields keep their own appearance.
+Standalone fields keep their own resting appearance. Tab and Shift+Tab show the
+editing ring. Clicking or tapping an editor keeps the caret and active fill
+without a focus ring; validation errors remain visible.
 Horizontal dividers span the inner frame. Narrow embedded columns and vertical
 separators keep their local bounds.
 Set `navigation: true` for wrapped navigation rows, including loading rows.

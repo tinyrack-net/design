@@ -860,7 +860,9 @@ class _TRSelectState<T> extends State<TRSelect<T>>
         focused:
             focused &&
             (!widget.autofocus || TRFocusSource.instance.isFieldTraversal),
-        editing: states.contains(WidgetState.focused),
+        editing:
+            appearance == TRFieldAppearance.solid &&
+            states.contains(WidgetState.focused),
         hovered: hovered,
         open: _reportedOpen,
         readOnly: widget.readOnly,

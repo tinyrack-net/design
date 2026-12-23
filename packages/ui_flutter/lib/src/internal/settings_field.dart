@@ -5,6 +5,7 @@ import '../theme.dart';
 import '../types.dart';
 import 'disclosure.dart';
 import 'field_chrome.dart';
+import 'focus_source.dart';
 
 /// Framed content owns the resting surface, not the layout of independent
 /// controls inside it. In particular, this does not turn a nested select
@@ -115,7 +116,8 @@ class _InputScope extends InheritedWidget {
       oldWidget.input != input;
 }
 
-class _SettingsTextRowState extends State<SettingsTextRow> {
+class _SettingsTextRowState extends State<SettingsTextRow>
+    with TRFocusSourceMixin {
   FocusNode? _owned;
   final _states = WidgetStatesController();
   bool _hovered = false;
@@ -123,6 +125,7 @@ class _SettingsTextRowState extends State<SettingsTextRow> {
   @override
   void initState() {
     super.initState();
+    initFocusSource();
     _states.addListener(_onStates);
   }
 
@@ -139,6 +142,7 @@ class _SettingsTextRowState extends State<SettingsTextRow> {
 
   @override
   void dispose() {
+    disposeFocusSource();
     _owned?.dispose();
     _states.dispose();
     super.dispose();
@@ -175,7 +179,11 @@ class _SettingsTextRowState extends State<SettingsTextRow> {
               brightness: Theme.of(context).brightness,
               enabled: enabled,
               readOnly: input.readOnly,
-              focused: enabled && focus.hasPrimaryFocus,
+              editing: enabled && focus.hasPrimaryFocus,
+              focused:
+                  enabled &&
+                  focus.hasPrimaryFocus &&
+                  TRFocusSource.instance.isFieldTraversal,
               error:
                   input.invalid || input.errorText != null || _validationError,
               hovered: _hovered,

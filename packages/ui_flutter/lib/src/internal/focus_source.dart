@@ -76,6 +76,12 @@ class TRFocusSource extends ChangeNotifier {
     if (event is PointerDownEvent) {
       _keyboardModality = false;
       _traversalPending = false;
+      // A click in the same editor moves the caret, not primary focus.
+      // Drop only the editor traversal ring; typing must not restore it.
+      if (_fieldSnapshot) {
+        _fieldSnapshot = false;
+        notifyListeners();
+      }
     }
   }
 

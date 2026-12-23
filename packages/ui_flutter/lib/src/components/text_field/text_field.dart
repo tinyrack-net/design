@@ -408,10 +408,7 @@ class _TRTextFieldInteractionFrameState
       brightness: Theme.of(context).brightness,
       enabled: widget.enabled,
       error: widget.error,
-      focused:
-          editing &&
-          (widget.appearance == TRFieldAppearance.ghost ||
-              TRFocusSource.instance.isFieldTraversal),
+      focused: editing && TRFocusSource.instance.isFieldTraversal,
       editing: editing,
       hovered: _hovered,
       readOnly: widget.readOnly,

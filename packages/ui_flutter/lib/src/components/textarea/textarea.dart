@@ -138,10 +138,7 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
       brightness: Theme.of(context).brightness,
       enabled: widget.enabled,
       error: row == null && (widget.invalid || widget.errorText != null),
-      focused:
-          editing &&
-          (appearance == TRFieldAppearance.ghost ||
-              TRFocusSource.instance.isFieldTraversal),
+      focused: editing && TRFocusSource.instance.isFieldTraversal,
       editing: editing,
       hovered: _hovered,
       readOnly: widget.readOnly,

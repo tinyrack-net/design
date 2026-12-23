@@ -82,7 +82,7 @@ TRFieldChrome resolveFieldChrome({
       borderWidth: TRGeneratedBorders.defaultWidth,
     );
   }
-  if (error && focused) {
+  if (error && (focused || editing)) {
     return TRFieldChrome(
       fill: colors.surface,
       borderColor: colors.dangerForeground,
@@ -115,6 +115,13 @@ TRFieldChrome resolveFieldChrome({
   if (!enabled || readOnly) {
     return const TRFieldChrome(
       fill: Colors.transparent,
+      borderColor: Colors.transparent,
+      borderWidth: TRGeneratedBorders.defaultWidth,
+    );
+  }
+  if (editing) {
+    return TRFieldChrome(
+      fill: colors.surface,
       borderColor: Colors.transparent,
       borderWidth: TRGeneratedBorders.defaultWidth,
     );

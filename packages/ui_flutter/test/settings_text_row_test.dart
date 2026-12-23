@@ -7,6 +7,73 @@ import 'support/geometry.dart';
 
 void main() {
   testWidgets(
+    'Tab outlines the row; clicking the same editor clears only the ring',
+    (t) async {
+      await t.pumpWidget(
+        MaterialApp(
+          theme: TinyrackTheme.light(),
+          home: const Scaffold(
+            body: TRSettingsForm(
+              children: [
+                TRTextField(label: 'First'),
+                TRTextarea(label: 'Second'),
+              ],
+            ),
+          ),
+        ),
+      );
+      final fields = find.byType(EditableText);
+      Color edge(String label) {
+        final row = find
+            .ancestor(
+              of: find.text(label),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is DecoratedBox &&
+                    w.position == DecorationPosition.foreground,
+              ),
+            )
+            .first;
+        return (t.widget<DecoratedBox>(row).decoration as BoxDecoration)
+            .border!
+            .top
+            .color;
+      }
+
+      final colors = t.element(fields.first).tinyrackTheme;
+      await t.tap(fields.first);
+      await t.pumpAndSettle();
+      expect(edge('First'), Colors.transparent);
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pumpAndSettle();
+      expect(edge('Second'), colors.focus);
+      final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer();
+      addTearDown(mouse.removePointer);
+      await mouse.down(t.getCenter(fields.last));
+      await mouse.up();
+      await t.pumpAndSettle();
+      expect(
+        t.widget<EditableText>(fields.last).focusNode.hasPrimaryFocus,
+        isTrue,
+      );
+      expect(edge('Second'), Colors.transparent);
+      await t.sendKeyEvent(LogicalKeyboardKey.keyA);
+      await t.enterText(fields.last, 'Draft');
+      await t.pumpAndSettle();
+      expect(edge('Second'), Colors.transparent);
+      await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await t.pumpAndSettle();
+      expect(edge('First'), colors.focus);
+      await t.tap(find.text('First'));
+      await t.pumpAndSettle();
+      expect(edge('First'), Colors.transparent);
+      expect(find.text('Draft'), findsOneWidget);
+    },
+  );
+  testWidgets(
     'framed and disclosed fields drop the inner edge without flattening standalone search',
     (t) async {
       await t.pumpWidget(
@@ -59,7 +126,7 @@ void main() {
       expect(edge(3), Colors.transparent);
       await t.tap(find.byType(EditableText).last);
       await t.pumpAndSettle();
-      expect(edge(3), t.element(find.text('Address')).tinyrackTheme.focus);
+      expect(edge(3), Colors.transparent);
     },
   );
 
@@ -179,7 +246,7 @@ void main() {
     await t.enterText(find.byType(TRTextField), 'Value');
     expect(form.currentState!.validate(), isTrue);
     await t.pumpAndSettle();
-    expect(edge(), colors.focus);
+    expect(edge(), Colors.transparent);
     await show(second);
     await t.tap(label);
     await t.pumpAndSettle();
@@ -282,7 +349,8 @@ void main() {
       );
       expect(box(2).borderRadius, isNot(BorderRadius.zero));
       expect(box(1).borderRadius, BorderRadius.zero);
-      expect(edge(0).a, greaterThan(0));
+      expect(edge(0), Colors.transparent);
+      expect(box(0, border: false).color, colors.surface);
       expect(edge(1), colors.dangerBorder);
       final inner = t.widget<AnimatedContainer>(
         find
@@ -317,7 +385,8 @@ void main() {
             .hasPrimaryFocus,
         isTrue,
       );
-      expect(edge(2).a, greaterThan(0));
+      expect(edge(2), Colors.transparent);
+      expect(box(2, border: false).color, colors.surface);
       await t.enterText(find.byType(TRTextarea), 'Edited');
       await t.pumpAndSettle();
       expect(find.text('Edited'), findsOneWidget);
