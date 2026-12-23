@@ -1,4 +1,5 @@
 ## Unreleased
+- Keep select option focus strokes above the fill, without bright corners on semantic activation. Share settings row minima across toggle, navigation and choice rows.
 - Align compact settings select values at the trailing edge with a wrapping fallback and matching loading state.
 - Share a 30 fps clock for repeating loading indicators, slowing inactive windows and suspending hidden or muted animations.
 - Separate popup and form density; compact command menus, settings rows and select panels with integrated search and selected-state feedback.

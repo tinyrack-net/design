@@ -6,6 +6,82 @@ import 'support/geometry.dart';
 
 void main() {
   for (final direction in TextDirection.values) {
+    for (final density in TRUiDensity.values) {
+      testWidgets(
+        'inline choice matches adjacent navigation and toggle $direction $density',
+        (t) async {
+          await t.pumpWidget(
+            MaterialApp(
+              theme: TinyrackTheme.dark(),
+              home: Scaffold(
+                body: Directionality(
+                  textDirection: direction,
+                  child: TRUiDensityScope(
+                    density: density,
+                    controlSize: density == TRUiDensity.standard
+                        ? TRUiSize.lg
+                        : TRUiSize.xl,
+                    child: SizedBox(
+                      width: 360,
+                      child: TRSettingsForm(
+                        children: [
+                          TRNavigationRow(
+                            label: const Text('Open'),
+                            onPressed: () {},
+                          ),
+                          TRSelect<int>.controlled(
+                            label: 'Mode',
+                            inlineValue: true,
+                            value: 1,
+                            items: const [TRSelectItem(value: 1, label: 'All')],
+                            onValueChange: (_) {},
+                          ),
+                          TRNavigationRow.toggle(
+                            label: const Text('Sync'),
+                            checked: true,
+                            onChanged: (_) {},
+                          ),
+                          TRSelect<int>.controlled(
+                            label: 'Type',
+                            value: 1,
+                            items: const [TRSelectItem(value: 1, label: 'One')],
+                            onValueChange: (_) {},
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          final rows = [
+            for (final f in [
+              find.byType(TRNavigationRow).first,
+              find.byType(TRSelect<int>).first,
+              find.byType(TRNavigationRow).last,
+              find.byType(TRSelect<int>).last,
+            ])
+              t.getRect(f),
+          ];
+          final labels = [
+            for (final s in ['Open', 'Mode', 'Sync']) t.getRect(find.text(s)),
+          ];
+          for (var i = 0; i < 3; i++) {
+            expect(rows[i].height, 48);
+            expect(
+              rows[i + 1].top - rows[i].bottom,
+              TRControlMetrics.borderWidth,
+            );
+            expectVerticallyCentered(rows[i], labels[i], tolerance: .5);
+            double start(Rect r) =>
+                direction == TextDirection.ltr ? r.left : r.right;
+            expect(start(labels[i]), start(labels.first));
+          }
+          expect(rows.last.height, 56);
+        },
+      );
+    }
     testWidgets(
       'inline value shares the label line and wraps at scale $direction',
       (t) async {

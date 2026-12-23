@@ -19,6 +19,7 @@ import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 import '../../internal/settings_field.dart';
+import '../../internal/row_surface.dart' show SettingsRowMetrics;
 import '../../internal/disclosure.dart';
 import '../adaptive_pane/adaptive_pane.dart';
 import '../drawer/drawer.dart';
@@ -1212,10 +1213,10 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                                     ConstrainedBox(
                                       constraints: BoxConstraints(
                                         minHeight:
-                                            inline || widget.label == null
-                                            ? TRSpacing.twoExtraLarge +
-                                                  TRSpacing.small
-                                            : TRSpacing.threeExtraLarge,
+                                            ((inline || widget.label == null)
+                                                ? SettingsRowMetrics.oneLine
+                                                : SettingsRowMetrics.twoLine) -
+                                            2 * TRSpacing.extraSmall,
                                       ),
                                       child: triggerContent,
                                     ),

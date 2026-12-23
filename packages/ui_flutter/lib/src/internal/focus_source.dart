@@ -24,8 +24,11 @@ class TRFocusSource extends ChangeNotifier {
   static final TRFocusSource instance = TRFocusSource._();
 
   bool _installed = false;
-  // Fail toward showing emphasis: until a pointer gesture proves otherwise,
-  // focus is treated as keyboard focus.
+  // Non-pointer activation (including a semantic tap) is not evidence
+  // that the user navigated the popup using the keyboard.
+  bool _keyboardObserved = false;
+  bool get hasKeyboardInput => _modalityOverride ?? _keyboardObserved;
+  // Other controls retain the keyboard-safe fallback on startup.
   bool _keyboardModality = true;
   bool _snapshot = true;
   // Auto-focused editors must not inherit keyboard emphasis merely because
@@ -65,6 +68,7 @@ class TRFocusSource extends ChangeNotifier {
     // app rather than a continuation. Start from the safe default instead of
     // inheriting the previous one's modality. In production there is one
     // manager for the life of the process, so this runs exactly once.
+    _keyboardObserved = false;
     _keyboardModality = true;
     _snapshot = true;
     _fieldSnapshot = false;
@@ -74,6 +78,7 @@ class TRFocusSource extends ChangeNotifier {
 
   void _handlePointerEvent(PointerEvent event) {
     if (event is PointerDownEvent) {
+      _keyboardObserved = false;
       _keyboardModality = false;
       _traversalPending = false;
       // A click in the same editor moves the caret, not primary focus.
@@ -92,6 +97,7 @@ class TRFocusSource extends ChangeNotifier {
     if (!HardwareKeyboard.instance.logicalKeysPressed.every(_isNavigable)) {
       return KeyEventResult.ignored;
     }
+    _keyboardObserved = true;
     _keyboardModality = true;
     if (event.logicalKey == LogicalKeyboardKey.tab) {
       _traversalPending = true;
@@ -136,6 +142,7 @@ class TRFocusSource extends ChangeNotifier {
   @visibleForTesting
   void debugReset() {
     _modalityOverride = null;
+    _keyboardObserved = false;
     _keyboardModality = true;
     _snapshot = true;
     _fieldSnapshot = false;

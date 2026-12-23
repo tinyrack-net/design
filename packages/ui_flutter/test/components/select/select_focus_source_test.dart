@@ -1,3 +1,5 @@
+import "dart:ui" as ui;
+import "package:flutter/rendering.dart" show RenderRepaintBoundary;
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -78,7 +80,9 @@ Color _optionFill(WidgetTester tester, String label) {
     states,
     null,
   );
-  return ((background as AnimatedContainer).decoration! as BoxDecoration)
+  final frame = background as DecoratedBox;
+  expect((frame.decoration as BoxDecoration).border, isNull);
+  return ((frame.child as AnimatedContainer).decoration! as BoxDecoration)
       .color!;
 }
 
@@ -104,6 +108,83 @@ Future<void> _openAndDismissWithMouse(WidgetTester tester) async {
 }
 
 void main() {
+  for (final presentation in [
+    const TRSelectPresentation.layer(),
+    const TRSelectPresentation.sheet(),
+  ]) {
+    testWidgets(
+      'no corner flare on semantic open; arrows paint an unbroken ring $presentation',
+      (t) async {
+        final key = GlobalKey();
+        await t.pumpWidget(
+          RepaintBoundary(
+            key: key,
+            child: MaterialApp(
+              theme: TinyrackTheme.dark(),
+              home: Scaffold(
+                body: Align(
+                  alignment: Alignment.topLeft,
+                  child: _select(defaultValue: 'a', presentation: presentation),
+                ),
+              ),
+            ),
+          ),
+        );
+        final trigger = t.getSemantics(find.byType(TextButton));
+        trigger.owner!.performAction(trigger.id, ui.SemanticsAction.tap);
+        await t.pumpAndSettle();
+        Future<void> verify(String name, bool ring) async {
+          final box = t.getRect(find.widgetWithText(MenuItemButton, name));
+          final boundary =
+              key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          final data = (await t.runAsync(() async {
+            final image = await boundary.toImage();
+            try {
+              return await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+            } finally {
+              image.dispose();
+            }
+          }))!;
+          int red(int x, int y) =>
+              data.getUint8((y * boundary.size.width.round() + x) * 4);
+          final x = box.left.round(),
+              y = box.top.round(),
+              right = box.right.round(),
+              bottom = box.bottom.round();
+          final fill = red(x + 12, y + 6);
+          if (ring) {
+            for (final edge in [
+              red(x + 12, y + 1),
+              red(x + 12, bottom - 2),
+              red(x + 1, y + 12),
+              red(right - 2, y + 12),
+            ]) {
+              expect(edge, greaterThan(fill + 80));
+            }
+          } else {
+            for (final dx in [x, right - 7]) {
+              for (final dy in [y, bottom - 7]) {
+                for (var i = 0; i < 7; i++) {
+                  for (var j = 0; j < 7; j++) {
+                    expect(
+                      red(dx + i, dy + j),
+                      lessThanOrEqualTo(fill + 1),
+                      reason: 'Unexpected bright corner at ${dx + i},${dy + j}',
+                    );
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        await verify('Alpha', false);
+        await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await t.pumpAndSettle();
+        await verify('Beta', true);
+      },
+    );
+  }
   setUp(TRFocusSource.instance.debugReset);
   tearDown(TRFocusSource.instance.debugReset);
 
@@ -143,8 +224,7 @@ void main() {
 
         expect(_optionFill(tester, 'Beta'), isNot(Colors.transparent));
         final side = _optionSide(tester, 'Beta');
-        expect(side.color, Colors.transparent);
-        expect(side.width, TRGeneratedBorders.defaultWidth);
+        expect(side, BorderSide.none);
       },
     );
   }

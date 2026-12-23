@@ -175,13 +175,35 @@ class _TRSelectOptions<T> extends StatelessWidget {
       mouseCursor: WidgetStateMouseCursor.clickable,
       alignment: AlignmentDirectional.centerStart,
       animationDuration: Duration.zero,
-      backgroundBuilder: (context, states, child) => trAnimatedPressBackground(
-        context,
-        states,
-        child,
-        color: background(states),
-        borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
-      ),
+      // Material paints its side behind the animated fill. Paint the focus
+      // stroke above the fill, or only anti-aliased corner pixels survive.
+      backgroundBuilder: (context, states, child) {
+        final radius = BorderRadius.circular(TRGeneratedRadii.sm);
+        final fill = trAnimatedPressBackground(
+          context,
+          states,
+          child,
+          color: background(states),
+          borderRadius: radius,
+        );
+        final visible =
+            states.contains(WidgetState.focused) &&
+            TRFocusSource.instance.isKeyboardFocus &&
+            TRFocusSource.instance.hasKeyboardInput;
+        return DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: visible
+                ? Border.all(
+                    color: colors.focus,
+                    width: TRGeneratedBorders.focusWidth,
+                  )
+                : null,
+          ),
+          child: fill,
+        );
+      },
       backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
       foregroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled)
@@ -205,17 +227,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
           borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
         ),
       ),
-      side: WidgetStateProperty.resolveWith((states) {
-        final focused =
-            states.contains(WidgetState.focused) &&
-            TRFocusSource.instance.isKeyboardFocus;
-        return BorderSide(
-          color: focused ? colors.focus : Colors.transparent,
-          width: focused
-              ? TRGeneratedBorders.focusWidth
-              : TRGeneratedBorders.defaultWidth,
-        );
-      }),
+      side: const WidgetStatePropertyAll(BorderSide.none),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       textStyle: WidgetStatePropertyAll(
         TRControlMetrics.labelStyleOf(
