@@ -177,6 +177,7 @@ class TRSelect<T> extends StatefulWidget implements SettingsChoice {
     this.leading,
     this.label,
     this.placeholder,
+    this.inlineValue = false,
     this.helperText,
     this.errorText,
     this.appearance = TRFieldAppearance.solid,
@@ -215,6 +216,7 @@ class TRSelect<T> extends StatefulWidget implements SettingsChoice {
     this.leading,
     this.label,
     this.placeholder,
+    this.inlineValue = false,
     this.helperText,
     this.errorText,
     this.appearance = TRFieldAppearance.solid,
@@ -247,6 +249,7 @@ class TRSelect<T> extends StatefulWidget implements SettingsChoice {
   const TRSelect.loading({
     required String this.label,
     required String this.loadingLabel,
+    this.inlineValue = false,
     this.helperText,
     this.uiSize,
     this.leading,
@@ -296,6 +299,11 @@ class TRSelect<T> extends StatefulWidget implements SettingsChoice {
 
   final String? label;
   final String? placeholder;
+
+  /// In a settings form, align a short value opposite its label. The pair
+  /// wraps in reading order when neither text can fit on the same line.
+  /// Supply the same flag to the loading row. Other surfaces are unchanged.
+  final bool inlineValue;
   final String? helperText;
   final String? errorText;
 
@@ -1011,6 +1019,44 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       );
     }
 
+    final inline = settings && widget.inlineValue && widget.label != null;
+    Widget settingContent() {
+      final value = valueLine(
+        Text(
+          selectedLabel.isEmpty
+              ? (loading ? ' ' : widget.placeholder ?? '')
+              : selectedLabel,
+          style:
+              (inline
+                      ? TRGeneratedTextStyles.bodySm
+                      : TRGeneratedTextStyles.caption)
+                  .copyWith(
+                    color: widget.enabled
+                        ? (inline ? colors.textMuted : hintInk)
+                        : colors.textPlaceholder,
+                  ),
+        ),
+      );
+      final lines = <Widget>[
+        if (widget.label case final label?) Text(label),
+        value,
+      ];
+      if (!inline) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: lines,
+        );
+      }
+      return Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: TRSpacing.small,
+        runSpacing: TRGeneratedSpacing.size2xs,
+        children: lines,
+      );
+    }
+
     final triggerContent = Row(
       mainAxisSize: !settings && widget.width == null
           ? MainAxisSize.min
@@ -1029,27 +1075,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
           child: TRLayerPartBoundary(
             name: 'triggerLabel',
             child: settings
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (widget.label case final label?) Text(label),
-                      valueLine(
-                        Text(
-                          selectedLabel.isEmpty
-                              ? loading
-                                    ? ' '
-                                    : widget.placeholder ?? ''
-                              : selectedLabel,
-                          style: TRGeneratedTextStyles.caption.copyWith(
-                            color: widget.enabled
-                                ? hintInk
-                                : colors.textPlaceholder,
-                          ),
-                        ),
-                      ),
-                    ],
-                  )
+                ? settingContent()
                 : valueLine(
                     Text(
                       selectedLabel.isEmpty
@@ -1185,7 +1211,8 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                                   children: [
                                     ConstrainedBox(
                                       constraints: BoxConstraints(
-                                        minHeight: widget.label == null
+                                        minHeight:
+                                            inline || widget.label == null
                                             ? TRSpacing.twoExtraLarge +
                                                   TRSpacing.small
                                             : TRSpacing.threeExtraLarge,

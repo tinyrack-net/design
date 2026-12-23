@@ -6,6 +6,79 @@ import 'support/geometry.dart';
 
 void main() {
   for (final direction in TextDirection.values) {
+    testWidgets(
+      'inline value shares the label line and wraps at scale $direction',
+      (t) async {
+        Future<void> show(bool loading, double scale) async {
+          await t.pumpWidget(
+            MaterialApp(
+              theme: TinyrackTheme.dark(),
+              home: Scaffold(
+                body: Directionality(
+                  textDirection: direction,
+                  child: MediaQuery(
+                    data: MediaQueryData(
+                      size: const Size(320, 640),
+                      textScaler: TextScaler.linear(scale),
+                    ),
+                    child: SizedBox(
+                      width: 320,
+                      child: TRSettingsForm(
+                        children: [
+                          if (loading)
+                            const TRSelect<int>.loading(
+                              label: 'Mode',
+                              loadingLabel: 'Loading',
+                              inlineValue: true,
+                            )
+                          else
+                            TRSelect<int>.controlled(
+                              label: 'Mode',
+                              inlineValue: true,
+                              value: 1,
+                              items: const [
+                                TRSelectItem(
+                                  value: 1,
+                                  label: 'Together',
+                                  description: 'All messages',
+                                ),
+                              ],
+                              onValueChange: (_) {},
+                            ),
+                          const Text('Next'),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+
+        await show(true, 1);
+        final next = t.getRect(find.text('Next'));
+        final anchor = t.getRect(find.byType(TRSelect<int>));
+        expect(anchor.height, 48);
+        await show(false, 1);
+        await t.pumpAndSettle();
+        expect(t.getRect(find.text('Next')), next);
+        expect(t.getRect(find.byType(TRSelect<int>)), anchor);
+        final title = t.getRect(find.text('Mode')),
+            value = t.getRect(find.text('Together'));
+        expect(title.center.dy, closeTo(value.center.dy, .5));
+        expect(title.overlaps(value), false);
+        expect(title.left < value.left, direction == TextDirection.ltr);
+        expect(find.text('All messages'), findsNothing);
+        await show(false, 2);
+        await t.pumpAndSettle();
+        expect(
+          t.getRect(find.text('Together')).top,
+          greaterThanOrEqualTo(t.getRect(find.text('Mode')).bottom),
+        );
+        expect(t.takeException(), isNull);
+      },
+    );
     for (final density in TRUiDensity.values) {
       testWidgets(
         'loading select preserves value, neighbor and arrow rails: $direction $density',

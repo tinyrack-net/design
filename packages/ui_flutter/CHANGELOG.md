@@ -1,4 +1,5 @@
 ## Unreleased
+- Align compact settings select values at the trailing edge with a wrapping fallback and matching loading state.
 - Share a 30 fps clock for repeating loading indicators, slowing inactive windows and suspending hidden or muted animations.
 - Separate popup and form density; compact command menus, settings rows and select panels with integrated search and selected-state feedback.
 - Add TRDesktopTitleBar with responsive desktop menus and full-height TRWindowControl actions.
