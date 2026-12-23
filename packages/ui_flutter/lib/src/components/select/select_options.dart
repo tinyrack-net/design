@@ -63,7 +63,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      spacing: TRGeneratedSpacing.xs,
+      spacing: TRGeneratedSpacing.size2xs,
       children: [
         for (var index = 0; index < items.length; index += 1)
           _row(context, index),
@@ -74,6 +74,9 @@ class _TRSelectOptions<T> extends StatelessWidget {
   Widget _row(BuildContext context, int index) {
     final item = items[index];
     final enabled = interactive && item.enabled;
+    final selected = item.value == selectedValue;
+    final indicator =
+        item.trailing ?? (selected ? const Icon(LucideIcons.check) : null);
     final button = TRMaterialPressable(
       enabled: enabled,
       builder: (context, states) => MenuItemButton(
@@ -88,14 +91,14 @@ class _TRSelectOptions<T> extends StatelessWidget {
         statesController: states,
         style: _style(
           context,
-          selected: item.value == selectedValue,
+          selected: selected,
           described: item.description != null,
         ),
-        trailingIcon: item.trailing == null
+        trailingIcon: indicator == null
             ? null
             : TRLayerPartBoundary(
                 name: 'item${index}Indicator',
-                child: item.trailing!,
+                child: indicator,
               ),
         child: item.description == null
             ? TRLayerPartBoundary(
@@ -118,7 +121,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(item.label, overflow: TextOverflow.ellipsis),
-                      const SizedBox(height: TRGeneratedSpacing.xs),
+                      const SizedBox(height: TRGeneratedSpacing.size2xs),
                       Text(
                         item.description!,
                         overflow: TextOverflow.ellipsis,
@@ -137,12 +140,13 @@ class _TRSelectOptions<T> extends StatelessWidget {
       ),
     );
     final onRowKeyEvent = this.onRowKeyEvent;
-    if (onRowKeyEvent == null) return button;
+    final option = Semantics(selected: selected, child: button);
+    if (onRowKeyEvent == null) return option;
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
       onKeyEvent: (_, event) => onRowKeyEvent(event),
-      child: button,
+      child: option,
     );
   }
 
@@ -156,7 +160,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
     final rowHeight = math.max(resolvedHeight, minimumRowHeight ?? 0);
     final gap = TRControlMetrics.gapOf(uiSize);
     final inset = described
-        ? gap
+        ? TRGeneratedSpacing.xs
         : math.min(gap, (rowHeight - scaledLabelLine(context, uiSize)) / 2);
     Color background(Set<WidgetState> states) {
       if (states.contains(WidgetState.pressed)) return colors.surfacePressed;
@@ -213,7 +217,11 @@ class _TRSelectOptions<T> extends StatelessWidget {
         );
       }),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      textStyle: WidgetStatePropertyAll(TRControlMetrics.labelStyleOf(uiSize)),
+      textStyle: WidgetStatePropertyAll(
+        TRControlMetrics.labelStyleOf(
+          uiSize,
+        ).copyWith(fontWeight: TRGeneratedFontWeights.regular),
+      ),
       visualDensity: VisualDensity.standard,
     );
   }

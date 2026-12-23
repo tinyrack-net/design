@@ -46,6 +46,77 @@ Widget _app(Widget child, {double? width, TextDirection? textDirection}) {
 }
 
 void main() {
+  for (final direction in TextDirection.values) {
+    testWidgets(
+      'compact command and select layers keep their form anchor $direction',
+      (t) async {
+        await t.pumpWidget(
+          _app(
+            Directionality(
+              textDirection: direction,
+              child: TRUiDensityScope(
+                controlSize: TRUiSize.lg,
+                popupSize: TRUiSize.md,
+                child: Column(
+                  children: [
+                    TRMenu.icon(
+                      icon: const Icon(Icons.more_horiz),
+                      label: 'Actions',
+                      menuChildren: [
+                        TRMenuItem(onPressed: () {}, child: const Text('Keep')),
+                        TRMenuItem(onPressed: () {}, child: const Text('Drop')),
+                      ],
+                    ),
+                    TRSelect<int>.controlled(
+                      value: 1,
+                      searchable: true,
+                      width: 240,
+                      items: const [
+                        TRSelectItem(value: 1, label: 'First'),
+                        TRSelectItem(value: 2, label: 'Second'),
+                      ],
+                      onValueChange: (_) {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        final anchor = t.getRect(_selectTriggers);
+        expect(anchor.height, 40);
+        await t.tap(find.byType(TRMenu));
+        await t.pumpAndSettle();
+        final menu = t.getRect(_layerBoundary(TRLayerBoundaryKind.menu));
+        expect(menu.width, 128);
+        final a = t.getRect(find.widgetWithText(MenuItemButton, 'Keep'));
+        final b = t.getRect(find.widgetWithText(MenuItemButton, 'Drop'));
+        expect(a.height, 32);
+        expect(a.bottom, b.top);
+        expect(a.top - menu.top, menu.bottom - b.bottom);
+        await t.tap(find.text('Keep'));
+        await t.pumpAndSettle();
+        await t.tap(_selectTriggers);
+        await t.pumpAndSettle();
+        final field = t.getRect(find.byType(TRTextField));
+        final first = t.getRect(find.widgetWithText(MenuItemButton, 'First'));
+        final second = t.getRect(find.widgetWithText(MenuItemButton, 'Second'));
+        expect(first.height, 32);
+        expect(first.left, field.left);
+        expect(first.right, field.right);
+        expect(second.top - first.bottom, 2);
+        expect(t.getRect(find.byType(TRSelect<int>)), anchor);
+        final search = t.widget<TRTextField>(find.byType(TRTextField));
+        expect(search.appearance, TRFieldAppearance.ghost);
+        expect(search.leadingIcon, isNotNull);
+        final before = t.getRect(_layerBoundary(TRLayerBoundaryKind.select));
+        await t.enterText(find.byType(EditableText), 'Sec');
+        await t.pumpAndSettle();
+        expect(t.getRect(_layerBoundary(TRLayerBoundaryKind.select)), before);
+        expect(t.getRect(find.widgetWithText(MenuItemButton, 'Second')), first);
+      },
+    );
+  }
   testWidgets('shared layer options highlight with fill and no focus border', (
     tester,
   ) async {
@@ -1116,8 +1187,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.getSize(_layerBoundary(TRLayerBoundaryKind.menu)),
-        // Group label, surface padding and border plus two form rows.
-        Size(192, 40 + 2 * TRControlMetrics.heightOf(TRUiSize.md)),
+        // Intrinsic group width; title, frame and two form rows.
+        Size(184, 40 + 2 * TRControlMetrics.heightOf(TRUiSize.md)),
       );
     });
   });
@@ -1373,7 +1444,7 @@ void main() {
       expect(
         tester.getSize(_layerBoundary(TRLayerBoundaryKind.select)),
         // Row gap, padding and border plus two form options.
-        Size(320, 22 + 2 * TRControlMetrics.heightOf(TRUiSize.md)),
+        Size(320, 12 + 2 * TRControlMetrics.heightOf(TRUiSize.md)),
       );
       final layerRect = tester.getRect(
         _layerBoundary(TRLayerBoundaryKind.select),

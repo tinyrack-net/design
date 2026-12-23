@@ -107,9 +107,9 @@ class RenderTRLayerPartBoundary extends RenderProxyBox {
 /// Shared layer chrome for package components. This file is intentionally not
 /// exported from the public package library.
 abstract final class TRLayerStyles {
-  /// Match the surrounding form, not a compact icon used as a trigger.
+  /// A layer can be denser than the form, independent of its trigger.
   static TRUiSize rowSizeOf(BuildContext context) =>
-      TRUiDensityScope.resolveSize(context, null);
+      TRUiDensityScope.popupSizeOf(context);
 
   static MenuStyle menu(
     BuildContext context, {
@@ -598,6 +598,7 @@ class _TRAnchoredLayerState extends State<TRAnchoredLayer> {
     final textDirection = Directionality.of(context);
     final density = TRUiDensityScope.of(context);
     final controlSize = TRUiDensityScope.controlSizeOf(context);
+    final popupSize = TRUiDensityScope.popupSizeOf(context);
     // An overlay child resolves inherited widgets from the portal's position,
     // so the layer's scope has to be reparented or it would nest inside the
     // trigger's own focus node and light the trigger up while the layer owns
@@ -651,6 +652,7 @@ class _TRAnchoredLayerState extends State<TRAnchoredLayer> {
           Widget layer = TRUiDensityScope(
             density: density,
             controlSize: controlSize,
+            popupSize: popupSize,
             child: _TRLayerTapGroups(
               groups: [...enclosingGroups, _tapRegionGroup],
               child: Builder(builder: widget.layerBuilder),

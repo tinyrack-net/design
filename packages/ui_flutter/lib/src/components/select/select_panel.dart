@@ -20,7 +20,7 @@ class _TRSelectPanel<T> extends StatelessWidget {
     this.fullWidthSeparator = false,
     this.gap = 0,
     this.optionsPadding = EdgeInsets.zero,
-    this.searchPadding = const EdgeInsets.all(TRGeneratedSpacing.sm),
+    this.searchPadding = const EdgeInsets.all(TRGeneratedSpacing.xs),
     this.minimumRowHeight,
     this.focusNodes,
     this.onRowKeyEvent,
@@ -75,6 +75,8 @@ class _TRSelectPanel<T> extends StatelessWidget {
             child: Padding(
               padding: searchPadding,
               child: TRTextField(
+                appearance: TRFieldAppearance.ghost,
+                leadingIcon: LucideIcons.search,
                 autofocus: searchAutofocus,
                 textInputAction: TextInputAction.search,
                 controller: searchController,

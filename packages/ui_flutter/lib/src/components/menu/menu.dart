@@ -17,7 +17,7 @@ import '../../internal/field_layout.dart' show singleLineHeight;
 
 const _defaultMenuLayerSize = TRLayerSize(
   width: TRLayerWidth.content(
-    min: TRGeneratedMeasurements.measureMd,
+    min: TRGeneratedMeasurements.measureSm,
     max: TRGeneratedMeasurements.overlayWidthSm + TRGeneratedSpacing.size2xl,
   ),
   height: TRLayerHeight.content(max: TRGeneratedMeasurements.measureXl),
@@ -179,7 +179,7 @@ class TRMenu extends StatefulWidget {
   ///
   /// A menu trigger stands in a row beside buttons and fields, so it takes the
   /// same sizes they do rather than fixing one density. Popup rows ignore this
-  /// override and use the nearest [TRUiDensityScope]'s form control size.
+  /// override and use the nearest [TRUiDensityScope]'s popup size.
   final TRUiSize? uiSize;
 
   final bool useRootOverlay;
@@ -277,7 +277,7 @@ class _TRMenuState extends State<TRMenu> {
     _measureAnchor();
     final uiSize = TRUiDensityScope.resolveSize(context, widget.uiSize);
     final density = TRUiDensityScope.of(context);
-    final controlSize = TRUiDensityScope.controlSizeOf(context);
+    final controlSize = TRUiDensityScope.popupSizeOf(context);
     final controller = _controller;
     final colors = context.tinyrackTheme;
     final split = widget.primaryAction != null;
@@ -756,7 +756,7 @@ class _TRMenuSubmenuState extends State<TRMenuSubmenu> {
   Widget build(BuildContext context) {
     _measureAnchor();
     final density = TRUiDensityScope.of(context);
-    final controlSize = TRUiDensityScope.controlSizeOf(context);
+    final controlSize = TRUiDensityScope.popupSizeOf(context);
     return KeyedSubtree(
       key: _triggerKey,
       child: TRMaterialPressable(

@@ -36,7 +36,7 @@ class TRMenubarMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final density = TRUiDensityScope.of(context);
-    final controlSize = TRUiDensityScope.controlSizeOf(context);
+    final controlSize = TRUiDensityScope.popupSizeOf(context);
     final size =
         uiSize ??
         _TRMenubarScope.maybeOf(context)?.uiSize ??

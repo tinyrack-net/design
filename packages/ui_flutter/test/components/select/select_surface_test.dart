@@ -147,7 +147,7 @@ void main() {
         expect(
           tester.getSize(layer).width,
           TRMeasurements.measureLg +
-              TRSpacing.small * 2 +
+              TRSpacing.extraSmall * 2 +
               TRControlMetrics.inlinePaddingOf(TRUiSize.md) * 2 +
               TRControlMetrics.borderWidth * 2,
         );
@@ -155,7 +155,7 @@ void main() {
         expect(
           tester.getTopLeft(firstOption).dy -
               tester.getBottomLeft(find.byType(TRTextField)).dy,
-          TRSpacing.small * 2 + TRSpacing.threeExtraSmall,
+          TRSpacing.extraSmall * 2 + TRSpacing.threeExtraSmall,
         );
         expect(
           find.descendant(of: layer, matching: find.byType(TRSeparator)),
@@ -171,7 +171,7 @@ void main() {
           button.style?.padding?.resolve(<WidgetState>{}),
           EdgeInsets.symmetric(
             horizontal: TRControlMetrics.inlinePaddingOf(TRUiSize.md),
-            vertical: TRControlMetrics.gapOf(TRUiSize.md),
+            vertical: TRSpacing.extraSmall,
           ),
         );
       },
@@ -299,7 +299,7 @@ void main() {
       expect(
         tester.getTopLeft(find.byType(TRSeparator)).dy -
             tester.getBottomLeft(find.byType(TRTextField)).dy,
-        TRSpacing.medium,
+        TRSpacing.extraSmall,
       );
       expect(tester.getSize(drawer).height, lessThan(_narrow.height / 2));
       final firstOption = find.widgetWithText(MenuItemButton, 'Alpha');

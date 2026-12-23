@@ -199,7 +199,9 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
       enabled: enabled != false,
       error: row == null && (invalid || errorText != null),
       radius: maxLines == 1 && textInputAction == TextInputAction.search
-          ? TRGeneratedRadii.full
+          ? effectiveAppearance == TRFieldAppearance.ghost
+                ? TRGeneratedRadii.sm
+                : TRGeneratedRadii.full
           : TRGeneratedRadii.xl,
       fillColor: fillColor,
       focusNode: row?.focusNode ?? focusNode,

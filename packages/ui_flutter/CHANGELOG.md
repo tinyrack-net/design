@@ -1,4 +1,5 @@
 ## Unreleased
+- Separate popup and form density; compact command menus, settings rows and select panels with integrated search and selected-state feedback.
 - Add TRDesktopTitleBar with responsive desktop menus and full-height TRWindowControl actions.
 - Add `TRSelect.loading` to preserve settings row geometry during initial reads, and flag wrappers that break full-row select layout.
 - Add split menu actions and inset code surfaces for muted cards.

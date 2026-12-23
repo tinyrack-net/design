@@ -20,8 +20,8 @@ abstract final class SettingsRowMetrics {
   static const inset = TRSpacing.large;
   static const icon = TRGeneratedControlMetrics.xlIconSize;
   static const gap = TRSpacing.large;
-  static const oneLine = TRSpacing.threeExtraLarge + TRSpacing.extraSmall;
-  static const twoLine = TRSpacing.fourExtraLarge;
+  static const oneLine = TRSpacing.threeExtraLarge;
+  static const twoLine = oneLine + TRSpacing.small;
 }
 
 /// Tells a settings list whether rows reserve the leading icon rail.

@@ -334,7 +334,7 @@ void main() {
             expect(choice.rect.height, closeTo(select.height, .001));
             expect(select.width, group.width);
             expect(toggle.top - select.bottom, 1);
-            expect(select.height, greaterThanOrEqualTo(64 - .001));
+            expect(select.height, greaterThanOrEqualTo(56 - .001));
             double start(Finder f) => direction == TextDirection.ltr
                 ? t.getRect(f).left
                 : t.getRect(f).right;
@@ -427,7 +427,7 @@ void main() {
             final description = tester.getRect(find.text('Save a copy'));
             final blockInset = second.top - boxes.last.top;
             expect(blockInset, greaterThanOrEqualTo(TRSpacing.small - .01));
-            if (boxes.last.height > 64) {
+            if (boxes.last.height > 56) {
               expect(blockInset, closeTo(TRSpacing.small, .01));
             }
             expectVerticallyCentered(
@@ -456,8 +456,11 @@ void main() {
           }
 
           aligned();
-          expect(tester.getSize(rows.first).height, 52);
-          expect(tester.getSize(rows.last).height, 64);
+          expect(tester.getSize(rows.first).height, 48);
+          expect(
+            tester.getSize(rows.last).height,
+            density == TRUiDensity.comfortable ? 59 : 56,
+          );
           expect(
             tester.getSemantics(find.text('Sync')),
             matchesSemantics(
@@ -495,7 +498,7 @@ void main() {
           await render(disabled: true, scale: 2);
           await tester.pumpAndSettle();
           aligned();
-          expect(tester.getSize(rows.last).height, greaterThan(64));
+          expect(tester.getSize(rows.last).height, greaterThan(56));
           await tester.tap(rows.first);
           expect(changes, hasLength(3));
         },

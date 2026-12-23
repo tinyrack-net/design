@@ -13,6 +13,7 @@ class TRUiDensityScope extends InheritedWidget {
   const TRUiDensityScope({
     this.density = TRUiDensity.standard,
     this.controlSize,
+    this.popupSize,
     required super.child,
     super.key,
   });
@@ -28,6 +29,16 @@ class TRUiDensityScope extends InheritedWidget {
   /// same height. Popup rows use that same size even for a small trigger.
   /// Typography and card padding still follow [density].
   final TRUiSize? controlSize;
+
+  /// Row size for floating choices and commands. This does not resize the
+  /// field that opened the layer or reduce a bottom sheet's touch targets.
+  /// When omitted, popup rows continue to inherit [controlSize].
+  final TRUiSize? popupSize;
+  static TRUiSize popupSizeOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<TRUiDensityScope>()
+          ?.popupSize ??
+      resolveSize(context, null);
 
   /// The nearest scope's control size override, if any.
   static TRUiSize? controlSizeOf(BuildContext context) => context
@@ -74,5 +85,7 @@ class TRUiDensityScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(TRUiDensityScope oldWidget) =>
-      density != oldWidget.density || controlSize != oldWidget.controlSize;
+      density != oldWidget.density ||
+      controlSize != oldWidget.controlSize ||
+      popupSize != oldWidget.popupSize;
 }

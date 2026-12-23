@@ -3393,7 +3393,8 @@ class _TextareaValidationExampleState
 }
 
 Widget _menuDensity(BuildContext context, Locale locale) => TRUiDensityScope(
-  density: TRUiDensity.comfortable,
+  controlSize: TRUiSize.lg,
+  popupSize: TRUiSize.md,
   child: TRMenu.split(
     uiSize: TRUiSize.md,
     trigger: Text(_pick(locale, 'Create', '만들기', '作成')),

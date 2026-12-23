@@ -948,10 +948,10 @@ class _TRSelectState<T> extends State<TRSelect<T>>
         settings
             ? EdgeInsets.symmetric(
                 horizontal: SettingsFieldScope.insetOf(context),
-                vertical: TRSpacing.small,
+                vertical: TRSpacing.extraSmall,
               ).copyWith(
                 bottom: supportingText == null
-                    ? TRSpacing.small
+                    ? TRSpacing.extraSmall
                     : TRSpacing.medium,
               )
             : EdgeInsetsDirectional.only(
@@ -1126,7 +1126,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                 onSelected: _handleSelected,
                 uiSize: rowSize,
                 scrollController: _optionsScrollController,
-                optionsPadding: const EdgeInsets.all(TRGeneratedSpacing.sm),
+                optionsPadding: const EdgeInsets.all(TRGeneratedSpacing.xs),
                 focusNodes: visible.focusNodes,
                 onRowKeyEvent: _handleOptionKey,
               ),
@@ -1187,7 +1187,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                                       constraints: BoxConstraints(
                                         minHeight: widget.label == null
                                             ? TRSpacing.twoExtraLarge +
-                                                  TRSpacing.extraSmall
+                                                  TRSpacing.small
                                             : TRSpacing.threeExtraLarge,
                                       ),
                                       child: triggerContent,
@@ -1195,7 +1195,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                                     if (supportingText != null)
                                       Padding(
                                         padding: const EdgeInsets.only(
-                                          top: TRSpacing.small,
+                                          top: TRGeneratedSpacing.size2xs,
                                         ),
                                         child: support(supportingText),
                                       ),

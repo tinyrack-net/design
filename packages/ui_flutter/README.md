@@ -68,7 +68,13 @@ remain `TRUiSize.md` inside a comfortable subtree.
 Flutter-rendered popup rows follow the same scope independently from their
 anchor's explicit size: standard density defaults to `TRUiSize.md` and
 comfortable density to `TRUiSize.xl`. An inherited `controlSize` overrides
-these defaults. Row heights are minimums, not clipping bounds. This applies to menus and submenus,
+these defaults. Set `popupSize: TRUiSize.md` alongside `controlSize: TRUiSize.lg`
+for compact desktop commands and choices without changing form targets. The
+nearest scope owns both decisions; use `xl` for touch. Simple command menus
+fit their content from 128px. Select panels own a single search row, separator
+and inset; a selected option announces selection and shows a check unless a
+custom trailing indicator is supplied. Settings rows use 48/56px minima for one
+or two lines and grow to fit scaled text and validation. Row heights are minimums, not clipping bounds. This applies to menus and submenus,
 menubars, Flutter context menus, selects, autocompletes, comboboxes, and inline
 suggestions, including root-overlay layers. `TRMenu.uiSize` still sizes only the
 trigger. Wrap a specific popup anchor in a nested standard scope when its rows
