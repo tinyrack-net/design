@@ -22,6 +22,7 @@ class _TRSelectPanel<T> extends StatelessWidget {
     this.optionsPadding = EdgeInsets.zero,
     this.searchPadding = const EdgeInsets.all(TRGeneratedSpacing.xs),
     this.minimumRowHeight,
+    this.optionInset,
     this.focusNodes,
     this.onRowKeyEvent,
   });
@@ -45,6 +46,7 @@ class _TRSelectPanel<T> extends StatelessWidget {
   final EdgeInsetsGeometry optionsPadding;
   final EdgeInsetsGeometry searchPadding;
   final double? minimumRowHeight;
+  final double? optionInset;
   final List<FocusNode>? focusNodes;
   final KeyEventResult Function(KeyEvent event)? onRowKeyEvent;
 
@@ -62,6 +64,7 @@ class _TRSelectPanel<T> extends StatelessWidget {
         onSelected: onSelected,
         uiSize: uiSize,
         minimumRowHeight: minimumRowHeight,
+        optionInset: optionInset,
         focusNodes: focusNodes,
         onRowKeyEvent: onRowKeyEvent,
       ),

@@ -42,12 +42,12 @@ sealed class TRSelectPresentation {
   /// geometry elsewhere. An open select keeps its current presentation.
   static TRSelectPresentation adaptive(
     BuildContext context, {
-    TRSelectLayerPresentation layer = const TRSelectLayerPresentation(),
+    TRSelectLayerPresentation? layer,
   }) =>
       TRAdaptiveWidthClass.fromWidth(MediaQuery.sizeOf(context).width) ==
           TRAdaptiveWidthClass.compact
       ? const TRSelectPresentation.sheet(maxExtent: .85)
-      : layer;
+      : layer ?? const _AdaptiveSelectLayer();
 
   /// Presents the panel in a collision-aware layer anchored to the trigger.
   const factory TRSelectPresentation.layer({
@@ -96,6 +96,11 @@ final class TRSelectLayerPresentation extends TRSelectPresentation {
 
   /// The two axes as the one policy the layer host resolves.
   TRLayerSize get layerSize => TRLayerSize(width: width, height: height);
+}
+
+// Distinguish an inferred desktop layer from an explicit geometry contract.
+final class _AdaptiveSelectLayer extends TRSelectLayerPresentation {
+  const _AdaptiveSelectLayer();
 }
 
 final class TRSelectSheetPresentation extends TRSelectPresentation {
@@ -670,6 +675,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
     required bool deferInitialFilter,
   }) async {
     final uiSize = TRUiDensityScope.resolveSize(context, widget.uiSize);
+    final direction = Directionality.of(context);
     final choice = await showTRDrawer<_TRSelectChoice<T>>(
       context: context,
       builder: (routeContext) {
@@ -681,27 +687,30 @@ class _TRSelectState<T> extends State<TRSelect<T>>
             }
           });
         }
-        return _TRSelectSheet<T>(
-          items: widget.items,
-          selectedValue: _selectedValue,
-          searchable: widget.searchable,
-          initialQuery: initialQuery,
-          deferInitialFilter: deferInitialFilter,
-          matches: (item, query) {
-            final filter = widget.filter;
-            if (filter != null) return filter(item, query);
-            final normalizedQuery = query.toLowerCase();
-            return item.label.toLowerCase().contains(normalizedQuery) ||
-                (item.description?.toLowerCase().contains(normalizedQuery) ??
-                    false);
-          },
-          noResultsText: widget.noResultsText,
-          searchPlaceholder: widget.searchPlaceholder,
-          uiSize: uiSize,
-          label: widget.label,
-          maxExtent: presentation.maxExtent,
-          snapPoints: presentation.snapPoints,
-          showDragHandle: presentation.showDragHandle,
+        return Directionality(
+          textDirection: direction,
+          child: _TRSelectSheet<T>(
+            items: widget.items,
+            selectedValue: _selectedValue,
+            searchable: widget.searchable,
+            initialQuery: initialQuery,
+            deferInitialFilter: deferInitialFilter,
+            matches: (item, query) {
+              final filter = widget.filter;
+              if (filter != null) return filter(item, query);
+              final normalizedQuery = query.toLowerCase();
+              return item.label.toLowerCase().contains(normalizedQuery) ||
+                  (item.description?.toLowerCase().contains(normalizedQuery) ??
+                      false);
+            },
+            noResultsText: widget.noResultsText,
+            searchPlaceholder: widget.searchPlaceholder,
+            uiSize: uiSize,
+            label: widget.label,
+            maxExtent: presentation.maxExtent,
+            snapPoints: presentation.snapPoints,
+            showDragHandle: presentation.showDragHandle,
+          ),
         );
       },
     );
@@ -1110,13 +1119,31 @@ class _TRSelectState<T> extends State<TRSelect<T>>
         _ => const TRSelectLayerPresentation(),
       },
     };
+    // Only adaptive settings rows use a content-sized popup. An explicit
+    // layer policy is authoritative, including when it matches the default.
+    final compactLayer = settings && layerPresentation is _AdaptiveSelectLayer;
+    final anchorAtEnd = compactLayer && inline;
     final openGeneration = _openGeneration;
     final select = TRAnchoredLayer(
       open: _reportedOpen && _openPresentation is TRSelectLayerPresentation,
       onOpenChange: (open) => open ? _controller.open() : _controller.close(),
-      placement: layerPresentation.placement,
+      placement: anchorAtEnd
+          ? TRLayerPlacement.bottomEnd
+          : layerPresentation.placement,
       gap: TRGeneratedSpacing.xs,
-      size: layerPresentation.layerSize,
+      size: compactLayer
+          ? TRLayerSize(
+              width: TRLayerWidth.content(
+                min: widget.searchable
+                    ? TRMeasurements.measureLg
+                    : TRMeasurements.measureMd,
+                max: widget.searchable
+                    ? TRMeasurements.inlinePanelWidth
+                    : TRMeasurements.overlayWidthSm,
+              ),
+              height: layerPresentation.height,
+            )
+          : layerPresentation.layerSize,
       useRootOverlay: layerPresentation.useRootOverlay,
       layerBuilder: (context) => _TRSelectFrozenSize(
         key: ValueKey<int>(openGeneration),

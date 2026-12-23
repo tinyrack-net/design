@@ -770,3 +770,5 @@ from motion: reduced motion removes automatic travel, not direct gestures.
 `TRMenu.split` owns both targets, the shared edge and the divider. Pass the main command as `primaryAction`, its text as `trigger`, and name the separate options button with `label`. No extra gutter between halves. Use `TRCodeBlock(inset: true)` for code on a muted card; the block owns the frame and action gutter.
 
 For short settings choices use `inlineValue: true` on both `TRSelect.loading` and the live select directly in `TRSettingsForm`. The select owns the full target, direction-aware gap, label and value semantics and wraps rather than clipping. Put comparative help on `TRSelectItem.description` so it appears when the user opens the menu or sheet. Keep required warnings visible.
+
+In settings, `TRSelectPresentation.adaptive(context)` sizes desktop choices to content (192–320 logical pixels, 256–480 when searchable). Inline choices follow the value edge, including RTL. Explicit layer geometry takes precedence. For unfiltered sheets, the title and option text share a rail inside the touch surface. Searchable sheets keep the search surface aligned with the title.

@@ -6,6 +6,98 @@ import 'support/geometry.dart';
 
 void main() {
   for (final direction in TextDirection.values) {
+    for (final mobile in [true, false]) {
+      testWidgets(
+        'inline choice aligns to the value edge and sheet text rail $direction mobile=$mobile',
+        (t) async {
+          t.view.devicePixelRatio = 1;
+          t.view.physicalSize = Size(mobile ? 390 : 1280, 800);
+          addTearDown(t.view.reset);
+          await t.pumpWidget(
+            MaterialApp(
+              theme: TinyrackTheme.dark(),
+              home: Scaffold(
+                body: Center(
+                  child: SizedBox(
+                    width: 960,
+                    child: Directionality(
+                      textDirection: direction,
+                      child: TRUiDensityScope(
+                        density: mobile
+                            ? TRUiDensity.comfortable
+                            : TRUiDensity.standard,
+                        child: Builder(
+                          builder: (context) => TRSettingsForm(
+                            children: [
+                              TRSelect<int>.controlled(
+                                label: 'Access',
+                                inlineValue: true,
+                                presentation: TRSelectPresentation.adaptive(
+                                  context,
+                                ),
+                                value: 1,
+                                items: const [
+                                  TRSelectItem(
+                                    value: 1,
+                                    label: 'Read',
+                                    description: 'View only',
+                                  ),
+                                  TRSelectItem(
+                                    value: 2,
+                                    label: 'Edit',
+                                    description: 'Change files',
+                                  ),
+                                ],
+                                onValueChange: (_) {},
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          final anchor = t.getRect(find.byType(TRSelect<int>));
+          await t.tap(find.text('Access'));
+          await t.pumpAndSettle();
+          final item = t.getRect(find.widgetWithText(MenuItemButton, 'Edit'));
+          if (mobile) {
+            final title = t.getRect(
+              find.descendant(
+                of: find.byType(TRDrawer),
+                matching: find.text('Access'),
+              ),
+            );
+            final label = t.getRect(find.text('Edit')),
+                detail = t.getRect(find.text('Change files'));
+            double start(Rect r) =>
+                direction == TextDirection.ltr ? r.left : r.right;
+            expect(start(title), start(label));
+            expect(start(label), start(detail));
+            expect(item.height, greaterThanOrEqualTo(48));
+          } else {
+            final surface = t.getRect(
+              find.byWidgetPredicate(
+                (w) => w.runtimeType.toString() == 'TRLayerSurface',
+              ),
+            );
+            expect(
+              surface.width,
+              lessThanOrEqualTo(TRMeasurements.overlayWidthSm),
+            );
+            expect(
+              direction == TextDirection.ltr ? surface.right : surface.left,
+              direction == TextDirection.ltr ? anchor.right : anchor.left,
+            );
+          }
+        },
+      );
+    }
+  }
+  for (final direction in TextDirection.values) {
     for (final density in TRUiDensity.values) {
       testWidgets(
         'inline choice matches adjacent navigation and toggle $direction $density',

@@ -121,7 +121,14 @@ class _TRSelectSheetState<T> extends State<_TRSelectSheet<T>> {
     final label = widget.label;
     final visible = _visible;
     return TRDrawer(
-      title: label == null ? null : Text(label),
+      title: label == null
+          ? null
+          : widget.searchable
+          ? Text(label)
+          : Padding(
+              padding: const EdgeInsets.symmetric(horizontal: TRSpacing.medium),
+              child: Text(label),
+            ),
       scrollContent: false,
       maxExtent: widget.maxExtent,
       snapPoints: widget.snapPoints.isEmpty ? null : widget.snapPoints,
@@ -152,6 +159,7 @@ class _TRSelectSheetState<T> extends State<_TRSelectSheet<T>> {
             uiSize: widget.uiSize,
             scrollController: _optionsScrollController,
             fullWidthSeparator: true,
+            optionInset: widget.searchable ? null : TRSpacing.medium,
             gap: TRGeneratedSpacing.xs,
             searchPadding: EdgeInsets.zero,
             minimumRowHeight: TRControlMetrics.heightOf(TRUiSize.xl),

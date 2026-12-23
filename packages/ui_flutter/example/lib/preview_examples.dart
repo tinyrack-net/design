@@ -3608,6 +3608,7 @@ Widget _selectControlled(BuildContext context, Locale locale) {
         children: [
           TRSelect<String>.controlled(
             inlineValue: true,
+            presentation: TRSelectPresentation.adaptive(context),
             value: channel,
             leading: const Icon(Icons.layers),
             label: _pick(locale, 'Release channel', '릴리스 채널', 'リリースチャンネル'),

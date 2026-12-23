@@ -14,6 +14,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
     required this.onSelected,
     required this.uiSize,
     this.minimumRowHeight,
+    this.optionInset,
     this.focusNodes,
     this.onRowKeyEvent,
   });
@@ -33,6 +34,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
   /// it supplies the `xl` control height while retaining the resolved density
   /// for the option's typography, padding, and icons.
   final double? minimumRowHeight;
+  final double? optionInset;
 
   /// One node per entry in [items], or null when the surface does not move
   /// focus between rows itself.
@@ -218,7 +220,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       padding: WidgetStatePropertyAll(
         EdgeInsets.symmetric(
-          horizontal: TRControlMetrics.inlinePaddingOf(uiSize),
+          horizontal: optionInset ?? TRControlMetrics.inlinePaddingOf(uiSize),
           vertical: inset,
         ),
       ),
