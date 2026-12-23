@@ -233,6 +233,25 @@ class _FieldAlignmentState extends State<FieldAlignment> {
                               TRSettingsForm(
                                 children: [
                                   if (loading)
+                                    const TRSelect<String>.loading(
+                                      label: 'Channel',
+                                      loadingLabel: 'Loading',
+                                      helperText: 'Release track',
+                                    )
+                                  else
+                                    TRSelect<String>.controlled(
+                                      label: 'Channel',
+                                      helperText: 'Release track',
+                                      value: 'stable',
+                                      items: const [
+                                        TRSelectItem(
+                                          value: 'stable',
+                                          label: 'Stable',
+                                        ),
+                                      ],
+                                      onValueChange: (_) {},
+                                    ),
+                                  if (loading)
                                     const TRFieldSkeleton(label: 'Name')
                                   else
                                     const TRTextField(

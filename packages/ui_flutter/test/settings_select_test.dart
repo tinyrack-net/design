@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
 import 'support/geometry.dart';
@@ -6,6 +7,94 @@ import 'support/geometry.dart';
 void main() {
   for (final direction in TextDirection.values) {
     for (final density in TRUiDensity.values) {
+      testWidgets(
+        'loading select preserves value, neighbor and arrow rails: $direction $density',
+        (t) async {
+          for (final scale in [1.0, 1.5]) {
+            final focus = FocusNode();
+            addTearDown(focus.dispose);
+            Future<void> show(bool pending) => t.pumpWidget(
+              MaterialApp(
+                theme: TinyrackTheme.light(),
+                home: Scaffold(
+                  body: Directionality(
+                    textDirection: direction,
+                    child: MediaQuery(
+                      data: MediaQueryData(
+                        textScaler: TextScaler.linear(scale),
+                      ),
+                      child: TRUiDensityScope(
+                        density: density,
+                        child: SizedBox(
+                          width: 320,
+                          child: TRSettingsForm(
+                            children: [
+                              if (pending)
+                                const TRSelect<int>.loading(
+                                  label: 'Retention',
+                                  loadingLabel: 'Loading',
+                                  helperText: 'Keep archived conversations',
+                                )
+                              else
+                                TRSelect<int>.controlled(
+                                  label: 'Retention',
+                                  helperText: 'Keep archived conversations',
+                                  focusNode: focus,
+                                  value: 1,
+                                  items: const [
+                                    TRSelectItem(value: 1, label: 'Forever'),
+                                  ],
+                                  onValueChange: (_) {},
+                                ),
+                              const Text('Next'),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            List<Rect> bounds() => [
+              for (final f in [
+                find.byType(TRSelect<int>),
+                find.text('Retention'),
+                find.byIcon(LucideIcons.chevronDown),
+                find.text('Keep archived conversations'),
+                find.text('Next'),
+              ])
+                t.getRect(f),
+            ];
+            await show(true);
+            final before = bounds();
+            final bar = t.getRect(find.byType(TRSkeleton));
+            expect(bar.width, greaterThan(0));
+            expect(find.bySemanticsLabel('Retention, Loading'), findsOneWidget);
+            expect(
+              t.widget<TextButton>(find.byType(TextButton)).onPressed,
+              isNull,
+            );
+            await t.tapAt(before.first.center);
+            await t.pump();
+            expect(find.byType(TRSkeleton), findsOneWidget);
+            await show(false);
+            await t.pumpAndSettle();
+            expect(bounds(), before);
+            final value = t.getRect(find.text('Forever'));
+            expectVerticallyCentered(value, bar);
+            expect(
+              direction == TextDirection.ltr ? bar.left : bar.right,
+              direction == TextDirection.ltr ? value.left : value.right,
+            );
+            focus.requestFocus();
+            await t.pumpAndSettle();
+            expect(focus.hasFocus, isTrue);
+            expect(bounds(), before);
+            await t.pumpWidget(const SizedBox.shrink());
+          }
+        },
+      );
       testWidgets(
         'settings select support follows row insets: $direction $density',
         (t) async {

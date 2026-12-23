@@ -4450,6 +4450,14 @@ class _DeploymentRackState extends State<DeploymentRack> {
       "TRSelect<String>.controlled(\n  value: channel,\n  items: const [\n    TRSelectItem(value: 'stable', label: 'Stable'),\n    TRSelectItem(value: 'beta', label: 'Beta'),\n  ],\n  onValueChange: setChannel,\n)",
     contractRows: [
       {
+        axis: { en: 'Settings rows', ko: '설정 행', ja: '設定行' },
+        choices: {
+          en: 'Place the select directly in `TRSettingsForm` so the form owns insets and dividers. During the initial read, use `TRSelect.loading` with the same label and help. Only the value becomes a skeleton. The row announces the localized `loadingLabel` and cannot receive focus. Keep the last value during refresh. On failure, show an error and a retry action instead of a skeleton.',
+          ko: '여백과 구분선은 `TRSettingsForm`이 관리하므로 선택 필드를 직접 자식으로 넣으세요. 처음 불러올 때는 제목과 도움말을 그대로 두고 `TRSelect.loading`을 사용해요. 값만 스켈레톤으로 표시하고 화면 읽기 프로그램에는 번역한 `loadingLabel`을 알려요. 이때는 포커스를 받지 않아요. 새로고침 중에는 기존 값을 유지하고, 실패하면 스켈레톤 대신 오류와 다시 시도 버튼을 표시하세요.',
+          ja: '余白と区切り線は `TRSettingsForm` が管理するため、選択欄は直下に置きます。初回の読み込み中はラベルと説明を変えずに `TRSelect.loading` を使います。値だけがスケルトンになり、フォーカスは移らず、翻訳した `loadingLabel` が読み上げられます。更新中は元の値を残し、失敗したらスケルトンの代わりにエラーと再試行ボタンを表示します。',
+        },
+      },
+      {
         axis: { en: 'Open state', ko: '열린 상태', ja: '展開状態' },
         choices: {
           en: 'Pointer hover, open, and selected states use background emphasis only. The focus border appears only for keyboard-origin focus.',

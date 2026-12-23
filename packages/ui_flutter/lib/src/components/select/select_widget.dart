@@ -24,6 +24,7 @@ import '../adaptive_pane/adaptive_pane.dart';
 import '../drawer/drawer.dart';
 import '../button/button.dart';
 import '../separator/separator.dart';
+import '../skeleton/skeleton.dart';
 import '../text_field/text_field.dart';
 
 part 'select_form_field.dart';
@@ -199,6 +200,7 @@ class TRSelect<T> extends StatefulWidget implements SettingsChoice {
     super.key,
   }) : assert(leading == null || leadingIcon == null),
        value = null,
+       loadingLabel = null,
        _controlled = false;
 
   /// Creates a select whose value is always supplied by its parent.
@@ -236,7 +238,47 @@ class TRSelect<T> extends StatefulWidget implements SettingsChoice {
     super.key,
   }) : assert(leading == null || leadingIcon == null),
        defaultValue = null,
+       loadingLabel = null,
        _controlled = true;
+
+  /// A non-interactive settings row for the initial read. Keep this and the
+  /// loaded select directly in TRSettingsForm with identical label and help.
+  /// [loadingLabel] is localized and announced instead of a button or value.
+  const TRSelect.loading({
+    required String this.label,
+    required String this.loadingLabel,
+    this.helperText,
+    this.uiSize,
+    this.leading,
+    this.leadingIcon,
+    super.key,
+  }) : assert(leading == null || leadingIcon == null),
+       items = const [],
+       value = null,
+       defaultValue = null,
+       iconTrigger = null,
+       placeholder = null,
+       errorText = null,
+       appearance = TRFieldAppearance.solid,
+       padding = TRFieldPadding.standard,
+       enabled = false,
+       readOnly = true,
+       focusNode = null,
+       autofocus = false,
+       controller = null,
+       onOpen = null,
+       onClose = null,
+       onValueChange = null,
+       width = null,
+       restorationId = null,
+       searchable = false,
+       searchPlaceholder = '',
+       noResultsText = '',
+       filter = null,
+       presentation = const TRSelectPresentation.layer(),
+       _controlled = true;
+
+  final String? loadingLabel;
 
   final List<TRSelectItem<T>> items;
   final T? defaultValue;
@@ -952,6 +994,23 @@ class _TRSelectState<T> extends State<TRSelect<T>>
         : Theme.of(context).brightness == Brightness.light
         ? TRGeneratedColors.light.choiceHint
         : TRGeneratedColors.dark.choiceHint;
+    final loading = widget.loadingLabel != null;
+    Widget valueLine(Text text) {
+      if (!loading) return text;
+      // Measure the same line box, including text scale, without a fake option.
+      return Stack(
+        children: [
+          SizedBox(width: TRMeasurements.measureXs, child: text),
+          const Positioned.fill(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TRSkeleton(width: TRMeasurements.measureXs),
+            ),
+          ),
+        ],
+      );
+    }
+
     final triggerContent = Row(
       mainAxisSize: !settings && widget.width == null
           ? MainAxisSize.min
@@ -975,27 +1034,35 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (widget.label case final label?) Text(label),
-                      Text(
-                        selectedLabel.isEmpty
-                            ? widget.placeholder ?? ''
-                            : selectedLabel,
-                        style: TRGeneratedTextStyles.caption.copyWith(
-                          color: widget.enabled
-                              ? hintInk
-                              : colors.textPlaceholder,
+                      valueLine(
+                        Text(
+                          selectedLabel.isEmpty
+                              ? loading
+                                    ? ' '
+                                    : widget.placeholder ?? ''
+                              : selectedLabel,
+                          style: TRGeneratedTextStyles.caption.copyWith(
+                            color: widget.enabled
+                                ? hintInk
+                                : colors.textPlaceholder,
+                          ),
                         ),
                       ),
                     ],
                   )
-                : Text(
-                    selectedLabel.isEmpty
-                        ? widget.placeholder ?? ''
-                        : selectedLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: selectedLabel.isEmpty
-                        ? TextStyle(color: hintInk)
-                        : null,
+                : valueLine(
+                    Text(
+                      selectedLabel.isEmpty
+                          ? loading
+                                ? ' '
+                                : widget.placeholder ?? ''
+                          : selectedLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: selectedLabel.isEmpty
+                          ? TextStyle(color: hintInk)
+                          : null,
+                    ),
                   ),
           ),
         ),
@@ -1141,33 +1208,45 @@ class _TRSelectState<T> extends State<TRSelect<T>>
             ),
           ),
     );
-    if (settings || (widget.label == null && supportingText == null)) {
-      return select;
+    Widget loadingSemantics(Widget child) {
+      if (!loading) return child;
+      return Semantics(
+        container: true,
+        excludeSemantics: true,
+        label: '${widget.label}, ${widget.loadingLabel}',
+        child: ExcludeFocus(child: IgnorePointer(child: child)),
+      );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      spacing: TRGeneratedControlMetrics.mdGap,
-      children: [
-        if (widget.label != null)
-          Text(
-            widget.label!,
-            style: TextStyle(
-              color: widget.enabled ? colors.text : colors.textMuted,
-              fontFamily: TRGeneratedFontFamilies.body,
-              fontFamilyFallback: TRGeneratedFontFamilies.fallback,
-              fontSize: TRGeneratedTypographySizes.xs,
-              fontWeight: TRGeneratedFontWeights.medium,
-              height: TRGeneratedTypographyLineHeights.xs,
-              letterSpacing:
-                  TRGeneratedTypographyTracking.lg *
-                  TRGeneratedTypographySizes.xs,
+    if (settings || (widget.label == null && supportingText == null)) {
+      return loadingSemantics(select);
+    }
+
+    return loadingSemantics(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        spacing: TRGeneratedControlMetrics.mdGap,
+        children: [
+          if (widget.label != null)
+            Text(
+              widget.label!,
+              style: TextStyle(
+                color: widget.enabled ? colors.text : colors.textMuted,
+                fontFamily: TRGeneratedFontFamilies.body,
+                fontFamilyFallback: TRGeneratedFontFamilies.fallback,
+                fontSize: TRGeneratedTypographySizes.xs,
+                fontWeight: TRGeneratedFontWeights.medium,
+                height: TRGeneratedTypographyLineHeights.xs,
+                letterSpacing:
+                    TRGeneratedTypographyTracking.lg *
+                    TRGeneratedTypographySizes.xs,
+              ),
             ),
-          ),
-        select,
-        if (supportingText != null) support(supportingText),
-      ],
+          select,
+          if (supportingText != null) support(supportingText),
+        ],
+      ),
     );
   }
 }

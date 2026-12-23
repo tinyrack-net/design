@@ -12,8 +12,10 @@ extension _DisclosureContracts on _CheckVisitor {
   // helper returning a placeholder is not itself a standalone layout.
   void _walkSlot(
     Expression? raw,
-    bool Function(InstanceCreationExpression) visit,
-  ) {
+    bool Function(InstanceCreationExpression) visit, {
+    bool followHelpers = false,
+    bool singleChild = false,
+  }) {
     final seen = <AstNode>{};
     void walk(AstNode? node) {
       if (node == null || !seen.add(node)) return;
@@ -27,7 +29,9 @@ extension _DisclosureContracts on _CheckVisitor {
         case ConditionalExpression():
           walk(node.thenExpression);
           walk(node.elseExpression);
-        case ListLiteral():
+        case MethodInvocation() when followHelpers:
+          walk(declarations.returns[node.methodName.element?.baseElement]);
+        case ListLiteral() when !singleChild:
           node.elements.forEach(walk);
         case IfElement():
           walk(node.thenElement);
@@ -39,7 +43,7 @@ extension _DisclosureContracts on _CheckVisitor {
         case InstanceCreationExpression():
           if (visit(node)) {
             walk(_arg(node, 'child'));
-            walk(_arg(node, 'children'));
+            if (!singleChild) walk(_arg(node, 'children'));
           }
       }
     }

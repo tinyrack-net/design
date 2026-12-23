@@ -303,8 +303,41 @@ extension _LayoutContracts on _CheckVisitor {
     });
   }
 
+  // Follow only a row's single-child wrappers. Selects in trailing slots,
+  // callbacks or a nested group are not themselves settings rows.
+  void _checkSettingsSelect(InstanceCreationExpression node) {
+    final rows = _arg(node, 'children');
+    if (rows == null) return;
+    _walkSlot(rows, (row) {
+      _walkSlot(
+        _arg(row, 'child'),
+        (item) {
+          if (_widget(item) != 'TRSelect') return true;
+          const rule = 'layout/settings-select';
+          _add(
+            identical(row.root, node.root) ? row : rows,
+            rule,
+            tinyrackRules[rule]!,
+            'Remove the wrapper. For pending values use TRSelect.loading directly.',
+          );
+          return false;
+        },
+        followHelpers: true,
+        singleChild: true,
+      );
+      return false;
+    }, followHelpers: true);
+  }
+
   void _checkLayout(InstanceCreationExpression node) {
     final owner = _widget(node);
+    if (owner == 'TRSettingsForm' ||
+        node.constructorName.name?.name == 'list' &&
+            declarations.settingsSections.contains(
+              node.constructorName.element?.enclosingElement,
+            )) {
+      _checkSettingsSelect(node);
+    }
     _checkDisclosure(node, owner);
     if (owner == 'TRCard' &&
         node.constructorName.name?.name == 'media' &&

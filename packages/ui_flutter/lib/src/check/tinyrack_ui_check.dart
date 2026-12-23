@@ -424,8 +424,52 @@ bool _containsVisualLiteral(
   return visitor.forbidden;
 }
 
-final class _VariableVisitor extends RecursiveAstVisitor<void> {
+final class _DeclarationVisitor extends RecursiveAstVisitor<void> {
   final variables = <Element, Expression>{};
+
+  final returns = <Element, Expression>{};
+  final settingsSections = <Element>{};
+
+  // Only simple helpers with an explicit result. Do not search local widgets,
+  // callbacks or arguments that need not be part of the returned row.
+  void _recordResult(Element? element, FunctionBody body) {
+    if (element == null) return;
+    final result = switch (body) {
+      ExpressionFunctionBody() => body.expression,
+      BlockFunctionBody() => switch (body.block.statements.lastOrNull) {
+        ReturnStatement(:final expression) => expression,
+        _ => null,
+      },
+      _ => null,
+    };
+    if (result != null) returns[element] = result;
+  }
+
+  @override
+  void visitFunctionDeclaration(FunctionDeclaration node) {
+    _recordResult(node.declaredFragment?.element, node.functionExpression.body);
+    super.visitFunctionDeclaration(node);
+  }
+
+  @override
+  void visitMethodDeclaration(MethodDeclaration node) {
+    _recordResult(node.declaredFragment?.element, node.body);
+    super.visitMethodDeclaration(node);
+  }
+
+  @override
+  void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    // Section.list is a consumer facade, not a Tinyrack class. Require its
+    // build method to actually compose a settings form before treating it as one.
+    if (_widget(node) == 'TRSettingsForm') {
+      final method = node.thisOrAncestorOfType<MethodDeclaration>();
+      final owner = method?.declaredFragment?.element.enclosingElement;
+      if (method?.name.lexeme == 'build' && owner?.lookupName == 'Section') {
+        settingsSections.add(owner!);
+      }
+    }
+    super.visitInstanceCreationExpression(node);
+  }
 
   @override
   void visitVariableDeclaration(VariableDeclaration node) {
@@ -446,14 +490,15 @@ final class _CheckVisitor extends RecursiveAstVisitor<void> {
     required this.lineInfo,
     required this.path,
     required this.source,
-    required this.variables,
+    required this.declarations,
   });
 
   final bool strict;
   final LineInfo lineInfo;
   final String path;
   final String source;
-  final Map<Element, Expression> variables;
+  final _DeclarationVisitor declarations;
+  Map<Element, Expression> get variables => declarations.variables;
   final configuredThemes = <String>{};
   final violations = <TinyrackCheckViolation>[];
   final _seen = <String>{};
@@ -744,7 +789,7 @@ Future<TinyrackCheckResult> checkTinyrackProject([
   try {
     // Collect all resolved declarations before checking references. An alias
     // in another file must not depend on lexical file order.
-    final declarations = _VariableVisitor();
+    final declarations = _DeclarationVisitor();
     final units = <(String, String, ResolvedUnitResult)>[];
     for (final file in files) {
       final source = file.readAsStringSync();
@@ -780,7 +825,7 @@ Future<TinyrackCheckResult> checkTinyrackProject([
         lineInfo: resolved.lineInfo,
         path: path,
         source: source,
-        variables: declarations.variables,
+        declarations: declarations,
       );
       if (options.strict) resolved.unit.accept(_StrictVisitor(visitor));
       resolved.unit.accept(visitor);

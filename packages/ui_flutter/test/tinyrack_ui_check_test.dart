@@ -81,6 +81,69 @@ bool compact(f.BoxConstraints c) => c.maxWidth < 600;
   void source(String value) =>
       File('${root.path}/lib/main.dart').writeAsStringSync(value);
 
+  test('settings selects stay direct rows in both modes', () async {
+    const rule = 'layout/settings-select';
+    File('${root.path}/lib/other.dart').writeAsStringSync('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+class Section extends StatelessWidget {
+  const Section.list({required this.children});
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => Column(children:children);
+}
+final unrelated=Section.list(children:[IgnorePointer(child:ui.TRSelect<int>(items:[]))]);
+''');
+    source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+final light=ui.TinyrackTheme.light();
+final dark=ui.TinyrackTheme.dark();
+class Section extends StatelessWidget {
+  const Section.list({required this.children});
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => ui.TRSettingsForm(children:children);
+}
+class LoadingRegion extends StatelessWidget {
+  const LoadingRegion({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => IgnorePointer(child:child);
+}
+final select=ui.TRSelect<int>(label:'Choice',items:[]);
+final outside=LoadingRegion(child:select);
+final rows=[if (true) IgnorePointer(child:select)];
+final form=ui.TRSettingsForm(children:[
+  select,
+  ...rows,
+  Semantics(child:LoadingRegion(child:select)),
+  ui.TRNavigationRow(label:Text('More'),trailing:outside),
+  Column(children:[outside]),
+  ui.TRSelect<int>.loading(label:'Choice',helperText:'Info',loadingLabel:'Loading'),
+]);
+class Page {
+  Widget build() => Section.list(children:[choice(null),direct()]);
+  Widget choice(int? value) {
+    final select=ui.TRSelect<int>(label:'Choice',items:[]);
+    return value == null ? LoadingRegion(child:select) : select;
+  }
+  Widget direct() {
+    final unrelated=LoadingRegion(child:select);
+    return select;
+  }
+}
+''');
+    for (final strict in [false, true]) {
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path, strict: strict),
+      );
+      expect(result.violations.map((v) => v.ruleId), [rule, rule, rule]);
+      expect(result.violations.map((v) => v.line), [19, 23, 32]);
+    }
+    expect(tinyrackRules, contains(rule));
+  });
+
   test('skip traversal only for an interactive context target', () async {
     source('''
 import 'package:flutter/widgets.dart';
