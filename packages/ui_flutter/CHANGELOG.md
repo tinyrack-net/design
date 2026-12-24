@@ -1,4 +1,5 @@
 ## Unreleased
+- Keep editor titles and primary commands on one line and center settings accessories beside the full row.
 - Add settings mode to ordered field lists, with independent row removal, full-width add and persistent instructions.
 - Give embedded labels secondary ink and values primary ink; add responsive inline editing for short fields and matching skeletons. Check settings commands and incompatible inline editor configurations.
 - Size embedded text fields and loading placeholders from content and row minima instead of stacking standalone control and list padding.

@@ -28,6 +28,67 @@ Widget _app(
 );
 
 void main() {
+  for (final direction in TextDirection.values) {
+    for (final scale in [1.0, 1.5, 2.0]) {
+      testWidgets(
+        'editor header keeps back, title and save on one line $direction $scale',
+        (t) async {
+          var saves = 0;
+          const title = 'プロバイダーを編集';
+          const save = '変更を保存';
+          for (final width in [320.0, 390.0]) {
+            await t.pumpWidget(
+              _app(
+                Directionality(
+                  textDirection: direction,
+                  child: TRPaneHeader(
+                    title: const Text(title),
+                    leading: TRIconButton(
+                      icon: const BackButtonIcon(),
+                      label: 'Back',
+                      onPressed: () {},
+                    ),
+                    actions: [
+                      TRButton(
+                        onPressed: () => saves++,
+                        child: const Text(save),
+                      ),
+                    ],
+                  ),
+                ),
+                width: width,
+                density: TRUiDensity.comfortable,
+                textScaler: TextScaler.linear(scale),
+              ),
+            );
+            await t.pumpAndSettle();
+            final back = t.getRect(find.byType(TRIconButton));
+            final label = t.getRect(find.text(title));
+            final action = t.getRect(find.widgetWithText(TRButton, save));
+            expect(action.center.dy, back.center.dy);
+            expect(label.center.dy, closeTo(back.center.dy, .5));
+            expect(action.height, greaterThanOrEqualTo(48));
+            expect(label.width, greaterThan(0));
+            expect(
+              t.getRect(find.text(save)).height,
+              lessThanOrEqualTo(action.height),
+            );
+            expect(
+              find.byWidgetPredicate((w) => w is Tooltip && w.message == title),
+              findsOneWidget,
+            );
+            expect(label.overlaps(action), isFalse);
+            expect(t.getSemantics(find.text(title)).label, contains(title));
+            expect(find.bySemanticsLabel(save), findsOneWidget);
+            await t.tap(find.widgetWithText(TRButton, save));
+            await t.pump();
+            expect(t.takeException(), isNull);
+          }
+          expect(saves, 2);
+        },
+      );
+    }
+  }
   for (final size in [TRUiSize.lg, TRUiSize.xl]) {
     testWidgets('header actions match the search control at $size', (
       tester,

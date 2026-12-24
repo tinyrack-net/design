@@ -146,7 +146,8 @@ class TRPaneHeader extends StatelessWidget {
 
   /// Actions associated with the entire pane.
   ///
-  /// Actions wrap onto additional rows when they do not fit the pane width.
+  /// A single editor action shares the title line. Use paneActions for
+  /// multiple commands that need overflow rather than legacy wrapping.
   final List<Widget> actions;
 
   /// Single-line alternative to [actions]. Buttons and overflow use the same
@@ -224,19 +225,35 @@ class TRPaneHeader extends StatelessWidget {
             edgePadding(inset, opticalInset(context, actions.lastOrNull)),
           );
     assert(actions.isEmpty || paneActions.isEmpty);
+    final single = description == null && !fixedIcons && actions.length == 1;
+    final caption = title;
+    final oneLine = DefaultTextStyle.merge(
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      child: title,
+    );
     final identity = _TRPaneHeaderIdentity(
       endsWithMenu: title is _MenuTitle && description == null,
-      title: paneActions.isEmpty
+      title: description != null && paneActions.isEmpty
           ? title
-          : DefaultTextStyle.merge(
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              child: title,
-            ),
+          : caption is Text && caption.data != null
+          ? Tooltip(
+              message: caption.data!,
+              excludeFromSemantics: true,
+              child: oneLine,
+            )
+          : oneLine,
       description: description,
       leading: leading == null ? null : _FloatingGroup(child: leading!),
       gap: icon ? TRSpacing.small : TRSpacing.medium,
     );
+    final side = TRControlMetrics.heightOf(size);
+    final reservedTitle =
+        TRMeasurements.measureXs +
+        TRSpacing.small +
+        (leading == null ? 0 : side + TRSpacing.small);
+    final maxAction = math.max(side, width - start - end - reservedTitle);
     final content = paneActions.isNotEmpty
         ? _PaneActionRow(
             identity: identity,
@@ -248,6 +265,24 @@ class TRPaneHeader extends StatelessWidget {
                 ? 0
                 : TRControlMetrics.heightOf(size) +
                       (icon ? TRSpacing.small : TRSpacing.medium),
+          )
+        : single
+        ? Row(
+            spacing: TRSpacing.small,
+            children: [
+              Expanded(child: identity),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxAction),
+                child: _FloatingGroup(
+                  child: DefaultTextStyle.merge(
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    child: actions.single,
+                  ),
+                ),
+              ),
+            ],
           )
         : fixedIcons
         ? Row(

@@ -206,6 +206,16 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
     final row = SettingsTextRow.of(context, this);
     final leading = leadingIcon == null ? prefix : Icon(leadingIcon);
     final action = trailingAction;
+    final accessory = action == null
+        ? null
+        : TRIconButton(
+            uiSize: effectiveUiSize,
+            appearance: TRAppearance.ghost,
+            label: action.label,
+            loading: action.loading,
+            icon: Icon(action.icon),
+            onPressed: enabled == false ? null : action.onPressed,
+          );
     final metrics = _inputMetrics(
       context,
       layout,
@@ -264,15 +274,8 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
                   materialPrefix: Theme.of(context).useMaterial3,
                 ),
           prefixIconConstraints: const BoxConstraints(),
-          suffixIcon: action != null
-              ? TRIconButton(
-                  uiSize: effectiveUiSize,
-                  appearance: TRAppearance.ghost,
-                  label: action.label,
-                  loading: action.loading,
-                  icon: Icon(action.icon),
-                  onPressed: enabled == false ? null : action.onPressed,
-                )
+          suffixIcon: row == null && accessory != null
+              ? accessory
               : switch (suffix) {
                   null => null,
                   TRIconButton button => button,
@@ -366,7 +369,17 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
       enabled: enabled != false,
       readOnly: readOnly,
       listenable: controller,
-      child: result,
+      // In a settings row the accessory belongs beside the complete field,
+      // not in InputDecorator's clipped editable semantics subtree.
+      child: row != null && accessory != null
+          ? Row(
+              spacing: TRSpacing.small,
+              children: [
+                Expanded(child: result),
+                accessory,
+              ],
+            )
+          : result,
     );
   }
 }

@@ -5,6 +5,52 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import '../support/geometry.dart';
 
 void main() {
+  testWidgets(
+    'offscreen settings remove actions remain separate accessible targets',
+    (t) async {
+      final semantics = t.ensureSemantics();
+      await t.pumpWidget(
+        MaterialApp(
+          theme: TinyrackTheme.light(),
+          home: Scaffold(
+            body: TRUiDensityScope(
+              density: TRUiDensity.comfortable,
+              child: SizedBox(
+                width: 320,
+                height: 240,
+                child: SingleChildScrollView(
+                  child: TRTextRows(
+                    settings: true,
+                    label: 'Arguments',
+                    value: [
+                      for (var i = 0; i < 10; i++) ['item $i'],
+                    ],
+                    addLabel: 'Add',
+                    removeLabel: (i) => 'Remove $i',
+                    onChanged: (_) {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      await t.ensureVisible(find.byType(TRIconButton).last);
+      await t.pumpAndSettle();
+      expect(find.bySemanticsLabel('Remove 9').hitTestable(), findsOneWidget);
+      final action = t.getRect(find.byType(TRIconButton).last),
+          field = t.getRect(find.byType(TRTextField).last);
+      expect(action.center.dy, field.center.dy);
+      expect(action.height, greaterThanOrEqualTo(48));
+      expect(
+        action.overlaps(t.getRect(find.byType(EditableText).last)),
+        isFalse,
+      );
+      semantics.dispose();
+    },
+  );
   for (final direction in TextDirection.values) {
     for (final scale in [1.0, 1.5]) {
       testWidgets(

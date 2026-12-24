@@ -303,6 +303,22 @@ class _FieldAlignmentState extends State<FieldAlignment> {
                                     ),
                                 ],
                               ),
+                              TRPaneHeader.standard(
+                                leading: TRPaneLeading.icon(
+                                  label: 'Back',
+                                  icon: LucideIcons.arrowLeft,
+                                  onPressed: () {},
+                                ),
+                                title: const TRPaneTitle.text(
+                                  'Edit provider connection',
+                                ),
+                                trailing: TRPaneTrailing.custom([
+                                  TRButton(
+                                    onPressed: () {},
+                                    child: const Text('Save'),
+                                  ),
+                                ]),
+                              ),
                               TRTextRows(
                                 settings: true,
                                 label: 'Arguments',
