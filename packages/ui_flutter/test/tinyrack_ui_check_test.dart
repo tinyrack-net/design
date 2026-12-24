@@ -110,7 +110,9 @@ import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
 final light=ui.TinyrackTheme.light();
 final dark=ui.TinyrackTheme.dark();
 final command=ui.TRButton(onPressed:(){},child:Text('Reload'));
-final invalid=ui.TRSettingsForm(children:[command,ui.TRTextField(label:'Notes',inlineValue:true,maxLines:3)]);
+final list=ui.TRTextRows(settings:true,value:[],onChanged:(_){},addLabel:'Add',removeLabel:(i)=>'Remove');
+final outside=Column(children:[list]);
+final invalid=ui.TRSettingsForm(children:[list,command,ui.TRTextField(label:'Notes',inlineValue:true,maxLines:3)]);
 final valid=ui.TRSettingsForm(children:[ui.TRNavigationRow(disclosure:false,label:Text('Reload'),onPressed:(){}),ui.TRTextField(label:'Name',inlineValue:true)]);
 final footer=ui.TRActionGroup(children:[command]);
 ''');
@@ -120,7 +122,11 @@ final footer=ui.TRActionGroup(children:[command]);
       );
       expect(
         result.violations.map((v) => v.ruleId),
-        unorderedEquals(['layout/settings-command', 'layout/inline-editor']),
+        unorderedEquals([
+          'layout/settings-list',
+          'layout/settings-command',
+          'layout/inline-editor',
+        ]),
       );
     }
   });

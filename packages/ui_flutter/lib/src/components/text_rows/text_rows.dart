@@ -7,6 +7,9 @@ import '../../ui_density.dart';
 import '../../generated/tokens.g.dart';
 import '../button/button.dart';
 import '../field/field.dart';
+import '../tree_nav/tree_nav.dart';
+import '../card/card.dart' show TRSectionHeader;
+import '../../internal/settings_field.dart' show textFieldSupport;
 import '../text_field/text_field.dart';
 
 /// Edits an ordered list of short entries with one or more single-line cells
@@ -33,6 +36,8 @@ class TRTextRows extends StatefulWidget {
     required this.onChanged,
     required this.addLabel,
     required this.removeLabel,
+    this.settings = false,
+    this.cellLabel,
     this.placeholders = const [''],
     this.label,
     this.description,
@@ -42,6 +47,13 @@ class TRTextRows extends StatefulWidget {
     super.key,
   }) : assert(placeholders.length > 0);
 
+  /// For a settings section, give each cell a full row and let a separate
+  /// trailing action remove its record. [label] names the group; descriptions
+  /// stay outside the form and are not replaced by validation errors.
+  final bool settings;
+
+  /// Localized name of a settings cell. Receives zero-based row and column.
+  final String Function(int row, int column)? cellLabel;
   final List<List<String>> value;
   final ValueChanged<List<List<String>>> onChanged;
 
@@ -167,6 +179,67 @@ class _TRTextRowsState extends State<TRTextRows> {
   @override
   Widget build(BuildContext context) {
     final focusNew = _focusNew;
+    if (widget.settings) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: TRSpacing.small,
+        children: [
+          if (widget.label case final label?) TRSectionHeader(title: label),
+          TRSettingsForm(
+            children: [
+              for (final (i, row) in _rows.indexed)
+                for (final (j, cell) in row.cells.indexed)
+                  TRTextField(
+                    key: ObjectKey(cell),
+                    controller: cell,
+                    enabled: !widget.disabled,
+                    focusNode: i == _rows.length - 1 && j == 0
+                        ? focusNew
+                        : null,
+                    autofocus:
+                        focusNew != null && i == _rows.length - 1 && j == 0,
+                    invalid: widget.invalidRows.contains(i),
+                    label:
+                        widget.cellLabel?.call(i, j) ??
+                        [
+                          if (row.cells.length > 1)
+                            widget.placeholders[j]
+                          else
+                            ?widget.label,
+                          '${i + 1}',
+                        ].join(' '),
+                    placeholder: widget.placeholders[j],
+                    onChanged: (_) => widget.onChanged(_values),
+                    trailingAction: j != 0
+                        ? null
+                        : TRFieldAction(
+                            label: widget.removeLabel(i),
+                            icon: LucideIcons.x,
+                            onPressed: widget.disabled
+                                ? null
+                                : () => _remove(i),
+                          ),
+                  ),
+              TRNavigationRow(
+                disclosure: false,
+                enabled: !widget.disabled,
+                leading: const Icon(LucideIcons.plus),
+                label: Text(widget.addLabel),
+                onPressed: widget.disabled ? null : _add,
+              ),
+            ],
+          ),
+          if (widget.errorText case final error?)
+            Semantics(
+              liveRegion: true,
+              child: textFieldSupport(context, error, error: true),
+            ),
+          if (widget.description case final hint?)
+            textFieldSupport(context, hint),
+        ],
+      );
+    }
     final cells = widget.placeholders.length;
     return TRField(
       label: widget.label,

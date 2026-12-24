@@ -312,6 +312,18 @@ extension _LayoutContracts on _CheckVisitor {
     final rows = _arg(node, 'children');
     if (rows == null) return;
     _walkSlot(rows, (row) {
+      final listMode = _resolve(_arg(row, 'settings'));
+      if (_widget(row) == 'TRTextRows' &&
+          listMode is BooleanLiteral &&
+          listMode.value) {
+        const rule = 'layout/settings-list';
+        _add(
+          identical(row.root, node.root) ? row : rows,
+          rule,
+          tinyrackRules[rule]!,
+          'Move the settings list outside the parent form.',
+        );
+      }
       if (_widget(row) == 'TRButton' && _widget(node) != 'TRListCard') {
         const rule = 'layout/settings-command';
         _add(

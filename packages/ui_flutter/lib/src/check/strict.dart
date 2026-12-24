@@ -2,6 +2,7 @@ part of 'tinyrack_ui_check.dart';
 
 /// Stable diagnostic identifiers, also used by CLI category selection.
 const tinyrackRules = {
+  'layout/settings-list': 'TRTextRows in settings mode already owns a group.',
   'layout/settings-command':
       'Use a full-width command row inside a settings form.',
   'layout/inline-editor':

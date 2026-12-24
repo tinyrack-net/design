@@ -22,6 +22,9 @@ class _FieldAlignmentState extends State<FieldAlignment> {
       saving = false,
       loading = false,
       obscure = true;
+  List<List<String>> arguments = [
+    ['--debug'],
+  ];
   final search = TextEditingController(text: 'design');
   @override
   void dispose() {
@@ -299,6 +302,14 @@ class _FieldAlignmentState extends State<FieldAlignment> {
                                       helperText: "Optional",
                                     ),
                                 ],
+                              ),
+                              TRTextRows(
+                                settings: true,
+                                label: 'Arguments',
+                                value: arguments,
+                                onChanged: (v) => setState(() => arguments = v),
+                                addLabel: 'Add argument',
+                                removeLabel: (i) => 'Remove argument ${i + 1}',
                               ),
                             ],
                           );

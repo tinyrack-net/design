@@ -5,6 +5,76 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import '../support/geometry.dart';
 
 void main() {
+  for (final direction in TextDirection.values) {
+    for (final scale in [1.0, 1.5]) {
+      testWidgets(
+        'settings list cells retain target, order and focus: $direction $scale',
+        (t) async {
+          var data = [
+            ['one'],
+            ['two'],
+          ];
+          await t.pumpWidget(
+            MaterialApp(
+              theme: TinyrackTheme.dark(),
+              home: Scaffold(
+                body: Directionality(
+                  textDirection: direction,
+                  child: MediaQuery(
+                    data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+                    child: SizedBox(
+                      width: 320,
+                      child: StatefulBuilder(
+                        builder: (_, set) => TRTextRows(
+                          settings: true,
+                          value: data,
+                          onChanged: (next) => set(() => data = next),
+                          addLabel: 'Add',
+                          removeLabel: (i) => 'Remove $i',
+                          label: 'Arguments',
+                          description: 'One per row',
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await t.pumpAndSettle();
+          final form = find.byType(TRSettingsForm);
+          expect(form, findsOneWidget);
+          final add = find.widgetWithText(TRNavigationRow, 'Add');
+          final rect = t.getRect(form);
+          expect(t.getRect(add).width, rect.width);
+          expect(t.getRect(add).height, greaterThanOrEqualTo(48));
+          expect(
+            t.getRect(find.text('One per row')).top,
+            greaterThanOrEqualTo(rect.bottom),
+          );
+          await t.tapAt(t.getRect(add).centerLeft + const Offset(2, 0));
+          await t.pumpAndSettle();
+          expect(data, hasLength(3));
+          expect(
+            t
+                .widget<EditableText>(find.byType(EditableText).last)
+                .focusNode
+                .hasFocus,
+            isTrue,
+          );
+          await t.enterText(find.byType(EditableText).last, 'new');
+          await t.pump();
+          await t.tap(find.bySemanticsLabel('Remove 0'));
+          await t.pumpAndSettle();
+          expect(data, [
+            ['two'],
+            ['new'],
+          ]);
+          expect(t.takeException(), isNull);
+        },
+      );
+    }
+  }
   Future<List<List<String>>> pump(
     WidgetTester t,
     List<List<String>> initial, {
