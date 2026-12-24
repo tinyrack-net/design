@@ -568,7 +568,14 @@ class TRFieldSkeleton extends StatelessWidget {
       textAlignVertical: input?.single == true
           ? TextAlignVertical.center
           : null,
-      child: Text('\n' * (lines - 1), style: style),
+      child: Text(
+        '\n' * (lines - 1),
+        style: style,
+        // EditableText uses a forced strut, including for the empty line.
+        strutStyle: input == null
+            ? null
+            : StrutStyle.fromTextStyle(style, forceStrutHeight: true),
+      ),
     );
     return ExcludeSemantics(
       child: IgnorePointer(

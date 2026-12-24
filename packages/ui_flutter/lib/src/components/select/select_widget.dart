@@ -1190,6 +1190,8 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       ),
       triggerBuilder: (context, open, openLayer, closeLayer, toggleLayer) =>
           Focus(
+            // Observe bubbling keys without adding a second Tab stop.
+            canRequestFocus: false,
             onKeyEvent: _handleTriggerKey,
             child: Semantics(
               // The settings button already exposes the label and value
