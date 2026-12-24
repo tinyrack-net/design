@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
 import '../../internal/optical.dart';
+import '../../internal/header_controls.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
@@ -83,7 +84,7 @@ class TRPaneHeader extends StatelessWidget {
     TRPaneHeaderLeadingAlignment leadingAlignment =
         TRPaneHeaderLeadingAlignment.glyph,
     double? contentMaxWidth,
-    bool divider = true,
+    bool divider = false,
     Key? key,
   }) {
     if (trailing != null && paneActions.isNotEmpty) {
@@ -91,6 +92,7 @@ class TRPaneHeader extends StatelessWidget {
     }
     return TRPaneHeader(
       key: key,
+      session: true,
       title: title._build(),
       leading: leading?._build(),
       actions: trailing?._children ?? const [],
@@ -111,12 +113,16 @@ class TRPaneHeader extends StatelessWidget {
     this.leadingAlignment = TRPaneHeaderLeadingAlignment.glyph,
     this.actions = const <Widget>[],
     this.fixedIcons = false,
+    this.session = false,
     this.paneActions = const <TRPaneAction>[],
     this.contentMaxWidth,
     this.divider = true,
     super.key,
   });
   final bool fixedIcons;
+
+  /// Shared neutral floating controls. The compatibility constructor opts out.
+  final bool session;
 
   /// Below this pane width the header uses the compact inline inset.
   static const double compactWidth = TRGeneratedBreakpoints.adaptiveCompact;
@@ -256,6 +262,7 @@ class TRPaneHeader extends StatelessWidget {
     final maxAction = math.max(side, width - start - end - reservedTitle);
     final content = paneActions.isNotEmpty
         ? _PaneActionRow(
+            session: session,
             identity: identity,
             actions: paneActions,
             endInset: inset,
@@ -334,7 +341,7 @@ class TRPaneHeader extends StatelessWidget {
               end,
               TRSpacing.small,
             ),
-            child: content,
+            child: session ? HeaderControls(child: content) : content,
           ),
         ),
         if (divider && _FloatState.of(context) == null)

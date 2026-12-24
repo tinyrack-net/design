@@ -452,6 +452,27 @@ final goodChat = ui.TRChatInset.actions(user:true,child:Row(spacing:gap,children
     },
   );
 
+  test('header commands use the responsive rail in both modes', () async {
+    source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+final light=ui.TinyrackTheme.light();
+final dark=ui.TinyrackTheme.dark();
+final action=ui.TRButton(onPressed:(){},child:Text('Save'));
+final bad=ui.TRPaneTrailing.custom([action]);
+final wrapped=ui.TRPaneTrailing.custom([Wrap(children:[action])]);
+final good=ui.TRPaneHeader.standard(title:ui.TRPaneTitle.text('Page'),paneActions:[ui.TRPaneAction(label:'Save',onPressed:(){})]);
+''');
+    for (final strict in [false, true]) {
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path, strict: strict),
+      );
+      expect(result.violations.map((v) => v.ruleId), [
+        'layout/header-actions',
+        'layout/header-actions',
+      ]);
+    }
+  });
   test(
     'pane header compatibility and slot geometry use resolved symbols',
     () async {

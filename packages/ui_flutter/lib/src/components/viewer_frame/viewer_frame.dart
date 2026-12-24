@@ -42,7 +42,7 @@ class TRViewerFrame extends StatelessWidget {
     super.key,
   });
 
-  /// Usually a [TRPaneHeader.standard] with a divider.
+  /// Usually a [TRPaneHeader.standard] with a persistent title.
   final Widget? header;
 
   /// Content that fills the space between header and tool bar.

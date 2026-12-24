@@ -287,30 +287,37 @@ class _TREditorState extends State<TREditor> {
       canPop: !widget.busy && widget.confirmDiscard == null,
       onPopInvokedWithResult: _dismiss,
       child: page
-          ? Column(
-              children: [
-                TRPaneHeader(
-                  title: widget.title,
-                  leading: TRIconButton(
+          ? TRFloatingPane(
+              keepTitle: true,
+              titleSurface: false,
+              header: TRPaneHeader.standard(
+                title: TRPaneTitle.custom(widget.title),
+                leading: TRPaneLeading.custom(
+                  TRIconButton(
                     label: labels.backButtonTooltip,
                     icon: const BackButtonIcon(),
                     appearance: TRAppearance.ghost,
                     onPressed: cancel,
                   ),
-                  actions: [widget.primaryAction],
                 ),
-                Expanded(
-                  child: TRScrollArea(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: TRPaneHeader.inlineInsetFor(
-                        MediaQuery.sizeOf(context).width,
-                      ),
-                      vertical: TRSpacing.large,
+                trailing: TRPaneTrailing.custom([widget.primaryAction]),
+              ),
+              body: Builder(
+                builder: (context) {
+                  final inset = TRPaneHeader.inlineInsetFor(
+                    MediaQuery.sizeOf(context).width,
+                  );
+                  return TRScrollArea(
+                    padding: EdgeInsets.fromLTRB(
+                      inset,
+                      TRFloatingPane.topInsetOf(context) + TRSpacing.large,
+                      inset,
+                      TRSpacing.large,
                     ),
                     child: widget.content,
-                  ),
-                ),
-              ],
+                  );
+                },
+              ),
             )
           : TRDialog(
               title: widget.title,

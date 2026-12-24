@@ -220,8 +220,8 @@ void main() {
             final header = tester.getRect(find.byType(TRPaneHeader));
             expect(
               rail.height,
-              closeTo(header.height, .01),
-              reason: '$reason rail height matches header',
+              closeTo(header.height + TRControlMetrics.borderWidth, .01),
+              reason: '$reason rail includes its top rule; header has none',
             );
             expect(body.top, closeTo(header.bottom, .01), reason: reason);
             expect(body.bottom, closeTo(rail.top, .01), reason: reason);

@@ -24,9 +24,11 @@ class _PaneActionRow extends StatelessWidget {
     required this.actions,
     required this.title,
     required this.leadingWidth,
+    this.session = false,
     this.endInset = 0,
     this.minimumEnd = 0,
   });
+  final bool session;
   final Widget identity;
   final Widget title;
   final double leadingWidth;
@@ -61,14 +63,21 @@ class _PaneActionRow extends StatelessWidget {
               TRTypography.resolve(context, TRTextVariant.headingSm),
             )
           : TRPaneHeader.compactWidth / 3;
-      final budget = available - leadingWidth - titleWidth - TRSpacing.medium;
+      final room = available - leadingWidth - TRSpacing.medium;
+      final rail = math.max(side, room - TRMeasurements.measureXs);
+      final budget = session
+          ? math.min(room - titleWidth, rail)
+          : room - titleWidth;
+      final inset = session
+          ? TRControlMetrics.ghostInsetOf(target)
+          : TRControlMetrics.buttonInsetOf(target);
       double width(TRPaneAction action, bool collapse) {
         if (action.iconOnly || (collapse && action.icon != null)) return side;
         return math.max(
           side,
           measure(action.label, TRControlMetrics.labelStyleOf(target)) +
-              2 * TRControlMetrics.buttonInsetOf(target) +
-              (action.icon == null && !action.loading
+              2 * inset +
+              (action.icon == null && (session || !action.loading)
                   ? 0
                   : TRControlMetrics.iconSizeOf(target) +
                         TRControlMetrics.gapOf(target)),
@@ -81,31 +90,50 @@ class _PaneActionRow extends StatelessWidget {
             sum +
             width(item.$2, item.$1 == actions.length - 1 ? last : secondary),
       );
-      final hideSecondary = compact || total(false, false) > budget;
-      final hideLast = compact || total(hideSecondary, false) > budget;
-      final overflow =
-          actions.length > 2 && (compact || total(true, true) > budget);
+      // Session chrome has two slots. Reserve the final command before
+      // considering earlier labels; documents can use the full toolbar.
+      final menuOnly = session && actions.length > 1 && room < 2 * side + gap;
+      final overflow = session
+          ? menuOnly ||
+                actions.length > 2 ||
+                (actions.length == 2 &&
+                    actions.first.icon == null &&
+                    total(true, true) > rail)
+          : actions.length > 2 && (compact || total(true, true) > budget);
+      final hideSecondary = compact || overflow || total(false, false) > budget;
+      final hideLast =
+          compact ||
+          (overflow && session
+              ? side + gap + width(actions.last, false) > budget
+              : total(hideSecondary, false) > budget);
+
       Widget button(TRPaneAction action, bool collapse) {
         final icon = action.icon;
-        final primary = action.intent == TRIntent.primary;
+        final intent = session ? TRIntent.neutral : action.intent;
+        final primary = intent == TRIntent.primary;
         final iconOnly = icon != null && (collapse || action.iconOnly);
         return iconOnly
             ? TRIconButton(
                 uiSize: target,
                 icon: Icon(icon),
                 label: action.label,
-                intent: action.intent,
+                intent: intent,
                 appearance: primary ? TRAppearance.solid : TRAppearance.ghost,
                 loading: action.loading,
                 onPressed: action.onPressed,
               )
             : TRButton(
                 uiSize: target,
-                intent: action.intent,
-                appearance: primary ? TRAppearance.solid : TRAppearance.outline,
+                intent: intent,
+                appearance: session
+                    ? TRAppearance.ghost
+                    : primary
+                    ? TRAppearance.solid
+                    : TRAppearance.outline,
                 leading: icon == null ? null : Icon(icon),
                 loading: action.loading,
                 onPressed: action.onPressed,
+                loadingLabel: session ? action.label : null,
                 child: Text(
                   action.label,
                   maxLines: 1,
@@ -114,14 +142,30 @@ class _PaneActionRow extends StatelessWidget {
               );
       }
 
-      final secondary = actions.take(actions.length - 1);
+      final prefix = !session || actions.length == 1
+          ? 0.0
+          : gap + (overflow ? side : width(actions.first, hideSecondary));
+      final secondary = actions.take(actions.length - (menuOnly ? 0 : 1));
       final last = button(actions.last, hideLast);
+      // A labelled icon aligns its group surface as before; standalone
+      // ghost text and glyphs reclaim their transparent trailing margin.
+      final optical = menuOnly
+          ? TRControlMetrics.iconInsetOf(target)
+          : session && last is TRButton && last.leading != null
+          ? 0.0
+          : opticalInset(context, last);
+      Widget command(Widget child, double limit) => session && child is TRButton
+          ? ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: side,
+                maxWidth: math.max(side, limit),
+              ),
+              child: child,
+            )
+          : child;
       return Padding(
         padding: EdgeInsetsDirectional.only(
-          end: math.max(
-            minimumEnd,
-            edgePadding(endInset, opticalInset(context, last)),
-          ),
+          end: math.max(minimumEnd, edgePadding(endInset, optical)),
         ),
         child: Row(
           children: [
@@ -145,17 +189,21 @@ class _PaneActionRow extends StatelessWidget {
                                 ? null
                                 : Icon(action.icon),
                             onPressed: action.loading ? null : action.onPressed,
-                            child: Text(action.label),
+                            child: Text(
+                              action.label,
+                              maxLines: session ? 1 : null,
+                              overflow: session ? TextOverflow.ellipsis : null,
+                            ),
                           ),
                       ],
                     ),
-                    SizedBox(width: gap),
+                    if (!menuOnly) SizedBox(width: gap),
                   ] else
                     for (final action in secondary) ...[
-                      button(action, hideSecondary),
+                      command(button(action, hideSecondary), prefix - gap),
                       SizedBox(width: gap),
                     ],
-                  last,
+                  if (!menuOnly) command(last, rail - prefix),
                 ],
               ),
             ),

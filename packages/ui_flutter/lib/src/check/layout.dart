@@ -488,6 +488,29 @@ extension _LayoutContracts on _CheckVisitor {
       _checkRowActions(_arg(node, 'footer'));
       _checkRowActions(_arg(node, 'trailing'));
     }
+    if (owner == 'TRPaneTrailing' &&
+        node.constructorName.name?.name == 'custom') {
+      for (final arg in node.argumentList.arguments.whereType<Expression>()) {
+        _walkSlot(arg, (entry) {
+          if (const {
+            'Row',
+            'Wrap',
+            'Column',
+            'TRActionGroup',
+            'TRButton',
+          }.contains(_widget(entry))) {
+            const rule = 'layout/header-actions';
+            _add(
+              identical(entry.root, node.root) ? entry : node,
+              rule,
+              tinyrackRules[rule]!,
+              'Use paneActions or TRPaneTrailing.icons so the pane owns overflow and feedback.',
+            );
+          }
+          return false;
+        });
+      }
+    }
     if (owner == 'TRPaneHeader') {
       if (strict && node.constructorName.name == null) {
         _add(

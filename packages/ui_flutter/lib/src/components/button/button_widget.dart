@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'dart:ui' show PointerDeviceKind;
 import '../../internal/framed_actions.dart';
+import '../../internal/header_controls.dart';
 import '../../internal/focus_source.dart';
 import '../../internal/field_layout.dart' show singleLineHeight;
 import '../../internal/press_interaction.dart';
@@ -88,6 +89,8 @@ class TRButton extends StatelessWidget {
     final generated = Theme.of(context).brightness == Brightness.light
         ? TRGeneratedColors.light
         : TRGeneratedColors.dark;
+    final header = HeaderControls.of(context);
+    final appearance = header ? TRAppearance.ghost : this.appearance;
     final disabled = onPressed == null || loading;
     final size = Size(
       0,
@@ -107,7 +110,9 @@ class TRButton extends StatelessWidget {
       TRUiSize.lg => TRGeneratedControlMetrics.lgGap,
       TRUiSize.xl => TRGeneratedControlMetrics.xlGap,
     };
-    final buttonForeground = appearance == TRAppearance.solid
+    final buttonForeground = header && intent == TRIntent.primary
+        ? colors.text
+        : appearance == TRAppearance.solid
         ? switch (intent) {
             TRIntent.neutral => colors.text,
             TRIntent.primary => colors.onPrimary,
@@ -257,7 +262,21 @@ class TRButton extends StatelessWidget {
               Flexible(child: child),
             ],
           );
-    final content = loading
+    final content = loading && header && !_hideChildWhenLoading
+        ? Stack(
+            alignment: Alignment.center,
+            children: [
+              Visibility.maintain(visible: false, child: label),
+              Positioned.fill(
+                child: Center(
+                  child: ExcludeSemantics(
+                    child: TRSpinner(uiSize: effectiveUiSize.visual),
+                  ),
+                ),
+              ),
+            ],
+          )
+        : loading
         ? Row(
             mainAxisSize: MainAxisSize.min,
             children: [

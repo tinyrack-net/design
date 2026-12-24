@@ -30,8 +30,8 @@ class TRFloatingPane extends StatefulWidget {
   final ScrollController? scrollController;
   final bool keepTitle, alwaysFloating;
 
-  /// Set false with [keepTitle] when the pane supplies its own contrast
-  /// (for example a gradient behind the header). The title keeps its resting
+  /// Set false with [keepTitle] for a shared contrast gradient behind the
+  /// header instead of a separate title surface. The title keeps its resting
   /// spacing and semantics. Leading and trailing controls retain their surfaces.
   final bool titleSurface;
 
@@ -88,6 +88,15 @@ class _TRFloatingPaneState extends State<TRFloatingPane> {
           ),
         ),
       ),
+      if (widget.keepTitle && !widget.titleSurface)
+        Positioned.fill(
+          bottom: null,
+          child: IgnorePointer(
+            child: _HeaderFade(
+              height: _height ?? TRPaneHeader.restingHeightOf(context),
+            ),
+          ),
+        ),
       Positioned.fill(
         bottom: null,
         child: NotificationListener<SizeChangedLayoutNotification>(
@@ -130,6 +139,29 @@ class _TRFloatingPaneState extends State<TRFloatingPane> {
       ),
     ],
   );
+}
+
+class _HeaderFade extends StatelessWidget {
+  const _HeaderFade({required this.height});
+  final double height;
+  @override
+  Widget build(BuildContext context) {
+    final surface = context.tinyrackTheme.surface;
+    final extent = height + TRSpacing.large;
+    return SizedBox(
+      height: extent,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: [0, height / extent, 1],
+            colors: [surface, surface, surface.withValues(alpha: 0)],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _PaneInset extends InheritedWidget {
@@ -197,7 +229,9 @@ class _FloatingGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = _FloatState.of(context);
-    if (state == null) return child;
+    final session = HeaderControls.of(context);
+    if (state == null && !session) return child;
+    final progress = state?.progress ?? 0;
     final theme = context.tinyrackTheme;
     final color = Color.lerp(
       theme.surface,
@@ -207,24 +241,35 @@ class _FloatingGroup extends StatelessWidget {
     final radius = BorderRadius.circular(TRGeneratedRadii.full);
     return Stack(
       children: [
-        if (state.progress > 0)
+        if (session)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: theme.surfaceMuted,
+                  borderRadius: radius,
+                ),
+              ),
+            ),
+          ),
+        if (progress > 0)
           Positioned.fill(
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: radius,
-                  boxShadow: [TRGeneratedShadows.raised.scale(state.progress)],
+                  boxShadow: [TRGeneratedShadows.raised.scale(progress)],
                 ),
                 child: ClipRRect(
                   borderRadius: radius,
                   child: BackdropFilter(
                     filter: ImageFilter.blur(
-                      sigmaX: TRSpacing.medium * state.progress,
-                      sigmaY: TRSpacing.medium * state.progress,
+                      sigmaX: TRSpacing.medium * progress,
+                      sigmaY: TRSpacing.medium * progress,
                     ),
                     child: ColoredBox(
                       color: color.withValues(
-                        alpha: state.progress * TRGeneratedOpacity.hover,
+                        alpha: progress * TRGeneratedOpacity.hover,
                       ),
                     ),
                   ),

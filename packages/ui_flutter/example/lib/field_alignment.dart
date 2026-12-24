@@ -312,12 +312,13 @@ class _FieldAlignmentState extends State<FieldAlignment> {
                                 title: const TRPaneTitle.text(
                                   'Edit provider connection',
                                 ),
-                                trailing: TRPaneTrailing.custom([
-                                  TRButton(
+                                paneActions: [
+                                  TRPaneAction(
+                                    label: 'Save',
+                                    intent: TRIntent.primary,
                                     onPressed: () {},
-                                    child: const Text('Save'),
                                   ),
-                                ]),
+                                ],
                               ),
                               TRTextRows(
                                 settings: true,
