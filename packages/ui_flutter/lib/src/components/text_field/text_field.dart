@@ -207,6 +207,8 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
     final row = SettingsTextRow.of(context, this);
     final leading = leadingIcon == null ? prefix : Icon(leadingIcon);
     final action = trailingAction;
+    final headerSearch =
+        textInputAction == TextInputAction.search && HeaderControls.of(context);
     final accessory = action == null
         ? null
         : TRIconButton(
@@ -244,6 +246,7 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
                 : TRGeneratedRadii.full
           : TRGeneratedRadii.xl,
       fillColor: fillColor,
+      headerSearch: headerSearch,
       focusNode: row?.focusNode ?? focusNode,
       readOnly: readOnly,
       childBuilder: (resolvedFocusNode) => TextFormField(
@@ -393,6 +396,7 @@ class _TRTextFieldInteractionFrame extends StatefulWidget {
     required this.error,
     required this.radius,
     required this.fillColor,
+    required this.headerSearch,
     required this.readOnly,
     this.focusNode,
   });
@@ -403,6 +407,7 @@ class _TRTextFieldInteractionFrame extends StatefulWidget {
   final bool error;
   final double radius;
   final Color fillColor;
+  final bool headerSearch;
   final FocusNode? focusNode;
   final bool readOnly;
 
@@ -484,7 +489,7 @@ class _TRTextFieldInteractionFrameState
           curve: TRMotion.standard,
           duration: duration,
           decoration: BoxDecoration(
-            color: chrome.fill,
+            color: widget.headerSearch ? Colors.transparent : chrome.fill,
             borderRadius: BorderRadius.circular(widget.radius),
           ),
           // The border is painted in front so it never insets the field's
@@ -513,7 +518,10 @@ class _TRTextFieldInteractionFrameState
   final effectiveUiSize = layout.size;
   final settings = SettingsFieldScope.of(context);
   final row = SettingsFieldScope.isTextRow(context) && editor == null;
-  final horizontalPadding = settings
+  final horizontalPadding =
+      settings ||
+          (textInputAction == TextInputAction.search &&
+              HeaderControls.of(context))
       ? 0.0
       : layout.inline -
             TRGeneratedFlutterRendering.textFieldPaddingInlineCorrection;

@@ -225,7 +225,7 @@ class TRPaneHeader extends StatelessWidget {
     // Responsive actions only know their painted edge after collapsing labels.
     final end = paneActions.isNotEmpty
         ? 0.0
-        : fixedIcons
+        : fixedIcons || (session && actions.length == 1 && description == null)
         ? iconInset
         : math.max(
             blockInset,

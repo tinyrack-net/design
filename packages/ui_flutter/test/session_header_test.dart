@@ -71,7 +71,9 @@ void main() {
           t.getRect(f),
       ];
       final initial = bounds();
+      final start = t.getTopLeft(find.text('Files')).dx;
       await show(true);
+      expect(t.getTopLeft(find.byType(EditableText)).dx, start);
       expect(bounds(), initial);
       controller.text = 'Query';
       await show(true);
@@ -79,6 +81,55 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
+  testWidgets('custom editor and standard actions share the same outer edge', (
+    t,
+  ) async {
+    Rect? anchor;
+    for (final custom in [false, true]) {
+      await t.pumpWidget(
+        MaterialApp(
+          theme: TinyrackTheme.light(),
+          home: Scaffold(
+            body: TRUiDensityScope(
+              density: TRUiDensity.comfortable,
+              child: SizedBox(
+                width: 390,
+                child: TRPaneHeader.standard(
+                  title: const TRPaneTitle.text('Page'),
+                  leading: TRPaneLeading.icon(
+                    label: 'Back',
+                    icon: Icons.arrow_back,
+                    onPressed: () {},
+                  ),
+                  trailing: custom
+                      ? TRPaneTrailing.custom([
+                          TRButton(
+                            intent: TRIntent.primary,
+                            onPressed: () {},
+                            child: const Text('Save'),
+                          ),
+                        ])
+                      : null,
+                  paneActions: [
+                    if (!custom)
+                      TRPaneAction(
+                        label: 'Save',
+                        intent: TRIntent.primary,
+                        onPressed: () {},
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final save = t.getRect(find.widgetWithText(TRButton, 'Save'));
+      anchor ??= save;
+      expect(save, anchor);
+      expect(390 - save.right, t.getRect(find.byType(TRIconButton)).left);
+    }
+  });
   for (final width in [320.0, 360.0, 390.0, 430.0, 768.0, 1280.0, 1920.0]) {
     for (final theme in [TinyrackTheme.light(), TinyrackTheme.dark()]) {
       testWidgets('one session rail $width ${theme.brightness}', (t) async {

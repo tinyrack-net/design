@@ -1,4 +1,5 @@
 ## Unreleased
+- Place search ink on the title rail and align the compact editor button with other session actions.
 - Keep the search rail at rest height and announce busy commands from the overflow control.
 - Share session header surfaces, title contrast, stable editor actions and overflow. Detect manually wrapped header commands.
 - Keep editor titles and primary commands on one line and center settings accessories beside the full row.
