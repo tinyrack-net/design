@@ -30,7 +30,7 @@ class TRFloatingPane extends StatefulWidget {
   final ScrollController? scrollController;
   final bool keepTitle, alwaysFloating;
 
-  /// Set false with [keepTitle] for a shared contrast gradient behind the
+  /// Set false with [keepTitle] to fade only the body beneath the
   /// header instead of a separate title surface. The title keeps its resting
   /// spacing and semantics. Leading and trailing controls retain their surfaces.
   final bool titleSurface;
@@ -84,19 +84,15 @@ class _TRFloatingPaneState extends State<TRFloatingPane> {
           onNotification: (n) => _track(n.metrics, n.depth),
           child: _PaneInset(
             height: _height ?? TRPaneHeader.restingHeightOf(context),
-            child: widget.body,
+            child: widget.keepTitle && !widget.titleSurface
+                ? _HeaderFade(
+                    height: _height ?? TRPaneHeader.restingHeightOf(context),
+                    child: widget.body,
+                  )
+                : widget.body,
           ),
         ),
       ),
-      if (widget.keepTitle && !widget.titleSurface)
-        Positioned.fill(
-          bottom: null,
-          child: IgnorePointer(
-            child: _HeaderFade(
-              height: _height ?? TRPaneHeader.restingHeightOf(context),
-            ),
-          ),
-        ),
       Positioned.fill(
         bottom: null,
         child: NotificationListener<SizeChangedLayoutNotification>(
@@ -142,26 +138,29 @@ class _TRFloatingPaneState extends State<TRFloatingPane> {
 }
 
 class _HeaderFade extends StatelessWidget {
-  const _HeaderFade({required this.height});
+  const _HeaderFade({required this.height, required this.child});
   final double height;
+  final Widget child;
+
+  // Only attenuate the underlapping content. The shell, not the header,
+  // owns the background (a drawer need not use the page surface).
   @override
-  Widget build(BuildContext context) {
-    final surface = context.tinyrackTheme.surface;
-    final extent = height + TRSpacing.large;
-    return SizedBox(
-      height: extent,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            stops: [0, height / extent, 1],
-            colors: [surface, surface, surface.withValues(alpha: 0)],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ShaderMask(
+    blendMode: BlendMode.dstIn,
+    shaderCallback: (bounds) => LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      stops: const [0, .25, .5, .75, 1],
+      colors: [
+        Colors.transparent,
+        Colors.white.withValues(alpha: .08),
+        Colors.white.withValues(alpha: .35),
+        Colors.white.withValues(alpha: .78),
+        Colors.white,
+      ],
+    ).createShader(Rect.fromLTRB(0, height / 3, bounds.width, height)),
+    child: child,
+  );
 }
 
 class _PaneInset extends InheritedWidget {

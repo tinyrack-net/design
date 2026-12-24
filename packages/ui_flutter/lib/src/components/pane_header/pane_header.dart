@@ -252,7 +252,10 @@ class TRPaneHeader extends StatelessWidget {
             )
           : oneLine,
       description: description,
-      leading: leading == null ? null : _FloatingGroup(child: leading!),
+      // A decorative glyph is not a floating control.
+      leading: leading == null || (session && leading is Icon)
+          ? leading
+          : _FloatingGroup(child: leading!),
       gap: icon ? TRSpacing.small : TRSpacing.medium,
     );
     final side = TRControlMetrics.heightOf(size);

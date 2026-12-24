@@ -263,16 +263,15 @@ void main() {
         final title = find.text('Session');
         final first = t.getRect(title);
         expect(t.getRect(find.text('First')).top, t.getRect(header).bottom);
-        final gradient = find.byWidgetPredicate(
-          (w) =>
-              w is DecoratedBox &&
-              w.decoration is BoxDecoration &&
-              (w.decoration as BoxDecoration).gradient is LinearGradient,
+        final mask = find.ancestor(
+          of: find.text('First'),
+          matching: find.byType(ShaderMask),
         );
-        expect(gradient, findsOneWidget);
+        expect(mask, findsOneWidget);
+        expect(t.widget<ShaderMask>(mask).blendMode, BlendMode.dstIn);
         expect(
-          t.getRect(gradient).bottom,
-          greaterThan(t.getRect(header).bottom),
+          find.ancestor(of: title, matching: find.byType(ShaderMask)),
+          findsNothing,
         );
         expect(
           find.descendant(of: header, matching: find.byType(TRSeparator)),
