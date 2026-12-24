@@ -37,6 +37,76 @@ Rect _frame(WidgetTester tester) => tester.getRect(
 
 void main() {
   setUpAll(_loadFonts);
+  for (final direction in TextDirection.values) {
+    testWidgets(
+      'attachment rail clips, follows additions only and keeps the last remove target visible ($direction)',
+      (t) async {
+        final input = TextEditingController();
+        addTearDown(input.dispose);
+        int? removed;
+        Future<void> show(int count) async {
+          await t.pumpWidget(
+            _app(
+              Directionality(
+                textDirection: direction,
+                child: TRChatComposer(
+                  controller: input,
+                  onSend: (_) {},
+                  attachments: [
+                    for (var i = 0; i < count; i++)
+                      TRChatAttachment(
+                        name: 'file$i.pdf',
+                        onRemove: () => removed = i,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+          await t.pumpAndSettle();
+        }
+
+        await show(1);
+        final height = _frame(t).height;
+        await show(18);
+        expect(_frame(t).height, height);
+        final last = find.byType(TRChatAttachment).last;
+        final badge = find.descendant(
+          of: last,
+          matching: find.byType(TRIconButton),
+        );
+        final frame = _frame(t);
+        final rect = t.getRect(badge);
+        expect(
+          frame.contains(rect.topLeft) && frame.contains(rect.bottomRight),
+          isTrue,
+        );
+        await t.tap(badge);
+        expect(removed, 17);
+        final rail = find
+            .ancestor(of: last, matching: find.byType(SingleChildScrollView))
+            .first;
+        expect(
+          t.widget<SingleChildScrollView>(rail).clipBehavior,
+          isNot(Clip.none),
+        );
+        final start = t.getTopLeft(last);
+        await t.drag(
+          rail,
+          Offset(direction == TextDirection.ltr ? 220 : -220, 0),
+        );
+        await t.pumpAndSettle();
+        final offset = t.getTopLeft(last);
+        expect(offset, isNot(start));
+        await show(18);
+        expect(t.getTopLeft(last), offset);
+        await show(19);
+        expect(t.getRect(badge), rect);
+        await show(1);
+        expect(frame.contains(t.getCenter(badge)), isTrue);
+      },
+    );
+  }
   testWidgets('save uses the same primary target and yields to stop', (
     t,
   ) async {

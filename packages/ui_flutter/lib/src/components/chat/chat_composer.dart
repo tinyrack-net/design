@@ -125,7 +125,7 @@ class TRChatComposer extends StatefulWidget {
 
   /// Pending attachments shown above the field until the message is sent,
   /// usually [TRChatAttachment]s. The strip scrolls sideways when it
-  /// overflows.
+  /// overflows. New attachments scroll into view at the trailing edge.
   final List<Widget> attachments;
 
   /// Share one row with square leading and accessory controls while the
@@ -713,24 +713,96 @@ class _EditorScrollBehavior extends MaterialScrollBehavior {
 }
 
 /// The horizontally scrolling row of pending attachments above the field.
-class _TRChatAttachmentStrip extends StatelessWidget {
+class _TRChatAttachmentStrip extends StatefulWidget {
   const _TRChatAttachmentStrip({required this.children, required this.halo});
   final double halo;
-
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    // Leave room for remove badges that overhang the corner.
-    padding: EdgeInsetsDirectional.only(
-      start: TRSpacing.small,
-      top: TRSpacing.small,
-      bottom: TRSpacing.small - halo,
-    ),
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      clipBehavior: Clip.none,
-      child: Row(spacing: TRSpacing.medium, children: children),
+  State<_TRChatAttachmentStrip> createState() => _TRChatAttachmentStripState();
+}
+
+class _TRChatAttachmentStripState extends State<_TRChatAttachmentStrip> {
+  final _scroll = ScrollController(keepScrollOffset: false);
+
+  @override
+  void initState() {
+    super.initState();
+    _revealEnd(animate: false);
+  }
+
+  @override
+  void didUpdateWidget(_TRChatAttachmentStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.children.length > oldWidget.children.length) {
+      _revealEnd(animate: true);
+    }
+  }
+
+  void _revealEnd({required bool animate}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final position = _scroll.position;
+      if (position.extentAfter == 0) return;
+      if (!animate || MediaQuery.disableAnimationsOf(context)) {
+        _scroll.jumpTo(position.maxScrollExtent);
+      } else {
+        _scroll.animateTo(
+          position.maxScrollExtent,
+          duration: TRMotion.normal,
+          curve: TRMotion.standard,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) => NotificationListener<ScrollMetricsNotification>(
+    onNotification: (notification) {
+      // Resizing or deleting a tile can change the edges without scrolling.
+      if (notification.depth == 0) setState(() {});
+      return false;
+    },
+    child: ListenableBuilder(
+      listenable: _scroll,
+      builder: (context, child) => ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) {
+          final position = _scroll.position;
+          final width = (TRSpacing.extraLarge / bounds.width).clamp(0.0, 0.5);
+          final rtl = position.axisDirection == AxisDirection.left;
+          final left = rtl ? position.extentAfter : position.extentBefore;
+          final right = rtl ? position.extentBefore : position.extentAfter;
+          Color edge(double remaining) => Colors.white.withValues(
+            alpha: 1 - (remaining / TRSpacing.extraLarge).clamp(0.0, 1.0),
+          );
+          return LinearGradient(
+            colors: [edge(left), Colors.white, Colors.white, edge(right)],
+            stops: [0, width, 1 - width, 1],
+          ).createShader(bounds);
+        },
+        child: child,
+      ),
+      child: SingleChildScrollView(
+        controller: _scroll,
+        scrollDirection: Axis.horizontal,
+        // Reserve the overhanging remove badges inside the clipped viewport.
+        padding: EdgeInsets.fromLTRB(
+          TRSpacing.small,
+          TRSpacing.small,
+          TRSpacing.small,
+          TRSpacing.small - widget.halo,
+        ),
+        child: Row(spacing: TRSpacing.medium, children: widget.children),
+      ),
     ),
   );
 }
