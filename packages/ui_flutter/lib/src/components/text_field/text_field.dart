@@ -49,6 +49,7 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
     this.reserveErrorSpace = false,
     this.help,
     this.initialValue,
+    this.inlineValue = false,
     this.invalid = false,
     this.keyboardType,
     this.label,
@@ -107,6 +108,10 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
   @override
   final FocusNode? focusNode;
   final String? helperText;
+
+  /// Prefer a trailing editor for short settings, stacking at narrow widths
+  /// or large text. Long identifiers and secret fields should remain stacked.
+  final bool inlineValue;
 
   /// Reserve one scaled support line when no help or error is visible.
   /// Longer messages still wrap and grow. No empty message is announced.
@@ -174,6 +179,25 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
 
   @override
   Widget build(BuildContext context) {
+    if (inlineValue &&
+        SettingsFieldScope.isTextRow(context) &&
+        label != null &&
+        maxLines == 1 &&
+        help == null &&
+        leadingIcon == null &&
+        prefix == null &&
+        trailingAction == null &&
+        suffix == null) {
+      return _adaptiveField(
+        context,
+        label!,
+        (inline) => _build(context, inline),
+      );
+    }
+    return _build(context, false);
+  }
+
+  Widget _build(BuildContext context, bool inline) {
     final effectiveUiSize = TRUiDensityScope.resolveSize(context, uiSize);
     var registeredValue = controller?.text ?? initialValue ?? '';
     final layout = TRFieldLayout(effectiveUiSize);
@@ -288,7 +312,10 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
         readOnly: readOnly,
         restorationId: restorationId,
         textInputAction: textInputAction,
-        style: metrics.style,
+        textAlign: inline ? TextAlign.end : TextAlign.start,
+        style: row != null && enabled != false
+            ? metrics.style.copyWith(color: context.tinyrackTheme.text)
+            : metrics.style,
         validator: validator,
       ),
     );
@@ -309,6 +336,7 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
       context,
       label: label,
       control: control,
+      inlineValue: inline,
       separateHelp: help != null,
       enabled: enabled != false,
       support: supportingText == null && help == null && !reserveErrorSpace
@@ -537,13 +565,19 @@ class _TRTextFieldInteractionFrameState
 /// height. The enclosing loading region owns the accessible announcement.
 class TRFieldSkeleton extends StatelessWidget
     implements SettingsTextPlaceholder {
-  const TRFieldSkeleton({this.label, this.lines = 1, this.uiSize, super.key})
-    : _input = lines == 1,
-      helperText = null,
-      assert(lines > 0);
+  const TRFieldSkeleton({
+    this.inlineValue = false,
+    this.label,
+    this.lines = 1,
+    this.uiSize,
+    super.key,
+  }) : _input = lines == 1,
+       helperText = null,
+       assert(lines > 0);
 
   /// Reserve a growing TRTextField, distinct from the TRTextarea chrome.
   const TRFieldSkeleton.input({
+    this.inlineValue = false,
     this.label,
     this.lines = 1,
     this.helperText,
@@ -552,6 +586,7 @@ class TRFieldSkeleton extends StatelessWidget
   }) : _input = true,
        assert(lines > 0);
   final bool _input;
+  final bool inlineValue;
   final String? helperText;
   final String? label;
   final int lines;
@@ -559,6 +594,20 @@ class TRFieldSkeleton extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
+    if (inlineValue &&
+        lines == 1 &&
+        label != null &&
+        SettingsFieldScope.isTextRow(context)) {
+      return _adaptiveField(
+        context,
+        label!,
+        (inline) => _build(context, inline),
+      );
+    }
+    return _build(context, false);
+  }
+
+  Widget _build(BuildContext context, bool inline) {
     final layout = TRFieldLayout(TRUiDensityScope.resolveSize(context, uiSize));
     final input = _input
         ? _inputMetrics(context, layout, maxLines: lines == 1 ? 1 : null)
@@ -585,6 +634,7 @@ class TRFieldSkeleton extends StatelessWidget
       child: IgnorePointer(
         child: fieldContent(
           context,
+          inlineValue: inline,
           label: label,
           support: helperText == null
               ? null
@@ -615,4 +665,35 @@ class TRFieldSkeleton extends StatelessWidget
       ),
     );
   }
+}
+
+// Decide from the available rail and translated label only. Typing must
+// never reparent the editor, move its caret, or change adjacent row heights.
+Widget _adaptiveField(
+  BuildContext context,
+  String label,
+  Widget Function(bool) build,
+) {
+  final scale = MediaQuery.textScalerOf(context);
+  final direction = Directionality.of(context);
+  final style = settingsLabelStyle(context, inline: true);
+  return LayoutBuilder(
+    builder: (_, constraints) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: direction,
+        textScaler: scale,
+        maxLines: 1,
+      )..layout();
+      final fits =
+          constraints.hasBoundedWidth &&
+          !painter.didExceedMaxLines &&
+          painter.width.ceil() +
+                  TRSpacing.medium +
+                  scale.scale(TRMeasurements.measureSm) <=
+              constraints.maxWidth;
+      painter.dispose();
+      return build(fits);
+    },
+  );
 }

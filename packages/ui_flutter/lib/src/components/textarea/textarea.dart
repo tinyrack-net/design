@@ -208,7 +208,9 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
                   minLines: widget.minLines,
                   onChanged: widget.onChanged,
                   readOnly: widget.readOnly,
-                  style: layout.textareaStyle,
+                  style: row != null && widget.enabled
+                      ? layout.textareaStyle.copyWith(color: colors.text)
+                      : layout.textareaStyle,
                 ),
               ),
             ),

@@ -312,6 +312,15 @@ extension _LayoutContracts on _CheckVisitor {
     final rows = _arg(node, 'children');
     if (rows == null) return;
     _walkSlot(rows, (row) {
+      if (_widget(row) == 'TRButton' && _widget(node) != 'TRListCard') {
+        const rule = 'layout/settings-command';
+        _add(
+          identical(row.root, node.root) ? row : rows,
+          rule,
+          tinyrackRules[rule]!,
+          'Use TRNavigationRow(disclosure: false) or place the action outside the group.',
+        );
+      }
       final seen = <AstNode>{};
       void inspect(Expression? value) {
         _walkSlot(value, (child) {
@@ -558,6 +567,21 @@ extension _LayoutContracts on _CheckVisitor {
       return;
     }
     if (owner == 'TRTextField') {
+      final inline = _resolve(_arg(node, 'inlineValue'));
+      final lines = _resolve(_arg(node, 'maxLines'));
+      if (inline is BooleanLiteral &&
+          inline.value &&
+          (_arg(node, 'label') == null ||
+              lines is NullLiteral ||
+              (lines is IntegerLiteral && lines.value != 1))) {
+        const rule = 'layout/inline-editor';
+        _add(
+          node,
+          rule,
+          tinyrackRules[rule]!,
+          'Use stacked layout for unlabelled or multiline editors.',
+        );
+      }
       _checkFieldSlot(_arg(node, 'prefix'));
       _checkFieldSlot(_arg(node, 'suffix'));
       return;

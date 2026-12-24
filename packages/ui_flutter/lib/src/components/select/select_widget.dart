@@ -1036,19 +1036,18 @@ class _TRSelectState<T> extends State<TRSelect<T>>
           selectedLabel.isEmpty
               ? (loading ? ' ' : widget.placeholder ?? '')
               : selectedLabel,
-          style:
-              (inline
-                      ? TRGeneratedTextStyles.bodySm
-                      : TRGeneratedTextStyles.caption)
-                  .copyWith(
-                    color: widget.enabled
-                        ? (inline ? colors.textMuted : hintInk)
-                        : colors.textPlaceholder,
-                  ),
+          style: TRGeneratedTextStyles.bodySm.copyWith(
+            color: !widget.enabled
+                ? colors.textPlaceholder
+                : selectedLabel.isEmpty
+                ? hintInk
+                : colors.text,
+          ),
         ),
       );
       final lines = <Widget>[
-        if (widget.label case final label?) Text(label),
+        if (widget.label case final label?)
+          Text(label, style: settingsLabelStyle(context, inline: inline)),
         value,
       ];
       if (!inline) {

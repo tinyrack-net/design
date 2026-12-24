@@ -1,4 +1,5 @@
 ## Unreleased
+- Give embedded labels secondary ink and values primary ink; add responsive inline editing for short fields and matching skeletons. Check settings commands and incompatible inline editor configurations.
 - Size embedded text fields and loading placeholders from content and row minima instead of stacking standalone control and list padding.
 - Align chat action glyphs with the reading edge or user bubble without shrinking their tap targets.
 - Align expanded panel fields with their header and detect compound field wrappers in settings and divided lists.

@@ -252,11 +252,15 @@ class _FieldAlignmentState extends State<FieldAlignment> {
                                       onValueChange: (_) {},
                                     ),
                                   if (loading)
-                                    const TRFieldSkeleton(label: 'Name')
+                                    const TRFieldSkeleton(
+                                      inlineValue: true,
+                                      label: 'Name',
+                                    )
                                   else
                                     const TRTextField(
                                       label: 'Name',
-                                      placeholder: 'Select the label or gutter',
+                                      inlineValue: true,
+                                      placeholder: 'Name',
                                     ),
                                   if (loading)
                                     const TRFieldSkeleton.input(

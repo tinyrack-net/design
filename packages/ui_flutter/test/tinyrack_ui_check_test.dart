@@ -103,6 +103,27 @@ final good=Row(children:[close]);
     }
   });
 
+  test('settings commands and inline editors keep dedicated roles', () async {
+    source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+final light=ui.TinyrackTheme.light();
+final dark=ui.TinyrackTheme.dark();
+final command=ui.TRButton(onPressed:(){},child:Text('Reload'));
+final invalid=ui.TRSettingsForm(children:[command,ui.TRTextField(label:'Notes',inlineValue:true,maxLines:3)]);
+final valid=ui.TRSettingsForm(children:[ui.TRNavigationRow(disclosure:false,label:Text('Reload'),onPressed:(){}),ui.TRTextField(label:'Name',inlineValue:true)]);
+final footer=ui.TRActionGroup(children:[command]);
+''');
+    for (final strict in [false, true]) {
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path, strict: strict),
+      );
+      expect(
+        result.violations.map((v) => v.ruleId),
+        unorderedEquals(['layout/settings-command', 'layout/inline-editor']),
+      );
+    }
+  });
   test('compound settings fields cannot hide their row type', () async {
     source('''
 import 'package:flutter/widgets.dart';

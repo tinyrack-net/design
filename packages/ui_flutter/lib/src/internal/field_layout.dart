@@ -112,6 +112,14 @@ class TRFieldLayout {
   }
 }
 
+/// Labels identify fields, while the actual value carries primary ink.
+TextStyle settingsLabelStyle(BuildContext context, {required bool inline}) =>
+    (inline ? TRGeneratedTextStyles.bodySm : TRGeneratedTextStyles.caption)
+        .copyWith(
+          color: context.tinyrackTheme.textMuted,
+          fontWeight: TRGeneratedFontWeights.regular,
+        );
+
 Widget fieldContent(
   BuildContext context, {
   required String? label,
@@ -119,45 +127,66 @@ Widget fieldContent(
   bool enabled = true,
   Widget? support,
   bool separateHelp = false,
+  bool inlineValue = false,
 }) {
   final row = SettingsFieldScope.isTextRow(context);
   if (!row && label == null && support == null) return control;
   final settings = SettingsFieldScope.of(context);
+  final inline = row && inlineValue && label != null;
   final content = Column(
     mainAxisAlignment: row ? MainAxisAlignment.center : MainAxisAlignment.start,
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     spacing: settings ? TRSpacing.extraSmall : TRGeneratedControlMetrics.mdGap,
     children: [
-      if (label != null)
-        ExcludeSemantics(
-          excluding: separateHelp,
-          child: Text(
-            label,
-            strutStyle: const StrutStyle(
-              fontFamily: TRGeneratedFontFamilies.body,
-              fontSize: TRGeneratedTypographySizes.xs,
-              fontWeight: TRGeneratedFontWeights.medium,
-              forceStrutHeight: true,
-              height: TRGeneratedTypographyLineHeights.xs,
+      if (inline)
+        Row(
+          spacing: TRSpacing.medium,
+          children: [
+            ExcludeSemantics(
+              child: Text(
+                label,
+                style: settingsLabelStyle(context, inline: true),
+              ),
             ),
-            style: TextStyle(
-              color: !enabled
-                  ? context.tinyrackTheme.textMuted
-                  : context.tinyrackTheme.text,
-              fontFamily: TRGeneratedFontFamilies.body,
-              fontSize: TRGeneratedTypographySizes.xs,
-              fontWeight: TRGeneratedFontWeights.medium,
-              height: TRGeneratedTypographyLineHeights.xs,
-              letterSpacing:
-                  TRGeneratedTypographyTracking.lg *
-                  TRGeneratedTypographySizes.xs,
+            Expanded(
+              child: Semantics(label: label, child: control),
+            ),
+          ],
+        )
+      else ...[
+        if (label != null)
+          ExcludeSemantics(
+            excluding: separateHelp,
+            child: Text(
+              label,
+              strutStyle: const StrutStyle(
+                fontFamily: TRGeneratedFontFamilies.body,
+                fontSize: TRGeneratedTypographySizes.xs,
+                fontWeight: TRGeneratedFontWeights.medium,
+                forceStrutHeight: true,
+                height: TRGeneratedTypographyLineHeights.xs,
+              ),
+              style: row
+                  ? settingsLabelStyle(context, inline: false)
+                  : TextStyle(
+                      color: !enabled
+                          ? context.tinyrackTheme.textMuted
+                          : context.tinyrackTheme.text,
+                      fontFamily: TRGeneratedFontFamilies.body,
+                      fontSize: TRGeneratedTypographySizes.xs,
+                      fontWeight: TRGeneratedFontWeights.medium,
+                      height: TRGeneratedTypographyLineHeights.xs,
+                      letterSpacing:
+                          TRGeneratedTypographyTracking.lg *
+                          TRGeneratedTypographySizes.xs,
+                    ),
             ),
           ),
-        ),
-      // A disclosure adds a separate focus boundary. Keep the label on the
-      // editable node without folding the help button into its actions.
-      Semantics(label: separateHelp ? label : null, child: control),
+        // A disclosure adds a separate focus boundary. Keep the label on the
+        // editable node without folding the help button into its actions.
+        Semantics(label: separateHelp ? label : null, child: control),
+      ],
       ?support,
     ],
   );
@@ -166,7 +195,7 @@ Widget fieldContent(
   // Real text, supporting messages and accessories can expand this minimum.
   return ConstrainedBox(
     constraints: BoxConstraints(
-      minHeight: label == null
+      minHeight: inline || label == null
           ? SettingsRowMetrics.oneLine
           : SettingsRowMetrics.twoLine,
     ),

@@ -2,6 +2,10 @@ part of 'tinyrack_ui_check.dart';
 
 /// Stable diagnostic identifiers, also used by CLI category selection.
 const tinyrackRules = {
+  'layout/settings-command':
+      'Use a full-width command row inside a settings form.',
+  'layout/inline-editor':
+      'Only labelled single-line text settings can use the inline editor.',
   'layout/embedded-field':
       'A compound settings row hides an input from its parent and shrinks its interaction surface.',
   'layout/settings-select':
