@@ -21,7 +21,7 @@ void main() {
         for (final direction in TextDirection.values) {
           for (final density in TRUiDensity.values) {
             final scale = density == TRUiDensity.standard ? 1.0 : 1.5;
-            Future<List<Rect>> render(int? count) async {
+            Future<List<Rect>> render(int? count, {bool lazy = false}) async {
               final built = <int>[];
               await tester.pumpWidget(
                 Directionality(
@@ -34,18 +34,33 @@ void main() {
                         alignment: Alignment.topLeft,
                         child: SizedBox(
                           width: width,
-                          child: TRPreviewGrid(
-                            itemCount: count,
-                            itemBuilder: (_, i) {
-                              built.add(i);
-                              return ColoredBox(
-                                key: ValueKey(i),
-                                color: Color(
-                                  count == null ? 0xffeeeeee : 0xff444444,
+                          child: lazy
+                              ? CustomScrollView(
+                                  slivers: [
+                                    TRPreviewGrid.sliver(
+                                      itemCount: count,
+                                      itemBuilder: (_, i) {
+                                        built.add(i);
+                                        return ColoredBox(
+                                          key: ValueKey(i),
+                                          color: const Color(0xff444444),
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                )
+                              : TRPreviewGrid(
+                                  itemCount: count,
+                                  itemBuilder: (_, i) {
+                                    built.add(i);
+                                    return ColoredBox(
+                                      key: ValueKey(i),
+                                      color: Color(
+                                        count == null ? 0xffeeeeee : 0xff444444,
+                                      ),
+                                    );
+                                  },
                                 ),
-                              );
-                            },
-                          ),
                         ),
                       ),
                     ),
@@ -59,6 +74,11 @@ void main() {
             }
 
             final cells = await render(null);
+            expect(await render(null, lazy: true), cells);
+            expect(
+              await render(columns + 1, lazy: true),
+              cells.take(columns + 1).toList(),
+            );
             final row = cells.take(columns).toList()
               ..sort((a, b) => a.left.compareTo(b.left));
             expect(row.first.left, closeTo(0, .01));
@@ -83,6 +103,41 @@ void main() {
           }
         }
       }
+    },
+  );
+  testWidgets(
+    'sliver keeps a stable extent while building only visible previews',
+    (tester) async {
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      final built = <int>{};
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: const MediaQueryData(),
+            child: CustomScrollView(
+              controller: controller,
+              slivers: [
+                TRPreviewGrid.sliver(
+                  itemCount: 100000,
+                  itemBuilder: (_, i) {
+                    built.add(i);
+                    return const SizedBox.expand();
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final extent = controller.position.maxScrollExtent;
+      expect(built, contains(0));
+      controller.jumpTo(extent);
+      await tester.pump();
+      expect(built, contains(99999));
+      expect(built.length, lessThan(100));
+      expect(controller.position.maxScrollExtent, extent);
     },
   );
 }

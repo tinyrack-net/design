@@ -1,4 +1,5 @@
 ## Unreleased
+- Add `TRPreviewGrid.sliver` for lazy previews with the same responsive geometry and a single parent scrollbar.
 - Keep Tab on the actual select trigger, skip disabled selects, and match loading line metrics to editable fields at fractional text scales.
 - Keep expanded settings fields and separators full-width while aligning labels with the disclosure.
 - Let text fields reserve one scaled error line without announcing a placeholder or clipping longer messages.
