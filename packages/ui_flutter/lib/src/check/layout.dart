@@ -305,6 +305,66 @@ extension _LayoutContracts on _CheckVisitor {
     });
   }
 
+  // A builder must return the group, not an individual field inside a
+  // padded slot. Follow only known vertical layouts and returned widgets;
+  // never descend into accessory actions, dialogs or arbitrary callbacks.
+  void _checkEmbeddedFields(InstanceCreationExpression node) {
+    final rows = _arg(node, 'children');
+    if (rows == null) return;
+    _walkSlot(rows, (row) {
+      final seen = <AstNode>{};
+      void inspect(Expression? value) {
+        _walkSlot(value, (child) {
+          if (!seen.add(child)) return false;
+          final kind = _widget(child);
+          if (!identical(child, row) &&
+              const {'TRSelect', 'TRTextField', 'TRTextarea'}.contains(kind)) {
+            const rule = 'layout/embedded-field';
+            _add(
+              identical(row.root, node.root) ? row : rows,
+              rule,
+              tinyrackRules[rule]!,
+              'Spread direct fields into children, or move the builder outside the form.',
+            );
+          } else if (kind == 'Column' ||
+              (kind == 'TRFlowColumn' &&
+                  child.constructorName.name?.name != 'sections')) {
+            inspect(_arg(child, 'children'));
+          } else if (const {
+            'Builder',
+            'FutureBuilder',
+            'StreamBuilder',
+            'ValueListenableBuilder',
+            'LayoutBuilder',
+          }.contains(kind)) {
+            final builder = _resolve(_arg(child, 'builder'));
+            if (builder is FunctionExpression) {
+              final body = builder.body;
+              if (body is ExpressionFunctionBody) inspect(body.expression);
+              if (body is BlockFunctionBody) {
+                for (final statement
+                    in body.block.statements.whereType<ReturnStatement>()) {
+                  inspect(statement.expression);
+                }
+              }
+            }
+          } else if (kind == null) {
+            inspect(
+              declarations.builds[child
+                  .constructorName
+                  .element
+                  ?.enclosingElement],
+            );
+          }
+          return false;
+        }, followHelpers: true);
+      }
+
+      inspect(row);
+      return false;
+    }, followHelpers: true);
+  }
+
   // Follow only a row's single-child wrappers. Selects in trailing slots,
   // callbacks or a nested group are not themselves settings rows.
   void _checkSettingsSelect(InstanceCreationExpression node) {
@@ -334,11 +394,14 @@ extension _LayoutContracts on _CheckVisitor {
   void _checkLayout(InstanceCreationExpression node) {
     final owner = _widget(node);
     if (owner == 'TRSettingsForm' ||
+        owner == 'TRListCard' ||
+        owner == 'TRDividedRows' ||
         node.constructorName.name?.name == 'list' &&
             declarations.settingsSections.contains(
               node.constructorName.element?.enclosingElement,
             )) {
       _checkSettingsSelect(node);
+      _checkEmbeddedFields(node);
     }
     _checkDisclosure(node, owner);
     if (owner == 'TRCard' &&

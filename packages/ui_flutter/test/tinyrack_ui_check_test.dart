@@ -103,6 +103,38 @@ final good=Row(children:[close]);
     }
   });
 
+  test('compound settings fields cannot hide their row type', () async {
+    source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+final light=ui.TinyrackTheme.light();
+final dark=ui.TinyrackTheme.dark();
+class Connection extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => ui.TRFlowColumn.fields(children:[
+    ui.TRSelect<int>.controlled(label:'Protocol',items:[],value:1),
+    ui.TRTextField(label:'Key'),
+  ]);
+}
+final choice=ui.TRSelect<int>.controlled(label:'Mode',items:[],value:1);
+final bad=ui.TRSettingsForm(children:[Connection()]);
+final lazy=ui.TRListCard(children:[Builder(builder:(_)=>choice)]);
+final future=ui.TRDividedRows(children:[FutureBuilder<int>(future:null,builder:(_,s){return ui.TRTextField(label:'URL');})]);
+final badColumn=ui.TRSettingsForm(children:[Column(children:[choice])]);
+final good=Builder(builder:(_)=>ui.TRSettingsForm(children:[choice,ui.TRTextField(label:'Key')]));
+final standalone=Connection();
+final action=ui.TRSettingsForm(children:[ui.TRNavigationRow(label:Text('Other'),trailing:choice)]);
+''');
+    for (final strict in [false, true]) {
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path, strict: strict),
+      );
+      expect(
+        result.violations.map((v) => v.ruleId),
+        List.filled(4, 'layout/embedded-field'),
+      );
+    }
+  });
   test('settings selects stay direct rows in both modes', () async {
     const rule = 'layout/settings-select';
     File('${root.path}/lib/other.dart').writeAsStringSync('''

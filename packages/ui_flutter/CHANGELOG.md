@@ -1,4 +1,5 @@
 ## Unreleased
+- Align expanded panel fields with their header and detect compound field wrappers in settings and divided lists.
 - Keep pending attachments inside the chat composer, fade scrollable edges and reveal newly added files.
 - Add `TRPreviewGrid.sliver` for lazy previews with the same responsive geometry and a single parent scrollbar.
 - Keep Tab on the actual select trigger, skip disabled selects, and match loading line metrics to editable fields at fractional text scales.

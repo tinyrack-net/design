@@ -428,6 +428,7 @@ final class _DeclarationVisitor extends RecursiveAstVisitor<void> {
   final variables = <Element, Expression>{};
 
   final returns = <Element, Expression>{};
+  final builds = <Element, Expression>{};
   final settingsSections = <Element>{};
 
   // Only simple helpers with an explicit result. Do not search local widgets,
@@ -453,7 +454,13 @@ final class _DeclarationVisitor extends RecursiveAstVisitor<void> {
 
   @override
   void visitMethodDeclaration(MethodDeclaration node) {
-    _recordResult(node.declaredFragment?.element, node.body);
+    final method = node.declaredFragment?.element;
+    _recordResult(method, node.body);
+    if (node.name.lexeme == 'build' && method != null) {
+      final result = returns[method];
+      final owner = method.enclosingElement;
+      if (owner != null && result != null) builds[owner] = result;
+    }
     super.visitMethodDeclaration(node);
   }
 

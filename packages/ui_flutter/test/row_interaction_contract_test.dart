@@ -167,6 +167,72 @@ void _rowContracts(
   );
 
   final kind = card ? 'list card' : 'settings';
+  if (!card) {
+    testWidgets('expanded field surfaces share both rails $variant', (t) async {
+      await t.pumpWidget(
+        host(
+          TRCollapsible(
+            defaultOpen: true,
+            trigger: const Text('Details'),
+            content: TRDividedRows(
+              children: [
+                const TRTextField(label: 'URL'),
+                TRSelect<int>.controlled(
+                  label: 'Protocol',
+                  value: 1,
+                  items: const [TRSelectItem(value: 1, label: 'Chat')],
+                  onValueChange: (_) {},
+                ),
+                const TRTextField(label: 'Token', obscureText: true),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final choice = find
+          .descendant(
+            of: find.byType(TextButton),
+            matching: find.byType(Material),
+          )
+          .first;
+      final frame = t.getRect(_paint('Details'));
+      final a = t.getRect(_paint('URL')),
+          b = t.getRect(choice),
+          c = t.getRect(_paint('Token'));
+      for (final r in [a, b, c]) {
+        expect(r.left, frame.left);
+        expect(r.right, frame.right);
+      }
+      final label = t.getRect(find.text('Protocol'));
+      expect(start(label), start(t.getRect(find.text('URL'))));
+      expect(start(label), start(t.getRect(find.text('Details'))));
+      final mouse = await _mouse(t);
+      final colors = t.element(choice).tinyrackTheme;
+      for (final point in [
+        label.center,
+        b.center,
+        t.getCenter(find.text('Chat')),
+        b.centerLeft + const Offset(1, 0),
+        b.centerRight - const Offset(1, 0),
+      ]) {
+        await mouse.moveTo(point);
+        await t.pumpAndSettle();
+        final material = t.widget<Material>(choice);
+        expect(material.color, colors.surfaceHover);
+        expect(
+          (material.shape! as RoundedRectangleBorder).borderRadius,
+          BorderRadius.zero,
+        );
+        expect(_hits(t, find.byType(TextButton), point), isTrue);
+        _chrome(t, 'URL', Colors.transparent);
+        _chrome(t, 'Token', Colors.transparent);
+      }
+      await t.tap(find.text('Protocol'));
+      await t.pumpAndSettle();
+      expect(find.widgetWithText(MenuItemButton, 'Chat'), findsOneWidget);
+    });
+  }
   final group = find.byType(card ? TRListCard : TRSettingsForm);
   Widget rows(List<Widget> children) => host(
     card ? TRListCard(children: children) : TRSettingsForm(children: children),

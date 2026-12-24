@@ -6,6 +6,7 @@ import '../../internal/row_surface.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../ui_density.dart';
+import '../card/card.dart' show TRDividedRows;
 
 /// The edge of an adjacent surface a [TRCollapsible] visually attaches to.
 ///
@@ -49,6 +50,9 @@ class TRCollapsible extends StatefulWidget {
   /// Optional secondary line inside the same accessible, clickable header.
   /// Pass non-interactive content; the header owns spacing and typography.
   final Widget? description;
+
+  /// Direct [TRDividedRows] own the inner width. Each field keeps its
+  /// label inset, focus, semantics and pointer feedback inside that row.
   final Widget content;
   final bool? open;
   final bool defaultOpen;
@@ -109,6 +113,12 @@ class _TRCollapsibleState extends State<TRCollapsible> {
             ),
     );
     final inset = TRSpacing.large;
+    final rows = widget.content is TRDividedRows;
+    final innerBottom = attachedBottom
+        ? Radius.zero
+        : const Radius.circular(
+            TRGeneratedRadii.lg - TRGeneratedBorders.defaultWidth,
+          );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,
@@ -153,12 +163,27 @@ class _TRCollapsibleState extends State<TRCollapsible> {
                   child: DecoratedBox(
                     decoration: BoxDecoration(border: Border(top: border)),
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(inset, inset, inset, inset),
+                      padding: rows
+                          ? const EdgeInsets.only(
+                              top: TRGeneratedBorders.defaultWidth,
+                            )
+                          : EdgeInsets.all(inset),
                       child: DefaultTextStyle.merge(
                         style: TRTypography.bodySm.copyWith(
                           color: colors.textMuted,
                         ),
-                        child: widget.content,
+                        child: rows
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.only(
+                                  bottomLeft: innerBottom,
+                                  bottomRight: innerBottom,
+                                ),
+                                child: DisclosureRail(
+                                  inset,
+                                  child: widget.content,
+                                ),
+                              )
+                            : widget.content,
                       ),
                     ),
                   ),

@@ -435,6 +435,8 @@ selection and focus meet the separators with square corners. Only the first
 and last exposed edges follow the frame; a heading or revealed content owns
 its own outside edge. Undivided navigation remains independent.
 
+A `TRCollapsible` with `content: TRDividedRows(children: [TRTextField(label: 'URL'), TRSelect<int>.controlled(label: 'Protocol', items: const [TRSelectItem(value: 1, label: 'Chat')], value: 1)])` keeps the same interaction rails as the header. Put builders outside the list or spread returned fields. A vertical wrapper that hides fields inside one padded slot fails `layout/embedded-field`; independent sections and accessory controls remain independent.
+
 Give `TRSettingsForm`, `TRListCard` and `TRDividedRows` direct fields rather
 than wrapping each field in another surface. The row owns feedback around the
 label, editor and support text. Clicking the gutter or label focuses the
