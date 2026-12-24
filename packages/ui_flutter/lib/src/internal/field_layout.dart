@@ -4,7 +4,8 @@ import '../generated/tokens.g.dart';
 import '../theme.dart';
 import '../tokens.dart';
 import 'settings_field.dart';
-import 'row_surface.dart' show SettingsRowMetrics;
+import 'row_surface.dart' show SettingsRowMetrics, settingsChoiceStyle;
+import '../ui_density.dart';
 import '../types.dart';
 
 /// Hint contrast follows the editing surface, irrespective of input device.
@@ -112,13 +113,21 @@ class TRFieldLayout {
   }
 }
 
-/// Labels identify fields, while the actual value carries primary ink.
-TextStyle settingsLabelStyle(BuildContext context, {required bool inline}) =>
-    (inline ? TRGeneratedTextStyles.bodySm : TRGeneratedTextStyles.caption)
-        .copyWith(
-          color: context.tinyrackTheme.textMuted,
-          fontWeight: TRGeneratedFontWeights.regular,
-        );
+/// Inline labels are peers of navigation and toggle labels. Stacked
+/// captions remain secondary so the editable value carries primary ink.
+TextStyle settingsLabelStyle(
+  BuildContext context, {
+  required bool inline,
+  TRUiSize? uiSize,
+}) => inline
+    ? settingsChoiceStyle(
+        context,
+        TRUiDensityScope.resolveSize(context, uiSize),
+      )
+    : TRGeneratedTextStyles.caption.copyWith(
+        color: context.tinyrackTheme.textMuted,
+        fontWeight: TRGeneratedFontWeights.regular,
+      );
 
 Widget fieldContent(
   BuildContext context, {
@@ -128,6 +137,7 @@ Widget fieldContent(
   Widget? support,
   bool separateHelp = false,
   bool inlineValue = false,
+  TRUiSize? uiSize,
 }) {
   final row = SettingsFieldScope.isTextRow(context);
   if (!row && label == null && support == null) return control;
@@ -146,7 +156,11 @@ Widget fieldContent(
             ExcludeSemantics(
               child: Text(
                 label,
-                style: settingsLabelStyle(context, inline: true),
+                style: settingsLabelStyle(
+                  context,
+                  inline: true,
+                  uiSize: uiSize,
+                ),
               ),
             ),
             Expanded(

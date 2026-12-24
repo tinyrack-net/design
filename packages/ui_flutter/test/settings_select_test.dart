@@ -128,7 +128,10 @@ void main() {
                         children: [
                           TRNavigationRow(
                             label: const Text('Open'),
-                            trailing: const Text('Default'),
+                            trailing: const Center(
+                              widthFactor: 1,
+                              child: Text('Default'),
+                            ),
                             onPressed: () {},
                           ),
                           TRSelect<int>.controlled(

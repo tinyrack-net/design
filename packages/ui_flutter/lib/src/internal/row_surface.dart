@@ -250,12 +250,7 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
         : colors.textMuted;
     final contentGap = TRControlMetrics.labelGapOf(widget.uiSize);
     final indicator = _indicator(context, color: foreground);
-    final trailing = widget.settings && widget.trailing is Text
-        ? DefaultTextStyle.merge(
-            style: settingsChoiceStyle(context, widget.uiSize),
-            child: widget.trailing!,
-          )
-        : widget.trailing;
+    final trailing = widget.trailing;
     final inset = widget.settings
         ? SettingsRail.of(context)!.inset
         : widget.cardInset ??
@@ -277,8 +272,15 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
     final fade = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : TRMotion.fast;
-    final accessory = widget.settings && indicator == null && trailing != null
-        ? SettingsTrailingScope(child: trailing)
+    // Measure the original control, then give text and skeleton samples
+    // the same inherited typography, including wrapped values.
+    final accessory = widget.settings && trailing != null
+        ? DefaultTextStyle.merge(
+            style: settingsChoiceStyle(context, widget.uiSize),
+            child: indicator == null
+                ? SettingsTrailingScope(child: trailing)
+                : trailing,
+          )
         : trailing;
     final content = RowContent(
       settings: widget.settings,

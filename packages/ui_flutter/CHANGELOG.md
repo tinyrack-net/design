@@ -1,4 +1,5 @@
 ## Unreleased
+- Share settings typography with inline editors and wrapped loading values; preserve stacked captions.
 - Match inline choices and settings navigation rows in text size, contrast and value-to-chevron spacing.
 - Fade content under transparent session headers without painting over drawer backgrounds or decorating passive icons.
 - Place search ink on the title rail and align the compact editor button with other session actions.

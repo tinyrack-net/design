@@ -192,6 +192,7 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
       return _adaptiveField(
         context,
         label!,
+        uiSize,
         (inline) => _build(context, inline),
       );
     }
@@ -344,6 +345,7 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
       label: label,
       control: control,
       inlineValue: inline,
+      uiSize: uiSize,
       separateHelp: help != null,
       enabled: enabled != false,
       support: supportingText == null && help == null && !reserveErrorSpace
@@ -625,6 +627,7 @@ class TRFieldSkeleton extends StatelessWidget
       return _adaptiveField(
         context,
         label!,
+        uiSize,
         (inline) => _build(context, inline),
       );
     }
@@ -659,6 +662,7 @@ class TRFieldSkeleton extends StatelessWidget
         child: fieldContent(
           context,
           inlineValue: inline,
+          uiSize: uiSize,
           label: label,
           support: helperText == null
               ? null
@@ -696,11 +700,12 @@ class TRFieldSkeleton extends StatelessWidget
 Widget _adaptiveField(
   BuildContext context,
   String label,
+  TRUiSize? uiSize,
   Widget Function(bool) build,
 ) {
   final scale = MediaQuery.textScalerOf(context);
   final direction = Directionality.of(context);
-  final style = settingsLabelStyle(context, inline: true);
+  final style = settingsLabelStyle(context, inline: true, uiSize: uiSize);
   return LayoutBuilder(
     builder: (_, constraints) {
       final painter = TextPainter(

@@ -70,14 +70,14 @@ void main() {
 
           await show(1);
           final colors = t.element(find.text('Name')).tinyrackTheme;
-          for (final s in ['Name', 'URL', 'Model']) {
+          for (final s in ['URL', 'Model']) {
             expect(
               t.widget<Text>(find.text(s)).style?.color,
               colors.textMuted,
               reason: s,
             );
           }
-          for (final s in ['Protocol', 'Chat', 'Custom']) {
+          for (final s in ['Name', 'Protocol', 'Chat', 'Custom']) {
             expect(
               t.widget<Text>(find.text(s)).style?.color,
               colors.text,
@@ -107,6 +107,10 @@ void main() {
           expect(name.overlaps(edit), isFalse);
           expect(name.center.dy, closeTo(edit.center.dy, .5));
           expect(t.getRect(find.byType(TRTextField).first).height, 48);
+          expect(
+            t.widget<Text>(find.text('Name')).style?.fontSize,
+            t.widget<Text>(find.text('Protocol')).style?.fontSize,
+          );
           final anchor = t.getRect(find.text('Protocol'));
           await t.tap(find.text('Name'));
           await t.pumpAndSettle();
@@ -120,6 +124,10 @@ void main() {
           expect(
             t.getRect(find.byType(EditableText).first).top,
             greaterThanOrEqualTo(t.getRect(find.text('Name')).bottom),
+          );
+          expect(
+            t.widget<Text>(find.text('Name')).style?.color,
+            colors.textMuted,
           );
           expect(c.text, 'long input ' * 20);
           await show(1, loading: true);
