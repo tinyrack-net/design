@@ -40,6 +40,96 @@ final _png = Uint8List.fromList(const [
 
 void main() {
   for (final direction in TextDirection.values) {
+    testWidgets(
+      'ghost ink follows both chat edges with full targets in $direction',
+      (tester) async {
+        for (final size in [TRUiSize.md, TRUiSize.xl]) {
+          var taps = 0;
+          Widget button(IconData icon) => TRIconButton(
+            icon: Icon(icon),
+            label: 'Copy',
+            appearance: TRAppearance.ghost,
+            uiSize: size,
+            onPressed: () {
+              taps++;
+            },
+          );
+          await tester.pumpWidget(
+            _app(
+              Directionality(
+                textDirection: direction,
+                child: MediaQuery(
+                  data: MediaQueryData(
+                    textScaler: TextScaler.linear(
+                      size == TRUiSize.xl ? 1.5 : 1,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const TRChatInset(
+                        child: TRChatUserBubble(child: Text('Ask')),
+                      ),
+                      TRChatInset.actions(
+                        user: true,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            button(LucideIcons.copy),
+                            button(LucideIcons.pencil),
+                          ],
+                        ),
+                      ),
+                      TRChatResponse(
+                        body: const TRChatInset(child: Text('Read')),
+                        footer: TRChatInset.actions(
+                          child: button(LucideIcons.gitBranch),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+          final bubble = tester.getRect(
+            find.descendant(
+              of: find.byType(TRChatUserBubble),
+              matching: find.byType(DecoratedBox),
+            ),
+          );
+          final body = tester.getRect(find.text('Read'));
+          final rtl = direction == TextDirection.rtl;
+          for (final (icon, anchor, right) in [
+            (LucideIcons.pencil, bubble, !rtl),
+            (LucideIcons.gitBranch, body, rtl),
+          ]) {
+            final glyph = find.byIcon(icon);
+            final ink = tester.getRect(glyph);
+            final target = tester.getRect(
+              find.ancestor(of: glyph, matching: find.byType(TRIconButton)),
+            );
+            expectVerticallyCentered(target, ink);
+            expect(
+              right ? ink.right : ink.left,
+              right ? anchor.right : anchor.left,
+            );
+            expect(target.size, Size.square(TRControlMetrics.heightOf(size)));
+            final press = await tester.startGesture(
+              Offset(
+                right ? target.right - 1 : target.left + 1,
+                target.center.dy,
+              ),
+            );
+            await tester.pump();
+            expect(tester.getRect(glyph), ink);
+            await press.up();
+            await tester.pumpAndSettle();
+          }
+          expect(taps, 2);
+        }
+      },
+    );
     testWidgets('bubble and response align to opposite edges in $direction', (
       tester,
     ) async {

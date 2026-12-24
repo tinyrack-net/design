@@ -9,6 +9,8 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 
 import '../../generated/tokens.g.dart';
 import '../../internal/loading_motion.dart';
+import '../../internal/optical.dart';
+import '../../layout_flow.dart';
 import '../../internal/motion_boundary.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
@@ -41,6 +43,45 @@ abstract final class TRChatTypography {
   static const blockSpacing = TRGeneratedSpacing.lg;
   static const listIndent = TRGeneratedSpacing.xl;
   static const columnWidth = TRGeneratedLayerMetrics.appShellSmBreakpoint;
+}
+
+/// Owns the horizontal gutter of a full-width transcript row. Wrap message
+/// content and actions separately, inside the same reading-width constraint.
+/// For actions, pass a button or a compact Row directly. The leading ghost
+/// icon (trailing for user messages) uses the gutter for its transparent hit
+/// margin. Focus, semantics and the full target stay with the original control.
+class TRChatInset extends StatelessWidget {
+  const TRChatInset({required this.child, super.key})
+    : user = false,
+      _actions = false;
+  const TRChatInset.actions({required this.child, this.user = false, super.key})
+    : _actions = true;
+
+  static const horizontal = TRLayoutGap.pageBlock;
+  final Widget child;
+  final bool user;
+  final bool _actions;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_actions) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: horizontal),
+        child: child,
+      );
+    }
+    final edge = edgePadding(
+      horizontal,
+      opticalInset(context, child, start: !user),
+    );
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: user ? horizontal : edge,
+        end: user ? edge : horizontal,
+      ),
+      child: child,
+    );
+  }
 }
 
 /// One assistant response. Progress and small actions share a single rail.

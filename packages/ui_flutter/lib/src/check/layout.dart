@@ -439,6 +439,10 @@ extension _LayoutContracts on _CheckVisitor {
         'Leave skipTraversal false or supply a focusable child.',
       );
     }
+    if (owner == 'TRChatInset' &&
+        node.constructorName.name?.name == 'actions') {
+      _checkRowActions(_arg(node, 'child'));
+    }
     if (owner == 'TRNavigationSection') {
       _checkRowActions(_arg(node, 'action'));
     }

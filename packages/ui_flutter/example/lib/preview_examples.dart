@@ -840,13 +840,27 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      TRChatUserBubble(
-        child: Text(
-          _pick(
-            locale,
-            'Please run the tests.',
-            '테스트를 실행해 주세요.',
-            'テストを実行してください。',
+      TRChatInset(
+        child: TRChatUserBubble(
+          child: Text(
+            _pick(
+              locale,
+              'Please run the tests.',
+              '테스트를 실행해 주세요.',
+              'テストを実行してください。',
+            ),
+          ),
+        ),
+      ),
+      Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: TRChatInset.actions(
+          user: true,
+          child: TRIconButton(
+            appearance: TRAppearance.ghost,
+            label: _pick(locale, 'Copy', '복사', 'コピー'),
+            icon: const Icon(LucideIcons.copy),
+            onPressed: () {},
           ),
         ),
       ),

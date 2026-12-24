@@ -343,6 +343,8 @@ final code = ui.TRCodeBlock(code:'sample',footer:Padding(padding:EdgeInsets.only
 final split = ui.TRMenu.split(trigger:Text('Run'),primaryAction:(){},label:'Options',menuChildren:[plain]);
 final badSplit = ui.TRDialog(actions:Wrap(children:[Padding(padding:EdgeInsets.all(gap),child:split)]));
 final goodSplit = ui.TRDialog(actions:Wrap(children:[split]));
+final badChat = ui.TRChatInset.actions(child:Padding(padding:EdgeInsets.all(gap),child:ghost));
+final goodChat = ui.TRChatInset.actions(user:true,child:Row(spacing:gap,children:[ghost,menu]));
 ''');
       for (final strict in [false, true]) {
         final result = await checkTinyrackProject(
@@ -350,7 +352,7 @@ final goodSplit = ui.TRDialog(actions:Wrap(children:[split]));
         );
         expect(
           result.violations.where((v) => v.ruleId == rule).map((v) => v.line),
-          unorderedEquals([7, 8, 10, 11, 17, 18, 22, 23, 25, 27]),
+          unorderedEquals([7, 8, 10, 11, 17, 18, 22, 23, 25, 27, 29]),
         );
       }
     },
