@@ -113,10 +113,16 @@ void main() {
         ),
       );
       final group = t.getRect(find.byType(TRSettingsForm));
-      expect(
-        t.getTopLeft(find.text('Name')).dy - group.top,
-        greaterThanOrEqualTo(12),
-      );
+      // The row now owns one symmetric inset, not the old standalone 12px
+      // outside the input's own padding. Check both edges and the line gaps.
+      final name = t.getRect(find.text('Name'));
+      final hint = t.getRect(find.text('Hint'));
+      final editor = t.getRect(find.byType(EditableText).first);
+      final fieldBox = t.getRect(find.byType(TRTextField));
+      expect(name.top - group.top, TRSpacing.small);
+      expect(fieldBox.bottom - hint.bottom, TRSpacing.small);
+      expect(editor.top - name.bottom, TRSpacing.extraSmall);
+      expect(hint.top - editor.bottom, TRSpacing.extraSmall);
       final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer();
       addTearDown(mouse.removePointer);

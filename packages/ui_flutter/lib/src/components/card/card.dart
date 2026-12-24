@@ -9,7 +9,6 @@ import '../../internal/disclosure.dart';
 
 import '../../internal/focus_source.dart';
 import '../text/text.dart';
-import '../text_field/text_field.dart' show TRFieldSkeleton;
 import '../tree_nav/tree_nav.dart';
 import '../disclosure/disclosure.dart' show TRDisclosureButton;
 import '../../theme.dart';
@@ -95,7 +94,17 @@ class TRDividedRows extends StatelessWidget {
       // Keep plain content on the original rail. Only full-row controls
       // take ownership of the space between their contents and the frame.
       Widget body = child;
-      if (field) {
+      if (child is SettingsTextInput || child is SettingsTextPlaceholder) {
+        body = SettingsFieldScope(
+          inset: inset,
+          select: false,
+          textRow: true,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: inset),
+            child: child,
+          ),
+        );
+      } else if (field) {
         body = SettingsFieldScope(
           inset: inset,
           select: child is SettingsChoice,
@@ -129,9 +138,6 @@ class TRDividedRows extends StatelessWidget {
                 padding: clearance.copyWith(left: inset, right: inset),
                 child: child,
               );
-      }
-      if (child is SettingsTextInput || child is TRFieldSkeleton) {
-        body = SettingsFieldScope(inset: inset, select: false, child: body);
       }
       return RowListScope(
         key: rowSlotKey(child),

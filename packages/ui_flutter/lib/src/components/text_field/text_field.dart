@@ -470,6 +470,7 @@ class _TRTextFieldInteractionFrameState
 }) {
   final effectiveUiSize = layout.size;
   final settings = SettingsFieldScope.of(context);
+  final row = SettingsFieldScope.isTextRow(context) && editor == null;
   final horizontalPadding = settings
       ? 0.0
       : layout.inline -
@@ -507,18 +508,20 @@ class _TRTextFieldInteractionFrameState
       isCollapsed: true,
       // The adaptive row already resolves its height from the control density.
       // Applying Material density again shifts the text above the icons.
-      visualDensity: rowHeight == null && !single
+      visualDensity: !row && rowHeight == null && !single
           ? null
           : VisualDensity.standard,
       border: InputBorder.none,
-      constraints: BoxConstraints(minHeight: controlHeight),
+      constraints: row
+          ? const BoxConstraints()
+          : BoxConstraints(minHeight: controlHeight),
       contentPadding: EdgeInsetsDirectional.only(
         start: editor?.inset ?? horizontalPadding,
         end: rowHeight == null
             ? horizontalPadding
             : editor?.inset ?? horizontalPadding,
-        top: verticalPadding,
-        bottom: verticalPadding,
+        top: row ? 0 : verticalPadding,
+        bottom: row ? 0 : verticalPadding,
       ).resolve(Directionality.of(context)),
     ),
     style: TextStyle(
@@ -532,7 +535,8 @@ class _TRTextFieldInteractionFrameState
 
 /// Reserves a labeled input or, for multiple lines, a textarea at its minimum
 /// height. The enclosing loading region owns the accessible announcement.
-class TRFieldSkeleton extends StatelessWidget {
+class TRFieldSkeleton extends StatelessWidget
+    implements SettingsTextPlaceholder {
   const TRFieldSkeleton({this.label, this.lines = 1, this.uiSize, super.key})
     : _input = lines == 1,
       helperText = null,
@@ -595,7 +599,7 @@ class TRFieldSkeleton extends StatelessWidget {
                 child: input != null
                     ? measure
                     : ConstrainedBox(
-                        constraints: layout.textareaConstraints,
+                        constraints: layout.textareaConstraints(context),
                         child: Padding(
                           padding: layout.textareaPadding(context),
                           child: measure,

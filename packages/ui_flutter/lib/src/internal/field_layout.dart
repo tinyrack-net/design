@@ -4,6 +4,7 @@ import '../generated/tokens.g.dart';
 import '../theme.dart';
 import '../tokens.dart';
 import 'settings_field.dart';
+import 'row_surface.dart' show SettingsRowMetrics;
 import '../types.dart';
 
 /// Hint contrast follows the editing surface, irrespective of input device.
@@ -68,11 +69,13 @@ class TRFieldLayout {
   double get inset => TRControlMetrics.iconInsetOf(size);
   double get glyph => TRControlMetrics.iconSizeOf(size);
 
-  BoxConstraints get textareaConstraints =>
-      BoxConstraints(minHeight: height * 2);
+  BoxConstraints textareaConstraints(BuildContext context) =>
+      SettingsFieldScope.isTextRow(context)
+      ? const BoxConstraints()
+      : BoxConstraints(minHeight: height * 2);
   EdgeInsets textareaPadding(BuildContext context) => EdgeInsets.symmetric(
     horizontal: SettingsFieldScope.of(context) ? 0 : inline,
-    vertical: TRGeneratedSpacing.sm,
+    vertical: SettingsFieldScope.isTextRow(context) ? 0 : TRGeneratedSpacing.sm,
   );
   static const textareaDecoration = InputDecoration(
     border: InputBorder.none,
@@ -117,9 +120,11 @@ Widget fieldContent(
   Widget? support,
   bool separateHelp = false,
 }) {
-  if (label == null && support == null) return control;
+  final row = SettingsFieldScope.isTextRow(context);
+  if (!row && label == null && support == null) return control;
   final settings = SettingsFieldScope.of(context);
-  return Column(
+  final content = Column(
+    mainAxisAlignment: row ? MainAxisAlignment.center : MainAxisAlignment.start,
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     spacing: settings ? TRSpacing.extraSmall : TRGeneratedControlMetrics.mdGap,
@@ -155,5 +160,19 @@ Widget fieldContent(
       Semantics(label: separateHelp ? label : null, child: control),
       ?support,
     ],
+  );
+  if (!row) return content;
+  // One target per row, not a standalone control plus two sets of insets.
+  // Real text, supporting messages and accessories can expand this minimum.
+  return ConstrainedBox(
+    constraints: BoxConstraints(
+      minHeight: label == null
+          ? SettingsRowMetrics.oneLine
+          : SettingsRowMetrics.twoLine,
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: TRSpacing.small),
+      child: content,
+    ),
   );
 }

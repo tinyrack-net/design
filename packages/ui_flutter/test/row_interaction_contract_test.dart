@@ -237,6 +237,54 @@ void _rowContracts(
   Widget rows(List<Widget> children) => host(
     card ? TRListCard(children: children) : TRSettingsForm(children: children),
   );
+  testWidgets('$kind text and choice share the same density $variant', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      rows([
+        const TRTextField(label: 'URL', initialValue: 'example.test'),
+        TRSelect<int>.controlled(
+          label: 'Mode',
+          value: 1,
+          items: const [TRSelectItem(value: 1, label: 'Chat')],
+          onValueChange: (_) {},
+        ),
+        const TRTextField(
+          label: 'Key',
+          obscureText: true,
+          helperText: 'Keep saved key',
+        ),
+        const TRTextField(label: 'Name', errorText: 'Required'),
+        const TRTextField(placeholder: 'Filter'),
+        TRNavigationRow(label: const Text('Next'), onPressed: () {}),
+      ]),
+    );
+    await t.pumpAndSettle();
+    Rect row(String name) => t.getRect(_paint(name));
+    final url = row('URL'), key = row('Key'), error = row('Name');
+    final select = t.getRect(find.byType(TextButton));
+    final plain =
+        row('Next').top - error.bottom - 2 * TRControlMetrics.borderWidth;
+    expect(url.height, greaterThanOrEqualTo(48));
+    expect(plain, greaterThanOrEqualTo(48));
+    if (scale == 1) {
+      expect(url.height, select.height);
+      expect(plain, 48);
+    }
+    final support = t.getRect(find.text('Keep saved key'));
+    expect(
+      key.height,
+      lessThanOrEqualTo(url.height + support.height + TRSpacing.extraSmall),
+    );
+    expect(error.height, key.height);
+    expectNoSurfaceOverlap([url, select, key, error, row('Next')]);
+    await t.tap(find.text('URL'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(EditableText).first, 'https://example.test/');
+    await t.pumpAndSettle();
+    expect(row('URL'), url);
+    expect(row('Key'), key);
+  });
   void tile(WidgetTester t, List<Rect> surfaces) {
     final frame = t.getRect(group);
     final rules = find.descendant(

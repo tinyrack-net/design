@@ -50,11 +50,19 @@ class SettingsFieldScope extends InheritedWidget {
   const SettingsFieldScope({
     required this.inset,
     required this.select,
+    this.textRow = false,
     required super.child,
     super.key,
   });
   final double inset;
   final bool select;
+  final bool textRow;
+  static bool isTextRow(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<SettingsFieldScope>()
+          ?.textRow ??
+      false;
+
   static double insetOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SettingsFieldScope>()!.inset;
   static bool selectOf(BuildContext context) =>
@@ -66,8 +74,12 @@ class SettingsFieldScope extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<SettingsFieldScope>() != null;
   @override
   bool updateShouldNotify(SettingsFieldScope oldWidget) =>
-      oldWidget.select != select || oldWidget.inset != inset;
+      oldWidget.textRow != textRow ||
+      oldWidget.select != select ||
+      oldWidget.inset != inset;
 }
+
+abstract interface class SettingsTextPlaceholder {}
 
 /// Only direct inputs opt in. The host supplies its usual padded content so
 /// loading and loaded rows keep exactly the same rails and hit bounds.

@@ -170,7 +170,7 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
             opacity: widget.enabled ? 1 : TRGeneratedOpacity.disabled,
             // The border-box minimum matches the web `min-block-size`.
             child: ConstrainedBox(
-              constraints: layout.textareaConstraints,
+              constraints: layout.textareaConstraints(context),
               child: AnimatedContainer(
                 curve: TRMotion.standard,
                 duration: motionDuration,

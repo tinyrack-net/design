@@ -259,6 +259,19 @@ class _FieldAlignmentState extends State<FieldAlignment> {
                                       placeholder: 'Select the label or gutter',
                                     ),
                                   if (loading)
+                                    const TRFieldSkeleton.input(
+                                      label: 'Key',
+                                      helperText:
+                                          'Leave blank to keep the saved key.',
+                                    )
+                                  else
+                                    const TRTextField(
+                                      label: 'Key',
+                                      obscureText: true,
+                                      helperText:
+                                          'Leave blank to keep the saved key.',
+                                    ),
+                                  if (loading)
                                     const TRFieldSkeleton(
                                       label: 'Notes',
                                       lines: 3,

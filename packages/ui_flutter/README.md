@@ -437,6 +437,8 @@ its own outside edge. Undivided navigation remains independent.
 
 A `TRCollapsible` with `content: TRDividedRows(children: [TRTextField(label: 'URL'), TRSelect<int>.controlled(label: 'Protocol', items: const [TRSelectItem(value: 1, label: 'Chat')], value: 1)])` keeps the same interaction rails as the header. Put builders outside the list or spread returned fields. A vertical wrapper that hides fields inside one padded slot fails `layout/embedded-field`; independent sections and accessory controls remain independent.
 
+Embedded text fields use the same row minima as choices: 48 logical pixels for a single line, 56 for a label plus value. The list owns the horizontal rail and hit surface. The field stack owns vertical spacing once, including when loading. Real lines, text scaling, errors, help and independent action targets can grow the row; do not use a fixed height. Standalone editors keep their normal control size. See `?component=field-alignment`.
+
 Give `TRSettingsForm`, `TRListCard` and `TRDividedRows` direct fields rather
 than wrapping each field in another surface. The row owns feedback around the
 label, editor and support text. Clicking the gutter or label focuses the

@@ -147,6 +147,9 @@ class _SettingsSurface extends StatelessWidget {
             ],
         ]);
     Widget slot(int index, Widget child) {
+      final textRow =
+          child is SettingsTextInput || child is SettingsTextPlaceholder;
+      final vertical = textRow ? 0.0 : TRSpacing.medium;
       final corners = embeddedInset == null
           ? SettingsRowMetrics.radius
           : BorderRadius.zero;
@@ -165,6 +168,7 @@ class _SettingsSurface extends StatelessWidget {
                 child: SettingsFieldScope(
                   inset: inset,
                   select: child is SettingsChoice,
+                  textRow: textRow,
                   child: child is SettingsFullRow
                       ? child
                       : SettingsTextRow.wrap(
@@ -175,9 +179,9 @@ class _SettingsSurface extends StatelessWidget {
                                 inset,
                                 opticalInset(context, child, start: true),
                               ),
-                              TRSpacing.medium,
+                              vertical,
                               edgePadding(inset, opticalInset(context, child)),
-                              TRSpacing.medium,
+                              vertical,
                             ),
                             child: FramedActions(child: child),
                           ),
