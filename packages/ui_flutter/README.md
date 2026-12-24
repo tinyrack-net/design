@@ -776,3 +776,5 @@ For short settings choices use `inlineValue: true` on both `TRSelect.loading` an
 In settings, `TRSelectPresentation.adaptive(context)` sizes desktop choices to content (192–320 logical pixels, 256–480 when searchable). Inline choices follow the value edge, including RTL. Explicit layer geometry takes precedence. For unfiltered sheets, the title and option text share a rail inside the touch surface. Searchable sheets keep the search surface aligned with the title.
 
 `TRToolbarButton` owns focus, hit bounds and selection semantics. Supply `selected` for a toggle (including `false` when off), omit it for a command and name icon-only actions. `TRToolbarGroup` owns the gap.
+
+Use `TRTextField(reserveErrorSpace: true)` for short asynchronous validation errors that would shift a nearby submit button. The field owns the support gap and one scaled line, excluded from semantics while empty. Longer messages still grow. Do not add a spacer or an empty helper.

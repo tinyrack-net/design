@@ -1,4 +1,5 @@
 ## Unreleased
+- Let text fields reserve one scaled error line without announcing a placeholder or clipping longer messages.
 - Pair the outlined cancel action with the primary editor action on desktop. Keep mobile back navigation unchanged.
 - Allow `TRChatComposer.sendIcon` to identify editing actions without replacing the primary button.
 - Wrap described option labels and instructions instead of truncating permission text in select menus and sheets.

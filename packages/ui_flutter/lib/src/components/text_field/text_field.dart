@@ -46,6 +46,7 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
     this.errorText,
     this.focusNode,
     this.helperText,
+    this.reserveErrorSpace = false,
     this.help,
     this.initialValue,
     this.invalid = false,
@@ -106,6 +107,10 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
   @override
   final FocusNode? focusNode;
   final String? helperText;
+
+  /// Reserve one scaled support line when no help or error is visible.
+  /// Longer messages still wrap and grow. No empty message is announced.
+  final bool reserveErrorSpace;
 
   /// Optional disclosure below the helper or error, on the same leading rail.
   /// The field owns the gap; the disclosure owns its focus, activation and
@@ -306,7 +311,7 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
       control: control,
       separateHelp: help != null,
       enabled: enabled != false,
-      support: supportingText == null && help == null
+      support: supportingText == null && help == null && !reserveErrorSpace
           ? null
           : Column(
               mainAxisSize: MainAxisSize.min,
@@ -321,7 +326,8 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
                   ),
                 // Keep the toggle adjacent to the editor. Reserve one
                 // scaled line below it until validation uses that space.
-                if (supportingText == null && help != null)
+                if (supportingText == null &&
+                    (help != null || reserveErrorSpace))
                   ExcludeSemantics(child: support(' ')),
               ],
             ),

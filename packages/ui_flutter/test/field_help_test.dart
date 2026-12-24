@@ -8,6 +8,70 @@ void main() {
   for (final density in TRUiDensity.values) {
     for (final direction in TextDirection.values) {
       for (final scale in [1.0, 1.4]) {
+        testWidgets(
+          'reserved error leaves the next field and submit stable $density $direction $scale',
+          (t) async {
+            Future<void> show(String? error) async {
+              await t.pumpWidget(
+                MaterialApp(
+                  theme: TinyrackTheme.light(),
+                  home: Scaffold(
+                    body: Directionality(
+                      textDirection: direction,
+                      child: MediaQuery(
+                        data: MediaQueryData(
+                          textScaler: TextScaler.linear(scale),
+                        ),
+                        child: TRUiDensityScope(
+                          density: density,
+                          child: SizedBox(
+                            width: 320,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                TRTextField(
+                                  label: 'Password',
+                                  obscureText: true,
+                                  reserveErrorSpace: true,
+                                  errorText: error,
+                                ),
+                                const TRTextField(label: 'Device'),
+                                TRButton(
+                                  onPressed: () {},
+                                  child: const Text('Submit'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+              await t.pumpAndSettle();
+            }
+
+            List<Rect> boxes() => [
+              for (final f in [
+                find.byType(EditableText).first,
+                find.text('Device'),
+                find.byType(TRButton),
+              ])
+                t.getRect(f),
+            ];
+            await show(null);
+            final rest = boxes();
+            await show('Invalid');
+            expect(boxes(), rest);
+            expect(find.text('Invalid'), findsOneWidget);
+            await show('Invalid input. ' * 8);
+            expect(boxes().last.top, greaterThan(rest.last.top));
+            expectNoSurfaceOverlap(boxes());
+            await show(null);
+            expect(boxes(), rest);
+          },
+        );
         testWidgets('Field help: $density $direction $scale', (t) async {
           final focus = FocusNode();
           addTearDown(focus.dispose);

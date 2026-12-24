@@ -2882,6 +2882,7 @@ class _FormBasicExampleState extends State<_FormBasicExample> {
           ),
           TRTextField(
             name: 'secret',
+            reserveErrorSpace: true,
             label: _pick(locale, 'Access token', '액세스 토큰', 'アクセストークン'),
             obscureText: true,
           ),
