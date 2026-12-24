@@ -146,6 +146,9 @@ class _PaneActionRow extends StatelessWidget {
           ? 0.0
           : gap + (overflow ? side : width(actions.first, hideSecondary));
       final secondary = actions.take(actions.length - (menuOnly ? 0 : 1));
+      final pending = session
+          ? secondary.where((action) => action.loading).firstOrNull
+          : null;
       final last = button(actions.last, hideLast);
       // A labelled icon aligns its group surface as before; standalone
       // ghost text and glyphs reclaim their transparent trailing margin.
@@ -178,10 +181,16 @@ class _PaneActionRow extends StatelessWidget {
                   if (overflow) ...[
                     TRMenu.icon(
                       uiSize: target,
-                      icon: const Icon(LucideIcons.ellipsis),
-                      label: MaterialLocalizations.of(
-                        context,
-                      ).moreButtonTooltip,
+                      icon: pending == null
+                          ? const Icon(LucideIcons.ellipsis)
+                          : TRSpinner(
+                              uiSize: target.visual,
+                              label: pending.label,
+                            ),
+                      label: [
+                        MaterialLocalizations.of(context).moreButtonTooltip,
+                        ?pending?.label,
+                      ].join(' · '),
                       menuChildren: [
                         for (final action in secondary)
                           TRMenuItem(

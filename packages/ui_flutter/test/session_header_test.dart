@@ -4,6 +4,81 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import 'support/geometry.dart';
 
 void main() {
+  for (final width in [320.0, 390.0, 1280.0]) {
+    testWidgets('header editing and clearing keep actions still at $width', (
+      t,
+    ) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = Size(width, 700);
+      addTearDown(t.view.reset);
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      final phone = width < 600;
+      Future<void> show(bool search) async {
+        await t.pumpWidget(
+          MaterialApp(
+            theme: TinyrackTheme.light(),
+            home: Scaffold(
+              body: TRUiDensityScope(
+                controlSize: phone ? TRUiSize.xl : TRUiSize.lg,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: TRPaneHeader.standard(
+                    title: search
+                        ? TRPaneTitle.custom(
+                            TRTextField(
+                              appearance: TRFieldAppearance.ghost,
+                              controller: controller,
+                              textInputAction: TextInputAction.search,
+                              trailingAction: controller.text.isEmpty
+                                  ? null
+                                  : TRFieldAction(
+                                      label: 'Clear',
+                                      icon: Icons.clear,
+                                      onPressed: controller.clear,
+                                    ),
+                            ),
+                          )
+                        : const TRPaneTitle.text('Files'),
+                    leading: TRPaneLeading.icon(
+                      label: 'Back',
+                      icon: Icons.arrow_back,
+                      onPressed: () {},
+                    ),
+                    trailing: TRPaneTrailing.icons(
+                      TRIconButton(
+                        label: 'Search',
+                        icon: const Icon(Icons.search),
+                        onPressed: () {},
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+      }
+
+      await show(false);
+      List<Rect> bounds() => [
+        for (final f in [
+          find.byType(TRPaneHeader),
+          find.byIcon(Icons.arrow_back),
+          find.byIcon(Icons.search),
+        ])
+          t.getRect(f),
+      ];
+      final initial = bounds();
+      await show(true);
+      expect(bounds(), initial);
+      controller.text = 'Query';
+      await show(true);
+      expect(bounds(), initial);
+      expect(t.takeException(), isNull);
+    });
+  }
   for (final width in [320.0, 360.0, 390.0, 430.0, 768.0, 1280.0, 1920.0]) {
     for (final theme in [TinyrackTheme.light(), TinyrackTheme.dark()]) {
       testWidgets('one session rail $width ${theme.brightness}', (t) async {

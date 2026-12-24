@@ -79,6 +79,7 @@ void main() {
       ];
       await t.pumpWidget(_app(actions));
       expect(find.byType(TRMenu), findsOneWidget);
+      expect(t.widget<TRSpinner>(find.byType(TRSpinner)).label, 'Busy');
       final save = t.widget<TRButton>(find.widgetWithText(TRButton, 'Save'));
       expect(save.intent, TRIntent.neutral);
       expect(save.appearance, TRAppearance.ghost);

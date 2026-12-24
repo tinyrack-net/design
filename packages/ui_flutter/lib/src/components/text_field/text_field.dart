@@ -8,6 +8,7 @@ import '../../internal/form_registry.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../internal/field_layout.dart';
+import '../../internal/header_controls.dart';
 import '../button/button.dart';
 import '../skeleton/skeleton.dart';
 import '../disclosure/disclosure.dart' show TRDisclosureButton;
@@ -531,7 +532,9 @@ class _TRTextFieldInteractionFrameState
       : layout.height;
   final single =
       standalone &&
-      (textInputAction != TextInputAction.search || target > layout.height);
+      (textInputAction != TextInputAction.search ||
+          HeaderControls.of(context) ||
+          target > layout.height);
   final controlHeight = rowHeight ?? target;
   final scaledLine =
       MediaQuery.textScalerOf(context).scale(fontSize) * lineHeight;

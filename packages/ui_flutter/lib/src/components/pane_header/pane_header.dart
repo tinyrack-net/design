@@ -14,6 +14,7 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import '../button/button.dart';
 import '../menu/menu.dart';
 import '../separator/separator.dart';
+import '../spinner/spinner.dart';
 
 part 'pane_action.dart';
 part 'pane_slots.dart';
