@@ -778,3 +778,5 @@ In settings, `TRSelectPresentation.adaptive(context)` sizes desktop choices to c
 `TRToolbarButton` owns focus, hit bounds and selection semantics. Supply `selected` for a toggle (including `false` when off), omit it for a command and name icon-only actions. `TRToolbarGroup` owns the gap.
 
 Use `TRTextField(reserveErrorSpace: true)` for short asynchronous validation errors that would shift a nearby submit button. The field owns the support gap and one scaled line, excluded from semantics while empty. Longer messages still grow. Do not add a spacer or an empty helper.
+
+In `TRSettingsForm`, place `TRDividedRows` directly in `TRDisclosureRow.content`. The list keeps field backgrounds, focus and pointer targets at the row edges; labels use the form inset. A direct `TRDisclosureButton` can reveal another divided list on the same rails. The toggle retains its own focus and expanded semantics. Ordinary detail text remains inset.

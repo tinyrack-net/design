@@ -1,4 +1,5 @@
 ## Unreleased
+- Keep expanded settings fields and separators full-width while aligning labels with the disclosure.
 - Let text fields reserve one scaled error line without announcing a placeholder or clipping longer messages.
 - Pair the outlined cancel action with the primary editor action on desktop. Keep mobile back navigation unchanged.
 - Allow `TRChatComposer.sendIcon` to identify editing actions without replacing the primary button.

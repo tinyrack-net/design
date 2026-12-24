@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kPrimaryButton;
 import '../tree_nav/tree_nav.dart';
+import '../card/card.dart' show TRDividedRows;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -155,6 +156,9 @@ class _TRDisclosureRowState extends State<TRDisclosureRow> {
       return IgnorePointer(child: ExcludeFocus(child: row));
     }
     final inline = settings ? rail.inset : cardInset ?? TRSpacing.medium;
+    // Settings rows keep their click surfaces at the frame. The embedded
+    // list, not the disclosure, insets field contents on both sides.
+    final rows = settings && widget.content is TRDividedRows;
     final start = settings && rail.icons
         ? inline + SettingsRowMetrics.icon + SettingsRowMetrics.gap
         : inline;
@@ -171,15 +175,17 @@ class _TRDisclosureRowState extends State<TRDisclosureRow> {
             child: DisclosureContentScope(
               child: Padding(
                 padding: EdgeInsetsDirectional.only(
-                  start: start,
-                  end: inline,
+                  start: rows ? start - inline : start,
+                  end: rows ? 0 : inline,
                   bottom: settings
                       ? SettingsRowMetrics.inset
                       : rowVerticalPadding(size),
                 ),
                 child: DefaultTextStyle.merge(
                   style: _contentStyle(context),
-                  child: widget.content,
+                  child: rows
+                      ? DisclosureRail(inline, child: widget.content)
+                      : widget.content,
                 ),
               ),
             ),
@@ -272,6 +278,7 @@ class _TRDisclosureButtonState extends State<TRDisclosureButton>
   @override
   Widget build(BuildContext context) {
     final open = widget.open ?? _uncontrolledOpen;
+    final inset = DisclosureRail.of(context, widget);
     final size = TRUiDensityScope.resolveSize(context, widget.uiSize);
     final colors = context.tinyrackTheme;
     final ring = focusVisible(hasFocus: _focused);
@@ -309,49 +316,52 @@ class _TRDisclosureButtonState extends State<TRDisclosureButton>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Semantics(
-            container: true,
-            button: true,
-            enabled: widget.enabled,
-            expanded: open,
-            child: Focus(
-              canRequestFocus: widget.enabled,
-              skipTraversal: !widget.enabled,
-              onKeyEvent: _key,
-              onFocusChange: (v) => setState(() {
-                _focused = v;
-                if (!v) _space = false;
-              }),
-              child: MouseRegion(
-                onEnter: (_) => setState(() => _hovered = true),
-                onExit: (_) => setState(() {
-                  _hovered = false;
-                  _pointer = null;
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: inset ?? 0),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Semantics(
+              container: true,
+              button: true,
+              enabled: widget.enabled,
+              expanded: open,
+              child: Focus(
+                canRequestFocus: widget.enabled,
+                skipTraversal: !widget.enabled,
+                onKeyEvent: _key,
+                onFocusChange: (v) => setState(() {
+                  _focused = v;
+                  if (!v) _space = false;
                 }),
-                child: Listener(
-                  onPointerDown: (e) {
-                    if (widget.enabled &&
-                        e.buttons == kPrimaryButton &&
-                        e.kind == PointerDeviceKind.mouse) {
-                      setState(() => _pointer = e.pointer);
-                    }
-                  },
-                  onPointerCancel: _release,
-                  onPointerUp: _release,
-                  child: touchTarget(
-                    onTap: widget.enabled ? _toggle : null,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: minHeight,
-                        minWidth: minHeight,
-                      ),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        widthFactor: 1,
-                        heightFactor: 1,
-                        child: ink,
+                child: MouseRegion(
+                  onEnter: (_) => setState(() => _hovered = true),
+                  onExit: (_) => setState(() {
+                    _hovered = false;
+                    _pointer = null;
+                  }),
+                  child: Listener(
+                    onPointerDown: (e) {
+                      if (widget.enabled &&
+                          e.buttons == kPrimaryButton &&
+                          e.kind == PointerDeviceKind.mouse) {
+                        setState(() => _pointer = e.pointer);
+                      }
+                    },
+                    onPointerCancel: _release,
+                    onPointerUp: _release,
+                    child: touchTarget(
+                      onTap: widget.enabled ? _toggle : null,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: minHeight,
+                          minWidth: minHeight,
+                        ),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: ink,
+                        ),
                       ),
                     ),
                   ),
@@ -367,7 +377,9 @@ class _TRDisclosureButtonState extends State<TRDisclosureButton>
               padding: const EdgeInsets.only(top: TRSpacing.extraSmall),
               child: DefaultTextStyle.merge(
                 style: _contentStyle(context),
-                child: widget.content,
+                child: inset == null
+                    ? widget.content
+                    : DisclosureRail(inset, child: widget.content),
               ),
             ),
           ),

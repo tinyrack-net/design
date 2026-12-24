@@ -1069,6 +1069,22 @@ Widget _disclosureRow(BuildContext context, Locale locale) => TRSettingsForm(
         ),
       ),
     ),
+    TRDisclosureRow(
+      label: Text(_pick(locale, 'Permissions', '권한', '権限')),
+      content: TRDividedRows(
+        children: [
+          TRSelect<int>.controlled(
+            label: _pick(locale, 'Group default', '그룹 기본값', 'グループの既定値'),
+            inlineValue: true,
+            value: 1,
+            items: [
+              TRSelectItem(value: 1, label: _pick(locale, 'Ask', '확인', '確認')),
+            ],
+            onValueChange: (_) {},
+          ),
+        ],
+      ),
+    ),
   ],
 );
 

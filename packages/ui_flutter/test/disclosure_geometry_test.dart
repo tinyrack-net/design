@@ -7,6 +7,111 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'support/geometry.dart';
 
 void main() {
+  for (final density in TRUiDensity.values) {
+    for (final direction in TextDirection.values) {
+      for (final scale in [1.0, 1.4]) {
+        testWidgets(
+          'expanded settings retain frame and label rails $density $direction $scale',
+          (t) async {
+            Widget choice(String label) => TRSelect<int>.controlled(
+              label: label,
+              inlineValue: true,
+              value: 1,
+              items: const [TRSelectItem(value: 1, label: 'Yes')],
+              onValueChange: (_) {},
+            );
+            await t.pumpWidget(
+              MaterialApp(
+                theme: TinyrackTheme.dark(),
+                home: Scaffold(
+                  body: Directionality(
+                    textDirection: direction,
+                    child: MediaQuery(
+                      data: MediaQueryData(
+                        textScaler: TextScaler.linear(scale),
+                      ),
+                      child: TRUiDensityScope(
+                        density: density,
+                        child: SizedBox(
+                          width: 390,
+                          child: TRSettingsForm(
+                            children: [
+                              TRDisclosureRow(
+                                defaultOpen: true,
+                                label: const Text('Group'),
+                                content: TRDividedRows(
+                                  children: [
+                                    choice('Default'),
+                                    const TRTextField(label: 'Folder'),
+                                    TRDisclosureButton(
+                                      defaultOpen: true,
+                                      label: const Text('More'),
+                                      content: TRDividedRows(
+                                        children: [choice('Tool')],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            await t.pumpAndSettle();
+            final frame = t.getRect(find.byType(TRDisclosureRow));
+            final label = t.getRect(find.text('Group'));
+            double gap(Rect r) => direction == TextDirection.ltr
+                ? r.left - frame.left
+                : frame.right - r.right;
+            final buttons = find.byType(TextButton);
+            expect(buttons, findsNWidgets(2));
+            void check() {
+              for (final b in [
+                buttons.first,
+                buttons.last,
+                find.byType(TRSeparator).first,
+              ]) {
+                final rect = t.getRect(b);
+                expect(rect.left, frame.left);
+                expect(rect.right, frame.right);
+              }
+              expectEqualGaps([
+                gap(label),
+                for (final s in ['Default', 'Folder', 'More', 'Tool'])
+                  gap(t.getRect(find.text(s))),
+              ]);
+            }
+
+            check();
+            final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+            addTearDown(mouse.removePointer);
+            await mouse.addPointer();
+            final point =
+                t.getRect(buttons.first).centerLeft + const Offset(2, 0);
+            await mouse.moveTo(point);
+            expect(
+              t.hitTestOnBinding(point).path.map((e) => e.target),
+              contains(t.renderObject(buttons.first)),
+            );
+            await t.pumpAndSettle();
+            check();
+            await mouse.down(point);
+            await t.pumpAndSettle();
+            check();
+            await mouse.cancel();
+            await t.sendKeyEvent(LogicalKeyboardKey.tab);
+            await t.pumpAndSettle();
+            check();
+          },
+        );
+      }
+    }
+  }
   testWidgets('Titled list and embedded rows bound feedback to the trigger', (
     t,
   ) async {

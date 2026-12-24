@@ -11,6 +11,7 @@ import '../../internal/focus_source.dart';
 import '../text/text.dart';
 import '../text_field/text_field.dart' show TRFieldSkeleton;
 import '../tree_nav/tree_nav.dart';
+import '../disclosure/disclosure.dart' show TRDisclosureButton;
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
@@ -76,6 +77,8 @@ class TRDividedRows extends StatelessWidget {
   Widget build(BuildContext context) {
     final gap = CardRowLayout.surface(context);
     final card = _hasHeader != null;
+    final rail = DisclosureRail.of(context, this);
+    final inset = card ? CardRowLayout.content : rail ?? 0.0;
     const arc = Radius.circular(
       TRGeneratedRadii.lg - TRGeneratedBorders.defaultWidth,
     );
@@ -94,12 +97,12 @@ class TRDividedRows extends StatelessWidget {
       Widget body = child;
       if (field) {
         body = SettingsFieldScope(
-          inset: card ? CardRowLayout.content : 0,
+          inset: inset,
           select: child is SettingsChoice,
           child: child,
         );
-      } else if (row && card) {
-        body = CardRowLayout(inset: CardRowLayout.content, child: child);
+      } else if (row && (card || rail != null)) {
+        body = CardRowLayout(inset: inset, child: child);
       } else if (!row) {
         body = card
             ? Padding(
@@ -115,14 +118,20 @@ class TRDividedRows extends StatelessWidget {
                   child: child,
                 ),
               )
-            : Padding(padding: clearance, child: child);
+            : rail != null &&
+                  child is TRDisclosureButton &&
+                  child.content is TRDividedRows
+            ? Padding(
+                padding: clearance,
+                child: DisclosureRail(rail, child: child),
+              )
+            : Padding(
+                padding: clearance.copyWith(left: inset, right: inset),
+                child: child,
+              );
       }
       if (child is SettingsTextInput || child is TRFieldSkeleton) {
-        body = SettingsFieldScope(
-          inset: card ? CardRowLayout.content : 0,
-          select: false,
-          child: body,
-        );
+        body = SettingsFieldScope(inset: inset, select: false, child: body);
       }
       return RowListScope(
         key: rowSlotKey(child),

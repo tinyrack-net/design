@@ -83,6 +83,21 @@ class RowListScope extends InheritedWidget {
 Key? rowSlotKey(Widget child) =>
     child.key == null ? null : ValueKey<Key>(child.key!);
 
+/// Transfer the parent rail to a direct list or its continuation toggle only.
+/// A list inside arbitrary padded content must not consume it again.
+class DisclosureRail extends InheritedWidget {
+  const DisclosureRail(this.inset, {required super.child, super.key});
+  final double inset;
+  static double? of(BuildContext context, Widget target) {
+    final host = context.dependOnInheritedWidgetOfExactType<DisclosureRail>();
+    return identical(host?.child, target) ? host?.inset : null;
+  }
+
+  @override
+  bool updateShouldNotify(DisclosureRail oldWidget) =>
+      oldWidget.inset != inset || oldWidget.child != child;
+}
+
 /// Wraps revealed content. Rows and surfaces inside it start a new context:
 /// they no longer inherit the enclosing list's settings geometry, and a card
 /// placed directly inside would stack a second surface on the first.
