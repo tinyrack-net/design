@@ -70,14 +70,14 @@ void main() {
 
           await show(1);
           final colors = t.element(find.text('Name')).tinyrackTheme;
-          for (final s in ['Name', 'Protocol', 'URL', 'Model']) {
+          for (final s in ['Name', 'URL', 'Model']) {
             expect(
               t.widget<Text>(find.text(s)).style?.color,
               colors.textMuted,
               reason: s,
             );
           }
-          for (final s in ['Chat', 'Custom']) {
+          for (final s in ['Protocol', 'Chat', 'Custom']) {
             expect(
               t.widget<Text>(find.text(s)).style?.color,
               colors.text,

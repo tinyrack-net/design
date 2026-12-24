@@ -19,7 +19,8 @@ import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 import '../../internal/settings_field.dart';
-import '../../internal/row_surface.dart' show SettingsRowMetrics;
+import '../../internal/row_surface.dart'
+    show SettingsRowMetrics, settingsChoiceStyle;
 import '../../internal/disclosure.dart';
 import '../adaptive_pane/adaptive_pane.dart';
 import '../drawer/drawer.dart';
@@ -1030,13 +1031,16 @@ class _TRSelectState<T> extends State<TRSelect<T>>
     }
 
     final inline = settings && widget.inlineValue && widget.label != null;
+    // Inline choices are peers of navigation rows. Only the direction of
+    // the indicator differs; stacked fields retain their caption hierarchy.
+    final choiceStyle = settingsChoiceStyle(context, uiSize);
     Widget settingContent() {
       final value = valueLine(
         Text(
           selectedLabel.isEmpty
               ? (loading ? ' ' : widget.placeholder ?? '')
               : selectedLabel,
-          style: TRGeneratedTextStyles.bodySm.copyWith(
+          style: (inline ? choiceStyle : TRGeneratedTextStyles.bodySm).copyWith(
             color: !widget.enabled
                 ? colors.textPlaceholder
                 : selectedLabel.isEmpty
@@ -1047,7 +1051,12 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       );
       final lines = <Widget>[
         if (widget.label case final label?)
-          Text(label, style: settingsLabelStyle(context, inline: inline)),
+          Text(
+            label,
+            style: inline
+                ? choiceStyle
+                : settingsLabelStyle(context, inline: false),
+          ),
         value,
       ];
       if (!inline) {
@@ -1101,14 +1110,25 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                   ),
           ),
         ),
-        layout.slot(
+        if (inline) ...[
+          SizedBox(width: TRControlMetrics.labelGapOf(uiSize)),
           TRLayerPartBoundary(
             name: 'triggerIcon',
-            child: Icon(LucideIcons.chevronDown, color: colors.textMuted),
+            child: Icon(
+              LucideIcons.chevronDown,
+              color: colors.textMuted,
+              size: disclosureChevronSize(uiSize),
+            ),
           ),
-          leading: false,
-          flush: flush,
-        ),
+        ] else
+          layout.slot(
+            TRLayerPartBoundary(
+              name: 'triggerIcon',
+              child: Icon(LucideIcons.chevronDown, color: colors.textMuted),
+            ),
+            leading: false,
+            flush: flush,
+          ),
       ],
     );
     final layerPresentation = switch (_openPresentation) {

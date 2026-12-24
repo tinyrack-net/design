@@ -250,7 +250,12 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
         : colors.textMuted;
     final contentGap = TRControlMetrics.labelGapOf(widget.uiSize);
     final indicator = _indicator(context, color: foreground);
-    final trailing = widget.trailing;
+    final trailing = widget.settings && widget.trailing is Text
+        ? DefaultTextStyle.merge(
+            style: settingsChoiceStyle(context, widget.uiSize),
+            child: widget.trailing!,
+          )
+        : widget.trailing;
     final inset = widget.settings
         ? SettingsRail.of(context)!.inset
         : widget.cardInset ??
@@ -551,6 +556,12 @@ double rowVerticalPadding(TRUiSize uiSize) => TRSpacing.small;
 
 TextStyle rowLeafLabelStyle(TRUiSize uiSize) => TRGeneratedTextStyles.bodySm
     .copyWith(fontSize: TRControlMetrics.fontSizeOf(uiSize));
+
+TextStyle settingsChoiceStyle(BuildContext context, TRUiSize size) =>
+    rowLeafLabelStyle(size).copyWith(
+      color: context.tinyrackTheme.text,
+      fontFamilyFallback: TRGeneratedFontFamilies.fallback,
+    );
 
 TextStyle rowGroupLabelStyle(TRUiSize uiSize) {
   if (uiSize == TRUiSize.md) return TRGeneratedTextStyles.label;

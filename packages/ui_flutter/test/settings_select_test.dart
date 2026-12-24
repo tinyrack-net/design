@@ -128,6 +128,7 @@ void main() {
                         children: [
                           TRNavigationRow(
                             label: const Text('Open'),
+                            trailing: const Text('Default'),
                             onPressed: () {},
                           ),
                           TRSelect<int>.controlled(
@@ -179,6 +180,23 @@ void main() {
                 direction == TextDirection.ltr ? r.left : r.right;
             expect(start(labels[i]), start(labels.first));
           }
+          TextStyle ink(String label) =>
+              t.renderObject<RenderParagraph>(find.text(label)).text.style!;
+          for (final label in ['Mode', 'All', 'Default']) {
+            expect(ink(label).fontSize, ink('Open').fontSize, reason: label);
+            expect(ink(label).color, ink('Open').color, reason: label);
+            expect(
+              ink(label).fontWeight,
+              ink('Open').fontWeight,
+              reason: label,
+            );
+          }
+          double end(String label) {
+            final rect = t.getRect(find.text(label));
+            return direction == TextDirection.ltr ? rect.right : rect.left;
+          }
+
+          expect(end('All'), end('Default'));
           expect(rows.last.height, 56);
         },
       );
