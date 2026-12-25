@@ -18,7 +18,17 @@ abstract final class SettingsRowMetrics {
   // Settings rows reach the list clip. A tighter feedback radius cuts off
   // the focus stroke where the two rounded corners intersect.
   static const radius = BorderRadius.all(Radius.circular(TRSpacing.large));
-  static const inset = TRSpacing.large;
+  // The same edge fits either a label, a text command or a square action.
+  // Derive it once from the parent's size tokens, never from a child's type.
+  static double contentInset(TRUiSize size) => math.max(
+    TRSpacing.large,
+    ghostClearance +
+        math.max(
+          TRControlMetrics.ghostInsetOf(size),
+          TRControlMetrics.iconInsetOf(size),
+        ),
+  );
+
   static const icon = TRGeneratedControlMetrics.xlIconSize;
   static const gap = TRSpacing.large;
   static const oneLine = TRSpacing.threeExtraLarge;
@@ -30,12 +40,10 @@ class SettingsRail extends InheritedWidget {
   const SettingsRail({
     required this.icons,
     required this.inset,
-    this.endInset,
     required super.child,
     super.key,
   });
   final double inset;
-  final double? endInset;
   final bool icons;
 
   static SettingsRail? of(BuildContext context) =>
@@ -43,9 +51,7 @@ class SettingsRail extends InheritedWidget {
 
   @override
   bool updateShouldNotify(SettingsRail oldWidget) =>
-      icons != oldWidget.icons ||
-      inset != oldWidget.inset ||
-      endInset != oldWidget.endInset;
+      icons != oldWidget.icons || inset != oldWidget.inset;
 }
 
 /// The shared row surface of navigation rows, tree nodes and disclosures:
@@ -255,13 +261,12 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
     final contentGap = TRControlMetrics.labelGapOf(widget.uiSize);
     final indicator = _indicator(context, color: foreground);
     final trailing = widget.trailing;
-    final rail = widget.settings ? SettingsRail.of(context)! : null;
-    final inset =
-        rail?.inset ??
-        widget.cardInset ??
-        (widget.alignToControl
-            ? TRControlMetrics.iconInsetOf(widget.uiSize)
-            : TRGeneratedSpacing.md);
+    final inset = widget.settings
+        ? SettingsRail.of(context)!.inset
+        : widget.cardInset ??
+              (widget.alignToControl
+                  ? TRControlMetrics.iconInsetOf(widget.uiSize)
+                  : TRGeneratedSpacing.md);
     final endInk = indicator == null ? opticalInset(context, trailing) : 0.0;
     final vertical = widget.settings && endInk > 0
         ? ghostClearance
@@ -424,7 +429,7 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
                                       start: true,
                                     ),
                                   ),
-                              end: edgePadding(rail?.endInset ?? inset, endInk),
+                              end: edgePadding(inset, endInk),
                             )
                             .resolve(Directionality.of(context)),
                     child: rowIconTheme(

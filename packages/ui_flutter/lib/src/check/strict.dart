@@ -66,6 +66,7 @@ const tinyrackRules = {
 
 const _actions = {
   'TRIconButton',
+  'TRSettingsAction',
   'TRWindowControl',
   'TRButton',
   'TRSwitch',
@@ -199,6 +200,7 @@ extension _StrictContracts on _CheckVisitor {
     }
     if ({
       'TRIconButton',
+      'TRSettingsAction',
       'TRWindowControl',
       'TRFieldAction',
       'TRAppShellTrigger',

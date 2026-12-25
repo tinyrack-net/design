@@ -85,6 +85,9 @@ abstract interface class TRSettingsRow implements Widget {
 /// background, clipping, icon rail and edge-to-edge dividers. Rows own activation,
 /// semantics and focus. Text keeps a compact vertical inset when it wraps;
 /// trailing hit targets share that vertical space rather than adding to it.
+/// The inherited control size fixes both content edges, even while loading.
+/// Place independent actions in the trailing slot of a static row. Let them
+/// inherit the group size; they own focus, semantics and the full hit target.
 /// A trailing switch track ends at the same inset as a static icon, in either
 /// direction. The unused hit area extends inward, toward the label.
 class TRSettingsGroup extends StatelessWidget {
@@ -160,33 +163,13 @@ class _SettingsSurface extends StatelessWidget {
       return TRFlowColumn.related(children: cards);
     }
     final colors = context.tinyrackTheme;
-    // Only a control on the leading edge can move the label column.
-    // Embedded forms take both edges from their surrounding frame.
+    // Embedded requests inherit their frame. Standalone sections reserve the
+    // action clearance before data loads, independent of both child lists.
     final inset =
         embeddedInset ??
-        surfaceRail(SettingsRowMetrics.inset, [
-          for (final child in children)
-            if (child is! TRSettingsRow)
-              opticalInset(context, child, start: true),
-        ]);
-    final endInset =
-        embeddedInset ??
-        surfaceRail(SettingsRowMetrics.inset, [
-          for (final child in children)
-            if (child is TRNavigationRow)
-              // A menu can become a text command after a partial read. Reserve
-              // the same rail for its placeholder and the loaded action group.
-              if (opticalInset(context, child.trailing) case final offset
-                  when offset > 0) ...[
-                offset,
-                TRControlMetrics.ghostInsetOf(
-                  TRUiDensityScope.resolveSize(context, child.uiSize),
-                ),
-              ] else
-                0.0
-            else if (child is! TRSettingsRow)
-              opticalInset(context, child),
-        ]);
+        SettingsRowMetrics.contentInset(
+          TRUiDensityScope.resolveSize(context, null),
+        );
     Widget slot(int index, Widget child) {
       final textRow =
           child is SettingsTextInput || child is SettingsTextPlaceholder;
@@ -208,7 +191,6 @@ class _SettingsSurface extends StatelessWidget {
                 container: true,
                 child: SettingsFieldScope(
                   inset: inset,
-                  endInset: endInset,
                   select: child is SettingsChoice,
                   textRow: textRow,
                   child: child is SettingsFullRow
@@ -222,10 +204,7 @@ class _SettingsSurface extends StatelessWidget {
                                 opticalInset(context, child, start: true),
                               ),
                               vertical,
-                              edgePadding(
-                                endInset,
-                                opticalInset(context, child),
-                              ),
+                              edgePadding(inset, opticalInset(context, child)),
                               vertical,
                             ),
                             child: FramedActions(child: child),
@@ -243,7 +222,6 @@ class _SettingsSurface extends StatelessWidget {
     final content = SettingsRail(
       icons: icons,
       inset: inset,
-      endInset: endInset,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

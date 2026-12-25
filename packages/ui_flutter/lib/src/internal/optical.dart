@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../components/button/button_widget.dart';
+import '../components/button/button.dart';
 import '../components/menu/menu.dart';
 import '../components/tooltip/tooltip.dart';
 import '../tokens.dart';
@@ -55,6 +55,9 @@ class ActionRail {
 double opticalInset(BuildContext context, Widget? child, {bool start = false}) {
   double icon(TRUiSize? size) =>
       TRControlMetrics.iconInsetOf(TRUiDensityScope.resolveSize(context, size));
+  double text(TRUiSize? size) => TRControlMetrics.ghostInsetOf(
+    TRUiDensityScope.resolveSize(context, size),
+  );
   double group(List<Widget> children, TextDirection? direction) {
     final reversed =
         direction != null && direction != Directionality.of(context);
@@ -79,12 +82,12 @@ double opticalInset(BuildContext context, Widget? child, {bool start = false}) {
     Flexible() => opticalInset(context, child.child, start: start),
     IgnorePointer() => opticalInset(context, child.child, start: start),
     Opacity() => opticalInset(context, child.child, start: start),
+    TRSettingsAction(icon: != null) => icon(null),
+    TRSettingsAction() => text(null),
     TRIconButton(appearance: TRAppearance.ghost) => icon(child.uiSize),
     final TRGhostIconSlot slot => icon(slot.ghostIconSize(context)),
     TRMenu(label: != null, primaryAction: null) => icon(child.uiSize),
-    TRButton(appearance: TRAppearance.ghost) => TRControlMetrics.ghostInsetOf(
-      TRUiDensityScope.resolveSize(context, child.uiSize),
-    ),
+    TRButton(appearance: TRAppearance.ghost) => text(child.uiSize),
     Row() => group(child.children, child.textDirection),
     Wrap(direction: Axis.horizontal) => group(
       child.children,

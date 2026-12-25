@@ -22,13 +22,15 @@ Expression? _arg(Expression? widget, String name) {
   return null;
 }
 
+const _settingsLists = {'TRSettingsGroup', 'TRSettingsForm'};
 const _groups = {
   'TRListCard',
   'TRNavigationGroup',
   'TRDividedRows',
-  'TRSettingsForm',
+  ..._settingsLists,
 };
 const _controls = {
+  ..._settingsLists,
   'TRWindowControl',
   'TRDesktopTitleBar',
   'TRNavigationRow',
@@ -40,6 +42,7 @@ const _controls = {
   'TRSelect',
   'TRButton',
   'TRIconButton',
+  'TRSettingsAction',
   'TRSwitch',
 };
 
@@ -256,7 +259,8 @@ extension _LayoutContracts on _CheckVisitor {
           DotShorthandPropertyAccess() => appearance.propertyName.element,
           _ => null,
         };
-        if ((type == 'TRMenu' &&
+        if (type == 'TRSettingsAction' ||
+            (type == 'TRMenu' &&
                 const {
                   'icon',
                   'split',
@@ -280,7 +284,84 @@ extension _LayoutContracts on _CheckVisitor {
     });
   }
 
-  void _checkOwnedGaps(InstanceCreationExpression node) {
+  // Only walk the single-child rail. A composite accessory, artwork or
+  // custom widget owns its internal layout, including any gaps in a Row.
+  void _checkRail(Expression? slot, {String? name}) {
+    if (slot == null) return;
+    const wrappers = {
+      'Semantics',
+      'KeyedSubtree',
+      'Align',
+      'Center',
+      'Tooltip',
+      'TRTooltip',
+      'Padding',
+      'AnimatedPadding',
+      'Container',
+      'AnimatedContainer',
+      'SizedBox',
+      'Transform',
+    };
+    _walkSlot(slot, (part) {
+      final kind = _widget(part);
+      if (!wrappers.contains(kind)) return false;
+      final height = _resolve(_arg(part, 'height'));
+      final fixed = height != null && height is! NullLiteral;
+      final moved =
+          kind == 'Transform' && part.constructorName.name?.name == 'translate';
+      final inset = _horizontalInset(_arg(part, 'padding'));
+      final directRow =
+          name == null &&
+          kind == 'Padding' &&
+          _widget(_resolve(_arg(part, 'child'))) == 'TRNavigationRow';
+      if (!fixed && !moved && !inset && !directRow) return true;
+      _walkSlot(
+        _arg(part, 'child'),
+        (child) {
+          final type = _widget(child);
+          if (wrappers.contains(type)) return true;
+          final content = name == null
+              ? const {
+                  'TRNavigationRow',
+                  'TRDisclosureRow',
+                  'TRTextField',
+                  'TRTextarea',
+                  'TRSelect',
+                  'TRRadioGroup',
+                  'TRFieldSkeleton',
+                }.contains(type)
+              : type == 'Icon' ||
+                    (const {'label', 'description'}.contains(name) &&
+                        const {'Text', 'TRText'}.contains(type));
+          final accessory =
+              name != null &&
+              (_controls.contains(type) ||
+                  const {'TRMenu', 'Text', 'TRText'}.contains(type));
+          if (!content && !accessory) {
+            return false;
+          }
+          void report(String rule) => _add(
+            identical(part.root, slot.root) ? part : slot,
+            rule,
+            tinyrackRules[rule]!,
+            'Remove the wrapper and let the parent align its slots.',
+          );
+          if (fixed) report('layout/control-height');
+          if (moved) report('layout/control-transform');
+          if (directRow || (inset && content)) report('layout/row-padding');
+          return false;
+        },
+        singleChild: true,
+        followHelpers: true,
+      );
+      return true;
+    }, followHelpers: true);
+  }
+
+  void _checkOwnedGaps(
+    InstanceCreationExpression node, {
+    bool settings = false,
+  }) {
     _walkSlot(_arg(node, 'children'), (item) {
       final kind = _widget(item);
       // A sized child is content. Keep shrink/expand and unsized placeholders
@@ -293,7 +374,7 @@ extension _LayoutContracts on _CheckVisitor {
       if (kind == 'Spacer' ||
           (kind == 'SizedBox' &&
               !supplied('child') &&
-              (supplied('width') || supplied('height')))) {
+              (supplied('height') || (!settings && supplied('width'))))) {
         _add(
           identical(item.root, node.root) ? item : node,
           'layout/double-spacing',
@@ -302,7 +383,7 @@ extension _LayoutContracts on _CheckVisitor {
         );
       }
       return false; // Nested layouts own their own children.
-    });
+    }, followHelpers: settings);
   }
 
   // A builder must return the group, not an individual field inside a
@@ -425,6 +506,40 @@ extension _LayoutContracts on _CheckVisitor {
       _checkEmbeddedFields(node);
     }
     _checkDisclosure(node, owner);
+    if (_settingsLists.contains(owner)) {
+      _checkRail(_arg(node, 'children'));
+      _checkOwnedGaps(node, settings: true);
+    }
+    if (const {
+          'Padding',
+          'AnimatedPadding',
+          'Container',
+          'AnimatedContainer',
+        }.contains(owner) &&
+        _widget(_resolve(_arg(node, 'child'))) == 'TRSettingsAction' &&
+        _horizontalInset(_arg(node, 'padding'))) {
+      const rule = 'layout/row-action-padding';
+      _add(
+        node,
+        rule,
+        tinyrackRules[rule]!,
+        'Pass TRSettingsAction directly to trailing.',
+      );
+    }
+    if (owner == 'Transform' &&
+        node.constructorName.name?.name == 'translate' &&
+        const {
+          ..._settingsLists,
+          'TRSettingsAction',
+        }.contains(_widget(_resolve(_arg(node, 'child'))))) {
+      const rule = 'layout/control-transform';
+      _add(
+        node,
+        rule,
+        tinyrackRules[rule]!,
+        'Remove the offset around the settings component.',
+      );
+    }
     if (owner == 'TRCard' &&
         node.constructorName.name?.name == 'media' &&
         _widget(_resolve(_arg(node, 'child'))) == 'ClipRRect') {
@@ -468,6 +583,16 @@ extension _LayoutContracts on _CheckVisitor {
       _checkRowActions(_arg(node, 'action'));
     }
     if (owner == 'TRNavigationRow') {
+      for (final name in [
+        'leading',
+        'label',
+        'description',
+        'trailing',
+        'actionPlaceholder',
+        'reorderHandle',
+      ]) {
+        _checkRail(_arg(node, name), name: name);
+      }
       _checkRowActions(_arg(node, 'leading'));
       _checkRowActions(_arg(node, 'trailing'));
     }
@@ -741,7 +866,8 @@ extension _LayoutContracts on _CheckVisitor {
             'Use a row here or move the card outside the group.',
           );
         }
-        if (kind == 'Padding' &&
+        if (!_settingsLists.contains(owner) &&
+            kind == 'Padding' &&
             _widget(_resolve(_arg(item, 'child'))) == 'TRNavigationRow') {
           _add(
             part,
@@ -751,7 +877,8 @@ extension _LayoutContracts on _CheckVisitor {
           );
         }
         if (kind == 'TRSeparator' ||
-            (kind == 'SizedBox' &&
+            (!_settingsLists.contains(owner) &&
+                kind == 'SizedBox' &&
                 _arg(item, 'height') != null &&
                 _arg(item, 'child') == null)) {
           _add(

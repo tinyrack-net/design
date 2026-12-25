@@ -81,6 +81,64 @@ bool compact(f.BoxConstraints c) => c.maxWidth < 600;
   void source(String value) =>
       File('${root.path}/lib/main.dart').writeAsStringSync(value);
 
+  test('settings and navigation slots own alignment in both modes', () async {
+    source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+const gap=ui.TRSpacing.small;
+const inset=EdgeInsetsDirectional.only(start:gap);
+const text=Text('Name');
+const icon=Icon(null);
+final row=ui.TRNavigationRow(label:text);
+Widget shifted() => Transform.translate(offset:Offset(gap,0),child:row);
+final extras=[if(true) Spacer(), SizedBox(height:gap,child:null)];
+final form=ui.TRSettingsForm(children:[shifted(),...extras,
+  Padding(padding:inset,child:ui.TRTextField(label:'Name')),
+  SizedBox(height:gap,child:Semantics(child:row)),
+]);
+final group=ui.TRSettingsGroup(children:[row]);
+final moved=Transform.translate(offset:Offset(0,gap),child:group);
+final fixed=SizedBox(height:gap,child:form);
+final bad=ui.TRNavigationRow(
+  label:Padding(padding:inset,child:text),
+  description:Transform.translate(offset:Offset(gap,0),child:text),
+  leading:Semantics(child:Padding(padding:inset,child:icon)),
+  trailing:SizedBox(height:gap,child:icon),
+);
+final good=ui.TRNavigationRow(label:Padding(padding:EdgeInsets.only(top:gap),child:text),
+  leading:Padding(padding:EdgeInsets.zero,child:icon),
+  trailing:Padding(padding:inset,child:text));
+final valid=ui.TRSettingsForm(children:[good,SizedBox.shrink(),SizedBox(width:gap),
+  SizedBox(height:gap,child:text),Row(children:[icon,Spacer(),text])]);
+final outside=Padding(padding:inset,child:group);
+final action=ui.TRSettingsAction(label:'Reset',onPressed:null);
+final edit=ui.TRSettingsAction.icon(label:'Edit',icon:icon,onPressed:null);
+final direct=ui.TRNavigationRow.staticContent(label:text,trailing:action);
+final padded=ui.TRNavigationRow.staticContent(label:text,trailing:Padding(padding:inset,child:edit));
+final nested=ui.TRNavigationRow.staticContent(label:text,trailing:Padding(padding:inset,child:Semantics(child:action)));
+final forced=SizedBox(height:gap,child:action);
+final offset=Transform.translate(offset:Offset(gap,0),child:edit);
+''');
+    for (final strict in [false, true]) {
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path, strict: strict),
+      );
+      expect(
+        result.violations
+            .where((v) => v.ruleId.startsWith('layout/'))
+            .map((v) => v.ruleId),
+        unorderedEquals([
+          ...List.filled(4, 'layout/control-transform'),
+          ...List.filled(4, 'layout/control-height'),
+          ...List.filled(2, 'layout/row-action-padding'),
+          ...List.filled(3, 'layout/row-padding'),
+          ...List.filled(2, 'layout/double-spacing'),
+        ]),
+        reason: 'strict=$strict: ${result.violations}',
+      );
+    }
+  });
+
   test('window controls own their height and require action labels', () async {
     source('''
 import 'package:flutter/widgets.dart';

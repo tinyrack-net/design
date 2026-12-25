@@ -29,6 +29,75 @@ void main() {
         child: Text(label),
       );
       testWidgets(
+        'settings frames reserve both edges before actions mount $dir $size',
+        (t) async {
+          for (final scale in [1.0, 1.4]) {
+            Rect? reference;
+            for (final action in <Widget?>[
+              null,
+              const TRSkeleton.iconAction(animate: false),
+              const TRMenu.icon(
+                icon: Icon(Icons.more_horiz),
+                label: 'More',
+                menuChildren: [Text('Option')],
+              ),
+              ghost('Disconnect'),
+              const TRButton(
+                appearance: TRAppearance.ghost,
+                onPressed: null,
+                child: Text('Disabled'),
+              ),
+            ]) {
+              await t.pumpWidget(
+                app(
+                  MediaQuery(
+                    data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+                    child: TRSettingsForm(
+                      children: [
+                        TRNavigationRow.staticContent(
+                          label: const Text('Login'),
+                          trailing: action,
+                        ),
+                        TRNavigationRow.toggle(
+                          label: const Text('Enabled'),
+                          checked: action != null,
+                          onChanged: (_) {},
+                        ),
+                        const SizedBox(
+                          key: ValueKey('bounds'),
+                          height: TRSpacing.medium,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+              await t.pumpAndSettle();
+              final frame = t.getRect(find.byType(TRSettingsForm));
+              final bounds = t.getRect(find.byKey(const ValueKey('bounds')));
+              reference ??= bounds;
+              expectEqualGaps([
+                start(frame, reference),
+                end(frame, reference),
+                start(frame, bounds),
+                end(frame, bounds),
+                start(frame, t.getRect(find.text('Login'))),
+                start(frame, t.getRect(find.text('Enabled'))),
+                if (action is TRButton)
+                  end(
+                    frame,
+                    t.getRect(
+                      find.text(
+                        action.onPressed == null ? 'Disabled' : 'Disconnect',
+                      ),
+                    ),
+                  ),
+              ]);
+            }
+          }
+        },
+      );
+      testWidgets(
         'trailing actions keep sibling settings starts aligned $dir $size',
         (t) async {
           final icon = TRIconButton(

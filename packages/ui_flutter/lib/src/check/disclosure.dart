@@ -111,7 +111,7 @@ extension _DisclosureContracts on _CheckVisitor {
         }
       }
     }
-    final list = _groups.contains(owner) || owner == 'TRSettingsGroup';
+    final list = _groups.contains(owner);
     final proxy = const {
       'Semantics',
       'Focus',

@@ -1073,6 +1073,21 @@ Widget _disclosureRow(BuildContext context, Locale locale) => TRSettingsSection(
         label: Text(_pick(locale, 'Storage', '저장 공간', 'ストレージ')),
         trailing: const Text('12 GB'),
       ),
+      TRNavigationRow.staticContent(
+        label: Text(_pick(locale, 'Account', '계정', 'アカウント')),
+        trailing: TRSettingsAction(
+          label: _pick(locale, 'Disconnect', '연결 해제', '連携解除'),
+          onPressed: () {},
+        ),
+      ),
+      TRNavigationRow.staticContent(
+        label: Text(_pick(locale, 'Devices', '기기', 'デバイス')),
+        trailing: TRSettingsAction.icon(
+          icon: const Icon(Icons.refresh),
+          label: _pick(locale, 'Refresh devices', '기기 새로고침', 'デバイスを更新'),
+          onPressed: () {},
+        ),
+      ),
       TRDisclosureRow(
         label: Text(_pick(locale, 'Backups', '백업', 'バックアップ')),
         summary: Text(_pick(locale, 'Daily', '매일', '毎日')),
