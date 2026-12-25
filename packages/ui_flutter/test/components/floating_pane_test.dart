@@ -85,7 +85,7 @@ void main() {
             await tester.pumpAndSettle();
             expect(
               find.byType(BackdropFilter),
-              findsNWidgets(floating ? 2 : 0),
+              findsNWidgets(floating ? 3 : 0),
             );
             final label = find.text(title);
             final rect = tester.getRect(label);

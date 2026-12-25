@@ -155,9 +155,9 @@ class _HeaderFade extends StatelessWidget {
       stops: const [0, .25, .5, .625, .78, .9, 1],
       colors: [
         Colors.transparent,
-        Colors.white.withValues(alpha: .06),
-        Colors.white.withValues(alpha: .18),
-        Colors.white.withValues(alpha: .36),
+        Colors.white.withValues(alpha: .10),
+        Colors.white.withValues(alpha: .28),
+        Colors.white.withValues(alpha: .46),
         Colors.white.withValues(alpha: .72),
         Colors.white.withValues(alpha: .94),
         Colors.white,

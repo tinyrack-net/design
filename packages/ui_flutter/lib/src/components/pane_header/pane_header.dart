@@ -240,6 +240,15 @@ class TRPaneHeader extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       child: title,
     );
+    final floating = _FloatState.of(context);
+    // Diffuse only the glyphs passing behind the caption, not the whole
+    // header. The tooltip and the title paint above the filter. Search and
+    // interactive custom titles keep their own layout and focus identity.
+    final soften =
+        floating != null &&
+        floating.keepTitle &&
+        !floating.titleSurface &&
+        floating.progress > 0;
     final identity = _TRPaneHeaderIdentity(
       endsWithMenu: title is _MenuTitle && description == null,
       title: description != null && paneActions.isEmpty
@@ -248,7 +257,29 @@ class TRPaneHeader extends StatelessWidget {
           ? Tooltip(
               message: caption.data!,
               excludeFromSemantics: true,
-              child: oneLine,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  if (soften)
+                    Positioned.fill(
+                      left: -TRSpacing.extraSmall,
+                      right: -TRSpacing.extraSmall,
+                      child: IgnorePointer(
+                        child: ClipRRect(
+                          borderRadius: const BorderRadius.all(TRRadii.small),
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(
+                              sigmaX: TRSpacing.extraSmall * floating.progress,
+                              sigmaY: TRSpacing.extraSmall * floating.progress,
+                            ),
+                            child: const SizedBox.expand(),
+                          ),
+                        ),
+                      ),
+                    ),
+                  oneLine,
+                ],
+              ),
             )
           : oneLine,
       description: description,

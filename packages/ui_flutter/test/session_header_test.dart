@@ -43,7 +43,7 @@ void main() {
         final edge = height.round();
         expect(
           light(edge ~/ 2),
-          inInclusiveRange(36, 58),
+          inInclusiveRange(64, 82),
           reason: 'retain faint body ink behind the title',
         );
         expect(
@@ -348,8 +348,23 @@ void main() {
           );
           expect(
             find.byType(BackdropFilter),
-            findsNWidgets(offset == 0 ? 0 : 2),
+            findsNWidgets(offset == 0 ? 0 : 3),
           );
+          if (offset > 0) {
+            final filters = t.widgetList<BackdropFilter>(
+              find.byType(BackdropFilter),
+            );
+            final region = filters
+                .map((w) => t.getRect(find.byWidget(w)))
+                .singleWhere((r) => r.contains(first.center));
+            expect(region.contains(first.topLeft), isTrue);
+            expect(region.width, lessThan(first.width + 2 * TRSpacing.small));
+            expect(region.bottom, lessThan(t.getRect(header).bottom));
+            expect(
+              find.ancestor(of: title, matching: find.byType(BackdropFilter)),
+              findsNothing,
+            );
+          }
         }
       },
     );

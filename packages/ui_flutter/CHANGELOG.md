@@ -1,4 +1,5 @@
 ## Unreleased
+- Diffuse overlapping body text only behind pinned text titles, without tinting the surrounding panel.
 - Soften the transparent header fade and restore full body contrast at the header edge.
 - Group settings disclosures into independent cards with persistent keys and a shared header/body surface. Keep ordinary form rows together.
 - Settings disclosures share sibling row heights, inset separators, a subtle content surface, vertical chevrons and optional noninteractive summaries.
