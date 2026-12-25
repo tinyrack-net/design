@@ -66,6 +66,7 @@ const publicTypes = <Type>[
   TRCardFooter,
   TRCardHeader,
   TRSectionHeader,
+  TRSettingsSection,
   TRCardPadding,
   TRCardTitle,
   TRCardVariant,

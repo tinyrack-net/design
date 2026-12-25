@@ -231,6 +231,17 @@ abstract final class TRControlMetrics {
 abstract final class TRTypography {
   static const bold = TRGeneratedFontWeights.bold;
   static const medium = TRGeneratedFontWeights.medium;
+
+  /// Same section hierarchy at either control density. System text scaling
+  /// is applied by Text rather than by the density scope.
+  static const settingsGroupLabel = TextStyle(
+    fontFamily: TRGeneratedFontFamilies.body,
+    fontFamilyFallback: TRGeneratedFontFamilies.fallback,
+    fontSize: TRGeneratedTypographySizes.settingsGroupLabel,
+    height: TRGeneratedTypographyLineHeights.settingsGroupLabel,
+    fontWeight: TRGeneratedFontWeights.medium,
+    letterSpacing: TRGeneratedTypographyTracking.none,
+  );
   static const labelSize = TRGeneratedTypographySizes.sm;
   static const caption = TRGeneratedTextStyles.caption;
   static const label = TRGeneratedTextStyles.label;

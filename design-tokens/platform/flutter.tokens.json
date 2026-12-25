@@ -149,6 +149,11 @@
   },
   "typography": {
     "lineHeight": {
+      "settingsGroupLabel": {
+        "$type": "number",
+        "$value": 1.3846153846153846,
+        "$extensions": { "net.tinyrack": { "output": "1.3846153846153846" } }
+      },
       "reading": {
         "$type": "number",
         "$value": 1.7,
@@ -156,6 +161,11 @@
       }
     },
     "fontSize": {
+      "settingsGroupLabel": {
+        "$type": "dimension",
+        "$value": { "value": 0.8125, "unit": "rem" },
+        "$extensions": { "net.tinyrack": { "output": "0.8125rem" } }
+      },
       "readingTitle": {
         "$type": "dimension",
         "$value": { "value": 1.375, "unit": "rem" },

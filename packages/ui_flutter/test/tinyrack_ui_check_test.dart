@@ -103,6 +103,50 @@ final good=Row(children:[close]);
     }
   });
 
+  test('strict settings titles own heading roles and insets', () async {
+    source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+final light=ui.TinyrackTheme.light();
+final dark=ui.TinyrackTheme.dark();
+final form=ui.TRSettingsForm(children:[]);
+final group=ui.TRSettingsGroup(children:[]);
+final heading=ui.TRSectionHeader(title:'Access');
+final inset=EdgeInsets.all(ui.TRSpacing.medium);
+final role=ui.TRTextVariant.headingSm;
+final manual=Padding(padding:inset,child:ui.TRText('Access',variant:role));
+final old=ui.TRFlowColumn.group(children:[heading,if (enabled) form]);
+final padded=Column(children:[manual,Padding(padding:inset,child:group)]);
+final row=ListView(children:[Row(children:[Expanded(child:heading)]),group]);
+final card=ui.TRCard(header:heading,child:form);
+final duplicate=ui.TRSettingsSection(title:'A',child:Padding(padding:inset,child:form));
+final wrong=ui.TRSettingsSection(title:'A',child:group,trailing:heading);
+final empty=ui.TRSettingsSection(title:' ',child:form);
+final enabled=true;
+class TRSectionHeader extends SizedBox {}
+final valid=ui.TRSettingsSection(title:'A',description:'Details',trailing:Text('Edit'),child:group);
+final explanation=Column(children:[Text('Read this'),form,Padding(padding:inset,child:ui.TRText('Info',variant:ui.TRTextVariant.bodySm)),group]);
+final other=Column(children:[heading,Text('Article'),form,TRSectionHeader(),group]);
+final alternate=Column(children:[if(enabled) heading else form]);
+final ordinary=ui.TRCard(header:heading,child:Text('Story'));
+final lazy=ui.TRSettingsSection.heading(title:'Lazy');
+''');
+    for (final strict in [false, true]) {
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path, strict: strict),
+      );
+      expect(
+        result.violations.map((v) => (v.ruleId, v.line)),
+        unorderedEquals([
+          if (strict)
+            for (final line in [11, 12, 13, 14, 15, 16, 17])
+              ('layout/settings-section', line),
+        ]),
+        reason: 'strict=$strict: ${result.violations}',
+      );
+    }
+  });
+
   test('settings commands and inline editors keep dedicated roles', () async {
     source('''
 import 'package:flutter/widgets.dart';

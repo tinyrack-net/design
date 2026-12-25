@@ -5,6 +5,7 @@ import '../../internal/disclosure.dart';
 import '../../internal/optical.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
+import '../../layout_flow.dart';
 import '../../types.dart';
 import '../../ui_density.dart';
 import '../card/card.dart';
@@ -247,7 +248,13 @@ class TRNavigationPane extends StatelessWidget {
       padding: effectivePadding.add(EdgeInsets.only(top: topInset)),
       itemCount: children.length,
       itemBuilder: (context, index) => children[index],
-      separatorBuilder: (context, index) => SizedBox(height: sectionGap),
+      separatorBuilder: (context, index) => SizedBox(
+        height:
+            children[index] is TRSettingsSection &&
+                children[index + 1] is TRSettingsSection
+            ? TRLayoutGap.pageGroup
+            : sectionGap,
+      ),
     );
   }
 }

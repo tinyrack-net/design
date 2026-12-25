@@ -1065,41 +1065,44 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
   ),
 );
 
-Widget _disclosureRow(BuildContext context, Locale locale) => TRSettingsForm(
-  children: [
-    TRNavigationRow.staticContent(
-      label: Text(_pick(locale, 'Storage', '저장 공간', 'ストレージ')),
-      trailing: const Text('12 GB'),
-    ),
-    TRDisclosureRow(
-      label: Text(_pick(locale, 'Backups', '백업', 'バックアップ')),
-      summary: Text(_pick(locale, 'Daily', '매일', '毎日')),
-      content: Text(
-        _pick(
-          locale,
-          'Last backup: 09:00',
-          '마지막 백업: 09:00',
-          '前回のバックアップ: 09:00',
+Widget _disclosureRow(BuildContext context, Locale locale) => TRSettingsSection(
+  title: _pick(locale, 'Advanced settings', '고급 설정', '詳細設定'),
+  child: TRSettingsForm(
+    children: [
+      TRNavigationRow.staticContent(
+        label: Text(_pick(locale, 'Storage', '저장 공간', 'ストレージ')),
+        trailing: const Text('12 GB'),
+      ),
+      TRDisclosureRow(
+        label: Text(_pick(locale, 'Backups', '백업', 'バックアップ')),
+        summary: Text(_pick(locale, 'Daily', '매일', '毎日')),
+        content: Text(
+          _pick(
+            locale,
+            'Last backup: 09:00',
+            '마지막 백업: 09:00',
+            '前回のバックアップ: 09:00',
+          ),
         ),
       ),
-    ),
-    TRDisclosureRow(
-      label: Text(_pick(locale, 'Permissions', '권한', '権限')),
-      content: TRDividedRows(
-        children: [
-          TRSelect<int>.controlled(
-            label: _pick(locale, 'Group default', '그룹 기본값', 'グループの既定値'),
-            inlineValue: true,
-            value: 1,
-            items: [
-              TRSelectItem(value: 1, label: _pick(locale, 'Ask', '확인', '確認')),
-            ],
-            onValueChange: (_) {},
-          ),
-        ],
+      TRDisclosureRow(
+        label: Text(_pick(locale, 'Permissions', '권한', '権限')),
+        content: TRDividedRows(
+          children: [
+            TRSelect<int>.controlled(
+              label: _pick(locale, 'Group default', '그룹 기본값', 'グループの既定値'),
+              inlineValue: true,
+              value: 1,
+              items: [
+                TRSelectItem(value: 1, label: _pick(locale, 'Ask', '확인', '確認')),
+              ],
+              onValueChange: (_) {},
+            ),
+          ],
+        ),
       ),
-    ),
-  ],
+    ],
+  ),
 );
 
 Widget _disclosureButton(BuildContext context, Locale locale) =>

@@ -14,6 +14,7 @@ import '../tree_nav/tree_nav.dart';
 import '../disclosure/disclosure.dart' show TRDisclosureButton;
 import '../../theme.dart';
 import '../../tokens.dart';
+import '../../layout_flow.dart';
 import '../../types.dart';
 import '../../ui_density.dart';
 import '../separator/separator.dart';
@@ -182,7 +183,73 @@ class TRDividedRows extends StatelessWidget {
   }
 }
 
-/// A heading shared by settings cards, lists and forms. Its parent owns insets.
+/// A non-interactive heading aligned to the outside of a settings surface.
+/// The section owns the heading-to-content gap. Place siblings in
+/// [TRFlowColumn.pageGroups]. A trailing action owns its own semantics.
+class TRSettingsSection extends StatelessWidget {
+  const TRSettingsSection({
+    required this.title,
+    required Widget this.child,
+    this.description,
+    this.trailing,
+    super.key,
+  });
+
+  /// For a lazy list whose first card is built by a separate sliver. The
+  /// heading includes the same bottom gap as the composed section.
+  const TRSettingsSection.heading({
+    required this.title,
+    this.description,
+    this.trailing,
+    super.key,
+  }) : child = null;
+
+  final String title;
+  final String? description;
+  final Widget? trailing;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final caption = Semantics(
+      header: true,
+      child: Text(
+        title,
+        style: TRTypography.settingsGroupLabel.copyWith(
+          color: context.tinyrackTheme.textMuted,
+        ),
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (trailing case final action?)
+          Row(
+            spacing: TRLayoutGap.inline,
+            children: [
+              Expanded(child: caption),
+              action,
+            ],
+          )
+        else
+          caption,
+        if (description case final detail?) ...[
+          const SizedBox(height: TRLayoutGap.caption),
+          TRText(
+            detail,
+            variant: TRTextVariant.bodySm,
+            color: TRTextColor.muted,
+          ),
+        ],
+        const SizedBox(height: TRLayoutGap.heading),
+        ?child,
+      ],
+    );
+  }
+}
+
+/// A general heading for non-settings cards, lists and forms. Its parent owns insets.
 class TRSectionHeader extends StatelessWidget {
   const TRSectionHeader({
     required this.title,

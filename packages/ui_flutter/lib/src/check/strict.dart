@@ -4,6 +4,8 @@ part of 'tinyrack_ui_check.dart';
 const tinyrackRules = {
   'layout/header-actions':
       'Use semantic commands instead of manually grouped header buttons.',
+  'layout/settings-section':
+      'Use TRSettingsSection for a settings card title and its insets.',
   'layout/settings-list': 'TRTextRows in settings mode already owns a group.',
   'layout/settings-command':
       'Use a full-width command row inside a settings form.',
@@ -72,10 +74,92 @@ const _actions = {
 };
 
 extension _StrictContracts on _CheckVisitor {
+  void _settingsSectionIssue(AstNode target) {
+    const rule = 'layout/settings-section';
+    _add(
+      target,
+      rule,
+      tinyrackRules[rule]!,
+      'Pass title, description and trailing to TRSettingsSection without extra headers or padding.',
+    );
+  }
+
+  // Only explicit heading roles count. Body text (even padded or bold) can
+  // legitimately introduce a form. Never inspect unrelated accessory slots.
+  bool _settingsHeading(Expression? item) {
+    final kind = _widget(item);
+    if (const {
+      'TRSectionHeader',
+      'TRCardHeader',
+      'TRCardTitle',
+    }.contains(kind)) {
+      return true;
+    }
+    if (kind == 'Semantics') {
+      final header = _resolve(_arg(item, 'header'));
+      return header is BooleanLiteral && header.value;
+    }
+    if (kind != 'TRText') return false;
+    final variant = _resolve(_arg(item, 'variant'));
+    final element = switch (variant) {
+      Identifier() => variant.element,
+      PropertyAccess() => variant.propertyName.element,
+      DotShorthandPropertyAccess() => variant.propertyName.element,
+      _ => null,
+    };
+    return _fromTinyrack(element) &&
+        _ownerName(element) == 'TRTextVariant' &&
+        const {
+          'headingSm',
+          'headingMd',
+          'headingLg',
+          'display',
+          'displayLg',
+        }.contains(element?.lookupName);
+  }
+
+  bool _hasSettingsHeading(Expression? raw) {
+    var found = false;
+    _walkSlot(raw, (item) {
+      found |= _settingsHeading(item);
+      return const {
+        'Padding',
+        'Align',
+        'Expanded',
+        'Flexible',
+        'Row',
+      }.contains(_widget(item));
+    });
+    return found;
+  }
+
+  void _checkSectionSlots(InstanceCreationExpression node) {
+    final title = _resolve(_arg(node, 'title'));
+    if (title is StringLiteral && title.stringValue?.trim() == '') {
+      _settingsSectionIssue(_arg(node, 'title')!);
+    }
+    for (final slot in ['child', 'trailing']) {
+      final raw = _arg(node, slot);
+      if (raw == null) continue;
+      _walkSlot(raw, (item) {
+        if (_widget(item) == 'Padding' || _settingsHeading(item)) {
+          _settingsSectionIssue(raw);
+        }
+        return false;
+      });
+    }
+  }
+
   void _strictWidget(InstanceCreationExpression node) {
     final kind = _widget(node);
     if (kind == null) return;
     final child = _widget(_resolve(_arg(node, 'child')));
+    if (kind == 'TRSettingsSection') _checkSectionSlots(node);
+    if (kind == 'TRCard' &&
+        const {'TRSettingsForm', 'TRSettingsGroup'}.contains(child) &&
+        _hasSettingsHeading(_arg(node, 'header'))) {
+      _settingsSectionIssue(node);
+    }
     if (kind == 'TRListCard' || kind == 'TRCard') {
       final header = _resolve(_arg(node, 'header'));
       if (_widget(header) == 'Padding' || child == 'Padding') {

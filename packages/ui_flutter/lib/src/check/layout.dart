@@ -670,7 +670,7 @@ extension _LayoutContracts on _CheckVisitor {
     bool adjacent = false;
     bool manualDivider = false;
     // Track which surfaces could immediately precede the current element.
-    const row = 1, line = 2;
+    const row = 1, line = 2, heading = 4;
     // Does this collection end in a row on at least one path? Do not count
     // mutually exclusive branches as siblings. Walk loop bodies twice at most.
     int visit(CollectionElement part, int previous) {
@@ -698,6 +698,28 @@ extension _LayoutContracts on _CheckVisitor {
       if (part is! Expression) return 0;
       final item = _resolve(part);
       final kind = _widget(item);
+      if (strict && !group) {
+        if ((previous & heading) != 0) {
+          final content = kind == 'Padding'
+              ? _resolve(_arg(item, 'child'))
+              : item;
+          if (const {
+            'TRSettingsForm',
+            'TRSettingsGroup',
+            'TRSettingsSection',
+          }.contains(_widget(content))) {
+            _settingsSectionIssue(
+              identical(node.root, part.root) ? part : node,
+            );
+          }
+          if (kind == 'SizedBox' &&
+              _arg(item, 'height') != null &&
+              _arg(item, 'child') == null) {
+            return heading;
+          }
+        }
+        if (_hasSettingsHeading(item)) return heading;
+      }
       if (kind == 'TRNavigationRow') {
         adjacent |= (previous & row) != 0;
         manualDivider |= (previous & line) != 0;

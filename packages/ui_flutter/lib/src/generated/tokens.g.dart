@@ -363,6 +363,7 @@ abstract final class TRGeneratedTypographySizes {
   static const double size4xl = 36.0;
   static const double size5xl = 44.0;
   static const double size6xl = 56.0;
+  static const double settingsGroupLabel = 13.0;
   static const double readingTitle = 22.0;
 }
 
@@ -371,6 +372,7 @@ abstract final class TRGeneratedTypographyLineHeights {
   static const double sm = 1.2;
   static const double md = 1.5;
   static const double lg = 1.65;
+  static const double settingsGroupLabel = 1.3846153846153846;
   static const double reading = 1.7;
 }
 

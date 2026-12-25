@@ -1,4 +1,5 @@
 ## Unreleased
+- Align settings group captions to the card frame with TRSettingsSection, a shared small label role and strict composition checks.
 - Diffuse overlapping body text only behind pinned text titles, without tinting the surrounding panel.
 - Soften the transparent header fade and restore full body contrast at the header edge.
 - Group settings disclosures into independent cards with persistent keys and a shared header/body surface. Keep ordinary form rows together.
