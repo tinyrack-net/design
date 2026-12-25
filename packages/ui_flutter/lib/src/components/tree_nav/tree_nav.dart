@@ -85,7 +85,7 @@ abstract interface class TRSettingsRow implements Widget {
 /// background, clipping, icon rail and edge-to-edge dividers. Rows own activation,
 /// semantics and focus. Text keeps a compact vertical inset when it wraps;
 /// trailing hit targets share that vertical space rather than adding to it.
-/// The inherited control size fixes both content edges, even while loading.
+/// Both content edges are 16px at every control size, even while loading.
 /// Place independent actions in the trailing slot of a static row. Let them
 /// inherit the group size; they own focus, semantics and the full hit target.
 /// A trailing switch track ends at the same inset as a static icon, in either
@@ -163,13 +163,8 @@ class _SettingsSurface extends StatelessWidget {
       return TRFlowColumn.related(children: cards);
     }
     final colors = context.tinyrackTheme;
-    // Embedded requests inherit their frame. Standalone sections reserve the
-    // action clearance before data loads, independent of both child lists.
-    final inset =
-        embeddedInset ??
-        SettingsRowMetrics.contentInset(
-          TRUiDensityScope.resolveSize(context, null),
-        );
+    // Embedded requests inherit their frame. Every other card has one edge.
+    final inset = embeddedInset ?? SettingsRowMetrics.inset;
     Widget slot(int index, Widget child) {
       final textRow =
           child is SettingsTextInput || child is SettingsTextPlaceholder;
@@ -201,13 +196,23 @@ class _SettingsSurface extends StatelessWidget {
                             padding: EdgeInsetsDirectional.fromSTEB(
                               edgePadding(
                                 inset,
-                                opticalInset(context, child, start: true),
+                                opticalInset(
+                                  context,
+                                  child,
+                                  start: true,
+                                  settings: true,
+                                ),
                               ),
                               vertical,
-                              edgePadding(inset, opticalInset(context, child)),
+                              edgePadding(
+                                inset,
+                                opticalInset(context, child, settings: true),
+                              ),
                               vertical,
                             ),
-                            child: FramedActions(child: child),
+                            child: FramedActions(
+                              child: SettingsCommands(child: child),
+                            ),
                           ),
                         ),
                 ),

@@ -9,6 +9,7 @@ import '../tokens.dart';
 import '../types.dart';
 import 'disclosure.dart';
 import 'focus_source.dart';
+import 'framed_actions.dart';
 import 'optical.dart';
 import 'press_interaction.dart';
 import 'settings_field.dart';
@@ -18,17 +19,10 @@ abstract final class SettingsRowMetrics {
   // Settings rows reach the list clip. A tighter feedback radius cuts off
   // the focus stroke where the two rounded corners intersect.
   static const radius = BorderRadius.all(Radius.circular(TRSpacing.large));
-  // The same edge fits either a label, a text command or a square action.
-  // Derive it once from the parent's size tokens, never from a child's type.
-  static double contentInset(TRUiSize size) => math.max(
-    TRSpacing.large,
-    ghostClearance +
-        math.max(
-          TRControlMetrics.ghostInsetOf(size),
-          TRControlMetrics.iconInsetOf(size),
-        ),
-  );
 
+  /// One content edge for every settings card, density and child. Commands
+  /// adapt to it through [SettingsCommands]; they never widen the card.
+  static const inset = TRSpacing.large;
   static const icon = TRGeneratedControlMetrics.xlIconSize;
   static const gap = TRSpacing.large;
   static const oneLine = TRSpacing.threeExtraLarge;
@@ -267,7 +261,9 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
               (widget.alignToControl
                   ? TRControlMetrics.iconInsetOf(widget.uiSize)
                   : TRGeneratedSpacing.md);
-    final endInk = indicator == null ? opticalInset(context, trailing) : 0.0;
+    final endInk = indicator == null
+        ? opticalInset(context, trailing, settings: widget.settings)
+        : 0.0;
     final vertical = widget.settings && endInk > 0
         ? ghostClearance
         : widget.settings || widget.explorer
@@ -288,7 +284,9 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
         ? DefaultTextStyle.merge(
             style: settingsChoiceStyle(context, widget.uiSize),
             child: indicator == null
-                ? SettingsTrailingScope(child: trailing)
+                ? SettingsTrailingScope(
+                    child: SettingsCommands(child: trailing),
+                  )
                 : trailing,
           )
         : trailing;

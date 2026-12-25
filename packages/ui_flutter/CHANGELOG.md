@@ -1,4 +1,5 @@
 ## Unreleased
+- Use one 16px content edge in every settings card at all densities. Fit text and icon commands, including their focus rings, inside it instead of widening the card.
 - Keep adjacent messages stationary when preparation ends with a chat notice.
 - Add direct chat activity actions, tighten desktop rows and keep running status in semantics without repeating the spinner label.
 - Reserve symmetric settings insets by control size, not by the actions in a group. Add a standard settings action and check for manual row positioning.

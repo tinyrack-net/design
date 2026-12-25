@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'dart:math' as math;
 import 'dart:ui' show PointerDeviceKind;
 import '../../internal/framed_actions.dart';
 import '../../internal/header_controls.dart';
@@ -102,6 +103,8 @@ class TRButton extends StatelessWidget {
       horizontal: appearance == TRAppearance.ghost
           ? (RequestActions.of(context)
                 ? RequestActions.ghostInset(effectiveUiSize)
+                : SettingsCommands.of(context)
+                ? SettingsCommands.ghostInset(effectiveUiSize)
                 : TRControlMetrics.ghostInsetOf(effectiveUiSize))
           : TRControlMetrics.buttonInsetOf(effectiveUiSize),
     );
@@ -200,7 +203,14 @@ class TRButton extends StatelessWidget {
     };
     final inset =
         (size.height - TRControlMetrics.lineHeightOf(effectiveUiSize)) / 2;
-    final faceInset = FramedActions.paintInset(context, effectiveUiSize);
+    final iconOnly = _hideChildWhenLoading && _segment == null;
+    final framedInset = FramedActions.paintInset(context, effectiveUiSize);
+    final faceInset =
+        iconOnly &&
+            appearance == TRAppearance.ghost &&
+            SettingsCommands.of(context)
+        ? math.max(framedInset, SettingsCommands.iconFaceInset(effectiveUiSize))
+        : framedInset;
     final insetOutline = faceInset > 0 && appearance == TRAppearance.outline;
     final style = ButtonStyle(
       mouseCursor: WidgetStateMouseCursor.clickable,
@@ -300,7 +310,7 @@ class TRButton extends StatelessWidget {
       divider: buttonForeground.withValues(alpha: TRGeneratedOpacity.disabled),
       faceInset: EdgeInsets.symmetric(
         vertical: faceInset,
-        horizontal: _hideChildWhenLoading && _segment == null ? faceInset : 0,
+        horizontal: iconOnly ? faceInset : 0,
       ),
       outline: insetOutline ? borderColor : null,
       autofocus: autofocus,

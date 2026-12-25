@@ -3,7 +3,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
+
 import 'support/geometry.dart';
+
+/// The painted face of a command. Its focus ring extends outside this rect.
+Rect commandFace(WidgetTester t, Finder command) => t.getRect(
+  find
+      .descendant(
+        of: command,
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is CustomPaint &&
+              '${w.foregroundPainter}'.contains('FocusRing'),
+        ),
+      )
+      .first,
+);
 
 void main() {
   const ring = TRControlMetrics.focusWidth + TRControlMetrics.focusOffset;
@@ -76,6 +91,8 @@ void main() {
               final frame = t.getRect(find.byType(TRSettingsForm));
               final bounds = t.getRect(find.byKey(const ValueKey('bounds')));
               reference ??= bounds;
+              // One gutter for every settings card, with or without actions.
+              expect(start(frame, bounds), TRSpacing.large);
               expectEqualGaps([
                 start(frame, reference),
                 end(frame, reference),
@@ -155,7 +172,10 @@ void main() {
             ]);
             expect(t.getRect(find.byWidget(icon)), hit);
             expect(hit.height, TRControlMetrics.heightOf(size));
-            expect(end(frame, hit), greaterThan(ring));
+            expect(
+              end(frame, commandFace(t, find.byWidget(icon))),
+              greaterThan(ring),
+            );
           }
 
           verify();
@@ -219,10 +239,12 @@ void main() {
             end(frame, t.getRect(find.text('Revoke'))),
             end(frame, t.getRect(find.byIcon(Icons.more_horiz))),
           ]);
+          expect(start(frame, t.getRect(find.text('Name'))), TRSpacing.large);
+          expect(end(frame, more), greaterThanOrEqualTo(0));
           for (final gap in [
             start(frame, hit),
             end(frame, revoke),
-            end(frame, more),
+            end(frame, commandFace(t, find.byType(TRIconButton))),
             more.top - row.top,
             row.bottom - more.bottom,
           ]) {

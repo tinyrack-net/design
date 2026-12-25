@@ -7,6 +7,7 @@ import '../tokens.dart';
 import '../generated/tokens.g.dart';
 import '../types.dart';
 import '../ui_density.dart';
+import 'framed_actions.dart';
 
 /// Reclaim only space owned by the parent. Never shrink, translate, or clip
 /// a hit target, even when its transparent margin exceeds the available rail.
@@ -52,12 +53,22 @@ class ActionRail {
 /// Transparent margin between a standard control and its resting content.
 /// Only look through known horizontal action groups, never arbitrary wrappers
 /// or the contents of a menu. Unknown widgets align by their surface.
-double opticalInset(BuildContext context, Widget? child, {bool start = false}) {
+/// [settings] measures a command that is laid out inside [SettingsCommands].
+double opticalInset(
+  BuildContext context,
+  Widget? child, {
+  bool start = false,
+  bool settings = false,
+}) {
   double icon(TRUiSize? size) =>
       TRControlMetrics.iconInsetOf(TRUiDensityScope.resolveSize(context, size));
-  double text(TRUiSize? size) => TRControlMetrics.ghostInsetOf(
-    TRUiDensityScope.resolveSize(context, size),
-  );
+  double text(TRUiSize? size) {
+    final resolved = TRUiDensityScope.resolveSize(context, size);
+    return settings
+        ? SettingsCommands.ghostInset(resolved)
+        : TRControlMetrics.ghostInsetOf(resolved);
+  }
+
   double group(List<Widget> children, TextDirection? direction) {
     final reversed =
         direction != null && direction != Directionality.of(context);
@@ -66,6 +77,7 @@ double opticalInset(BuildContext context, Widget? child, {bool start = false}) {
       context,
       first ? children.firstOrNull : children.lastOrNull,
       start: start,
+      settings: settings,
     );
   }
 
@@ -73,15 +85,45 @@ double opticalInset(BuildContext context, Widget? child, {bool start = false}) {
     final direction = Directionality.of(context);
     final left = start == (direction == TextDirection.ltr);
     if (child.alignment.resolve(direction).x != (left ? -1 : 1)) return 0;
-    return opticalInset(context, child.child, start: start);
+    return opticalInset(context, child.child, start: start, settings: settings);
   }
   return switch (child) {
-    Semantics() => opticalInset(context, child.child, start: start),
-    Tooltip() => opticalInset(context, child.child, start: start),
-    TRTooltip() => opticalInset(context, child.child, start: start),
-    Flexible() => opticalInset(context, child.child, start: start),
-    IgnorePointer() => opticalInset(context, child.child, start: start),
-    Opacity() => opticalInset(context, child.child, start: start),
+    Semantics() => opticalInset(
+      context,
+      child.child,
+      start: start,
+      settings: settings,
+    ),
+    Tooltip() => opticalInset(
+      context,
+      child.child,
+      start: start,
+      settings: settings,
+    ),
+    TRTooltip() => opticalInset(
+      context,
+      child.child,
+      start: start,
+      settings: settings,
+    ),
+    Flexible() => opticalInset(
+      context,
+      child.child,
+      start: start,
+      settings: settings,
+    ),
+    IgnorePointer() => opticalInset(
+      context,
+      child.child,
+      start: start,
+      settings: settings,
+    ),
+    Opacity() => opticalInset(
+      context,
+      child.child,
+      start: start,
+      settings: settings,
+    ),
     TRSettingsAction(icon: != null) => icon(null),
     TRSettingsAction() => text(null),
     TRIconButton(appearance: TRAppearance.ghost) => icon(child.uiSize),

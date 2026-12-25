@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../tokens.dart';
 import '../types.dart';
 import '../ui_density.dart';
 import 'field_layout.dart';
+import 'optical.dart' show ghostClearance;
 
 /// Chat cards have one label rail across steps. Symmetric ghost padding
 /// keeps the action target inside the frame without indenting the body.
@@ -15,6 +18,29 @@ class RequestActions extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<RequestActions>() != null;
   @override
   bool updateShouldNotify(RequestActions oldWidget) => false;
+}
+
+/// Settings cards keep one 16px content edge. A command's ink sits on that
+/// edge while its target and whole focus ring stay inside the card.
+class SettingsCommands extends InheritedWidget {
+  const SettingsCommands({required super.child, super.key});
+
+  static double ghostInset(TRUiSize size) => math.min(
+    TRControlMetrics.ghostInsetOf(size),
+    TRSpacing.large - ghostClearance,
+  );
+
+  /// Icon targets keep their full square. Only the painted face and its ring
+  /// move inward when the square reaches closer to the edge than the ring.
+  static double iconFaceInset(TRUiSize size) => math.max(
+    0,
+    TRControlMetrics.iconInsetOf(size) + ghostClearance - TRSpacing.large,
+  );
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SettingsCommands>() != null;
+  @override
+  bool updateShouldNotify(SettingsCommands oldWidget) => false;
 }
 
 /// Only a surface that already owns a gutter opts its action slot in.
