@@ -215,9 +215,9 @@ class TRSettingsSection extends StatelessWidget {
       header: true,
       child: Text(
         title,
-        style: TRTypography.settingsGroupLabel.copyWith(
-          color: context.tinyrackTheme.textMuted,
-        ),
+        style: TRTypography.settingsGroupLabelOf(
+          context,
+        ).copyWith(color: context.tinyrackTheme.textMuted),
       ),
     );
     return Column(

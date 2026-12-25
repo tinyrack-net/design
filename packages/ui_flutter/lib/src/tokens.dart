@@ -232,8 +232,7 @@ abstract final class TRTypography {
   static const bold = TRGeneratedFontWeights.bold;
   static const medium = TRGeneratedFontWeights.medium;
 
-  /// Same section hierarchy at either control density. System text scaling
-  /// is applied by Text rather than by the density scope.
+  /// Standard settings caption. System text scaling is applied by Text.
   static const settingsGroupLabel = TextStyle(
     fontFamily: TRGeneratedFontFamilies.body,
     fontFamilyFallback: TRGeneratedFontFamilies.fallback,
@@ -242,6 +241,17 @@ abstract final class TRTypography {
     fontWeight: TRGeneratedFontWeights.medium,
     letterSpacing: TRGeneratedTypographyTracking.none,
   );
+
+  /// Comfortable controls use a larger caption on the same card edge.
+  static TextStyle settingsGroupLabelOf(BuildContext context) =>
+      TRUiDensityScope.of(context) == TRUiDensity.comfortable
+      ? settingsGroupLabel.copyWith(
+          fontSize: TRGeneratedTypographySizes.sm,
+          height:
+              TRGeneratedTypographyLineHeights.settingsGroupLabelComfortable,
+        )
+      : settingsGroupLabel;
+
   static const labelSize = TRGeneratedTypographySizes.sm;
   static const caption = TRGeneratedTextStyles.caption;
   static const label = TRGeneratedTextStyles.label;

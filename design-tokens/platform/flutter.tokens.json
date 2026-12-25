@@ -149,6 +149,11 @@
   },
   "typography": {
     "lineHeight": {
+      "settingsGroupLabelComfortable": {
+        "$type": "number",
+        "$value": 1.4285714285714286,
+        "$extensions": { "net.tinyrack": { "output": "1.4285714285714286" } }
+      },
       "settingsGroupLabel": {
         "$type": "number",
         "$value": 1.3846153846153846,

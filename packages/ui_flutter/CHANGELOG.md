@@ -1,4 +1,5 @@
 ## Unreleased
+- Use 14/20 group captions at comfortable density and retain 13/18 at standard density.
 - Keep settings labels aligned across neighboring groups when trailing actions need extra focus clearance.
 - Align settings group captions to the card frame with TRSettingsSection, a shared small label role and strict composition checks.
 - Diffuse overlapping body text only behind pinned text titles, without tinting the surrounding panel.

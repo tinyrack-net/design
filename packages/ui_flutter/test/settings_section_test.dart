@@ -83,7 +83,8 @@ void main() {
                 final card = t.getRect(find.byType(TRSettingsForm).at(i));
                 final section = t.getRect(find.byType(TRSettingsSection).at(i));
                 final style = t.widget<Text>(caption).style!;
-                expect(style.fontSize, 13);
+                final mobile = density == TRUiDensity.comfortable;
+                expect(style.fontSize, mobile ? 14 : 13);
                 expect(style.fontWeight, FontWeight.w600);
                 expect(style.color, t.element(caption).tinyrackTheme.textMuted);
                 expect(t.getSemantics(caption), isSemantics(isHeader: true));
@@ -91,7 +92,7 @@ void main() {
                   direction == TextDirection.ltr ? rect.left : rect.right,
                   direction == TextDirection.ltr ? card.left : card.right,
                 );
-                if (i == 0 && scale == 1) expect(rect.height, 18);
+                if (i == 0 && scale == 1) expect(rect.height, mobile ? 20 : 18);
                 if (i == 2) {
                   final button = t.getRect(find.byType(TRIconButton));
                   expect(

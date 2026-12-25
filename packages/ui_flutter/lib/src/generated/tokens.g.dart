@@ -372,6 +372,7 @@ abstract final class TRGeneratedTypographyLineHeights {
   static const double sm = 1.2;
   static const double md = 1.5;
   static const double lg = 1.65;
+  static const double settingsGroupLabelComfortable = 1.4285714285714286;
   static const double settingsGroupLabel = 1.3846153846153846;
   static const double reading = 1.7;
 }
