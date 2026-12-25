@@ -7,6 +7,65 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'support/geometry.dart';
 
 void main() {
+  testWidgets(
+    'expanded settings actions use the same targets as sibling rows',
+    (t) async {
+      TRNavigationRow action(String name) => TRNavigationRow(
+        label: Text(name),
+        disclosure: false,
+        onPressed: () {},
+      );
+      await t.pumpWidget(
+        MaterialApp(
+          theme: TinyrackTheme.dark(),
+          home: Scaffold(
+            body: TRSettingsForm(
+              children: [
+                action('Peer'),
+                TRDisclosureRow(
+                  label: const Text('Advanced'),
+                  summary: const Text('Auto'),
+                  defaultOpen: true,
+                  content: TRDividedRows(
+                    children: [
+                      const Text('Help'),
+                      action('Add'),
+                      action('Other'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final rows = find.byType(TRNavigationRow);
+      final peer = t.getRect(rows.first);
+      expect(
+        t.getRect(find.text('Auto')).right,
+        greaterThan(t.getRect(find.text('Advanced')).right),
+      );
+      expect(find.byIcon(LucideIcons.chevronDown), findsOneWidget);
+      expect(
+        t.widget<AnimatedRotation>(find.byType(AnimatedRotation)).turns,
+        .5,
+      );
+      expect(t.getRect(rows.at(1)).size, peer.size);
+      expect(
+        t.getRect(rows.last).bottom,
+        t.getRect(find.byType(TRDisclosureRow)).bottom,
+      );
+      expect(
+        t.getRect(find.text('Peer')).left,
+        t.getRect(find.text('Add')).left,
+      );
+      expectVerticallyCentered(
+        t.getRect(rows.at(1)),
+        t.getRect(find.text('Add')),
+      );
+    },
+  );
   for (final density in TRUiDensity.values) {
     for (final direction in TextDirection.values) {
       for (final scale in [1.0, 1.4]) {
@@ -71,17 +130,14 @@ void main() {
             final buttons = find.byType(TextButton);
             expect(buttons, findsNWidgets(2));
             void check() {
-              for (final b in [
-                buttons.first,
-                buttons.last,
-                find.byType(TRSeparator).first,
-              ]) {
+              for (final b in [buttons.first, buttons.last]) {
                 final rect = t.getRect(b);
                 expect(rect.left, frame.left);
                 expect(rect.right, frame.right);
               }
               expectEqualGaps([
                 gap(label),
+                gap(t.getRect(find.byType(TRSeparator).first)),
                 for (final s in ['Default', 'Folder', 'More', 'Tool'])
                   gap(t.getRect(find.text(s))),
               ]);
@@ -408,7 +464,10 @@ void main() {
         }
 
         final row = find.byType(TRDisclosureRow);
-        final arrow = find.descendant(of: row, matching: find.byIcon(glyph));
+        final arrow = find.descendant(
+          of: row,
+          matching: find.byType(AnimatedRotation),
+        );
         List<Rect> geometry() => [
           for (final f in [
             row,

@@ -562,7 +562,7 @@ final body = Column(children:[a.panel, a.standalone, Icon(a.icon), Icon(a.down),
   ui.TRAccordion(items:[ui.TRAccordionItem(value:'one',trigger:a.text,content:a.text)]),
 ]);
 final divided = ui.TRDividedRows(children:[for(final _ in [true])
-  ui.TRDisclosureRow(label:a.text, description:Row(children:[a.subtitle]),content:a.details)]);
+  ui.TRDisclosureRow(label:a.text, summary:Row(children:[a.subtitle]),content:a.details)]);
 ''');
       const expected = {
         'layout/disclosure-panel',

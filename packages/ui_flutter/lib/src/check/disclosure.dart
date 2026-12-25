@@ -128,6 +128,7 @@ extension _DisclosureContracts on _CheckVisitor {
       'label',
       'trigger',
       'description',
+      'summary',
       'leading',
       'trailing',
     ]) {
@@ -136,7 +137,13 @@ extension _DisclosureContracts on _CheckVisitor {
       final rowSlot = list && slot == 'children';
       final header =
           _disclosures.contains(owner) &&
-          const {'label', 'description', 'trigger', 'leading'}.contains(slot);
+          const {
+            'label',
+            'description',
+            'summary',
+            'trigger',
+            'leading',
+          }.contains(slot);
       final content =
           (_disclosures.contains(owner) && slot == 'content') ||
           (owner == 'TRDisclosureRegion' && slot == 'child');

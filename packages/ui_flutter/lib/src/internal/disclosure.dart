@@ -86,8 +86,19 @@ Key? rowSlotKey(Widget child) =>
 /// Transfer the parent rail to a direct list or its continuation toggle only.
 /// A list inside arbitrary padded content must not consume it again.
 class DisclosureRail extends InheritedWidget {
-  const DisclosureRail(this.inset, {required super.child, super.key});
+  const DisclosureRail(
+    this.inset, {
+    this.settings = false,
+    required super.child,
+    super.key,
+  });
   final double inset;
+  final bool settings;
+  static bool settingsOf(BuildContext context, Widget target) {
+    final host = context.dependOnInheritedWidgetOfExactType<DisclosureRail>();
+    return identical(host?.child, target) && host!.settings;
+  }
+
   static double? of(BuildContext context, Widget target) {
     final host = context.dependOnInheritedWidgetOfExactType<DisclosureRail>();
     return identical(host?.child, target) ? host?.inset : null;
@@ -95,7 +106,9 @@ class DisclosureRail extends InheritedWidget {
 
   @override
   bool updateShouldNotify(DisclosureRail oldWidget) =>
-      oldWidget.inset != inset || oldWidget.child != child;
+      oldWidget.settings != settings ||
+      oldWidget.inset != inset ||
+      oldWidget.child != child;
 }
 
 /// Wraps revealed content. Rows and surfaces inside it start a new context:
@@ -136,31 +149,35 @@ double disclosureChevronSize(TRUiSize size) =>
 /// The one disclosure glyph. Closed, it points toward the reading direction
 /// like a navigation chevron; open, it turns a quarter toward the content
 /// below. An upward disclosure (a dock that grows above its trigger) points
-/// up and turns half a turn.
+/// up and turns half a turn. Settings expand down and point up when open.
 class DisclosureChevron extends StatelessWidget {
   const DisclosureChevron({
     required this.open,
     this.size,
     this.color,
     this.upward = false,
+    this.settings = false,
     super.key,
   });
   final bool open;
   final double? size;
   final Color? color;
   final bool upward;
+  final bool settings;
 
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final icon = upward
+    final icon = settings
+        ? LucideIcons.chevronDown
+        : upward
         ? LucideIcons.chevronUp
         : rtl
         ? LucideIcons.chevronLeft
         : LucideIcons.chevronRight;
     final turns = !open
         ? 0.0
-        : upward
+        : upward || settings
         ? 0.5
         : rtl
         ? -0.25

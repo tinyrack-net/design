@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../internal/framed_actions.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/card_layout.dart';
+import '../../internal/row_surface.dart' show SettingsRail;
 import '../../internal/settings_field.dart';
 import '../../internal/optical.dart';
 import '../../internal/disclosure.dart';
@@ -77,6 +78,7 @@ class TRDividedRows extends StatelessWidget {
     final gap = CardRowLayout.surface(context);
     final card = _hasHeader != null;
     final rail = DisclosureRail.of(context, this);
+    final settings = DisclosureRail.settingsOf(context, this);
     final inset = card ? CardRowLayout.content : rail ?? 0.0;
     const arc = Radius.circular(
       TRGeneratedRadii.lg - TRGeneratedBorders.defaultWidth,
@@ -87,10 +89,17 @@ class TRDividedRows extends StatelessWidget {
       final last = index == children.length - 1;
       final row = child is TRSettingsRow || _navigation;
       final field = child is SettingsFullRow;
-      final clearance = EdgeInsets.only(
-        top: first && _hasHeader != false ? 0 : gap,
-        bottom: last && !card ? 0 : gap,
-      );
+      // Embedded settings rows own their target height. Never add card
+      // clearance to both ends of a full-row action.
+      final embedded = settings && child is TRSettingsRow;
+      final clearance = settings
+          ? EdgeInsets.symmetric(
+              vertical: child is TRDisclosureButton ? 0 : TRSpacing.small,
+            )
+          : EdgeInsets.only(
+              top: first && _hasHeader != false ? 0 : gap,
+              bottom: last && !card ? 0 : gap,
+            );
       // Keep plain content on the original rail. Only full-row controls
       // take ownership of the space between their contents and the frame.
       Widget body = child;
@@ -110,6 +119,8 @@ class TRDividedRows extends StatelessWidget {
           select: child is SettingsChoice,
           child: child,
         );
+      } else if (embedded) {
+        body = SettingsRail(icons: false, inset: inset, child: child);
       } else if (row && (card || rail != null)) {
         body = CardRowLayout(inset: inset, child: child);
       } else if (!row) {
@@ -141,12 +152,12 @@ class TRDividedRows extends StatelessWidget {
       }
       return RowListScope(
         key: rowSlotKey(child),
-        kind: RowListKind.divided,
+        kind: embedded ? RowListKind.settings : RowListKind.divided,
         radius: BorderRadius.vertical(
           top: first && _hasHeader == false ? arc : Radius.zero,
           bottom: last && card ? arc : Radius.zero,
         ),
-        clearance: row ? clearance : EdgeInsets.zero,
+        clearance: row && !embedded ? clearance : EdgeInsets.zero,
         child: SettingsTextRow.wrap(child, body),
       );
     }
@@ -156,7 +167,14 @@ class TRDividedRows extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < children.length; i++) ...[
-          if (i > 0) const TRSeparator(),
+          if (i > 0)
+            if (settings)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: inset),
+                child: const TRSeparator(variant: TRSeparatorVariant.muted),
+              )
+            else
+              const TRSeparator(),
           slot(i),
         ],
       ],

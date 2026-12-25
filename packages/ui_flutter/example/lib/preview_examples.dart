@@ -1073,7 +1073,7 @@ Widget _disclosureRow(BuildContext context, Locale locale) => TRSettingsForm(
     ),
     TRDisclosureRow(
       label: Text(_pick(locale, 'Backups', '백업', 'バックアップ')),
-      description: Text(_pick(locale, 'Daily', '매일', '毎日')),
+      summary: Text(_pick(locale, 'Daily', '매일', '毎日')),
       content: Text(
         _pick(
           locale,

@@ -300,7 +300,9 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
                   : rowLeafLabelStyle(widget.uiSize))
               .copyWith(
                 color: widget.settings ? colors.text : foreground,
-                fontWeight: isGroup
+                fontWeight: widget.settings && widget.disclosureOpen == true
+                    ? TRGeneratedFontWeights.medium
+                    : isGroup
                     ? widget.active
                           ? TRGeneratedFontWeights.bold
                           : TRGeneratedFontWeights.medium
@@ -532,6 +534,7 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
       if (!widget.showDisclosureIndicator) return null;
       return DisclosureChevron(
         open: open,
+        settings: widget.settings,
         color: color,
         size: disclosureChevronSize(widget.uiSize),
       );

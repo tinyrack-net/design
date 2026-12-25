@@ -33,6 +33,7 @@ class TRDisclosureRow extends StatefulWidget implements TRSettingsRow {
     required this.label,
     required this.content,
     this.description,
+    this.summary,
     this.leading,
     this.open,
     this.defaultOpen = false,
@@ -48,6 +49,7 @@ class TRDisclosureRow extends StatefulWidget implements TRSettingsRow {
   const TRDisclosureRow.placeholder({
     required this.label,
     this.description,
+    this.summary,
     this.leading,
     this.uiSize,
     super.key,
@@ -63,6 +65,10 @@ class TRDisclosureRow extends StatefulWidget implements TRSettingsRow {
   /// Optional secondary line inside the same activation target. Pass
   /// non-interactive content; the row owns spacing and typography.
   final Widget? description;
+
+  /// Short, non-interactive status (count or default). The whole header
+  /// remains one accessible trigger; long translations wrap below the label.
+  final Widget? summary;
 
   @override
   final Widget? leading;
@@ -136,7 +142,23 @@ class _TRDisclosureRowState extends State<TRDisclosureRow> {
           )
         : widget.leading;
     final row = RowSurface(
-      label: widget.label,
+      label: widget.summary == null
+          ? widget.label
+          : Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: TRSpacing.small,
+              children: [
+                widget.label,
+                DefaultTextStyle.merge(
+                  style: TRTypography.bodySm.copyWith(
+                    color: context.tinyrackTheme.textMuted,
+                    fontWeight: TRGeneratedFontWeights.regular,
+                  ),
+                  child: widget.summary!,
+                ),
+              ],
+            ),
       description: widget.description,
       leading: leading,
       settings: settings,
@@ -177,14 +199,27 @@ class _TRDisclosureRowState extends State<TRDisclosureRow> {
                 padding: EdgeInsetsDirectional.only(
                   start: rows ? start - inline : start,
                   end: rows ? 0 : inline,
-                  bottom: settings
-                      ? SettingsRowMetrics.inset
+                  bottom: rows
+                      ? 0
+                      : settings
+                      ? TRSpacing.small
                       : rowVerticalPadding(size),
                 ),
                 child: DefaultTextStyle.merge(
                   style: _contentStyle(context),
                   child: rows
-                      ? DisclosureRail(inline, child: widget.content)
+                      ? ColoredBox(
+                          color: Color.lerp(
+                            context.tinyrackTheme.surfaceMuted,
+                            context.tinyrackTheme.surface,
+                            TRGeneratedOpacity.backdrop,
+                          )!,
+                          child: DisclosureRail(
+                            inline,
+                            settings: true,
+                            child: widget.content,
+                          ),
+                        )
                       : widget.content,
                 ),
               ),
