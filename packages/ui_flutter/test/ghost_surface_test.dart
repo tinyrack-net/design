@@ -29,6 +29,82 @@ void main() {
         child: Text(label),
       );
       testWidgets(
+        'trailing actions keep sibling settings starts aligned $dir $size',
+        (t) async {
+          final icon = TRIconButton(
+            label: 'Disconnect',
+            icon: const Icon(Icons.link_off),
+            appearance: TRAppearance.ghost,
+            onPressed: () {},
+          );
+          await t.pumpWidget(
+            app(
+              Column(
+                children: [
+                  TRSettingsGroup(
+                    children: [
+                      TRNavigationRow(
+                        label: const Text('Rename'),
+                        onPressed: () {},
+                      ),
+                    ],
+                  ),
+                  TRSettingsForm(
+                    children: [
+                      TRNavigationRow.staticContent(
+                        label: const Text('Login'),
+                        description: const Text('Site'),
+                        trailing: icon,
+                      ),
+                      const TRTextField(label: 'Field'),
+                    ],
+                  ),
+                  TRSettingsGroup(
+                    children: [
+                      TRNavigationRow.staticContent(
+                        label: const Text('Account'),
+                        trailing: ghost('Disconnect'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+          final frame = t.getRect(find.byType(TRSettingsForm));
+          final hit = t.getRect(find.byWidget(icon));
+          void verify() {
+            expectEqualGaps([
+              for (final name in [
+                'Rename',
+                'Login',
+                'Site',
+                'Field',
+                'Account',
+              ])
+                start(frame, t.getRect(find.text(name))),
+            ]);
+            expect(t.getRect(find.byWidget(icon)), hit);
+            expect(hit.height, TRControlMetrics.heightOf(size));
+            expect(end(frame, hit), greaterThan(ring));
+          }
+
+          verify();
+          final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+          addTearDown(mouse.removePointer);
+          await mouse.addPointer(location: hit.center);
+          await t.pumpAndSettle();
+          verify();
+          await mouse.down(hit.center);
+          await t.pump();
+          verify();
+          await mouse.up();
+          await t.sendKeyEvent(LogicalKeyboardKey.tab);
+          await t.pumpAndSettle();
+          verify();
+        },
+      );
+      testWidgets(
         'settings share the ink rail and clear the frame $dir $size',
         (t) async {
           var taps = 0;

@@ -218,10 +218,7 @@ class _TRRadioState extends State<TRRadio>
           excludeFromSemantics: true,
           child: Container(
             padding: settings
-                ? EdgeInsets.symmetric(
-                    horizontal: SettingsFieldScope.insetOf(context),
-                    vertical: TRSpacing.medium,
-                  )
+                ? SettingsFieldScope.paddingOf(context, TRSpacing.medium)
                 : null,
             foregroundDecoration: settings && showFocusRing
                 ? BoxDecoration(

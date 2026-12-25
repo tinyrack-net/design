@@ -1,4 +1,5 @@
 ## Unreleased
+- Keep settings labels aligned across neighboring groups when trailing actions need extra focus clearance.
 - Align settings group captions to the card frame with TRSettingsSection, a shared small label role and strict composition checks.
 - Diffuse overlapping body text only behind pinned text titles, without tinting the surrounding panel.
 - Soften the transparent header fade and restore full body contrast at the header edge.

@@ -30,10 +30,12 @@ class SettingsRail extends InheritedWidget {
   const SettingsRail({
     required this.icons,
     required this.inset,
+    this.endInset,
     required super.child,
     super.key,
   });
   final double inset;
+  final double? endInset;
   final bool icons;
 
   static SettingsRail? of(BuildContext context) =>
@@ -41,7 +43,9 @@ class SettingsRail extends InheritedWidget {
 
   @override
   bool updateShouldNotify(SettingsRail oldWidget) =>
-      icons != oldWidget.icons || inset != oldWidget.inset;
+      icons != oldWidget.icons ||
+      inset != oldWidget.inset ||
+      endInset != oldWidget.endInset;
 }
 
 /// The shared row surface of navigation rows, tree nodes and disclosures:
@@ -251,12 +255,13 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
     final contentGap = TRControlMetrics.labelGapOf(widget.uiSize);
     final indicator = _indicator(context, color: foreground);
     final trailing = widget.trailing;
-    final inset = widget.settings
-        ? SettingsRail.of(context)!.inset
-        : widget.cardInset ??
-              (widget.alignToControl
-                  ? TRControlMetrics.iconInsetOf(widget.uiSize)
-                  : TRGeneratedSpacing.md);
+    final rail = widget.settings ? SettingsRail.of(context)! : null;
+    final inset =
+        rail?.inset ??
+        widget.cardInset ??
+        (widget.alignToControl
+            ? TRControlMetrics.iconInsetOf(widget.uiSize)
+            : TRGeneratedSpacing.md);
     final endInk = indicator == null ? opticalInset(context, trailing) : 0.0;
     final vertical = widget.settings && endInk > 0
         ? ghostClearance
@@ -419,7 +424,7 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
                                       start: true,
                                     ),
                                   ),
-                              end: edgePadding(inset, endInk),
+                              end: edgePadding(rail?.endInset ?? inset, endInk),
                             )
                             .resolve(Directionality.of(context)),
                     child: rowIconTheme(

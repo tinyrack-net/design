@@ -160,7 +160,16 @@ class _SettingsSurface extends StatelessWidget {
       return TRFlowColumn.related(children: cards);
     }
     final colors = context.tinyrackTheme;
+    // Only a control on the leading edge can move the label column.
+    // Embedded forms take both edges from their surrounding frame.
     final inset =
+        embeddedInset ??
+        surfaceRail(SettingsRowMetrics.inset, [
+          for (final child in children)
+            if (child is! TRSettingsRow)
+              opticalInset(context, child, start: true),
+        ]);
+    final endInset =
         embeddedInset ??
         surfaceRail(SettingsRowMetrics.inset, [
           for (final child in children)
@@ -175,10 +184,8 @@ class _SettingsSurface extends StatelessWidget {
                 ),
               ] else
                 0.0
-            else if (child is! TRSettingsRow) ...[
-              opticalInset(context, child, start: true),
+            else if (child is! TRSettingsRow)
               opticalInset(context, child),
-            ],
         ]);
     Widget slot(int index, Widget child) {
       final textRow =
@@ -201,6 +208,7 @@ class _SettingsSurface extends StatelessWidget {
                 container: true,
                 child: SettingsFieldScope(
                   inset: inset,
+                  endInset: endInset,
                   select: child is SettingsChoice,
                   textRow: textRow,
                   child: child is SettingsFullRow
@@ -214,7 +222,10 @@ class _SettingsSurface extends StatelessWidget {
                                 opticalInset(context, child, start: true),
                               ),
                               vertical,
-                              edgePadding(inset, opticalInset(context, child)),
+                              edgePadding(
+                                endInset,
+                                opticalInset(context, child),
+                              ),
                               vertical,
                             ),
                             child: FramedActions(child: child),
@@ -232,6 +243,7 @@ class _SettingsSurface extends StatelessWidget {
     final content = SettingsRail(
       icons: icons,
       inset: inset,
+      endInset: endInset,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

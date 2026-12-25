@@ -49,12 +49,14 @@ class SettingsTrailingScope extends InheritedWidget {
 class SettingsFieldScope extends InheritedWidget {
   const SettingsFieldScope({
     required this.inset,
+    this.endInset,
     required this.select,
     this.textRow = false,
     required super.child,
     super.key,
   });
   final double inset;
+  final double? endInset;
   final bool select;
   final bool textRow;
   static bool isTextRow(BuildContext context) =>
@@ -63,8 +65,20 @@ class SettingsFieldScope extends InheritedWidget {
           ?.textRow ??
       false;
 
-  static double insetOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<SettingsFieldScope>()!.inset;
+  static EdgeInsetsDirectional paddingOf(
+    BuildContext context,
+    double vertical,
+  ) {
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<SettingsFieldScope>()!;
+    return EdgeInsetsDirectional.fromSTEB(
+      scope.inset,
+      vertical,
+      scope.endInset ?? scope.inset,
+      vertical,
+    );
+  }
+
   static bool selectOf(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<SettingsFieldScope>()
@@ -76,7 +90,8 @@ class SettingsFieldScope extends InheritedWidget {
   bool updateShouldNotify(SettingsFieldScope oldWidget) =>
       oldWidget.textRow != textRow ||
       oldWidget.select != select ||
-      oldWidget.inset != inset;
+      oldWidget.inset != inset ||
+      oldWidget.endInset != endInset;
 }
 
 abstract interface class SettingsTextPlaceholder {}

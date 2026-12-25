@@ -965,9 +965,9 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       maximumSize: const WidgetStatePropertyAll(Size.infinite),
       padding: WidgetStatePropertyAll(
         settings
-            ? EdgeInsets.symmetric(
-                horizontal: SettingsFieldScope.insetOf(context),
-                vertical: TRSpacing.extraSmall,
+            ? SettingsFieldScope.paddingOf(
+                context,
+                TRSpacing.extraSmall,
               ).copyWith(
                 bottom: supportingText == null
                     ? TRSpacing.extraSmall
