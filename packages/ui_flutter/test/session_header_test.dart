@@ -1,9 +1,69 @@
+import 'dart:ui' as ui;
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
 import 'support/geometry.dart';
 
 void main() {
+  for (final height in [56.0, 64.0]) {
+    testWidgets(
+      'body fades below the title and is clear by the header edge at $height',
+      (t) async {
+        final key = GlobalKey();
+        await t.pumpWidget(
+          MaterialApp(
+            theme: TinyrackTheme.dark(),
+            home: RepaintBoundary(
+              key: key,
+              child: ColoredBox(
+                color: Colors.black,
+                child: TRFloatingPane(
+                  keepTitle: true,
+                  titleSurface: false,
+                  header: SizedBox(
+                    height: height,
+                    child: const Center(child: Text('Title')),
+                  ),
+                  body: const ColoredBox(color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        final boundary =
+            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final image = boundary.toImageSync();
+        addTearDown(image.dispose);
+        final bytes = await t.runAsync(
+          () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+        );
+        int light(int y) => bytes!.getUint8(4 * (y * image.width + 4));
+        final edge = height.round();
+        expect(
+          light(edge ~/ 2),
+          inInclusiveRange(36, 58),
+          reason: 'retain faint body ink behind the title',
+        );
+        expect(
+          light((height * .78).floor()),
+          inInclusiveRange(160, 200),
+          reason: 'the next row should still be recognizable',
+        );
+        expect(light(edge - 1), greaterThan(245));
+        expect(
+          light(edge),
+          255,
+          reason: 'do not wash out the body below the header',
+        );
+        for (var y = 1; y <= edge; y++) {
+          expect(light(y) - light(y - 1), inInclusiveRange(0, 20));
+        }
+      },
+    );
+  }
+
   for (final width in [320.0, 390.0, 1280.0]) {
     testWidgets('header editing and clearing keep actions still at $width', (
       t,

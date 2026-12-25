@@ -147,26 +147,22 @@ class _HeaderFade extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ShaderMask(
     blendMode: BlendMode.dstIn,
-    shaderCallback: (bounds) =>
-        LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: const [0, .25, .5, .75, 1],
-          colors: [
-            Colors.transparent,
-            Colors.white.withValues(alpha: .08),
-            Colors.white.withValues(alpha: .35),
-            Colors.white.withValues(alpha: .78),
-            Colors.white,
-          ],
-        ).createShader(
-          Rect.fromLTRB(
-            0,
-            height * .72,
-            bounds.width,
-            height + TRSpacing.small,
-          ),
-        ),
+    // Preserve some context behind the title, then restore full contrast
+    // inside the header. Do not attenuate the first unobstructed row.
+    shaderCallback: (bounds) => LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      stops: const [0, .25, .5, .625, .78, .9, 1],
+      colors: [
+        Colors.transparent,
+        Colors.white.withValues(alpha: .06),
+        Colors.white.withValues(alpha: .18),
+        Colors.white.withValues(alpha: .36),
+        Colors.white.withValues(alpha: .72),
+        Colors.white.withValues(alpha: .94),
+        Colors.white,
+      ],
+    ).createShader(Rect.fromLTWH(0, 0, bounds.width, height)),
     child: child,
   );
 }
