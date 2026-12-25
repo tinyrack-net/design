@@ -1,4 +1,5 @@
 ## Unreleased
+- Keep adjacent messages stationary when preparation ends with a chat notice.
 - Add direct chat activity actions, tighten desktop rows and keep running status in semantics without repeating the spinner label.
 - Reserve symmetric settings insets by control size, not by the actions in a group. Add a standard settings action and check for manual row positioning.
 - Use 14/20 group captions at comfortable density and retain 13/18 at standard density.

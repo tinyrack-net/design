@@ -11,6 +11,51 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 import 'support/geometry.dart';
 
 void main() {
+  testWidgets('the final notice keeps both neighbors on the preparation rail', (
+    t,
+  ) async {
+    for (final w in [390.0, 1280.0]) {
+      Future<List<Rect>> layout(Widget row) async {
+        await t.pumpWidget(
+          _app(
+            MediaQuery(
+              data: MediaQueryData(size: Size(w, 844)),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [const Text('Above'), row, const Text('Below')],
+              ),
+            ),
+          ),
+        );
+        return [
+          t.getRect(find.text('Above')),
+          t.getRect(find.byType(TRChatStatusRow)),
+          t.getRect(find.text('Below')),
+        ];
+      }
+
+      final before = await layout(
+        const TRChatStatusRow.preparing(
+          label: 'Working',
+          statusLabel: 'Running',
+        ),
+      );
+      expect(
+        await layout(
+          const TRChatStatusRow.notice(
+            label: 'Stopped',
+            status: TRChatToolStatus.denied,
+            icon: LucideIcons.circleStop,
+          ),
+        ),
+        before,
+      );
+      expect(
+        t.getCenter(find.text('Stopped')).dy,
+        closeTo(before[1].center.dy, 0.5),
+      );
+    }
+  });
   testWidgets(
     'direct activity shares the adjacent rail without disclosure semantics',
     (t) async {

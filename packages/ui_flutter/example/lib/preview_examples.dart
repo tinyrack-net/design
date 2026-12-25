@@ -920,6 +920,11 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
         statusLabel: _pick(locale, 'Running', '실행 중', '実行中'),
         details: const TRCodeBlock(code: r'$ flutter test'),
       ),
+      TRChatStatusRow.notice(
+        label: _pick(locale, 'Stopped', '중지됨', '停止しました'),
+        icon: LucideIcons.circleStop,
+        status: TRChatToolStatus.denied,
+      ),
       TRChatStatusRow.preparing(
         label: _pick(
           locale,

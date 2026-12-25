@@ -608,16 +608,30 @@ class _ActivityHeader extends StatelessWidget {
 /// most statuses are.
 class TRChatStatusRow extends StatelessWidget {
   /// A non-interactive running step before details exist. Matches a compact
-  /// tool disclosure, including its trailing status and reserved chevron.
+  /// tool disclosure, including its accessible status and reserved chevron.
   const TRChatStatusRow.preparing({
     required this.label,
     required String this.statusLabel,
     super.key,
-  }) : status = TRChatToolStatus.running,
+  }) : _notice = false,
+       status = TRChatToolStatus.running,
        icon = null,
        actionLabel = null,
        onAction = null;
   final String? statusLabel;
+
+  /// Replaces preparation without moving previous messages. The notice is
+  /// inert and may grow when the message wraps or text scaling increases.
+  const TRChatStatusRow.notice({
+    required this.label,
+    required this.status,
+    this.icon,
+    super.key,
+  }) : _notice = true,
+       statusLabel = null,
+       actionLabel = null,
+       onAction = null;
+  final bool _notice;
 
   const TRChatStatusRow({
     required this.label,
@@ -626,7 +640,8 @@ class TRChatStatusRow extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     super.key,
-  }) : statusLabel = null,
+  }) : _notice = false,
+       statusLabel = null,
        assert(
          (actionLabel == null) == (onAction == null),
          'An action needs both a label and a callback.',
@@ -679,6 +694,25 @@ class TRChatStatusRow extends StatelessWidget {
         ],
       ),
     );
+    if (_notice) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: MediaQuery.sizeOf(context).width >= 600
+              ? TRGeneratedControlMetrics.mdHeight
+              : TRGeneratedControlMetrics.xlHeight,
+        ),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          heightFactor: 1,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: TRGeneratedSpacing.xs,
+            ),
+            child: status,
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: TRGeneratedSpacing.xs),
       child: action == null
