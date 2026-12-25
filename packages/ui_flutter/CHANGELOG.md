@@ -1,4 +1,5 @@
 ## Unreleased
+- Group settings disclosures into independent cards with persistent keys and a shared header/body surface. Keep ordinary form rows together.
 - Settings disclosures share sibling row heights, inset separators, a subtle content surface, vertical chevrons and optional noninteractive summaries.
 - Share settings typography with inline editors and wrapped loading values; preserve stacked captions.
 - Match inline choices and settings navigation rows in text size, contrast and value-to-chevron spacing.

@@ -5,6 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../tokens.dart';
 import '../types.dart';
 
+/// A settings disclosure owns an independent expandable surface, including
+/// while its asynchronous content is represented by a placeholder.
+abstract interface class SettingsDisclosure {}
+
 /// Which list surface owns the rows around a disclosure.
 enum RowListKind {
   /// TRSettingsForm and TRSettingsGroup.

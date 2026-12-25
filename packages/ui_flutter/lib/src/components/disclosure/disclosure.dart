@@ -28,7 +28,8 @@ import '../../generated/tokens.g.dart';
 /// Custom triggers (a chat dock, a sidebar folder) combine
 /// [TRDisclosureIndicator] and [TRDisclosureRegion] so the glyph, motion and
 /// semantics stay shared.
-class TRDisclosureRow extends StatefulWidget implements TRSettingsRow {
+class TRDisclosureRow extends StatefulWidget
+    implements TRSettingsRow, SettingsDisclosure {
   const TRDisclosureRow({
     required this.label,
     required this.content,
@@ -213,17 +214,10 @@ class _TRDisclosureRowState extends State<TRDisclosureRow> {
                 child: DefaultTextStyle.merge(
                   style: _contentStyle(context),
                   child: rows
-                      ? ColoredBox(
-                          color: Color.lerp(
-                            context.tinyrackTheme.surfaceMuted,
-                            context.tinyrackTheme.surface,
-                            TRGeneratedOpacity.backdrop,
-                          )!,
-                          child: DisclosureRail(
-                            inline,
-                            settings: true,
-                            child: widget.content,
-                          ),
+                      ? DisclosureRail(
+                          inline,
+                          settings: true,
+                          child: widget.content,
                         )
                       : widget.content,
                 ),

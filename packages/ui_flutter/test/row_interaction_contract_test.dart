@@ -285,7 +285,7 @@ void _rowContracts(
     expect(row('URL'), url);
     expect(row('Key'), key);
   });
-  void tile(WidgetTester t, List<Rect> surfaces) {
+  void tile(WidgetTester t, List<Rect> surfaces, {int? disclosureAt}) {
     final frame = t.getRect(group);
     final rules = find.descendant(
       of: group,
@@ -299,6 +299,24 @@ void _rowContracts(
             ),
     );
     expectNoSurfaceOverlap(surfaces);
+    if (!card && disclosureAt != null) {
+      // Rules tile contiguous fields only. Check both boundaries of the
+      // disclosure against the actual surfaces and the parent frame.
+      expect(rules, findsOneWidget);
+      expect(disclosureAt, 2);
+      expectFullBleed(
+        Rect.fromLTRB(frame.left, frame.top, frame.right, surfaces[1].bottom),
+        surfaces.take(2).toList(),
+        [t.getRect(rules.first)],
+      );
+      for (var i = disclosureAt; i < surfaces.length; i++) {
+        expect(surfaces[i].left, frame.left);
+        expect(surfaces[i].right, frame.right);
+        expect(surfaces[i].top - surfaces[i - 1].bottom, TRLayoutGap.heading);
+      }
+      expect(surfaces.last.bottom, frame.bottom);
+      return;
+    }
     expectFullBleed(
       card ? frame.deflate(TRControlMetrics.borderWidth) : frame,
       surfaces,
@@ -340,7 +358,7 @@ void _rowContracts(
       }) async {
         await t.pumpAndSettle();
         expect(bounds(), original);
-        tile(t, bounds());
+        tile(t, bounds(), disclosureAt: 2);
         for (final (i, label) in labels.indexed) {
           final text = t.getRect(find.text(label));
           expectVerticallyCentered(original[i], text);
@@ -448,7 +466,10 @@ void _rowContracts(
         baseline ??= measure();
         expect(measure(), baseline, reason: state);
         if (!loading) {
-          tile(t, [t.getRect(_paint('Title')), ...measure().skip(4)]);
+          tile(t, [
+            t.getRect(_paint('Title')),
+            ...measure().skip(4),
+          ], disclosureAt: 2);
         }
         if (enabled) break;
         if (loading) {

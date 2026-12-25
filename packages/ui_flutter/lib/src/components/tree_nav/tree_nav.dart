@@ -14,6 +14,7 @@ import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 import '../../ui_density.dart';
+import '../../layout_flow.dart';
 
 /// Base class for tree navigation nodes.
 sealed class TRTreeNavItem<T extends Object> {
@@ -94,7 +95,9 @@ class TRSettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) => _SettingsSurface(children: children);
 }
 
-/// Mixed settings rows. Each direct child is one logical row, not a card.
+/// Mixed settings rows. Direct disclosure rows have independent cards;
+/// adjacent ordinary fields share a single divided surface. The parent
+/// provides the gap; children retain keyboard focus and expansion semantics.
 /// The group owns spacing, clipping and rules. Fields retain validation,
 /// focus and semantics. Direct text inputs share hover and focus paint with
 /// the row; tapping the label or gutter focuses the editor. Accessory actions
@@ -111,8 +114,14 @@ class TRSettingsForm extends StatelessWidget {
 }
 
 class _SettingsSurface extends StatelessWidget {
-  const _SettingsSurface({required this.children, this.embeddedInset});
+  const _SettingsSurface({
+    required this.children,
+    this.embeddedInset,
+    this.cardIcons,
+    super.key,
+  });
   final double? embeddedInset;
+  final bool? cardIcons;
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
@@ -122,10 +131,35 @@ class _SettingsSurface extends StatelessWidget {
       'another. Use TRDividedRows for rows inside the content.',
     );
     if (children.isEmpty) return const SizedBox.shrink();
+    final icons =
+        cardIcons ??
+        children.any((row) => row is TRSettingsRow && row.leading != null);
+    // Embedded request forms already have a frame and must not nest cards.
+    if (embeddedInset == null &&
+        cardIcons == null &&
+        children.any((w) => w is SettingsDisclosure)) {
+      final cards = <Widget>[];
+      for (var start = 0; start < children.length;) {
+        final first = children[start];
+        var end = start + 1;
+        if (first is! SettingsDisclosure) {
+          while (end < children.length &&
+              children[end] is! SettingsDisclosure) {
+            end++;
+          }
+        }
+        cards.add(
+          _SettingsSurface(
+            key: rowSlotKey(first),
+            cardIcons: icons,
+            children: children.sublist(start, end),
+          ),
+        );
+        start = end;
+      }
+      return TRFlowColumn.related(children: cards);
+    }
     final colors = context.tinyrackTheme;
-    final icons = children.any(
-      (row) => row is TRSettingsRow && row.leading != null,
-    );
     final inset =
         embeddedInset ??
         surfaceRail(SettingsRowMetrics.inset, [

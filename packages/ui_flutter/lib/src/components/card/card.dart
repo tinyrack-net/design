@@ -167,7 +167,7 @@ class TRDividedRows extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < children.length; i++) ...[
-          if (i > 0)
+          if (i > 0 || (settings && children[i] is TRNavigationRow))
             if (settings)
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: inset),

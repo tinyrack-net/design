@@ -7,6 +7,58 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'support/geometry.dart';
 
 void main() {
+  for (final direction in TextDirection.values) {
+    testWidgets(
+      'independent settings cards retain spacing and keyed state $direction',
+      (t) async {
+        const a = TRDisclosureRow(
+          key: ValueKey('a'),
+          label: Text('First'),
+          content: TRDividedRows(children: [Text('Value')]),
+        );
+        const b = TRDisclosureRow(
+          key: ValueKey('b'),
+          label: Text('Second'),
+          content: Text('Second value'),
+        );
+        Future<void> show(List<Widget> rows) async {
+          await t.pumpWidget(
+            MaterialApp(
+              theme: TinyrackTheme.dark(),
+              home: Scaffold(
+                body: Directionality(
+                  textDirection: direction,
+                  child: TRSettingsForm(children: rows),
+                ),
+              ),
+            ),
+          );
+          await t.pumpAndSettle();
+        }
+
+        await show([a, b]);
+        Rect bounds(Widget w) => t.getRect(find.byWidget(w));
+        final before = bounds(b).top - bounds(a).bottom;
+        expect(before, TRLayoutGap.heading);
+        expect(bounds(a).height, bounds(b).height);
+        await t.tap(find.text('First'));
+        await t.pumpAndSettle();
+        expect(bounds(b).top - bounds(a).bottom, before);
+        expect(bounds(a).left, bounds(b).left);
+        expect(bounds(a).right, bounds(b).right);
+        final value = t.element(find.text('Value'));
+        await show([a]);
+        expect(t.element(find.text('Value')), same(value));
+        await show([b, a]);
+        expect(t.element(find.text('Value')), same(value));
+        expect(bounds(a).top - bounds(b).bottom, before);
+        await t.tap(find.text('Second'));
+        await t.pumpAndSettle();
+        expect(find.text('Value'), findsOneWidget);
+        expect(find.text('Second value'), findsOneWidget);
+      },
+    );
+  }
   testWidgets(
     'expanded settings actions use the same targets as sibling rows',
     (t) async {
