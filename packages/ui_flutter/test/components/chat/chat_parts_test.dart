@@ -193,7 +193,7 @@ void main() {
       );
       expect(
         tester.getSize(find.byType(TRChatToolDisclosure)).height,
-        TRControlMetrics.heightOf(TRUiSize.lg),
+        TRControlMetrics.heightOf(TRUiSize.md),
       );
     }
   });

@@ -649,7 +649,7 @@ void main() {
       final row = find.byType(TRChatToolDisclosure);
       final header = tester.getRect(row);
       final label = tester.getRect(find.text('Run'));
-      expect(header.height, width < 600 ? 48 : 40);
+      expect(header.height, width < 600 ? 48 : 32);
       final feedback = tester.getRect(
         find.descendant(of: row, matching: find.byType(AnimatedContainer)),
       );

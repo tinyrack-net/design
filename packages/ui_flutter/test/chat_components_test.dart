@@ -12,6 +12,49 @@ import 'support/geometry.dart';
 
 void main() {
   testWidgets(
+    'direct activity shares the adjacent rail without disclosure semantics',
+    (t) async {
+      var calls = 0;
+      await t.pumpWidget(
+        _app(
+          Column(
+            children: [
+              TRChatToolDisclosure.action(
+                icon: LucideIcons.file,
+                label: 'Inspect',
+                status: TRChatToolStatus.running,
+                statusLabel: 'Running',
+                onPressed: () => calls++,
+              ),
+              const TRChatToolDisclosure(
+                icon: LucideIcons.file,
+                label: 'Read',
+                status: TRChatToolStatus.succeeded,
+                statusLabel: 'Done',
+                compact: true,
+                details: Text('File'),
+              ),
+            ],
+          ),
+        ),
+      );
+      final rows = find.byType(TRChatToolDisclosure);
+      final a = t.getRect(rows.first), b = t.getRect(rows.last);
+      expect(a.bottom, b.top);
+      expect(a.height, b.height);
+      expectEqualGaps([
+        t.getRect(find.text('Inspect')).left - a.left,
+        t.getRect(find.text('Read')).left - b.left,
+      ]);
+      expect(find.text('Running'), findsNothing);
+      expect(find.bySemanticsLabel('Inspect, Running'), findsOneWidget);
+      await t.tap(rows.first);
+      await t.pump();
+      expect(calls, 1);
+      expect(t.getRect(rows.last), b);
+    },
+  );
+  testWidgets(
     'tool history keeps its subject on the label rail, not under the icon',
     (t) async {
       for (final direction in TextDirection.values) {
@@ -100,7 +143,7 @@ void main() {
               t.getRect(row),
               t.getCenter(find.byType(TRSpinner)),
               t.getRect(find.text(text)),
-              t.getRect(find.text(trailing)),
+
               t.getRect(find.text('Below')),
             ];
             await show(
@@ -251,7 +294,7 @@ void main() {
             final leading = single
                 ? find.byType(TRSpinner).first
                 : find.byIcon(glyph);
-            expect(find.text('State'), findsOneWidget);
+            expect(find.text('State'), single ? findsNothing : findsOneWidget);
             expect(find.byType(TRSpinner), findsNWidgets(single ? 2 : 1));
             final tool = tester.getCenter(leading);
             anchor ??= tool;

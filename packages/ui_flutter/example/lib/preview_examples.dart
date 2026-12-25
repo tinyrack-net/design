@@ -904,7 +904,15 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
           ),
         ),
       ),
+      TRChatToolDisclosure.action(
+        icon: LucideIcons.file,
+        label: 'README.md',
+        status: TRChatToolStatus.succeeded,
+        statusLabel: _pick(locale, 'Done', '완료', '完了'),
+        onPressed: () {},
+      ),
       TRChatToolDisclosure(
+        compact: true,
         icon: LucideIcons.terminal,
         label: _pick(locale, 'Run command', '명령 실행', 'コマンドを実行'),
         subject: 'Flutter',

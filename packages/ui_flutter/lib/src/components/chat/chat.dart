@@ -294,8 +294,27 @@ class TRChatToolDisclosure extends StatefulWidget {
     this.defaultOpen = false,
     this.onOpenChange,
     super.key,
-  });
+  }) : onPressed = null;
 
+  /// Open a single activity directly without an intermediate disclosure.
+  /// Adjacent rows need no gap. Status remains in the accessible button name.
+  const TRChatToolDisclosure.action({
+    required this.icon,
+    required this.label,
+    required this.status,
+    required this.statusLabel,
+    required VoidCallback this.onPressed,
+    this.compact = true,
+    this.compactSuccess = true,
+    this.secondaryLabel,
+    this.subject,
+    super.key,
+  }) : open = null,
+       defaultOpen = false,
+       onOpenChange = null,
+       details = const SizedBox.shrink();
+
+  final VoidCallback? onPressed;
   final IconData icon;
   final String label;
 
@@ -349,6 +368,10 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
     };
 
     void toggle() {
+      if (widget.onPressed case final action?) {
+        action();
+        return;
+      }
       final next = !open;
       if (widget.open == null) setState(() => _uncontrolledOpen = next);
       widget.onOpenChange?.call(next);
@@ -373,7 +396,7 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
         child: Semantics(
           container: true,
           button: true,
-          expanded: open,
+          expanded: widget.onPressed == null ? open : null,
           label: [
             widget.label,
             if (widget.secondaryLabel case final secondary?
@@ -439,18 +462,20 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
         // Dragging away cancels activation; it must not select the label
         // when the transcript owns a SelectionArea. Details stay selectable.
         SelectionContainer.disabled(child: header),
-        DisclosureRegion(
-          open: open,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(
-              top: TRGeneratedSpacing.sm,
-              bottom: TRGeneratedSpacing.md,
-              start:
-                  TRGeneratedControlMetrics.mdIconSize + TRGeneratedSpacing.sm,
+        if (widget.onPressed == null)
+          DisclosureRegion(
+            open: open,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(
+                top: TRGeneratedSpacing.sm,
+                bottom: TRGeneratedSpacing.md,
+                start:
+                    TRGeneratedControlMetrics.mdIconSize +
+                    TRGeneratedSpacing.sm,
+              ),
+              child: widget.details,
             ),
-            child: widget.details,
           ),
-        ),
       ],
     );
   }
@@ -482,16 +507,18 @@ class _ActivityHeader extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: MediaQuery.sizeOf(context).width >= 600
-            ? TRGeneratedControlMetrics.lgHeight
+            ? (compact
+                  ? TRGeneratedControlMetrics.mdHeight
+                  : TRGeneratedControlMetrics.lgHeight)
             : TRGeneratedControlMetrics.xlHeight,
       ),
       child: Padding(
         // The leading rail starts at the transcript edge, like
         // TRChatStatusRow. Only the chevron needs an end inset.
-        padding: const EdgeInsetsDirectional.only(
+        padding: EdgeInsetsDirectional.only(
           end: TRGeneratedSpacing.xs,
-          top: TRGeneratedSpacing.sm,
-          bottom: TRGeneratedSpacing.sm,
+          top: compact ? TRGeneratedSpacing.xs : TRGeneratedSpacing.sm,
+          bottom: compact ? TRGeneratedSpacing.xs : TRGeneratedSpacing.sm,
         ),
         child: LayoutBuilder(
           builder: (context, constraints) => Row(
@@ -534,7 +561,7 @@ class _ActivityHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: TRGeneratedSpacing.sm),
-              if (compact || status != TRChatToolStatus.running) ...[
+              if (status != TRChatToolStatus.running) ...[
                 if (compactSuccess && status == TRChatToolStatus.succeeded)
                   Icon(
                     LucideIcons.check,
