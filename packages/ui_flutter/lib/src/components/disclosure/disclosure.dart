@@ -144,20 +144,25 @@ class _TRDisclosureRowState extends State<TRDisclosureRow> {
     final row = RowSurface(
       label: widget.summary == null
           ? widget.label
-          : Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: TRSpacing.small,
-              children: [
-                widget.label,
-                DefaultTextStyle.merge(
-                  style: TRTypography.bodySm.copyWith(
-                    color: context.tinyrackTheme.textMuted,
-                    fontWeight: TRGeneratedFontWeights.regular,
+          : Padding(
+              padding: EdgeInsetsDirectional.only(
+                end: TRControlMetrics.labelGapOf(size),
+              ),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: TRSpacing.small,
+                children: [
+                  widget.label,
+                  DefaultTextStyle.merge(
+                    style: TRTypography.bodySm.copyWith(
+                      color: context.tinyrackTheme.textMuted,
+                      fontWeight: TRGeneratedFontWeights.regular,
+                    ),
+                    child: widget.summary!,
                   ),
-                  child: widget.summary!,
-                ),
-              ],
+                ],
+              ),
             ),
       description: widget.description,
       leading: leading,

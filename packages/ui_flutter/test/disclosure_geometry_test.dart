@@ -21,7 +21,11 @@ void main() {
           home: Scaffold(
             body: TRSettingsForm(
               children: [
-                action('Peer'),
+                TRNavigationRow(
+                  label: const Text('Peer'),
+                  trailing: const Text('Value'),
+                  onPressed: () {},
+                ),
                 TRDisclosureRow(
                   label: const Text('Advanced'),
                   summary: const Text('Auto'),
@@ -45,6 +49,10 @@ void main() {
       expect(
         t.getRect(find.text('Auto')).right,
         greaterThan(t.getRect(find.text('Advanced')).right),
+      );
+      expect(
+        t.getRect(find.text('Auto')).right,
+        t.getRect(find.text('Value')).right,
       );
       expect(find.byIcon(LucideIcons.chevronDown), findsOneWidget);
       expect(
