@@ -730,7 +730,7 @@ void main() {
     expect((solid.decoration! as BoxDecoration).color, colors.surface);
     final solidBorder =
         (solid.foregroundDecoration! as BoxDecoration).border!.top;
-    expect(solidBorder.color, TRGeneratedColors.light.inputEdge);
+    expect(solidBorder.color, TRGeneratedColors.light.controlBorder);
 
     // Ghost stops painting the resting frame but keeps the border box at the
     // same width, so switching appearance never moves the field's metrics.
@@ -807,11 +807,11 @@ void main() {
 
     expect(
       await hoveredBorder(const TRTextField(), find.byType(TRTextField)),
-      TRGeneratedColors.dark.focus,
+      TRGeneratedColors.dark.borderStrong,
     );
     expect(
       await hoveredBorder(const TRTextarea(), find.byType(TRTextarea)),
-      TRGeneratedColors.dark.focus,
+      TRGeneratedColors.dark.borderStrong,
     );
   });
 

@@ -984,7 +984,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
               BorderRadius.circular(
                 widget.appearance == TRFieldAppearance.ghost
                     ? TRGeneratedRadii.full
-                    : TRGeneratedRadii.xl,
+                    : TRGeneratedRadii.md,
               ),
         ),
       ),
@@ -1199,7 +1199,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                 onSelected: _handleSelected,
                 uiSize: rowSize,
                 scrollController: _optionsScrollController,
-                optionsPadding: const EdgeInsets.all(TRGeneratedSpacing.xs),
+                optionsPadding: const EdgeInsets.all(TRGeneratedSpacing.sm),
                 focusNodes: visible.focusNodes,
                 onRowKeyEvent: _handleOptionKey,
               ),

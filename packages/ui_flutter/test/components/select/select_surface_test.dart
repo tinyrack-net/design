@@ -147,7 +147,7 @@ void main() {
         expect(
           tester.getSize(layer).width,
           TRMeasurements.measureLg +
-              TRSpacing.extraSmall * 2 +
+              TRSpacing.small * 2 +
               TRControlMetrics.inlinePaddingOf(TRUiSize.md) * 2 +
               TRControlMetrics.borderWidth * 2,
         );
@@ -155,7 +155,7 @@ void main() {
         expect(
           tester.getTopLeft(firstOption).dy -
               tester.getBottomLeft(find.byType(TRTextField)).dy,
-          TRSpacing.extraSmall * 2 + TRSpacing.threeExtraSmall,
+          TRSpacing.small * 2 + TRSpacing.threeExtraSmall,
         );
         expect(
           find.descendant(of: layer, matching: find.byType(TRSeparator)),

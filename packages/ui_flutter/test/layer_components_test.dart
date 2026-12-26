@@ -104,7 +104,7 @@ void main() {
         expect(first.height, 32);
         expect(first.left, field.left);
         expect(first.right, field.right);
-        expect(second.top - first.bottom, 2);
+        expect(second.top - first.bottom, 4);
         expect(t.getRect(find.byType(TRSelect<int>)), anchor);
         final search = t.widget<TRTextField>(find.byType(TRTextField));
         expect(search.appearance, TRFieldAppearance.ghost);
@@ -1444,7 +1444,7 @@ void main() {
       expect(
         tester.getSize(_layerBoundary(TRLayerBoundaryKind.select)),
         // Row gap, padding and border plus two form options.
-        Size(320, 12 + 2 * TRControlMetrics.heightOf(TRUiSize.md)),
+        Size(320, 22 + 2 * TRControlMetrics.heightOf(TRUiSize.md)),
       );
       final layerRect = tester.getRect(
         _layerBoundary(TRLayerBoundaryKind.select),

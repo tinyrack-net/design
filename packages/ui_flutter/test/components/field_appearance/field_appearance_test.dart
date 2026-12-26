@@ -61,7 +61,7 @@ void main() {
             .top;
         final quiet = BorderSide(
           color: (dark ? TRGeneratedColors.dark : TRGeneratedColors.light)
-              .inputEdgeHover,
+              .controlBorder,
           width: TRGeneratedBorders.defaultWidth,
         );
         final strong = BorderSide(
@@ -143,7 +143,7 @@ void main() {
         const solid = TRFieldAppearance.solid;
         for (final chrome in [resolve(solid), resolve(solid, open: true)]) {
           expect(chrome.fill, solidFill);
-          expect(chrome.borderColor, TRGeneratedColors.light.inputEdge);
+          expect(chrome.borderColor, TRGeneratedColors.light.controlBorder);
           expect(chrome.borderWidth, TRGeneratedBorders.defaultWidth);
         }
         for (final chrome in [
@@ -156,7 +156,7 @@ void main() {
         }
         expect(
           resolve(solid, hovered: true).borderColor,
-          TRGeneratedColors.light.inputEdgeHover,
+          TRGeneratedColors.light.borderStrong,
         );
         final focus = resolve(solid, hovered: true, focused: true);
         expect(focus.borderColor, _colors.focus);
@@ -327,14 +327,14 @@ void main() {
           .whereType<BoxDecoration>()
           .first;
       final side = style.side!.resolve({})!;
-      expect(side.color, tokens.inputEdge);
+      expect(side.color, tokens.controlBorder);
       expect(side, frame.border!.top);
       expect(side.width, TRGeneratedBorders.defaultWidth);
       final shape = style.shape!.resolve({})! as RoundedRectangleBorder;
       expect(shape.borderRadius, frame.borderRadius);
       expect(
         style.side!.resolve({WidgetState.hovered})!.color,
-        tokens.inputEdgeHover,
+        tokens.borderStrong,
       );
     });
   }
@@ -353,7 +353,7 @@ void main() {
     expect(style.backgroundColor!.resolve(<WidgetState>{}), _colors.surface);
     expect(
       style.side!.resolve(<WidgetState>{})!.color,
-      TRGeneratedColors.light.inputEdge,
+      TRGeneratedColors.light.controlBorder,
     );
   });
 

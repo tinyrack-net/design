@@ -64,8 +64,9 @@ TRFieldChrome resolveFieldChrome({
           ? (emphasized ? colors.dangerForeground : colors.dangerBorder)
           : emphasized
           ? focusColor
-          : enabled && !readOnly
-          ? (hovered || editing ? tokens.inputEdgeHover : tokens.inputEdge)
+          // Editing by pointer keeps the quiet resting edge.
+          : enabled && !readOnly && hovered
+          ? tokens.borderStrong
           : tokens.controlBorder,
       borderWidth: emphasized
           ? TRGeneratedBorders.focusWidth

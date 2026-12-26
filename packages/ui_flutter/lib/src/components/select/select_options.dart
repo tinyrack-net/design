@@ -65,7 +65,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      spacing: TRGeneratedSpacing.size2xs,
+      spacing: TRGeneratedSpacing.xs,
       children: [
         for (var index = 0; index < items.length; index += 1)
           _row(context, index),
@@ -77,8 +77,8 @@ class _TRSelectOptions<T> extends StatelessWidget {
     final item = items[index];
     final enabled = interactive && item.enabled;
     final selected = item.value == selectedValue;
-    final indicator =
-        item.trailing ?? (selected ? const Icon(LucideIcons.check) : null);
+    // The fill marks the selected option; semantics announce it.
+    final indicator = item.trailing;
     final button = TRMaterialPressable(
       enabled: enabled,
       builder: (context, states) => MenuItemButton(
@@ -236,11 +236,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
       ),
       side: const WidgetStatePropertyAll(BorderSide.none),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      textStyle: WidgetStatePropertyAll(
-        TRControlMetrics.labelStyleOf(
-          uiSize,
-        ).copyWith(fontWeight: TRGeneratedFontWeights.regular),
-      ),
+      textStyle: WidgetStatePropertyAll(TRControlMetrics.labelStyleOf(uiSize)),
       visualDensity: VisualDensity.standard,
     );
   }

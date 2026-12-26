@@ -649,7 +649,7 @@ void main() {
       final row = find.byType(TRChatToolDisclosure);
       final header = tester.getRect(row);
       final label = tester.getRect(find.text('Run'));
-      expect(header.height, width < 600 ? 48 : 32);
+      expect(header.height, 44);
       final feedback = tester.getRect(
         find.descendant(of: row, matching: find.byType(AnimatedContainer)),
       );
@@ -661,7 +661,7 @@ void main() {
       await tester.tap(find.text('Run'));
       await tester.pumpAndSettle();
       final details = tester.getRect(find.text('Result'));
-      expect(details.left, label.left);
+      expect(details.left - label.left, 12); // Inset from the group rule.
       expect(tester.getRect(row).bottom - details.bottom, 12);
     });
   }

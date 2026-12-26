@@ -191,10 +191,7 @@ void main() {
           ),
         ),
       );
-      expect(
-        tester.getSize(find.byType(TRChatToolDisclosure)).height,
-        TRControlMetrics.heightOf(TRUiSize.md),
-      );
+      expect(tester.getSize(find.byType(TRChatToolDisclosure)).height, 44);
     }
   });
   group('TRChatComposer slots', () {

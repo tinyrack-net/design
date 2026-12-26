@@ -20,7 +20,7 @@ class _TRSelectPanel<T> extends StatelessWidget {
     this.fullWidthSeparator = false,
     this.gap = 0,
     this.optionsPadding = EdgeInsets.zero,
-    this.searchPadding = const EdgeInsets.all(TRGeneratedSpacing.xs),
+    this.searchPadding = const EdgeInsets.all(TRGeneratedSpacing.sm),
     this.minimumRowHeight,
     this.optionInset,
     this.focusNodes,

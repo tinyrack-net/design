@@ -65,6 +65,7 @@ void main() {
           Column(
             children: [
               TRChatToolDisclosure.action(
+                joinAfter: true,
                 icon: LucideIcons.file,
                 label: 'Inspect',
                 status: TRChatToolStatus.running,
@@ -72,6 +73,7 @@ void main() {
                 onPressed: () => calls++,
               ),
               const TRChatToolDisclosure(
+                joinBefore: true,
                 icon: LucideIcons.file,
                 label: 'Read',
                 status: TRChatToolStatus.succeeded,
@@ -87,10 +89,17 @@ void main() {
       final a = t.getRect(rows.first), b = t.getRect(rows.last);
       expect(a.bottom, b.top);
       expect(a.height, b.height);
-      expectEqualGaps([
-        t.getRect(find.text('Inspect')).left - a.left,
-        t.getRect(find.text('Read')).left - b.left,
-      ]);
+      // Joined rows keep one text pitch; the running glyph leads its label.
+      expect(
+        t.getCenter(find.text('Read')).dy -
+            t.getCenter(find.text('Inspect')).dy,
+        TRControlMetrics.heightOf(TRUiSize.md),
+      );
+      expect(t.getRect(find.text('Read')).left, b.left);
+      expect(
+        t.getRect(find.byType(TRSpinner)).left,
+        greaterThanOrEqualTo(a.left),
+      );
       expect(find.text('Running'), findsNothing);
       expect(find.bySemanticsLabel('Inspect, Running'), findsOneWidget);
       await t.tap(rows.first);
@@ -99,53 +108,142 @@ void main() {
       expect(t.getRect(rows.last), b);
     },
   );
-  testWidgets(
-    'tool history keeps its subject on the label rail, not under the icon',
-    (t) async {
-      for (final direction in TextDirection.values) {
-        for (final scale in [1.0, 2.0]) {
-          await t.pumpWidget(
-            _app(
-              MediaQuery(
-                data: MediaQueryData(
-                  size: const Size(320, 800),
-                  textScaler: TextScaler.linear(scale),
-                ),
-                child: Directionality(
-                  textDirection: direction,
-                  child: const SizedBox(
-                    width: 320,
-                    child: TRChatToolDisclosure(
-                      icon: LucideIcons.file,
-                      compact: true,
-                      label: 'Read',
-                      subject: 'README.md',
-                      status: TRChatToolStatus.succeeded,
-                      statusLabel: 'Done',
-                      details: Text('File'),
-                    ),
+  testWidgets('compact history keeps its subject on the label line', (t) async {
+    for (final direction in TextDirection.values) {
+      for (final scale in [1.0, 2.0]) {
+        await t.pumpWidget(
+          _app(
+            MediaQuery(
+              data: MediaQueryData(
+                size: const Size(320, 800),
+                textScaler: TextScaler.linear(scale),
+              ),
+              child: Directionality(
+                textDirection: direction,
+                child: const SizedBox(
+                  width: 320,
+                  child: TRChatToolDisclosure(
+                    icon: LucideIcons.file,
+                    compact: true,
+                    label: 'Read',
+                    subject: 'README.md',
+                    status: TRChatToolStatus.succeeded,
+                    statusLabel: 'Done',
+                    details: Text('File'),
                   ),
                 ),
               ),
             ),
-          );
-          final label = t.getRect(find.text('Read'));
-          final subject = t.getRect(find.text('README.md'));
-          expect(subject.top, greaterThanOrEqualTo(label.bottom));
-          expect(subject.left, label.left);
-          expect(subject.right, label.right);
-          expect(
-            find.bySemanticsLabel('Read, README.md, Done'),
-            findsOneWidget,
-          );
-          expect(
-            t.getRect(find.byType(TRChatToolDisclosure)).height,
-            greaterThanOrEqualTo(TRControlMetrics.heightOf(TRUiSize.xl)),
-          );
-        }
+          ),
+        );
+        final row = t.getRect(find.byType(TRChatToolDisclosure));
+        final label = t.getRect(find.text('Read README.md'));
+        expect(
+          direction == TextDirection.ltr
+              ? label.left - row.left
+              : row.right - label.right,
+          0,
+        );
+        expect(find.byIcon(LucideIcons.file), findsNothing);
+        expect(find.byIcon(LucideIcons.check), findsNothing);
+        expect(find.bySemanticsLabel('Read, README.md, Done'), findsOneWidget);
+        expect(row.height, scale == 1 ? 44 : greaterThanOrEqualTo(44));
       }
-    },
-  );
+    }
+  });
+
+  testWidgets('joining a row never moves its text and lists stay dense', (
+    t,
+  ) async {
+    TRChatToolDisclosure row(
+      String label, {
+      bool before = false,
+      bool after = false,
+      bool nested = false,
+      TRChatToolStatus status = TRChatToolStatus.succeeded,
+      String? issue,
+      Widget details = const Text('Output'),
+      bool open = false,
+    }) => TRChatToolDisclosure(
+      key: ValueKey(label),
+      compact: true,
+      nested: nested,
+      joinBefore: before,
+      joinAfter: after,
+      icon: LucideIcons.terminal,
+      label: label,
+      issueLabel: issue,
+      status: status,
+      statusLabel: status == TRChatToolStatus.failed ? 'Failed' : 'Done',
+      defaultOpen: open,
+      details: details,
+    );
+    Future<void> show(List<Widget> rows) => t.pumpWidget(
+      _app(
+        SizedBox(
+          width: 390,
+          height: 600,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: rows,
+          ),
+        ),
+      ),
+    );
+    await show([row('A')]);
+    final alone = t.getRect(find.text('A'));
+    expect(t.getSize(find.byType(TRChatToolDisclosure)).height, 44);
+    await show([
+      row('A', after: true),
+      row('B', before: true, after: true),
+      row('C', before: true),
+    ]);
+    expect(t.getRect(find.text('A')), alone);
+    double y(String text) => t.getCenter(find.text(text)).dy;
+    expect(y('B') - y('A'), 32);
+    expect(y('C') - y('B'), 32);
+
+    await show([
+      row(
+        'Group',
+        open: true,
+        issue: '1 failed',
+        status: TRChatToolStatus.failed,
+        details: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < 5; i++)
+              row(
+                'Step $i',
+                nested: true,
+                status: i == 2
+                    ? TRChatToolStatus.failed
+                    : TRChatToolStatus.succeeded,
+              ),
+          ],
+        ),
+      ),
+    ]);
+    final steps = find.byWidgetPredicate(
+      (w) => w is TRChatToolDisclosure && w.nested,
+    );
+    expect(t.getRect(steps.last).bottom - t.getRect(steps.first).top, 160);
+    // The group names its problems instead of repeating a generic status.
+    expect(find.text('Failed'), findsOneWidget);
+    final theme = t.element(find.text('1 failed')).tinyrackTheme;
+    expect(
+      t.widget<Text>(find.text('1 failed')).style!.color,
+      theme.warningForeground,
+    );
+    expect(t.widget<Text>(find.text('Group')).style!.color, theme.textMuted);
+    expect(find.bySemanticsLabel('Group, 1 failed, Failed'), findsOneWidget);
+    await t.tap(find.text('Step 1'));
+    await t.pumpAndSettle();
+    expect(
+      t.getRect(find.text('Output')).left,
+      t.getRect(find.text('Step 1')).left,
+    );
+  });
 
   testWidgets(
     'preparation and compact tool occupy identical rails without a fake action',
@@ -187,8 +285,11 @@ void main() {
               t.getRect(find.text('Above')),
               t.getRect(row),
               t.getCenter(find.byType(TRSpinner)),
-              t.getRect(find.text(text)),
-
+              // The label hugs its text, so only its leading edge is shared.
+              dir == TextDirection.ltr
+                  ? t.getRect(find.text(text)).left
+                  : t.getRect(find.text(text)).right,
+              t.getCenter(find.text(text)).dy,
               t.getRect(find.text('Below')),
             ];
             await show(
@@ -311,7 +412,6 @@ void main() {
                       child: Column(
                         children: [
                           TRChatToolDisclosure(
-                            compact: true,
                             icon: glyph,
                             label: 'Tools',
                             status: state,
@@ -336,11 +436,9 @@ void main() {
                 ),
               ),
             );
-            final leading = single
-                ? find.byType(TRSpinner).first
-                : find.byIcon(glyph);
+            final leading = find.byIcon(glyph);
             expect(find.text('State'), single ? findsNothing : findsOneWidget);
-            expect(find.byType(TRSpinner), findsNWidgets(single ? 2 : 1));
+            expect(find.byType(TRSpinner), findsOneWidget);
             final tool = tester.getCenter(leading);
             anchor ??= tool;
             expect(tool, anchor);

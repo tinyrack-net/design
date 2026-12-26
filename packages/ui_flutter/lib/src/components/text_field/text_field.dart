@@ -245,7 +245,7 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
           ? effectiveAppearance == TRFieldAppearance.ghost
                 ? TRGeneratedRadii.sm
                 : TRGeneratedRadii.full
-          : TRGeneratedRadii.xl,
+          : TRGeneratedRadii.md,
       fillColor: fillColor,
       headerSearch: headerSearch,
       focusNode: row?.focusNode ?? focusNode,

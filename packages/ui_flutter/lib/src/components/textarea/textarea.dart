@@ -176,7 +176,7 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
                 duration: motionDuration,
                 decoration: BoxDecoration(
                   color: chrome.fill,
-                  borderRadius: BorderRadius.circular(TRGeneratedRadii.xl),
+                  borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
                 ),
                 // Match TRTextField: focus changes paint, never the content rail.
                 foregroundDecoration: BoxDecoration(
@@ -184,7 +184,7 @@ class _TRTextareaState extends State<TRTextarea> with TRFocusSourceMixin {
                     color: chrome.borderColor,
                     width: chrome.borderWidth,
                   ),
-                  borderRadius: BorderRadius.circular(TRGeneratedRadii.xl),
+                  borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
                 ),
                 padding: layout.textareaPadding(context),
                 child: TextField(

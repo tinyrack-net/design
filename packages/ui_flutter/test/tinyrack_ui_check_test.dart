@@ -778,7 +778,20 @@ final unrelated = Center(child:TRDisclosureRow());
 
   test('a persistent analysis cache reflects edits between runs', () async {
     final cache = Directory.systemTemp.createTempSync('tr-check-cache-');
-    addTearDown(() => cache.deleteSync(recursive: true));
+    // The analyzer does not wait for its cache writes on Windows, where a file
+    // being written cannot be deleted. Retry until the last write has landed.
+    addTearDown(() async {
+      final waited = Stopwatch()..start();
+      while (true) {
+        try {
+          cache.deleteSync(recursive: true);
+          return;
+        } on FileSystemException {
+          if (!Platform.isWindows || waited.elapsed.inSeconds >= 20) rethrow;
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+      }
+    });
     Future<List<String>> rules() async => [
       for (final v in (await checkTinyrackProject(
         TinyrackCheckOptions(cachePath: cache.path, root: root.path),

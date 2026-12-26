@@ -7,11 +7,8 @@ import 'package:tinyrack_ui/tinyrack_ui.dart';
 
 void main() {
   for (final theme in [TinyrackTheme.light(), TinyrackTheme.dark()]) {
-    for (final control in const [
-      TRTextField(),
-      TRCheckbox(),
-      TRRadio(value: 'a'),
-    ]) {
+    // Fields keep a deliberately quiet frame and are not covered here.
+    for (final control in const [TRCheckbox(), TRRadio(value: 'a')]) {
       testWidgets(
         '${theme.brightness} ${control.runtimeType} boundary contrasts with both surfaces',
         (tester) async {

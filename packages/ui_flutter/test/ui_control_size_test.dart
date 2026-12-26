@@ -74,7 +74,7 @@ void main() {
             .resolve(TextDirection.ltr)
             .toRRect(fieldRect)
             .scaleRadii();
-        expect(surface.tlRadiusX, TRRadii.extraLarge.x);
+        expect(surface.tlRadiusX, TRRadii.medium.x);
         final trigger = find.descendant(
           of: find.byKey(const ValueKey('select')),
           matching: find.byType(TextButton),
@@ -86,7 +86,7 @@ void main() {
             .shape!
             .resolve({})!;
         final path = shape.getOuterPath(rect);
-        final expected = BorderRadius.all(TRRadii.extraLarge).toRRect(rect);
+        final expected = BorderRadius.all(TRRadii.medium).toRRect(rect);
         for (var x = 0.5; x < rect.height / 2; x++) {
           final sample = rect.topLeft + Offset(x, x);
           expect(path.contains(sample), expected.contains(sample));

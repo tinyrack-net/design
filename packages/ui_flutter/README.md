@@ -72,8 +72,8 @@ these defaults. Set `popupSize: TRUiSize.md` alongside `controlSize: TRUiSize.lg
 for compact desktop commands and choices without changing form targets. The
 nearest scope owns both decisions; use `xl` for touch. Simple command menus
 fit their content from 128px. Select panels own a single search row, separator
-and inset; a selected option announces selection and shows a check unless a
-custom trailing indicator is supplied. Settings rows use 48/56px minima for one
+and inset; a selected option announces selection and is marked by its fill.
+Supply `trailing` for an additional indicator. Settings rows use 48/56px minima for one
 or two lines and grow to fit scaled text and validation. Row heights are minimums, not clipping bounds. This applies to menus and submenus,
 menubars, Flutter context menus, selects, autocompletes, comboboxes, and inline
 suggestions, including root-overlay layers. `TRMenu.uiSize` still sizes only the
@@ -587,12 +587,17 @@ option labels in either direction. Long destinations wrap; never truncate a
 host or rely on an icon to identify a service.
 
 Use `TRChatStatusRow.preparing` before a compact tool has details. It shares
-its header with `TRChatToolDisclosure`: one leading glyph, a single-line
-label, a trailing status and reserved chevron space. It has no tap action
+its header with `TRChatToolDisclosure`: one leading spinner and a
+single-line label. It has no tap action
 and retains the complete accessible label. Keep both in the same list slot
 with the same neighbors; only explicit expansion adds detail height.
 
-Use `subject` for a safe, single-line target below the action in expanded history. The row owns its alignment and includes the untruncated subject in the button name. Keep the live header subject-free.
+Use `subject` for a safe target. Compact rows show it beside the action, standard rows below it. The button name includes the untruncated subject.
+
+A compact row owns its clearance to messages inside a 44px target, so place it
+next to them without a gap. Set `joinAfter` and `joinBefore` where two activity
+rows touch: their text then keeps a 32px pitch. Set `nested` on rows inside
+another disclosure's `details`. Summarize problems with `issueLabel`.
 
 `TRChatToolDisclosure` accepts an optional `secondaryLabel` for the concrete
 activity after its action label. A running disclosure or `TRChatStatusRow`
@@ -767,8 +772,9 @@ second `ClipRRect`. For a floating group over a transcript, replace a square
 fill, border and insets; the group still owns scrolling and announcements.
 Examples: `card_alignment.dart` and the fieldset preview.
 
-Editable outlines and unselected indicators use `inputEdge`, not the quiet
-divider token. `choiceHint`, `actionDangerText` and `actionSuccessText` must
+Unselected checkbox and radio indicators use `inputEdge`. Solid fields and
+selects keep the quiet `controlBorder` at rest and `borderStrong` on hover;
+keyboard focus and errors use their own stronger outlines. `choiceHint`, `actionDangerText` and `actionSuccessText` must
 stay readable on hover and pressed fills. Guard the rendered controls in both
 schemes, including the quiet resting state. Keep toast reading time independent
 from motion: reduced motion removes automatic travel, not direct gestures.
