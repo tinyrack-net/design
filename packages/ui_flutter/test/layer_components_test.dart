@@ -1826,7 +1826,7 @@ void main() {
                   onPressed: () => showTRDialog<void>(
                     context: context,
                     builder: (_) => const TRDialog(
-                      alignment: Alignment.topCenter,
+                      size: TRDialogSize.full,
                       content: Text('Safe dialog'),
                     ),
                   ),

@@ -52,12 +52,14 @@ export type {
   PopoverTriggerState as TRPopoverTriggerState,
   PopoverViewportState as TRPopoverViewportState,
 } from '@base-ui/react/popover';
+export type { TRAdaptivePanelProps } from './adaptive-panel.js';
+export { TRAdaptivePanel } from './adaptive-panel.js';
 export type { TRPopoverArrowProps } from './popover-arrow.js';
 export type { TRPopoverBackdropProps } from './popover-backdrop.js';
 export type { TRPopoverCloseProps } from './popover-close.js';
 export type { TRPopoverDescriptionProps } from './popover-description.js';
 export type { TRPopoverHandle } from './popover-handle.js';
-export type { TRPopoverPopupProps } from './popover-popup.js';
+export type { TRPanelWidth, TRPopoverPopupProps } from './popover-popup.js';
 export type { TRPopoverPortalProps } from './popover-portal.js';
 export type { TRPopoverPositionerProps } from './popover-positioner.js';
 export type { TRPopoverRootProps } from './popover-root.js';

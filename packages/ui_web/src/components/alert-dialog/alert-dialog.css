@@ -3,7 +3,7 @@
 
 @layer components {
   .tr-alert-dialog {
-    --_tr-alert-dialog-popup-max-width: var(--tinyrack-overlay-width-md);
+    --_tr-alert-dialog-popup-max-width: var(--tinyrack-floating-dialog-width-standard);
     box-sizing: border-box;
     color: var(--tr-alert-dialog-color, var(--tinyrack-text));
     font-family: var(--tinyrack-font-body);
@@ -25,10 +25,10 @@
   }
 
   .tr-alert-dialog-popup {
-    background: var(--tr-alert-dialog-popup-background, var(--tinyrack-surface));
-    border: var(--tinyrack-border-width-default) solid var(--tinyrack-control-border);
-    border-radius: var(--tinyrack-radius-lg);
-    box-shadow: var(--tinyrack-shadow-overlay);
+    background: var(
+      --tr-alert-dialog-popup-background,
+      var(--tinyrack-surface-floating)
+    );
     box-sizing: border-box;
     color: var(--tr-alert-dialog-color, var(--tinyrack-text));
     max-width: min(
@@ -37,19 +37,11 @@
     );
     display: grid;
     gap: var(--tinyrack-space-sm);
-    padding: var(--tinyrack-space-md);
+    padding: var(--tinyrack-floating-inset-modal);
     width: min(
       100%,
       var(--tr-alert-dialog-popup-max-width, var(--_tr-alert-dialog-popup-max-width))
     );
-  }
-
-  .tr-alert-dialog-title {
-    color: var(--tinyrack-text);
-    font-family: var(--tinyrack-font-heading);
-    font-size: var(--tinyrack-text-lg);
-    font-weight: var(--tinyrack-weight-medium);
-    margin: 0;
   }
 
   .tr-alert-dialog-description {

@@ -49,7 +49,6 @@
     --_tr-menu-content-min-width: var(--tinyrack-measure-md);
     --_tr-menu-viewport-inset: var(--tinyrack-space-lg);
     --tr-layer-padding: var(--tinyrack-space-xs);
-    border: var(--tinyrack-border-width-default) solid var(--tinyrack-control-border);
     display: grid;
     min-width: min(
       var(--tr-menu-content-min-width, var(--_tr-menu-content-min-width)),
@@ -114,6 +113,11 @@
     background: var(--tinyrack-surface-hover);
   }
 
+  .tr-menu-item:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--tinyrack-opacity-disabled);
+    cursor: not-allowed;
+  }
+
   /* The `.tr-layer :focus-visible` ring in popover.css has the same specificity
      and loads later, so a single class here lost to it and menu rows drew a ring
      the design never asked for. Menu rows show their position with the
@@ -121,11 +125,6 @@
   .tr-menu-content .tr-menu-item:is(:focus-visible, [data-highlighted]) {
     background: var(--tinyrack-surface-hover);
     outline: none;
-  }
-
-  .tr-menu-item:is(:disabled, [aria-disabled="true"]) {
-    opacity: var(--tinyrack-opacity-disabled);
-    cursor: not-allowed;
   }
 
   .tr-menu-leading {

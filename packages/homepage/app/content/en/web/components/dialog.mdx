@@ -1,6 +1,6 @@
 ---
 title: "Dialog"
-description: "Focus-trapped dialog surfaces with five placements."
+description: "Focus-trapped dialog surfaces for one short decision or form."
 section: components
 group: overlays
 ---
@@ -15,7 +15,7 @@ import * as Stories from '../../../../documentation/components/dialog.demo.js';
 
 | Axis | Values | Default |
 | --- | --- | --- |
-| `placement` on `Popup` | `middle`, `top`, `bottom`, `start`, `end` | `middle` |
+| `size` on `Popup` | `standard`, `large`, `full` | `standard` |
 | `modal` on `Root` | focus trap and scroll lock when true | `true` |
 | state | controlled `open` or uncontrolled `defaultOpen` | closed |
 
@@ -30,13 +30,13 @@ import * as Stories from '../../../../documentation/components/dialog.demo.js';
 
 ## Usage
 
-<ComponentExampleTabs id="dialog-basic" title="Confirmation dialog" preview={<div data-docs-example-item=""><TRDialog.Root><TRDialog.Trigger>Open dialog</TRDialog.Trigger><TRDialog.Portal><TRDialog.Backdrop /><TRDialog.Popup placement="middle"><TRDialog.Title>Deploy changes</TRDialog.Title><TRDialog.Description>This restarts the service.</TRDialog.Description><TRDialog.Close>Cancel</TRDialog.Close></TRDialog.Popup></TRDialog.Portal></TRDialog.Root></div>} sources={[{ label: 'React', language: 'tsx', code: String.raw`import { TRDialog } from '@tinyrack/ui/components/dialog';
+<ComponentExampleTabs id="dialog-basic" title="Confirmation dialog" preview={<div data-docs-example-item=""><TRDialog.Root><TRDialog.Trigger>Open dialog</TRDialog.Trigger><TRDialog.Portal><TRDialog.Backdrop /><TRDialog.Popup><TRDialog.Title>Deploy changes</TRDialog.Title><TRDialog.Description>This restarts the service.</TRDialog.Description><TRDialog.Close>Cancel</TRDialog.Close></TRDialog.Popup></TRDialog.Portal></TRDialog.Root></div>} sources={[{ label: 'React', language: 'tsx', code: String.raw`import { TRDialog } from '@tinyrack/ui/components/dialog';
 
 <TRDialog.Root>
   <TRDialog.Trigger>Open dialog</TRDialog.Trigger>
   <TRDialog.Portal>
     <TRDialog.Backdrop />
-    <TRDialog.Popup placement="middle">
+    <TRDialog.Popup>
       <TRDialog.Title>Deploy changes</TRDialog.Title>
       <TRDialog.Description>This restarts the service.</TRDialog.Description>
       <TRDialog.Close>Cancel</TRDialog.Close>
@@ -49,34 +49,6 @@ import * as Stories from '../../../../documentation/components/dialog.demo.js';
 />
 
 ## Examples
-
-<ComponentExampleTabs
-  id="dialog-placements"
-  data-docs-example-item-count="5"
-  title="Placements"
-  description="Use the same compound structure and change only popup placement."
-  preview={<div className="flex flex-wrap gap-2" data-docs-example-item-count={5}>{['middle', 'top', 'bottom', 'start', 'end'].map((placement) => <div data-docs-example-item="" key={placement}><TRDialog.Root><TRDialog.Trigger>{placement}</TRDialog.Trigger><TRDialog.Portal><TRDialog.Backdrop /><TRDialog.Popup placement={placement}><TRDialog.Title>{placement} dialog</TRDialog.Title><TRDialog.Description>Placement preview.</TRDialog.Description><TRDialog.Close>Close</TRDialog.Close></TRDialog.Popup></TRDialog.Portal></TRDialog.Root></div>)}</div>}
-  sources={[{ label: 'React', language: 'tsx', code: String.raw`import { TRDialog, type TRDialogPlacement } from '@tinyrack/ui/components/dialog';
-
-const placements: TRDialogPlacement[] = ['middle', 'top', 'bottom', 'start', 'end'];
-
-{placements.map((placement) => (
-  <TRDialog.Root key={placement}>
-    <TRDialog.Trigger>{placement}</TRDialog.Trigger>
-    <TRDialog.Portal>
-      <TRDialog.Backdrop />
-      <TRDialog.Popup placement={placement}>
-        <TRDialog.Title>{placement} dialog</TRDialog.Title>
-        <TRDialog.Description>Placement preview.</TRDialog.Description>
-        <TRDialog.Close>Close</TRDialog.Close>
-      </TRDialog.Popup>
-    </TRDialog.Portal>
-  </TRDialog.Root>
-))}` ,
-      styles: { code: "@import '@tinyrack/ui/components/dialog.css';" },
-    },
-  ]}
-/>
 
 <ComponentExampleTabs
   id="dialog-handle"
@@ -96,7 +68,7 @@ export function DetachedDialog() {
       <TRDialog.Portal>
         <TRDialog.Backdrop />
         <TRDialog.Viewport>
-          <TRDialog.Popup placement="middle">
+          <TRDialog.Popup>
             <TRDialog.Title>Detached trigger</TRDialog.Title>
             <TRDialog.Description>A shared handle connects this root to a trigger outside it.</TRDialog.Description>
             <TRDialog.Close render={<TRButton variant="secondary" />}>Close</TRDialog.Close>
@@ -116,7 +88,7 @@ export function DetachedDialog() {
   data-docs-example-item-count="1"
   title="Long modal task with a form"
   description="The modal traps focus while open, keeps long content inside the viewport, submits a real form, and restores focus to Open dialog after dismissal."
-  preview={<Stories.DialogExample description={'Review the deployment name, environment, and rollback notes before saving. The result is announced below the form without closing the dialog.'} longContent modal={true} open={false} placement={'middle'} title={'Edit deployment'} />}
+  preview={<Stories.DialogExample description={'Review the deployment name, environment, and rollback notes before saving. The result is announced below the form without closing the dialog.'} longContent modal={true} open={false} title={'Edit deployment'} />}
   sources={[{ label: 'React', language: 'tsx', code: String.raw`import { useState } from 'react';
 import { TRButton } from '@tinyrack/ui/components/button';
 import { TRDialog } from '@tinyrack/ui/components/dialog';
@@ -133,7 +105,7 @@ function DeploymentDialog() {
     <TRDialog.Portal>
       <TRDialog.Backdrop />
       <TRDialog.Viewport>
-        <TRDialog.Popup placement="middle">
+        <TRDialog.Popup>
           <TRDialog.Title>Edit deployment</TRDialog.Title>
           <TRDialog.Description>
             Review the deployment name, environment, and rollback notes before saving. The result is announced below the form without closing the dialog.
@@ -172,7 +144,7 @@ function DeploymentDialog() {
 
 ## API
 
-Base UI owns focus trapping, scroll lock, portal, backdrop interaction, restoration, and Escape dismissal. `Popup` uses one responsive width recipe across all placements. Put long task content in a `tr-dialog-body` container between Description and the action row so the popup's `minmax(0, 1fr)` body scrolls while its title and actions remain visible.
+Base UI owns focus trapping, scroll lock, portal, backdrop interaction, restoration, and Escape dismissal. `Popup` is always centered and uses one responsive width recipe. Use [Drawer](/web/components/drawer) for a panel attached to an edge. Put long task content in a `tr-dialog-body` container between Description and the action row so the popup's `minmax(0, 1fr)` body scrolls while its title and actions remain visible.
 
 | Public API | Purpose |
 | --- | --- |
@@ -181,7 +153,7 @@ Base UI owns focus trapping, scroll lock, portal, backdrop interaction, restorat
 | `TRDialog.Portal` / `TRDialogPortal` | Moves the layer to `document.body` or a custom `container`. |
 | `TRDialog.Backdrop` / `TRDialogBackdrop` | Provides the modal scrim and outside-press target. |
 | `TRDialog.Viewport` / `TRDialogViewport` | Contains long and mobile dialog layouts. |
-| `TRDialog.Popup` / `TRDialogPopup` | Renders the named `dialog`, accepts `initialFocus`, `finalFocus`, and Tinyrack `placement`. |
+| `TRDialog.Popup` / `TRDialogPopup` | Renders the named `dialog`, accepts `initialFocus`, and `finalFocus`. |
 | `TRDialog.Title` / `TRDialogTitle` | Supplies the accessible name. |
 | `TRDialog.Description` / `TRDialogDescription` | Supplies the accessible description. |
 | `TRDialog.Close` / `TRDialogClose` | Closes the active dialog and restores focus. |

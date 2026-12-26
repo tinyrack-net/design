@@ -1,4 +1,60 @@
 @layer components {
+  /* The Web owner of floating frames. Every popup belongs to one family and the
+     family decides its fill, edge, corner and shadow. The Flutter owner is
+     `internal/floating.dart`; both read the same tokens and
+     `scripts/floating-language.test.ts` keeps them together. `:where` lets the
+     tooltip keep its inverse label whatever order the sheets load in. */
+  :where(
+    .tr-layer,
+    .tr-context-menu-popup,
+    .tr-preview-card-popup,
+    .tr-navigation-menu-popup,
+    .tr-toast,
+    .tr-dialog-box,
+    .tr-alert-dialog-popup,
+    .tr-drawer-popup
+  ) {
+    /* In dark mode the surface already uses the muted fill, so quiet fills and
+       row feedback inside it move one step further up. */
+    --tinyrack-control-border: var(--tinyrack-control-border-floating);
+    --tinyrack-surface-hover: var(--tinyrack-surface-floating-hover);
+    --tinyrack-surface-muted: var(--tinyrack-surface-floating-muted);
+    --tinyrack-surface-pressed: var(--tinyrack-surface-floating-pressed);
+    --tinyrack-surface-selected: var(--tinyrack-surface-floating-selected);
+    background-color: var(--tinyrack-surface-floating);
+    border: var(--tinyrack-border-width-default) solid var(--tinyrack-border-floating);
+  }
+
+  :where(
+    .tr-layer,
+    .tr-context-menu-popup,
+    .tr-preview-card-popup,
+    .tr-navigation-menu-popup,
+    .tr-toast
+  ) {
+    border-radius: var(--tinyrack-floating-radius-anchored);
+    box-shadow: var(--tinyrack-shadow-overlay);
+  }
+
+  /* A modal is separated by its scrim and carries no shadow. */
+  :where(.tr-dialog-box, .tr-alert-dialog-popup, .tr-drawer-popup) {
+    border-radius: var(--tinyrack-floating-radius-modal);
+  }
+
+  :where(
+    .tr-dialog-title,
+    .tr-alert-dialog-title,
+    .tr-drawer-title,
+    .tr-popover-title
+  ) {
+    color: var(--tinyrack-text);
+    font-family: var(--tinyrack-font-heading);
+    font-size: var(--tinyrack-text-lg);
+    font-weight: var(--tinyrack-weight-heading);
+    line-height: var(--tinyrack-leading-sm);
+    margin: 0;
+  }
+
   .tr-layer-backdrop {
     background: var(--tr-layer-backdrop, var(--tinyrack-scrim));
     inset: 0;
@@ -17,7 +73,7 @@
   }
 
   .tr-layer-arrow {
-    background: var(--tr-layer-background, var(--tinyrack-surface));
+    background: var(--tr-layer-background, var(--tinyrack-surface-floating));
     box-sizing: border-box;
     height: var(--tr-layer-arrow-size, var(--tinyrack-space-sm));
     rotate: var(--tinyrack-icon-rotation-diagonal);
@@ -26,33 +82,33 @@
 
   .tr-layer-arrow[data-side="bottom"] {
     border-block-start: var(--tinyrack-border-width-default) solid
-      var(--tinyrack-control-border);
+      var(--tinyrack-border-floating);
     border-inline-start: var(--tinyrack-border-width-default) solid
-      var(--tinyrack-control-border);
+      var(--tinyrack-border-floating);
     inset-block-start: calc(var(--tr-layer-arrow-size, var(--tinyrack-space-sm)) / -2);
   }
 
   .tr-layer-arrow[data-side="top"] {
     border-block-end: var(--tinyrack-border-width-default) solid
-      var(--tinyrack-control-border);
+      var(--tinyrack-border-floating);
     border-inline-end: var(--tinyrack-border-width-default) solid
-      var(--tinyrack-control-border);
+      var(--tinyrack-border-floating);
     inset-block-end: calc(var(--tr-layer-arrow-size, var(--tinyrack-space-sm)) / -2);
   }
 
   .tr-layer-arrow[data-side="left"] {
     border-block-end: var(--tinyrack-border-width-default) solid
-      var(--tinyrack-control-border);
+      var(--tinyrack-border-floating);
     border-inline-start: var(--tinyrack-border-width-default) solid
-      var(--tinyrack-control-border);
+      var(--tinyrack-border-floating);
     inset-inline-end: calc(var(--tr-layer-arrow-size, var(--tinyrack-space-sm)) / -2);
   }
 
   .tr-layer-arrow[data-side="right"] {
     border-block-start: var(--tinyrack-border-width-default) solid
-      var(--tinyrack-control-border);
+      var(--tinyrack-border-floating);
     border-inline-end: var(--tinyrack-border-width-default) solid
-      var(--tinyrack-control-border);
+      var(--tinyrack-border-floating);
     inset-inline-start: calc(var(--tr-layer-arrow-size, var(--tinyrack-space-sm)) / -2);
   }
 }

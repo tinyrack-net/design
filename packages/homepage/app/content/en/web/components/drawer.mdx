@@ -14,6 +14,8 @@ import * as Stories from '../../../../documentation/components/drawer.demo.js';
 
 `TRDrawer` preserves Base UI's controlled and uncontrolled state, swipe and snap-point gestures, focus management, keyboard dismissal, portals, and React 19 refs and `render` props. Motion follows `swipeDirection` and the user's reduced-motion preference. The Playground keeps `open` and `snapPoint` synchronized with drawer events; Reset restores the closed, full-height, downward-swiping default.
 
+`TRDrawer.Header` keeps the title and a close button on one row. Pass a localized `closeLabel` so people can leave without swiping.
+
 ## Install
 
 <ComponentInstall surfaces={[{ label: 'React', install: 'pnpm add @tinyrack/ui', styleImports: ["@import '@tinyrack/ui/components/drawer.css';"],
@@ -28,7 +30,7 @@ import * as Stories from '../../../../documentation/components/drawer.demo.js';
 <ComponentExampleTabs
   id="drawer-basic"
   title="Default"
-  preview={<div data-docs-example-item=""><TRDrawer.Root><TRDrawer.Trigger>Open settings</TRDrawer.Trigger><TRDrawer.Portal><TRDrawer.Backdrop /><TRDrawer.Viewport><TRDrawer.Popup><TRDrawer.Content><TRDrawer.Title>Rack settings</TRDrawer.Title><TRDrawer.Description>Update deployment preferences.</TRDrawer.Description><TRDrawer.Close>Close</TRDrawer.Close></TRDrawer.Content></TRDrawer.Popup></TRDrawer.Viewport></TRDrawer.Portal></TRDrawer.Root></div>}
+  preview={<div data-docs-example-item=""><TRDrawer.Root><TRDrawer.Trigger>Open settings</TRDrawer.Trigger><TRDrawer.Portal><TRDrawer.Backdrop /><TRDrawer.Viewport><TRDrawer.Popup><TRDrawer.Content><TRDrawer.Header closeLabel="Close"><TRDrawer.Title>Rack settings</TRDrawer.Title></TRDrawer.Header><TRDrawer.Description>Update deployment preferences.</TRDrawer.Description></TRDrawer.Content></TRDrawer.Popup></TRDrawer.Viewport></TRDrawer.Portal></TRDrawer.Root></div>}
   sources={[{ label: 'React', language: 'tsx', code: Stories.drawerBasicSource }]}
 />
 

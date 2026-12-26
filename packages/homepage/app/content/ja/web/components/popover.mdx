@@ -15,6 +15,8 @@ import * as Stories from '../../../../documentation/components/popover.demo.js';
 
 制御付き `open` または非制御の `defaultOpen` を使います。`Positioner` は Base UI の side、alignment、offset、collision prop を受け取ります。
 
+`Popup` の `width` で `small`（320px）、`medium`（384px）、`large`（512px）のいずれかの幅を選びます。
+
 ## インストール
 
 <ComponentInstall surfaces={[{ label: 'React', install: 'pnpm add @tinyrack/ui', styleImports: ["@import '@tinyrack/ui/components/popover.css';"],
@@ -38,6 +40,8 @@ import * as Stories from '../../../../documentation/components/popover.demo.js';
   preview={<div className="flex flex-wrap gap-3" data-docs-example-item-count={4}>{['top', 'right', 'bottom', 'left'].map((side) => <div data-docs-example-item="" key={side}><TRPopover.Root><TRPopover.Trigger>{side} 側</TRPopover.Trigger><TRPopover.Portal><TRPopover.Positioner side={side} sideOffset={8}><TRPopover.Popup><TRPopover.Arrow /><TRPopover.Title>{side} 側</TRPopover.Title><TRPopover.Description>トリガーを基準に配置されたコンテンツです。</TRPopover.Description><TRPopover.Close>閉じる</TRPopover.Close></TRPopover.Popup></TRPopover.Positioner></TRPopover.Portal></TRPopover.Root></div>)}</div>}
   sources={[{ label: 'React', language: 'tsx', code: Stories.popoverSidesSourceJa }]}
 />
+
+<ComponentExampleTabs id="popover-adaptive-panel" data-docs-example-item-count="1" title="アダプティブパネル" description="ページの設定や詳細には TRAdaptivePanel を使います。広い画面では Popover、狭い画面ではボトムシートになります。" preview={<Stories.AdaptivePanelPreview />} sources={[{ label: 'React', language: 'tsx', code: Stories.adaptivePanelSource }]} />
 
 <ComponentExampleTabs id="popover-alignments" data-docs-example-item-count="3" title="インライン配置" description="side とは別に start、center、end を選びます。" preview={<Stories.PopoverAlignments />} sources={[{ label: 'React', language: 'tsx', code: Stories.popoverAlignmentsSourceJa }]} />
 

@@ -119,6 +119,7 @@ const publicTypes = <Type>[
   TRCopyButtonStatus,
   TRDesktopTitleBar,
   TRDialog,
+  TRDialogSize,
   TRAdaptivePanel,
   TRPanelController,
   TRPanelWidth,

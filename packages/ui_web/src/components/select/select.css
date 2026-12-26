@@ -67,7 +67,10 @@
     --_tr-select-popup-content-width: var(--tinyrack-measure-lg);
     --_tr-select-popup-max-width: var(--tinyrack-overlay-width-sm);
     --_tr-select-popup-viewport-inset: var(--tinyrack-space-lg);
-    --tr-layer-background: var(--tr-select-popup-background, var(--tinyrack-surface));
+    --tr-layer-background: var(
+      --tr-select-popup-background,
+      var(--tinyrack-surface-floating)
+    );
     --tr-layer-padding: var(--tinyrack-space-sm);
     min-width: min(
       max(var(--anchor-width), var(--_tr-select-popup-content-width)),
@@ -159,12 +162,16 @@
     --tr-layer-z-index: var(--tinyrack-layer-tooltip);
   }
 
-  .tr-select-trigger:hover:not(
-    :disabled,
-    [data-disabled],
-    :where(html:not([data-tr-focus-modality="pointer"]) *):focus-visible
-  ) {
-    background: var(--tinyrack-surface-hover);
+  .tr-select-trigger:is([aria-invalid="true"], [data-invalid]) {
+    border-color: var(--tinyrack-danger-border);
+  }
+
+  /* Match Input: pointer focus stays quiet, while keyboard focus paints an
+     inset ring without changing the trigger's outer size. */
+  :where(html:not([data-tr-focus-modality="pointer"]))
+    .tr-select-trigger:focus-visible {
+    outline: var(--tinyrack-focus-width) solid var(--tinyrack-focus);
+    outline-offset: calc(var(--tinyrack-focus-width) * -1);
   }
 
   .tr-select-trigger[data-readonly] {
@@ -173,12 +180,23 @@
     cursor: default;
   }
 
-  .tr-select-trigger[data-readonly] .tr-select-icon {
-    color: var(--tinyrack-text-muted);
+  .tr-select-trigger:is(:disabled, [data-disabled]),
+  .tr-select-scroll-down-arrow:is(:disabled, [data-disabled]),
+  .tr-select-scroll-up-arrow:is(:disabled, [data-disabled]) {
+    cursor: not-allowed;
+    opacity: var(--tinyrack-opacity-disabled);
   }
 
-  .tr-select-trigger:is([aria-invalid="true"], [data-invalid]) {
-    border-color: var(--tinyrack-danger-border);
+  .tr-select-trigger:hover:not(
+    :disabled,
+    [data-disabled],
+    :where(html:not([data-tr-focus-modality="pointer"]) *):focus-visible
+  ) {
+    background: var(--tinyrack-surface-hover);
+  }
+
+  .tr-select-trigger[data-readonly] .tr-select-icon {
+    color: var(--tinyrack-text-muted);
   }
 
   /* Selection is carried by the check indicator, so the highlight -- which
@@ -194,11 +212,8 @@
     opacity: var(--tinyrack-opacity-disabled);
   }
 
-  /* Match Input: pointer focus stays quiet, while keyboard focus paints an
-     inset ring without changing the trigger's outer size. */
-  :where(html:not([data-tr-focus-modality="pointer"]))
-    .tr-select-trigger:focus-visible {
-    outline: var(--tinyrack-focus-width) solid var(--tinyrack-focus);
+  .tr-select-trigger:is([aria-invalid="true"], [data-invalid]):focus-visible {
+    outline: var(--tinyrack-focus-width) solid var(--tinyrack-danger-border);
     outline-offset: calc(var(--tinyrack-focus-width) * -1);
   }
 
@@ -206,16 +221,23 @@
     outline: none;
   }
 
-  .tr-select-trigger:is([aria-invalid="true"], [data-invalid]):focus-visible {
-    outline: var(--tinyrack-focus-width) solid var(--tinyrack-danger-border);
-    outline-offset: calc(var(--tinyrack-focus-width) * -1);
-  }
-
   /* Ghost drops only the resting frame. An open trigger stays anchored even
      when focus has moved into the popup. */
   .tr-select-trigger[data-appearance="ghost"] {
     background: transparent;
     border-color: transparent;
+  }
+
+  :where(html:not([data-tr-focus-modality="pointer"]))
+    .tr-select-trigger[data-appearance="ghost"]:focus-visible {
+    background: var(--tinyrack-surface);
+  }
+
+  .tr-select-trigger[data-appearance="ghost"]:is(
+    [aria-invalid="true"],
+    [data-invalid]
+  ) {
+    border-color: var(--tinyrack-danger-border);
   }
 
   .tr-select-trigger[data-appearance="ghost"]:hover:not(
@@ -228,11 +250,6 @@
     background: var(--tinyrack-surface-hover);
   }
 
-  :where(html:not([data-tr-focus-modality="pointer"]))
-    .tr-select-trigger[data-appearance="ghost"]:focus-visible {
-    background: var(--tinyrack-surface);
-  }
-
   .tr-select-trigger[data-appearance="ghost"][data-popup-open] {
     background: var(--tinyrack-surface-selected);
   }
@@ -241,23 +258,9 @@
     background: transparent;
   }
 
-  .tr-select-trigger[data-appearance="ghost"]:is(
-    [aria-invalid="true"],
-    [data-invalid]
-  ) {
-    border-color: var(--tinyrack-danger-border);
-  }
-
   .tr-select-scroll-down-arrow:focus-visible,
   .tr-select-scroll-up-arrow:focus-visible {
     outline: var(--tinyrack-focus-width) solid var(--tinyrack-focus);
     outline-offset: var(--tinyrack-focus-offset);
-  }
-
-  .tr-select-trigger:is(:disabled, [data-disabled]),
-  .tr-select-scroll-down-arrow:is(:disabled, [data-disabled]),
-  .tr-select-scroll-up-arrow:is(:disabled, [data-disabled]) {
-    cursor: not-allowed;
-    opacity: var(--tinyrack-opacity-disabled);
   }
 }

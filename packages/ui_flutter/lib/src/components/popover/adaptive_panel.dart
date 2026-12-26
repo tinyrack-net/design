@@ -1,22 +1,13 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
-import '../../layer_size.dart';
 import '../../types.dart';
+import '../dialog/dialog.dart';
 import '../drawer/drawer.dart';
 import 'popover.dart';
-
-/// Named widths of a wide [TRAdaptivePanel]. A sheet always fills the screen.
-enum TRPanelWidth {
-  small(TRGeneratedMeasurements.overlayWidthSm),
-  medium(TRGeneratedMeasurements.measureXl),
-  large(TRGeneratedMeasurements.overlayWidthMd);
-
-  const TRPanelWidth(this._extent);
-  final double _extent;
-}
 
 /// Opens and closes the [TRAdaptivePanel] it is attached to.
 class TRPanelController extends ChangeNotifier {
@@ -38,18 +29,33 @@ class TRPanelController extends ChangeNotifier {
 /// again whenever the panel rebuilds.
 class TRAdaptivePanel extends StatefulWidget {
   const TRAdaptivePanel({
-    required this.title,
     required this.triggerBuilder,
     required this.contentBuilder,
+    this.title,
     this.actionsBuilder,
+    this.contentScrolls = false,
     this.controller,
+    this.locked = false,
     this.onOpen,
     this.placement = TRLayerPlacement.bottomStart,
+    this.useRootOverlay = true,
     this.width = TRPanelWidth.small,
     super.key,
   });
 
-  final Widget title;
+  /// Omit it only when the content starts with its own heading.
+  final Widget? title;
+
+  /// The content is a list that owns its viewport. Its gestures never drag the
+  /// sheet, and both forms give it a bounded height.
+  final bool contentScrolls;
+
+  /// Keeps an open panel in place while an operation inside it must finish.
+  /// The owner can still close it through [controller].
+  final bool locked;
+
+  /// Whether the wide popover leaves a nested navigator.
+  final bool useRootOverlay;
 
   /// Builds the labelled control. Call `toggle` from its press handler.
   final Widget Function(BuildContext context, VoidCallback toggle)
@@ -66,6 +72,8 @@ class TRAdaptivePanel extends StatefulWidget {
 
   /// Position of the wide popover.
   final TRLayerPlacement placement;
+
+  /// Width of the wide popover. A sheet always fills the screen.
   final TRPanelWidth width;
 
   @override
@@ -81,7 +89,7 @@ class _TRAdaptivePanelState extends State<TRAdaptivePanel> {
 
   bool get _isOpen => _popover || _sheet;
   bool get _compact =>
-      MediaQuery.sizeOf(context).width < TRGeneratedBreakpoints.adaptiveCompact;
+      MediaQuery.sizeOf(context).width < TRGeneratedMeasurements.floatingSheetBreakpoint;
 
   @override
   void initState() {
@@ -106,11 +114,12 @@ class _TRAdaptivePanelState extends State<TRAdaptivePanel> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // A surface never outlives the size it was chosen for.
+    // It reopens in the other form with the same content and draft.
     if (_popover && _compact || _sheet && !_compact) {
       _popover = false;
       _removeSheet();
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) widget.controller?._changed();
+        if (mounted && !_isOpen) _present();
       });
     }
   }
@@ -140,18 +149,30 @@ class _TRAdaptivePanelState extends State<TRAdaptivePanel> {
 
   void _setPopover(bool value) {
     if (_popover == value) return;
-    if (value) widget.onOpen?.call();
     setState(() => _popover = value);
     widget.controller?._changed();
   }
 
-  void _toggle() => _isOpen ? _close() : _open();
+  /// User gestures respect [TRAdaptivePanel.locked]; the controller does not.
+  void _request(bool open) {
+    if (open) {
+      _open();
+    } else if (!widget.locked) {
+      _close();
+    }
+  }
+
+  void _toggle() => _request(!_isOpen);
 
   void _open() {
     if (_isOpen) return;
+    widget.onOpen?.call();
+    _present();
+  }
+
+  void _present() {
     if (!_compact) return _setPopover(true);
     FocusScope.of(context).unfocus();
-    widget.onOpen?.call();
     _sheet = true;
     widget.controller?._changed();
     unawaited(_showSheet());
@@ -168,10 +189,21 @@ class _TRAdaptivePanelState extends State<TRAdaptivePanel> {
           valueListenable: _revision,
           builder: (context, _, _) => !mounted
               ? const SizedBox.shrink()
-              : TRDrawer(
-                  title: widget.title,
-                  content: Builder(builder: widget.contentBuilder),
-                  actions: widget.actionsBuilder?.call(context, _close),
+              : PopScope(
+                  canPop: !widget.locked,
+                  child: TRDrawer(
+                    maxExtent: MediaQuery.viewInsetsOf(context).bottom > 0
+                        ? 1
+                        : TRGeneratedMeasurements.floatingSheetExtent,
+                    dragBehavior: widget.contentScrolls
+                        ? TRDrawerDragBehavior.handleOnly
+                        : TRDrawerDragBehavior.surface,
+                    showDragHandle: !widget.locked,
+                    scrollContent: !widget.contentScrolls,
+                    title: widget.title,
+                    content: Builder(builder: widget.contentBuilder),
+                    actions: widget.actionsBuilder?.call(context, _close),
+                  ),
                 ),
         );
       },
@@ -187,7 +219,7 @@ class _TRAdaptivePanelState extends State<TRAdaptivePanel> {
     final route = _route;
     if (route == null || !route.isActive) return;
     // Another route, such as a picker, may sit above the sheet.
-    if (route.isCurrent) {
+    if (route.isCurrent && !widget.locked) {
       route.navigator?.pop();
     } else {
       route.navigator?.removeRoute(route);
@@ -200,13 +232,61 @@ class _TRAdaptivePanelState extends State<TRAdaptivePanel> {
     if (_compact) return trigger;
     return TRPopover.controlled(
       open: _popover,
-      onOpenChange: _setPopover,
+      onOpenChange: _request,
+      useRootOverlay: widget.useRootOverlay,
       placement: widget.placement,
-      layerSize: TRLayerSize(width: TRLayerWidth.fixed(widget.width._extent)),
+      width: widget.width,
       title: widget.title,
       trigger: trigger,
-      content: Builder(builder: widget.contentBuilder),
+      content: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: _contentExtent(context)),
+        child: widget.contentScrolls
+            ? Builder(builder: widget.contentBuilder)
+            : SingleChildScrollView(
+                primary: false,
+                child: Builder(builder: widget.contentBuilder),
+              ),
+      ),
       actions: widget.actionsBuilder?.call(context, _close),
     );
   }
+
+  /// Lists stay compact. Settings may use most of the window before scrolling.
+  double _contentExtent(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height;
+    const small = TRGeneratedMeasurements.measureLg;
+    const list = TRGeneratedMeasurements.measureXl;
+    if (widget.contentScrolls) return height < list + small ? small : list;
+    return math.max(small, height - small);
+  }
+}
+
+/// Shows details that no trigger anchors, e.g. from a menu or a toolbar: a
+/// dialog on wide screens and a bottom sheet on compact ones.
+Future<T?> showTRPanel<T>({
+  required BuildContext context,
+  required Widget title,
+  required WidgetBuilder contentBuilder,
+  WidgetBuilder? actionsBuilder,
+}) {
+  final compact =
+      MediaQuery.sizeOf(context).width < TRGeneratedMeasurements.floatingSheetBreakpoint;
+  if (!compact) {
+    return showTRDialog<T>(
+      context: context,
+      builder: (context) => TRDialog(
+        title: title,
+        content: Builder(builder: contentBuilder),
+        actions: actionsBuilder?.call(context),
+      ),
+    );
+  }
+  return showTRDrawer<T>(
+    context: context,
+    builder: (context) => TRDrawer(
+      title: title,
+      content: Builder(builder: contentBuilder),
+      actions: actionsBuilder?.call(context),
+    ),
+  );
 }

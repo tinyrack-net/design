@@ -23,7 +23,7 @@ test('uses Base UI dialog focus and dismissal behavior', async () => {
       <TRDialog.Trigger>Open</TRDialog.Trigger>
       <TRDialog.Portal>
         <TRDialog.Backdrop />
-        <TRDialog.Popup placement="middle">
+        <TRDialog.Popup>
           <TRDialog.Title>Confirm</TRDialog.Title>
           <TRDialog.Description>Continue?</TRDialog.Description>
           <TRDialog.Close>Close</TRDialog.Close>
@@ -33,7 +33,7 @@ test('uses Base UI dialog focus and dismissal behavior', async () => {
   );
   const popup = document.querySelector<HTMLElement>('.tr-dialog');
   expect(popup?.getAttribute('role')).toBe('dialog');
-  expect(popup?.hasAttribute('data-size')).toBe(false);
+  expect(popup?.dataset['size']).toBe('standard');
   document.querySelector<HTMLButtonElement>('.tr-dialog-close')?.click();
   await expect.poll(() => popup?.hasAttribute('data-closed')).toBe(true);
 });
@@ -43,7 +43,7 @@ test('insets the dialog box and its body with the compact spacing scale', async 
     <TRDialog.Root defaultOpen>
       <TRDialog.Portal>
         <TRDialog.Backdrop />
-        <TRDialog.Popup placement="middle">
+        <TRDialog.Popup>
           <TRDialog.Title>Rename workspace</TRDialog.Title>
           <div className="tr-dialog-body">Pick a new name.</div>
           <div className="tr-dialog-action">
@@ -56,7 +56,7 @@ test('insets the dialog box and its body with the compact spacing scale', async 
 
   const box = document.querySelector<HTMLElement>('.tr-dialog-box');
   const body = document.querySelector<HTMLElement>('.tr-dialog-body');
-  expect(getComputedStyle(box as HTMLElement).padding).toBe('12px');
+  expect(getComputedStyle(box as HTMLElement).padding).toBe('16px');
   expect(getComputedStyle(body as HTMLElement).paddingBlock).toBe('8px');
 });
 
@@ -131,37 +131,6 @@ test('layers modal surfaces above active tabs', async () => {
       activeTabBounds.top + activeTabBounds.height / 2,
     ),
   ).toBe(backdrop);
-});
-
-test('omits size recipes for both top and bottom edge placements', async () => {
-  const top = await render(
-    <TRDialog.Root defaultOpen modal={false}>
-      <TRDialog.Portal>
-        <TRDialog.Popup placement="top">
-          <TRDialog.Title>Top notice</TRDialog.Title>
-          <TRDialog.Description>Anchored to the top edge.</TRDialog.Description>
-        </TRDialog.Popup>
-      </TRDialog.Portal>
-    </TRDialog.Root>,
-  );
-  const topPopup = document.querySelector<HTMLElement>('.tr-dialog-box');
-  expect(topPopup?.dataset['placement']).toBe('top');
-  expect(topPopup?.hasAttribute('data-size')).toBe(false);
-  await top.unmount();
-
-  await render(
-    <TRDialog.Root defaultOpen modal={false}>
-      <TRDialog.Portal>
-        <TRDialog.Popup placement="bottom">
-          <TRDialog.Title>Bottom notice</TRDialog.Title>
-          <TRDialog.Description>Anchored to the bottom edge.</TRDialog.Description>
-        </TRDialog.Popup>
-      </TRDialog.Portal>
-    </TRDialog.Root>,
-  );
-  const bottomPopup = document.querySelector<HTMLElement>('.tr-dialog-box');
-  expect(bottomPopup?.dataset['placement']).toBe('bottom');
-  expect(bottomPopup?.hasAttribute('data-size')).toBe(false);
 });
 
 test('preserves controlled state and reports real dismissal reasons', async () => {
@@ -261,39 +230,32 @@ test('traps focus, locks page scroll, supports refs, and honors render props', a
   await expect.poll(() => getComputedStyle(document.body).overflow).not.toBe('hidden');
 });
 
-test('portals into a custom container and keeps every placement in the viewport', async () => {
+test('portals into a custom container and stays centered in the viewport', async () => {
   const portalContainer = document.createElement('div');
   portalContainer.dir = 'rtl';
   document.body.append(portalContainer);
 
   try {
-    for (const placement of ['middle', 'top', 'bottom', 'start', 'end'] as const) {
-      const rendered = await render(
-        <TRDialog.Root defaultOpen modal={false}>
-          <TRDialog.Portal container={portalContainer}>
-            <TRDialog.Backdrop />
-            <TRDialog.Viewport>
-              <TRDialog.Popup dir="rtl" placement={placement}>
-                <TRDialog.Title>{placement} placement</TRDialog.Title>
-                <TRDialog.Description>Visible placement.</TRDialog.Description>
-              </TRDialog.Popup>
-            </TRDialog.Viewport>
-          </TRDialog.Portal>
-        </TRDialog.Root>,
-      );
-      const popup = portalContainer.querySelector<HTMLElement>('.tr-dialog-box');
-      if (popup === null) throw new Error('Expected the portaled dialog popup.');
-      const bounds = popup.getBoundingClientRect();
-      expect(bounds.left).toBeGreaterThanOrEqual(0);
-      expect(bounds.right).toBeLessThanOrEqual(window.innerWidth);
-      if (placement === 'start') {
-        expect(window.innerWidth - bounds.right).toBeLessThan(bounds.left);
-      }
-      if (placement === 'end') {
-        expect(bounds.left).toBeLessThan(window.innerWidth - bounds.right);
-      }
-      await rendered.unmount();
-    }
+    await render(
+      <TRDialog.Root defaultOpen modal={false}>
+        <TRDialog.Portal container={portalContainer}>
+          <TRDialog.Backdrop />
+          <TRDialog.Viewport>
+            <TRDialog.Popup dir="rtl">
+              <TRDialog.Title>Centered</TRDialog.Title>
+              <TRDialog.Description>Visible in the middle.</TRDialog.Description>
+            </TRDialog.Popup>
+          </TRDialog.Viewport>
+        </TRDialog.Portal>
+      </TRDialog.Root>,
+    );
+    const popup = portalContainer.querySelector<HTMLElement>('.tr-dialog-box');
+    if (popup === null) throw new Error('Expected the portaled dialog popup.');
+    await expect.poll(() => getComputedStyle(popup).opacity).toBe('1');
+    const bounds = popup.getBoundingClientRect();
+    expect(bounds.left).toBeGreaterThanOrEqual(0);
+    expect(bounds.left).toBeCloseTo(window.innerWidth - bounds.right, 0);
+    expect(bounds.top).toBeCloseTo(window.innerHeight - bounds.bottom, 0);
   } finally {
     portalContainer.remove();
   }

@@ -2363,57 +2363,240 @@
     },
     "mdx-page-width": {
       "$type": "dimension",
-      "$value": { "value": 76, "unit": "rem" }
+      "$value": {
+        "value": 76,
+        "unit": "rem"
+      }
     },
     "mdx-content-width": {
       "$type": "dimension",
-      "$value": { "value": 64, "unit": "rem" }
+      "$value": {
+        "value": 64,
+        "unit": "rem"
+      }
     },
     "mdx-page-padding-bottom": {
       "$type": "dimension",
-      "$value": { "value": 4, "unit": "rem" }
+      "$value": {
+        "value": 4,
+        "unit": "rem"
+      }
     },
     "mdx-block-gap": {
       "$type": "dimension",
-      "$value": { "value": 1.25, "unit": "rem" }
+      "$value": {
+        "value": 1.25,
+        "unit": "rem"
+      }
     },
     "mdx-page-padding-inline-wide": {
       "$type": "dimension",
-      "$value": { "value": 2.5, "unit": "rem" }
+      "$value": {
+        "value": 2.5,
+        "unit": "rem"
+      }
     },
     "mdx-page-padding-bottom-wide": {
       "$type": "dimension",
-      "$value": { "value": 5, "unit": "rem" }
+      "$value": {
+        "value": 5,
+        "unit": "rem"
+      }
     },
     "preview-card-max-viewport-inline-size": {
       "$type": "number",
       "$value": 90,
-      "$extensions": { "net.tinyrack": { "output": "90vw" } }
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "90vw"
+        }
+      }
     },
     "icon-rotation-diagonal": {
       "$type": "number",
       "$value": 45,
-      "$extensions": { "net.tinyrack": { "output": "45deg" } }
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "45deg"
+        }
+      }
     },
     "icon-rotation-quarter": {
       "$type": "number",
       "$value": 90,
-      "$extensions": { "net.tinyrack": { "output": "90deg" } }
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "90deg"
+        }
+      }
     },
     "icon-rotation-half": {
       "$type": "number",
       "$value": 180,
-      "$extensions": { "net.tinyrack": { "output": "180deg" } }
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "180deg"
+        }
+      }
     },
     "icon-rotation-collapse-open": {
       "$type": "number",
       "$value": 225,
-      "$extensions": { "net.tinyrack": { "output": "225deg" } }
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "225deg"
+        }
+      }
     },
     "spinner-rotation-cycle": {
       "$type": "number",
       "$value": 1,
-      "$extensions": { "net.tinyrack": { "output": "1turn" } }
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "1turn"
+        }
+      }
+    },
+    "floating-radius-anchored": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.625,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "0.625rem"
+        }
+      }
+    },
+    "floating-radius-modal": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.875,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "0.875rem"
+        }
+      }
+    },
+    "floating-inset-anchored": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "1rem"
+        }
+      }
+    },
+    "floating-inset-modal": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "1rem"
+        }
+      }
+    },
+    "floating-panel-width-small": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "20rem"
+        }
+      }
+    },
+    "floating-panel-width-medium": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "24rem"
+        }
+      }
+    },
+    "floating-panel-width-large": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "32rem"
+        }
+      }
+    },
+    "floating-dialog-width-standard": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "32rem"
+        }
+      }
+    },
+    "floating-dialog-width-large": {
+      "$type": "dimension",
+      "$value": {
+        "value": 45,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "45rem"
+        }
+      }
+    },
+    "floating-dialog-height-large": {
+      "$type": "dimension",
+      "$value": {
+        "value": 35,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "35rem"
+        }
+      }
+    },
+    "floating-sheet-extent": {
+      "$type": "number",
+      "$value": 0.85,
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "0.85"
+        }
+      }
+    },
+    "floating-sheet-breakpoint": {
+      "$type": "dimension",
+      "$value": {
+        "value": 37.5,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "37.5rem"
+        }
+      }
     }
   }
 }

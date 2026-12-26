@@ -1,5 +1,5 @@
 import { TRButton } from '@tinyrack/ui/components/button';
-import { TRDialog, type TRDialogPlacement } from '@tinyrack/ui/components/dialog';
+import { TRDialog } from '@tinyrack/ui/components/dialog';
 import { TRField } from '@tinyrack/ui/components/field';
 import { TRForm } from '@tinyrack/ui/components/form';
 import { TRInput } from '@tinyrack/ui/components/input';
@@ -17,7 +17,6 @@ import { useDemoLocale } from '../shared/demo-locale.js';
 
 type DialogStoryArgs = {
   open: boolean;
-  placement: TRDialogPlacement;
   title: string;
 };
 
@@ -33,7 +32,6 @@ export function DialogExample({
   modal = true,
   longContent = false,
   open = false,
-  placement = 'middle',
   title,
   onOpenChange,
 }: DialogExampleProps) {
@@ -104,7 +102,7 @@ export function DialogExample({
         <TRDialog.Portal>
           <TRDialog.Backdrop />
           <TRDialog.Viewport>
-            <TRDialog.Popup placement={placement}>
+            <TRDialog.Popup>
               <TRDialog.Title>{displayTitle}</TRDialog.Title>
               <TRDialog.Description>{displayDescription}</TRDialog.Description>
               <div className="tr-dialog-body grid gap-4" data-dialog-scroll-body="">
@@ -179,7 +177,7 @@ export function DialogHandleExample() {
         <TRDialog.Portal>
           <TRDialog.Backdrop />
           <TRDialog.Viewport>
-            <TRDialog.Popup placement="middle">
+            <TRDialog.Popup>
               <TRDialog.Title>{copy[1]}</TRDialog.Title>
               <TRDialog.Description>{copy[2]}</TRDialog.Description>
               <TRDialog.Close render={<TRButton variant="secondary" />}>
@@ -198,14 +196,9 @@ const meta = {
   parameters: { layout: 'centered' },
   args: {
     open: false,
-    placement: 'middle',
     title: 'Deploy changes',
   },
   argTypes: {
-    placement: {
-      control: 'select',
-      options: ['middle', 'top', 'bottom', 'start', 'end'],
-    },
     title: { control: 'text' },
   },
   render: function Render(args) {

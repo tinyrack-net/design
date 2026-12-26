@@ -113,6 +113,31 @@
   --spacing-tinyrack-mdx-page-padding-bottom-wide: var(
     --tinyrack-mdx-page-padding-bottom-wide
   );
+  --spacing-tinyrack-floating-radius-anchored: var(--tinyrack-floating-radius-anchored);
+  --spacing-tinyrack-floating-radius-modal: var(--tinyrack-floating-radius-modal);
+  --spacing-tinyrack-floating-inset-anchored: var(--tinyrack-floating-inset-anchored);
+  --spacing-tinyrack-floating-inset-modal: var(--tinyrack-floating-inset-modal);
+  --spacing-tinyrack-floating-panel-width-small: var(
+    --tinyrack-floating-panel-width-small
+  );
+  --spacing-tinyrack-floating-panel-width-medium: var(
+    --tinyrack-floating-panel-width-medium
+  );
+  --spacing-tinyrack-floating-panel-width-large: var(
+    --tinyrack-floating-panel-width-large
+  );
+  --spacing-tinyrack-floating-dialog-width-standard: var(
+    --tinyrack-floating-dialog-width-standard
+  );
+  --spacing-tinyrack-floating-dialog-width-large: var(
+    --tinyrack-floating-dialog-width-large
+  );
+  --spacing-tinyrack-floating-dialog-height-large: var(
+    --tinyrack-floating-dialog-height-large
+  );
+  --spacing-tinyrack-floating-sheet-breakpoint: var(
+    --tinyrack-floating-sheet-breakpoint
+  );
   --spacing-tinyrack-spinner-size-sm: var(--tinyrack-spinner-size-sm);
   --spacing-tinyrack-spinner-size-md: var(--tinyrack-spinner-size-md);
   --spacing-tinyrack-spinner-size-lg: var(--tinyrack-spinner-size-lg);
@@ -153,6 +178,7 @@
   --z-index-tinyrack-toast: var(--tinyrack-layer-toast);
   --z-index-tinyrack-tooltip: var(--tinyrack-layer-tooltip);
   --scale-tinyrack-overlay-closed: var(--tinyrack-overlay-closed-scale);
+  --scale-tinyrack-floating-sheet: var(--tinyrack-floating-sheet-extent);
   --text-decoration-thickness-tinyrack: var(--tinyrack-text-decoration-thickness);
   --text-underline-offset-tinyrack: var(--tinyrack-text-underline-offset);
   --color-tinyrack-surface: var(--tinyrack-surface);
@@ -160,6 +186,13 @@
   --color-tinyrack-surface-hover: var(--tinyrack-surface-hover);
   --color-tinyrack-surface-selected: var(--tinyrack-surface-selected);
   --color-tinyrack-surface-pressed: var(--tinyrack-surface-pressed);
+  --color-tinyrack-surface-floating: var(--tinyrack-surface-floating);
+  --color-tinyrack-border-floating: var(--tinyrack-border-floating);
+  --color-tinyrack-surface-floating-muted: var(--tinyrack-surface-floating-muted);
+  --color-tinyrack-surface-floating-hover: var(--tinyrack-surface-floating-hover);
+  --color-tinyrack-surface-floating-selected: var(--tinyrack-surface-floating-selected);
+  --color-tinyrack-surface-floating-pressed: var(--tinyrack-surface-floating-pressed);
+  --color-tinyrack-control-border-floating: var(--tinyrack-control-border-floating);
   --color-tinyrack-action-neutral: var(--tinyrack-action-neutral);
   --color-tinyrack-action-neutral-hover: var(--tinyrack-action-neutral-hover);
   --color-tinyrack-action-neutral-pressed: var(--tinyrack-action-neutral-pressed);

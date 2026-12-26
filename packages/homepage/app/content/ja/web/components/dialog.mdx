@@ -1,6 +1,6 @@
 ---
 title: "Dialog"
-description: "5 種類の配置に対応するフォーカストラップ付きダイアログサーフェスです。"
+description: "短い判断や入力のためのフォーカストラップ付きダイアログサーフェスです。"
 section: components
 group: overlays
 ---
@@ -15,7 +15,7 @@ import * as Stories from '../../../../documentation/components/dialog.demo.js';
 
 | プロパティ | 値 | 既定値 |
 | --- | --- | --- |
-| `Popup` の `placement` | `middle`、`top`、`bottom`、`start`、`end` | `middle` |
+| `Popup` の `size` | `standard`、`large`、`full` | `standard` |
 | `Root` の `modal` | `true` の場合はフォーカストラップとスクロールロック | `true` |
 | 状態 | `open` で制御、または `defaultOpen` で非制御 | 閉じた状態 |
 
@@ -30,13 +30,13 @@ import * as Stories from '../../../../documentation/components/dialog.demo.js';
 
 ## 使用方法
 
-<ComponentExampleTabs id="dialog-basic" title="確認ダイアログ" preview={<div data-docs-example-item=""><TRDialog.Root><TRDialog.Trigger>ダイアログを開く</TRDialog.Trigger><TRDialog.Portal><TRDialog.Backdrop /><TRDialog.Popup placement="middle"><TRDialog.Title>変更をデプロイ</TRDialog.Title><TRDialog.Description>サービスが再起動します。</TRDialog.Description><TRDialog.Close>キャンセル</TRDialog.Close></TRDialog.Popup></TRDialog.Portal></TRDialog.Root></div>} sources={[{ label: 'React', language: 'tsx', code: String.raw`import { TRDialog } from '@tinyrack/ui/components/dialog';
+<ComponentExampleTabs id="dialog-basic" title="確認ダイアログ" preview={<div data-docs-example-item=""><TRDialog.Root><TRDialog.Trigger>ダイアログを開く</TRDialog.Trigger><TRDialog.Portal><TRDialog.Backdrop /><TRDialog.Popup><TRDialog.Title>変更をデプロイ</TRDialog.Title><TRDialog.Description>サービスが再起動します。</TRDialog.Description><TRDialog.Close>キャンセル</TRDialog.Close></TRDialog.Popup></TRDialog.Portal></TRDialog.Root></div>} sources={[{ label: 'React', language: 'tsx', code: String.raw`import { TRDialog } from '@tinyrack/ui/components/dialog';
 
 <TRDialog.Root>
   <TRDialog.Trigger>ダイアログを開く</TRDialog.Trigger>
   <TRDialog.Portal>
     <TRDialog.Backdrop />
-    <TRDialog.Popup placement="middle">
+    <TRDialog.Popup>
       <TRDialog.Title>変更をデプロイ</TRDialog.Title>
       <TRDialog.Description>サービスが再起動します。</TRDialog.Description>
       <TRDialog.Close>キャンセル</TRDialog.Close>
@@ -49,34 +49,6 @@ import * as Stories from '../../../../documentation/components/dialog.demo.js';
 />
 
 ## 例
-
-<ComponentExampleTabs
-  id="dialog-placements"
-  data-docs-example-item-count="5"
-  title="配置"
-  description="同じ複合構造を使い、ポップアップの配置だけを変更します。"
-  preview={<div className="flex flex-wrap gap-2" data-docs-example-item-count={5}>{['middle', 'top', 'bottom', 'start', 'end'].map((placement) => <div data-docs-example-item="" key={placement}><TRDialog.Root><TRDialog.Trigger>{placement} 配置</TRDialog.Trigger><TRDialog.Portal><TRDialog.Backdrop /><TRDialog.Popup placement={placement}><TRDialog.Title>{placement} 配置のダイアログ</TRDialog.Title><TRDialog.Description>配置のプレビューです。</TRDialog.Description><TRDialog.Close>閉じる</TRDialog.Close></TRDialog.Popup></TRDialog.Portal></TRDialog.Root></div>)}</div>}
-  sources={[{ label: 'React', language: 'tsx', code: String.raw`import { TRDialog, type TRDialogPlacement } from '@tinyrack/ui/components/dialog';
-
-const placements: TRDialogPlacement[] = ['middle', 'top', 'bottom', 'start', 'end'];
-
-{placements.map((placement) => (
-  <TRDialog.Root key={placement}>
-    <TRDialog.Trigger>{placement}</TRDialog.Trigger>
-    <TRDialog.Portal>
-      <TRDialog.Backdrop />
-      <TRDialog.Popup placement={placement}>
-        <TRDialog.Title>{placement} 配置のダイアログ</TRDialog.Title>
-        <TRDialog.Description>配置のプレビューです。</TRDialog.Description>
-        <TRDialog.Close>閉じる</TRDialog.Close>
-      </TRDialog.Popup>
-    </TRDialog.Portal>
-  </TRDialog.Root>
-))}` ,
-      styles: { code: "@import '@tinyrack/ui/components/dialog.css';" },
-    },
-  ]}
-/>
 
 <ComponentExampleTabs
   id="dialog-handle"
@@ -96,7 +68,7 @@ export function DetachedDialog() {
       <TRDialog.Portal>
         <TRDialog.Backdrop />
         <TRDialog.Viewport>
-          <TRDialog.Popup placement="middle">
+          <TRDialog.Popup>
             <TRDialog.Title>分離したトリガー</TRDialog.Title>
             <TRDialog.Description>共有ハンドルが Root 外のトリガーを接続します。</TRDialog.Description>
             <TRDialog.Close render={<TRButton variant="secondary" />}>閉じる</TRDialog.Close>
@@ -116,7 +88,7 @@ export function DetachedDialog() {
   data-docs-example-item-count="1"
   title="フォームを含む長いモーダルタスク"
   description="モーダルは、開いている間フォーカスを内部に留め、長いコンテンツをビューポート内に収めます。実際のフォームを送信し、閉じた後は「ダイアログを開く」へフォーカスを戻します。"
-  preview={<Stories.DialogExample description={'保存する前にデプロイ名、環境、ロールバックメモを確認します。結果はダイアログを閉じずにフォームの下で通知されます。'} longContent modal={true} open={false} placement={'middle'} title={'デプロイを編集'} />}
+  preview={<Stories.DialogExample description={'保存する前にデプロイ名、環境、ロールバックメモを確認します。結果はダイアログを閉じずにフォームの下で通知されます。'} longContent modal={true} open={false} title={'デプロイを編集'} />}
   sources={[{ label: 'React', language: 'tsx', code: String.raw`import { useState } from 'react';
 import { TRButton } from '@tinyrack/ui/components/button';
 import { TRDialog } from '@tinyrack/ui/components/dialog';
@@ -133,7 +105,7 @@ function DeploymentDialog() {
     <TRDialog.Portal>
       <TRDialog.Backdrop />
       <TRDialog.Viewport>
-        <TRDialog.Popup placement="middle">
+        <TRDialog.Popup>
           <TRDialog.Title>デプロイを編集</TRDialog.Title>
           <TRDialog.Description>
             保存する前にデプロイ名、環境、ロールバックメモを確認します。結果はダイアログを閉じずにフォームの下で通知されます。
@@ -172,7 +144,7 @@ function DeploymentDialog() {
 
 ## API
 
-Base UI はフォーカストラップ、スクロールロック、ポータル、背景操作、フォーカス復元、Escape キーによる終了を担当します。`Popup` はすべての配置で同じレスポンシブ幅ルールを使用します。長いタスクの内容は `Description` とアクション行の間にある `tr-dialog-body` コンテナーへ配置してください。ポップアップの `minmax(0, 1fr)` を適用した本文だけがスクロールし、タイトルとアクションは表示されたままになります。
+Base UI はフォーカストラップ、スクロールロック、ポータル、背景操作、フォーカス復元、Escape キーによる終了を担当します。`Popup` は常に中央に表示され、1 つのレスポンシブ幅ルールを使用します。端に付くパネルには [Drawer](/ja/web/components/drawer) を使います。長いタスクの内容は `Description` とアクション行の間にある `tr-dialog-body` コンテナーへ配置してください。ポップアップの `minmax(0, 1fr)` を適用した本文だけがスクロールし、タイトルとアクションは表示されたままになります。
 
 | 公開 API | 用途 |
 | --- | --- |
@@ -181,7 +153,7 @@ Base UI はフォーカストラップ、スクロールロック、ポータル
 | `TRDialog.Portal` / `TRDialogPortal` | レイヤーを `document.body` または指定した `container` へ移動します。 |
 | `TRDialog.Backdrop` / `TRDialogBackdrop` | モーダル背景と外側を押すターゲットを提供します。 |
 | `TRDialog.Viewport` / `TRDialogViewport` | 長い内容とモバイルのダイアログレイアウトを収めます。 |
-| `TRDialog.Popup` / `TRDialogPopup` | 名前付きの `dialog` を描画し、`initialFocus`、`finalFocus`、Tinyrack の `placement` を受け取ります。 |
+| `TRDialog.Popup` / `TRDialogPopup` | 名前付きの `dialog` を描画し、`initialFocus`、`finalFocus` を受け取ります。 |
 | `TRDialog.Title` / `TRDialogTitle` | アクセシブルな名前を提供します。 |
 | `TRDialog.Description` / `TRDialogDescription` | アクセシブルな説明を提供します。 |
 | `TRDialog.Close` / `TRDialogClose` | アクティブなダイアログを閉じてフォーカスを復元します。 |

@@ -4027,7 +4027,6 @@ class _PreviewPopover extends StatelessWidget {
     title: const Text('Rack alpha'),
     description: const Text('4 services are healthy.'),
     content: const Text('Latency 18 ms'),
-    layerSize: const TRLayerSize(width: TRLayerWidth.fixed(165)),
   );
 }
 

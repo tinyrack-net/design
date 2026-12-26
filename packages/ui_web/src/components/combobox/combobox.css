@@ -39,7 +39,7 @@
     --_tr-combobox-viewport-inset: var(--tinyrack-space-lg);
     --tr-layer-background: var(
       --tr-combobox-content-background,
-      var(--tinyrack-surface)
+      var(--tinyrack-surface-floating)
     );
     --tr-layer-padding: var(--tinyrack-space-xs);
     max-height: min(
@@ -100,6 +100,11 @@
     background: var(--tinyrack-surface-hover);
   }
 
+  .tr-combobox-option:is([aria-disabled="true"], [data-disabled]) {
+    cursor: not-allowed;
+    opacity: var(--tinyrack-opacity-disabled);
+  }
+
   /* Selection is carried by the check indicator, so the highlight -- which
      tracks where the keyboard or pointer is right now -- outranks it. Without
      the `:not()` these two have equal specificity and the later rule wins,
@@ -109,11 +114,6 @@
   ) {
     background: var(--tinyrack-surface-selected);
     font-weight: var(--tinyrack-weight-strong);
-  }
-
-  .tr-combobox-option:is([aria-disabled="true"], [data-disabled]) {
-    cursor: not-allowed;
-    opacity: var(--tinyrack-opacity-disabled);
   }
 
   .tr-combobox-item-indicator {

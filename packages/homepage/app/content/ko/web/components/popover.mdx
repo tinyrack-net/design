@@ -15,6 +15,8 @@ import * as Stories from '../../../../documentation/components/popover.demo.js';
 
 제어형 `open` 또는 비제어형 `defaultOpen`을 사용하세요. `Positioner`는 Base UI의 side, alignment, offset, collision prop을 받아요.
 
+`Popup`의 `width`에서 정해진 너비 `small`(320px), `medium`(384px), `large`(512px) 중 하나를 고르세요.
+
 ## 설치
 
 <ComponentInstall surfaces={[{ label: 'React', install: 'pnpm add @tinyrack/ui', styleImports: ["@import '@tinyrack/ui/components/popover.css';"],
@@ -38,6 +40,8 @@ import * as Stories from '../../../../documentation/components/popover.demo.js';
   preview={<div className="flex flex-wrap gap-3" data-docs-example-item-count={4}>{['top', 'right', 'bottom', 'left'].map((side) => <div data-docs-example-item="" key={side}><TRPopover.Root><TRPopover.Trigger>{side} 방향</TRPopover.Trigger><TRPopover.Portal><TRPopover.Positioner side={side} sideOffset={8}><TRPopover.Popup><TRPopover.Arrow /><TRPopover.Title>{side} 방향</TRPopover.Title><TRPopover.Description>고정된 콘텐츠예요.</TRPopover.Description><TRPopover.Close>닫기</TRPopover.Close></TRPopover.Popup></TRPopover.Positioner></TRPopover.Portal></TRPopover.Root></div>)}</div>}
   sources={[{ label: 'React', language: 'tsx', code: Stories.popoverSidesSourceKo }]}
 />
+
+<ComponentExampleTabs id="popover-adaptive-panel" data-docs-example-item-count="1" title="적응형 패널" description="페이지의 설정이나 상세 정보에는 TRAdaptivePanel을 사용하세요. 넓은 화면에서는 Popover, 좁은 화면에서는 하단 시트로 열려요." preview={<Stories.AdaptivePanelPreview />} sources={[{ label: 'React', language: 'tsx', code: Stories.adaptivePanelSource }]} />
 
 <ComponentExampleTabs id="popover-alignments" data-docs-example-item-count="3" title="인라인 정렬" description="`side`와 별개로 `start`, `center`, `end`를 선택하세요." preview={<Stories.PopoverAlignments />} sources={[{ label: 'React', language: 'tsx', code: Stories.popoverAlignmentsSourceKo }]} />
 

@@ -12,6 +12,18 @@ import '../../theme.dart';
 import '../../tokens.dart';
 import '../scroll_area/scroll_area.dart';
 
+/// Named outer sizes of a [TRDialog], limited by the available space.
+enum TRDialogSize {
+  /// One short decision or form. Height follows the content.
+  standard,
+
+  /// Browsing or searching. The frame stays put while the content changes.
+  large,
+
+  /// Side-by-side reading that needs the whole window.
+  full,
+}
+
 // @tinyrack-preview dialog
 /// A structured Tinyrack dialog surface for use with [showTRDialog].
 class TRDialog extends StatelessWidget {
@@ -20,8 +32,7 @@ class TRDialog extends StatelessWidget {
     this.description,
     this.content,
     this.actions,
-    this.fixedSize,
-    this.alignment,
+    this.size = TRDialogSize.standard,
     this.semanticLabel,
     super.key,
   }) : assert(
@@ -32,13 +43,9 @@ class TRDialog extends StatelessWidget {
          'A dialog must contain at least one slot.',
        );
 
-  /// Preferred outer size for a floating dialog, limited by available space.
-  /// The dialog owns insets and scrolling. Its body fills the remaining height
-  /// even with short content. Children own focus, actions and accessible labels.
-  final Size? fixedSize;
-
-  /// Optional floating placement within the safe frame. Edge panels are drawers.
-  final AlignmentGeometry? alignment;
+  /// The dialog owns insets and scrolling. Except in [TRDialogSize.standard]
+  /// the body fills the remaining height even with short content.
+  final TRDialogSize size;
   final Widget? title;
   final Widget? description;
   final Widget? content;
@@ -66,17 +73,25 @@ class TRDialog extends StatelessWidget {
       0.0,
       math.min(
         media.size.width - TRGeneratedSpacing.xl,
-        TRGeneratedMeasurements.overlayWidthMd,
+        TRGeneratedMeasurements.floatingDialogWidthStandard,
       ),
     );
+    final fixedSize = switch (size) {
+      TRDialogSize.standard => null,
+      TRDialogSize.large => const Size(
+        TRGeneratedMeasurements.floatingDialogWidthLarge,
+        TRGeneratedMeasurements.floatingDialogHeightLarge,
+      ),
+      TRDialogSize.full => media.size,
+    };
     final dialogConstraints = fixedSize != null
         ? BoxConstraints.tightFor(
-            width: fixedSize!.width,
-            height: math.min(fixedSize!.height, math.max(0.0, maxHeight)),
+            width: fixedSize.width,
+            height: math.min(fixedSize.height, math.max(0.0, maxHeight)),
           )
         : BoxConstraints(
             minWidth: width,
-            maxWidth: TRGeneratedMeasurements.overlayWidthMd,
+            maxWidth: TRGeneratedMeasurements.floatingDialogWidthStandard,
             maxHeight: maxHeight,
           );
 
@@ -88,7 +103,7 @@ class TRDialog extends StatelessWidget {
     );
 
     return Align(
-      alignment: alignment ?? AlignmentDirectional.center,
+      alignment: Alignment.center,
       child: Padding(
         padding: const EdgeInsets.all(TRGeneratedSpacing.md),
         child: ConstrainedBox(

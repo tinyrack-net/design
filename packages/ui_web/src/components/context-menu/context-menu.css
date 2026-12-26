@@ -17,10 +17,10 @@
   }
 
   .tr-context-menu-popup {
-    background: var(--tr-context-menu-popup-background, var(--tinyrack-surface));
-    border: var(--tinyrack-border-width-default) solid var(--tinyrack-control-border);
-    border-radius: var(--tinyrack-radius-lg);
-    box-shadow: var(--tinyrack-shadow-overlay);
+    background: var(
+      --tr-context-menu-popup-background,
+      var(--tinyrack-surface-floating)
+    );
     color: var(--tinyrack-text);
     display: grid;
     gap: var(--tinyrack-space-xs);

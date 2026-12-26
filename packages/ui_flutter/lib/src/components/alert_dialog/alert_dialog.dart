@@ -46,7 +46,7 @@ class TRAlertDialog extends StatelessWidget {
       0.0,
       math.min(
         media.size.width - TRGeneratedMeasurements.overlayInlineInset * 2,
-        TRGeneratedMeasurements.overlayWidthMd,
+        TRGeneratedMeasurements.floatingDialogWidthStandard,
       ),
     );
     final dialogHeight = math.max(
@@ -58,7 +58,7 @@ class TRAlertDialog extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: dialogHeight,
-          maxWidth: TRGeneratedMeasurements.overlayWidthMd,
+          maxWidth: TRGeneratedMeasurements.floatingDialogWidthStandard,
         ),
         child: SizedBox(
           width: dialogWidth,

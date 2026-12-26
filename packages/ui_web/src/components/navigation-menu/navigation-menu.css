@@ -84,13 +84,6 @@
     width: 100%;
   }
 
-  .tr-navigation-menu-trigger:hover:not(:disabled, [data-disabled]),
-  .tr-navigation-menu-link:hover,
-  .tr-navigation-menu-trigger[data-highlighted],
-  .tr-navigation-menu-link[data-highlighted] {
-    background: var(--tinyrack-surface-hover);
-  }
-
   .tr-navigation-menu-trigger:is([aria-expanded="true"], [data-popup-open]),
   .tr-navigation-menu-link:is([aria-current="page"], [data-active]) {
     background: var(--tinyrack-surface-hover);
@@ -98,12 +91,29 @@
       var(--tinyrack-primary-foreground);
   }
 
+  .tr-navigation-menu :focus-visible,
+  .tr-navigation-menu:focus-visible,
+  .tr-navigation-menu-content :focus-visible,
+  .tr-navigation-menu-link:focus-visible,
+  .tr-navigation-menu-popup :focus-visible,
+  .tr-navigation-menu-trigger:focus-visible {
+    outline: var(--tinyrack-focus-width) solid var(--tinyrack-focus);
+    outline-offset: var(--tinyrack-focus-offset);
+  }
+
+  .tr-navigation-menu-trigger:hover:not(:disabled, [data-disabled]),
+  .tr-navigation-menu-link:hover,
+  .tr-navigation-menu-trigger[data-highlighted],
+  .tr-navigation-menu-link[data-highlighted] {
+    background: var(--tinyrack-surface-hover);
+  }
+
   .tr-navigation-menu-popup {
-    background: var(--tr-navigation-menu-popup-background, var(--tinyrack-surface));
-    border: var(--tinyrack-border-width-default) solid var(--tinyrack-border);
-    border-radius: var(--tinyrack-radius-lg);
+    background: var(
+      --tr-navigation-menu-popup-background,
+      var(--tinyrack-surface-floating)
+    );
     block-size: var(--popup-height);
-    box-shadow: var(--tinyrack-shadow-overlay);
     box-sizing: border-box;
     color: var(--tinyrack-text);
     inline-size: var(--popup-width);
@@ -176,16 +186,6 @@
 
   .tr-navigation-menu-positioner {
     z-index: var(--tinyrack-layer-dropdown);
-  }
-
-  .tr-navigation-menu :focus-visible,
-  .tr-navigation-menu:focus-visible,
-  .tr-navigation-menu-content :focus-visible,
-  .tr-navigation-menu-link:focus-visible,
-  .tr-navigation-menu-popup :focus-visible,
-  .tr-navigation-menu-trigger:focus-visible {
-    outline: var(--tinyrack-focus-width) solid var(--tinyrack-focus);
-    outline-offset: var(--tinyrack-focus-offset);
   }
 
   .tr-navigation-menu-content

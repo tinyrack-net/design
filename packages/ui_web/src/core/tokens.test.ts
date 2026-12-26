@@ -25,6 +25,13 @@ const semanticColorNames = [
   'surfaceHover',
   'surfaceSelected',
   'surfacePressed',
+  'surfaceFloating',
+  'borderFloating',
+  'surfaceFloatingMuted',
+  'surfaceFloatingHover',
+  'surfaceFloatingSelected',
+  'surfaceFloatingPressed',
+  'controlBorderFloating',
   'actionNeutral',
   'actionNeutralHover',
   'actionNeutralPressed',
@@ -140,7 +147,7 @@ describe('tinyrack design tokens', () => {
   it('provides exactly the public light and dark functional colors', () => {
     for (const mode of ['light', 'dark'] as const) {
       expect(Object.keys(tinyrackSemanticColors[mode])).toEqual(semanticColorNames);
-      expect(Object.keys(tinyrackSemanticColors[mode])).toHaveLength(73);
+      expect(Object.keys(tinyrackSemanticColors[mode])).toHaveLength(80);
     }
   });
 
@@ -304,6 +311,16 @@ describe('tinyrack design tokens', () => {
     expect(tinyrackMeasurements).toMatchObject({
       'measure-md': '12rem',
       'overlay-width-md': '32rem',
+      'floating-radius-anchored': '0.625rem',
+      'floating-radius-modal': '0.875rem',
+      'floating-inset-anchored': '1rem',
+      'floating-inset-modal': '1rem',
+      'floating-panel-width-small': '20rem',
+      'floating-panel-width-medium': '24rem',
+      'floating-panel-width-large': '32rem',
+      'floating-dialog-width-standard': '32rem',
+      'floating-dialog-width-large': '45rem',
+      'floating-dialog-height-large': '35rem',
     });
     expect(tinyrackComponentColors).toMatchObject({
       'scrim-base': '#000000',

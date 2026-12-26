@@ -21,6 +21,7 @@ function sourceFiles(directory: string): string[] {
 
 const componentText = [
   ...sourceFiles(resolve(root, 'packages/ui_web/src/components')),
+  ...sourceFiles(resolve(root, 'packages/ui_web/src/internal')),
   ...sourceFiles(resolve(root, 'packages/ui_web/src/mdx')),
 ]
   .map((path) => readFileSync(path, 'utf8'))
@@ -46,6 +47,12 @@ const externallyConsumedFoundationTokens = new Set([
   '--tinyrack-illustration-detail',
   '--tinyrack-illustration-stroke',
   '--tinyrack-illustration-shadow',
+  // Public utilities kept for product-owned translucent media overlays.
+  '--tinyrack-scrim-base',
+  '--tinyrack-opacity-backdrop',
+  // Media queries cannot read custom properties, so TRAdaptivePanel uses the
+  // TypeScript value.
+  '--tinyrack-floating-sheet-breakpoint',
 ]);
 const unused = declarations.filter(
   (name) =>

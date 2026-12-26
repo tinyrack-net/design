@@ -1,4 +1,5 @@
-import { TRPopover } from '@tinyrack/ui/components/popover';
+import { TRButton } from '@tinyrack/ui/components/button';
+import { TRAdaptivePanel, TRPopover } from '@tinyrack/ui/components/popover';
 import { TRSelect } from '@tinyrack/ui/components/select';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
@@ -395,6 +396,51 @@ export function PopoverAlignments() {
       {(['start', 'center', 'end'] as const).map((align) => (
         <PopoverExample align={align} key={align} title={align} />
       ))}
+    </div>
+  );
+}
+
+export const adaptivePanelSource = `import '@tinyrack/ui/components/drawer.css';
+import '@tinyrack/ui/components/popover.css';
+import { TRButton } from '@tinyrack/ui/components/button';
+import { TRAdaptivePanel } from '@tinyrack/ui/components/popover';
+
+export function RackPanel() {
+  return (
+    <TRAdaptivePanel
+      actions={(close) => <TRButton onClick={close}>Done</TRButton>}
+      closeLabel="Close"
+      title="Rack alpha"
+      trigger={<TRButton>View rack</TRButton>}
+    >
+      4 services are healthy.
+    </TRAdaptivePanel>
+  );
+}`;
+
+export function AdaptivePanelPreview() {
+  const locale = useDemoLocale();
+  const copy = {
+    en: ['View rack', 'Rack alpha', '4 services are healthy.', 'Done', 'Close'],
+    ja: [
+      'ラックを表示',
+      'ラックアルファ',
+      'サービス 4 件が正常です。',
+      '完了',
+      '閉じる',
+    ],
+    ko: ['랙 보기', '랙 알파', '서비스 4개가 정상이에요.', '완료', '닫기'],
+  }[locale];
+  return (
+    <div data-docs-example-item="">
+      <TRAdaptivePanel
+        actions={(close) => <TRButton onClick={close}>{copy[3]}</TRButton>}
+        closeLabel={copy[4] ?? ''}
+        title={copy[1]}
+        trigger={<TRButton>{copy[0]}</TRButton>}
+      >
+        {copy[2]}
+      </TRAdaptivePanel>
     </div>
   );
 }

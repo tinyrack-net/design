@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Breaking:** `TRDialog.Popup` no longer accepts `placement`; dialogs are always centered and edge panels use `TRDrawer`. It accepts `size`: `standard`, `large` or `full`.
+- **Breaking:** `TRPopover.Popup` has named widths (`small`, `medium`, `large`; default `small`, 320px) instead of following its content.
+- Web and Flutter share one floating language: `--tinyrack-surface-floating*`, `--tinyrack-border-floating` and `--tinyrack-floating-*` give anchored layers and toasts 10px corners with the overlay shadow, and modals 14px corners with a 16px inset and no shadow. The `--tr-layer-radius`, `--tr-layer-shadow`, `--tr-dialog-box-radius` and `--tr-dialog-shadow` overrides are gone.
+- Add `TRDrawer.Header` with a close button and `TRAdaptivePanel`, a popover that becomes a bottom sheet on compact screens.
 - Order the adaptive `TRChatComposer` editor node itself, so its semantics bounds stay the field's own (the previous wrapper spanned the frame and moved the web text input over the attach control).
 - Keep the adaptive `TRChatComposer` editor between its leading and trailing controls in semantics order when a long draft lifts it above them. On the web the reorder moved the focused text field in the DOM, which blurred it so Enter no longer sent.
 

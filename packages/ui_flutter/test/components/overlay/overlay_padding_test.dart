@@ -42,8 +42,7 @@ void main() {
             Directionality(
               textDirection: direction,
               child: TRDialog(
-                fixedSize: const Size(640, 420),
-                alignment: const Alignment(0, -.2),
+                size: TRDialogSize.large,
                 title: const Text('Title'),
                 actions: const Text('Actions'),
                 content: Center(
@@ -58,7 +57,7 @@ void main() {
           find.text('Title'),
           find.text('Actions'),
         ].map((f) => t.getRect(f)).toList();
-        expect(actual.first.size, const Size(640, 420));
+        expect(actual.first.size, const Size(720, 560));
         expect(actual, frame ??= actual);
         if (height < 100) {
           expectVerticallyCentered(

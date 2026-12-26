@@ -2159,9 +2159,9 @@ class _RackFormState extends State<RackForm> {
       {
         axis: { en: 'Layer size', ko: '레이어 크기', ja: 'レイヤーサイズ' },
         choices: {
-          en: '`layerSize` applies to the complete interactive layer. Its default width is fixed at `TRMeasurements.overlayWidthSm`, while height follows content until the safe viewport clamps it.',
-          ko: '`layerSize`는 상호작용 레이어 전체에 적용돼요. 기본 너비는 `TRMeasurements.overlayWidthSm`으로 고정되고, 높이는 안전 영역을 뺀 뷰포트에 닿을 때까지 콘텐츠를 따라가요.',
-          ja: '`layerSize` はインタラクティブなレイヤー全体に適用されます。デフォルトの幅は `TRMeasurements.overlayWidthSm` に固定され、高さは安全領域を除いたビューポートに達するまでコンテンツに合わせます。',
+          en: '`width` picks a named width: `small` (320px), `medium` (384px), or `large` (512px). Height follows content until the safe viewport clamps it.',
+          ko: '`width`에서 정해진 너비 `small`(320px), `medium`(384px), `large`(512px) 중 하나를 골라요. 높이는 안전 영역을 뺀 뷰포트에 닿을 때까지 콘텐츠를 따라가요.',
+          ja: '`width` で `small`（320px）、`medium`（384px）、`large`（512px）のいずれかの幅を選びます。高さは安全領域を除いたビューポートに達するまでコンテンツに合わせます。',
         },
       },
     ],
@@ -2174,8 +2174,8 @@ class _RackFormState extends State<RackForm> {
         },
         rows: [
           {
-            name: 'layerSize',
-            type: 'TRLayerSize · fixed overlayWidthSm / content height',
+            name: 'width',
+            type: 'TRPanelWidth · small',
             purpose: {
               en: 'Sizes the complete layer instead of only its content panel.',
               ko: '콘텐츠 패널만이 아니라 레이어 전체 크기를 정해요.',

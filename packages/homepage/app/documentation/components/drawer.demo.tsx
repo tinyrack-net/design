@@ -40,9 +40,10 @@ export function SettingsDrawer() {
         <TRDrawer.Viewport>
           <TRDrawer.Popup>
             <TRDrawer.Content>
-              <TRDrawer.Title>Rack settings</TRDrawer.Title>
+              <TRDrawer.Header closeLabel="Close">
+                <TRDrawer.Title>Rack settings</TRDrawer.Title>
+              </TRDrawer.Header>
               <TRDrawer.Description>Update deployment preferences.</TRDrawer.Description>
-              <TRDrawer.Close>Close</TRDrawer.Close>
             </TRDrawer.Content>
           </TRDrawer.Popup>
         </TRDrawer.Viewport>

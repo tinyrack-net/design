@@ -443,6 +443,7 @@ function tailwindEntries(): TailwindEntry[] {
     const value = String(tokens.measurements[name]);
     if (
       [
+        'floating-sheet-extent',
         'overlay-closed-scale',
         'text-decoration-thickness',
         'text-underline-offset',
@@ -509,6 +510,7 @@ function tailwindEntries(): TailwindEntry[] {
   for (const name of Object.keys(tokens.layers))
     add('layer', `--z-index-tinyrack-${name}`, `--tinyrack-layer-${name}`);
   add('scale', '--scale-tinyrack-overlay-closed', '--tinyrack-overlay-closed-scale');
+  add('scale', '--scale-tinyrack-floating-sheet', '--tinyrack-floating-sheet-extent');
   if (tokens.measurements['text-decoration-thickness'])
     add(
       'decoration',
@@ -714,6 +716,12 @@ function dartOutput() {
     overlayWidthSm: requiredLayerMeasurement('overlay-width-sm'),
     overlayWidthMd: requiredLayerMeasurement('overlay-width-md'),
     overlayInlineInset: requiredLayerMeasurement('overlay-inline-inset'),
+    // Shared floating language. Every value must reach both platforms.
+    ...Object.fromEntries(
+      Object.entries(tokens.measurements).filter(([name]) =>
+        name.startsWith('floating-'),
+      ),
+    ),
   };
   const overlayClosedScale = requiredLayerMeasurement('overlay-closed-scale');
   return [
@@ -775,7 +783,7 @@ function dartOutput() {
         overlayClosedScale,
       },
       (value, path) =>
-        path.endsWith('.overlayClosedScale')
+        path.endsWith('.overlayClosedScale') || path.endsWith('.floating-sheet-extent')
           ? dartScalar(value, path)
           : dartNumber(value, path),
     ),

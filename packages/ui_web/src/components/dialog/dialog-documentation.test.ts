@@ -21,7 +21,7 @@ test('keeps dialog previews and paste-ready sources structurally aligned', () =>
     expect(taskSource).toContain('<TRDialog.Viewport>');
     expect(taskSource).toContain('data-dialog-scroll-body=""');
     expect(taskSource.indexOf('<TRDialog.Viewport>')).toBeLessThan(
-      taskSource.indexOf('<TRDialog.Popup placement="middle">'),
+      taskSource.indexOf('<TRDialog.Popup>'),
     );
     expect(taskSource.indexOf('</TRDialog.Popup>')).toBeLessThan(
       taskSource.indexOf('</TRDialog.Viewport>'),

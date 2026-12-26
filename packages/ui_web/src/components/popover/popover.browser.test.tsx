@@ -133,6 +133,7 @@ test('preserves a custom portal host, viewport, backdrop, positioning state, and
   })) {
     portalContainer.style.setProperty(token, value);
   }
+  portalContainer.dataset['theme'] = 'tinyrack-light';
   document.body.append(portalContainer);
 
   try {

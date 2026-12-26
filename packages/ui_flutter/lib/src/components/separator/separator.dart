@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/floating.dart';
 import '../../theme.dart';
 import '../../internal/card_layout.dart';
 import '../../types.dart';
@@ -26,7 +27,10 @@ class TRSeparator extends StatelessWidget {
         : TRGeneratedColors.dark;
     final thickness = TRGeneratedBorders.defaultWidth;
     final color = switch (variant) {
-      TRSeparatorVariant.defaultVariant => generated.controlBorder,
+      TRSeparatorVariant.defaultVariant => TRFloatingContent.controlEdgeOf(
+        context.tinyrackTheme,
+        generated.controlBorder,
+      ),
       TRSeparatorVariant.muted => context.tinyrackTheme.border,
     };
     return Semantics(

@@ -38,10 +38,7 @@ export type { TRDialogBackdropProps } from './dialog-backdrop.js';
 export type { TRDialogCloseProps } from './dialog-close.js';
 export type { TRDialogDescriptionProps } from './dialog-description.js';
 export type { TRDialogHandle } from './dialog-handle.js';
-export type {
-  TRDialogPlacement,
-  TRDialogPopupProps,
-} from './dialog-popup.js';
+export type { TRDialogPopupProps, TRDialogSize } from './dialog-popup.js';
 export type { TRDialogPortalProps } from './dialog-portal.js';
 export type { TRDialogRootProps } from './dialog-root.js';
 export type { TRDialogTitleProps } from './dialog-title.js';

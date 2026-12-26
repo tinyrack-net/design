@@ -34,7 +34,7 @@
     --_tr-autocomplete-viewport-inset: var(--tinyrack-space-lg);
     --tr-layer-background: var(
       --tr-autocomplete-popup-background,
-      var(--tinyrack-surface)
+      var(--tinyrack-surface-floating)
     );
     --tr-layer-padding: var(--tinyrack-space-xs);
     max-height: min(

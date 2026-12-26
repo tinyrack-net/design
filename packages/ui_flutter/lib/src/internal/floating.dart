@@ -38,6 +38,9 @@ class TRFloatingContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.tinyrackTheme;
+    final generated = theme.brightness == Brightness.light
+        ? TRGeneratedColors.light
+        : TRGeneratedColors.dark;
     return Theme(
       data: colors.surfaceMuted != colors.surfaceFloating
           ? theme
@@ -46,10 +49,10 @@ class TRFloatingContent extends StatelessWidget {
                 for (final extension in theme.extensions.values)
                   if (extension is! TinyrackThemeData) extension,
                 colors.copyWith(
-                  surfaceMuted: colors.surfaceHover,
-                  surfaceHover: colors.surfaceSelected,
-                  surfaceSelected: colors.surfacePressed,
-                  surfacePressed: colors.borderStrong,
+                  surfaceMuted: generated.surfaceFloatingMuted,
+                  surfaceHover: generated.surfaceFloatingHover,
+                  surfaceSelected: generated.surfaceFloatingSelected,
+                  surfacePressed: generated.surfaceFloatingPressed,
                 ),
               ],
             ),
@@ -58,17 +61,23 @@ class TRFloatingContent extends StatelessWidget {
   }
 }
 
-/// The only owner of floating fills, edges, corners and shadows.
+/// The Flutter owner of floating fills, edges, corners and shadows.
+///
+/// The Web owner is `packages/ui_web/src/internal/layer-parts.css`. Both read
+/// the same tokens; `scripts/floating-language.test.ts` keeps them together.
 abstract final class TRFloatingStyles {
   /// Content inset of a modal, before its border.
-  static const modalInset = TRGeneratedSpacing.lg;
+  static const modalInset = TRGeneratedMeasurements.floatingInsetModal;
+
+  /// Content inset of an anchored layer that holds prose or controls.
+  static const anchoredInset = TRGeneratedMeasurements.floatingInsetAnchored;
 
   /// Rows use the small radius inside a 4px inset, so an anchored corner of
   /// 10px stays concentric with them.
   static double radiusOf(TRFloatingFamily family) => switch (family) {
     TRFloatingFamily.anchored ||
-    TRFloatingFamily.feedback => TRGeneratedRadii.lg,
-    TRFloatingFamily.modal => TRGeneratedRadii.xl,
+    TRFloatingFamily.feedback => TRGeneratedMeasurements.floatingRadiusAnchored,
+    TRFloatingFamily.modal => TRGeneratedMeasurements.floatingRadiusModal,
   };
 
   static BorderSide sideOf(BuildContext context) => BorderSide(

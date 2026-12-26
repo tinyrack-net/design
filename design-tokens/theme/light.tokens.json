@@ -31,6 +31,43 @@
         "$type": "color",
         "$value": "{palettes.neutral.250}"
       },
+      "surfaceFloating": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 1, 1],
+          "hex": "#ffffff"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "#ffffff"
+          }
+        }
+      },
+      "borderFloating": {
+        "$type": "color",
+        "$value": "{palettes.neutral.200}"
+      },
+      "surfaceFloatingMuted": {
+        "$type": "color",
+        "$value": "{palettes.neutral.50}"
+      },
+      "surfaceFloatingHover": {
+        "$type": "color",
+        "$value": "{palettes.neutral.100}"
+      },
+      "surfaceFloatingSelected": {
+        "$type": "color",
+        "$value": "{palettes.neutral.150}"
+      },
+      "surfaceFloatingPressed": {
+        "$type": "color",
+        "$value": "{palettes.neutral.250}"
+      },
+      "controlBorderFloating": {
+        "$type": "color",
+        "$value": "{palettes.neutral.300}"
+      },
       "actionNeutral": {
         "$type": "color",
         "$value": "{palettes.neutral.150}"

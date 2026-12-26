@@ -24,21 +24,24 @@
 
   .tr-preview-card-popup {
     --_tr-preview-card-popup-max-width: var(--tinyrack-overlay-width-sm);
-    background: var(--tr-preview-card-popup-background, var(--tinyrack-surface));
-    border: var(--tinyrack-border-width-default) solid var(--tinyrack-control-border);
-    border-radius: var(--tinyrack-radius-lg);
-    box-shadow: var(--tinyrack-shadow-overlay);
+    background: var(
+      --tr-preview-card-popup-background,
+      var(--tinyrack-surface-floating)
+    );
     color: var(--tinyrack-text);
     max-width: min(
       var(--tinyrack-preview-card-max-viewport-inline-size),
       var(--tr-preview-card-popup-max-width, var(--_tr-preview-card-popup-max-width))
     );
     overflow-wrap: anywhere;
-    padding: var(--tinyrack-space-md);
+    padding: var(--tinyrack-floating-inset-anchored);
   }
 
   .tr-preview-card-arrow[data-side] {
-    background: var(--tr-preview-card-popup-background, var(--tinyrack-surface));
+    background: var(
+      --tr-preview-card-popup-background,
+      var(--tinyrack-surface-floating)
+    );
   }
 
   .tr-preview-card-positioner {

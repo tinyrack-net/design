@@ -23,43 +23,6 @@ Finder _boundary(TRLayerBoundaryKind kind) => find.byWidgetPredicate(
 );
 
 void main() {
-  testWidgets('popover content width follows short and long content', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(
-        const TRPopover.controlled(
-          open: true,
-          layerSize: _contentSize,
-          trigger: SizedBox(width: 80, height: 32),
-          content: Text('Short'),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final shortWidth = tester
-        .getSize(_boundary(TRLayerBoundaryKind.popover))
-        .width;
-
-    await tester.pumpWidget(
-      _app(
-        const TRPopover.controlled(
-          open: true,
-          layerSize: _contentSize,
-          trigger: SizedBox(width: 80, height: 32),
-          content: Text('A substantially longer popover value'),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final longWidth = tester
-        .getSize(_boundary(TRLayerBoundaryKind.popover))
-        .width;
-
-    expect(shortWidth, lessThan(400));
-    expect(longWidth, greaterThan(shortWidth));
-  });
-
   testWidgets('preview and navigation content widths do not fill their max', (
     tester,
   ) async {

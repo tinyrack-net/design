@@ -23,45 +23,43 @@ const _fixed = TRLayerSize(
 );
 
 void main() {
-  testWidgets('popover and preview card apply shared whole-layer sizing', (
-    tester,
-  ) async {
-    final popover = TRPopoverController(open: true);
-    addTearDown(popover.dispose);
-    await tester.pumpWidget(
-      _app(
-        TRPopover(
-          controller: popover,
-          layerSize: _fixed,
-          trigger: const SizedBox(width: 80, height: 32),
-          content: const Text('Popover'),
+  testWidgets(
+    'popover widths are named and preview cards size the whole layer',
+    (tester) async {
+      final popover = TRPopoverController(open: true);
+      addTearDown(popover.dispose);
+      await tester.pumpWidget(
+        _app(
+          TRPopover(
+            controller: popover,
+            width: TRPanelWidth.medium,
+            trigger: const SizedBox(width: 80, height: 32),
+            content: const Text('Popover'),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      tester.getSize(_boundary(TRLayerBoundaryKind.popover)),
-      const Size(240, 120),
-    );
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getSize(_boundary(TRLayerBoundaryKind.popover)).width, 384);
 
-    await tester.pumpWidget(
-      _app(
-        const TRPreviewCard.controlled(
-          open: true,
-          openDelay: Duration.zero,
-          closeDelay: Duration.zero,
-          layerSize: _fixed,
-          trigger: SizedBox(width: 80, height: 32),
-          content: Text('Preview'),
+      await tester.pumpWidget(
+        _app(
+          const TRPreviewCard.controlled(
+            open: true,
+            openDelay: Duration.zero,
+            closeDelay: Duration.zero,
+            layerSize: _fixed,
+            trigger: SizedBox(width: 80, height: 32),
+            content: Text('Preview'),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      tester.getSize(_boundary(TRLayerBoundaryKind.previewCard)),
-      const Size(240, 120),
-    );
-  });
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSize(_boundary(TRLayerBoundaryKind.previewCard)),
+        const Size(240, 120),
+      );
+    },
+  );
 
   testWidgets(
     'navigation and inline suggestions use the shared size contract',

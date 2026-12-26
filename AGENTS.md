@@ -1,5 +1,15 @@
 # Tinyrack UI Repository Guidance
 
+## One language on Web and Flutter
+
+- Change the design language on both platforms in the same change: tokens,
+  surface families, named sizes, hierarchy and public vocabulary. Native
+  mechanics and APIs may differ. Put shared values in the common or theme
+  tokens, not in one platform file. Say so explicitly if a counterpart is
+  intentionally absent.
+- Floating surfaces have one owner per platform: `layer-parts.css` and
+  `internal/floating.dart`. `scripts/floating-language.test.ts` compares them.
+
 ## Flutter geometry contracts
 
 - For every new Flutter component or public layout contract, add a rendered

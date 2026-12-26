@@ -45,8 +45,8 @@
 
   .tr-toast {
     --_tr-toast-accent: var(--tinyrack-text-muted);
-    --_tr-toast-background: var(--tinyrack-surface);
-    --_tr-toast-border: var(--tinyrack-control-border);
+    --_tr-toast-background: var(--tinyrack-surface-floating);
+    --_tr-toast-border: var(--tinyrack-border-floating);
     --_tr-toast-color: var(--tinyrack-text);
     --tr-layer-background: var(--tr-toast-background, var(--_tr-toast-background));
     display: grid;
@@ -59,9 +59,7 @@
       var(--tr-toast-border, var(--_tr-toast-border));
     border-inline-start: var(--tinyrack-border-width-strong) solid
       var(--tr-toast-accent, var(--_tr-toast-accent));
-    border-radius: var(--tinyrack-radius-md);
     background: var(--tr-toast-background, var(--_tr-toast-background));
-    box-shadow: var(--tinyrack-shadow-raised);
     color: var(--tr-toast-color, var(--_tr-toast-color));
     pointer-events: auto;
   }

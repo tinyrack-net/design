@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../internal/floating.dart';
 import '../../internal/framed_actions.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/layer.dart';
@@ -10,6 +11,16 @@ import '../../layer_size.dart';
 import '../../types.dart';
 
 export 'adaptive_panel.dart';
+
+/// Named widths shared by popovers and wide adaptive panels.
+enum TRPanelWidth {
+  small(TRGeneratedMeasurements.floatingPanelWidthSmall),
+  medium(TRGeneratedMeasurements.floatingPanelWidthMedium),
+  large(TRGeneratedMeasurements.floatingPanelWidthLarge);
+
+  const TRPanelWidth(this._extent);
+  final double _extent;
+}
 
 /// Controls an uncontrolled [TRPopover].
 class TRPopoverController extends ChangeNotifier {
@@ -46,13 +57,11 @@ class TRPopover extends StatelessWidget {
     this.controller,
     this.defaultOpen = false,
     this.description,
-    this.layerSize = const TRLayerSize(
-      width: TRLayerWidth.fixed(TRGeneratedMeasurements.overlayWidthSm),
-    ),
     this.onOpenChange,
     this.placement = TRLayerPlacement.bottomStart,
     this.title,
     this.useRootOverlay = true,
+    this.width = TRPanelWidth.small,
     super.key,
   }) : open = null;
 
@@ -63,13 +72,11 @@ class TRPopover extends StatelessWidget {
     this.actions,
     this.controller,
     this.description,
-    this.layerSize = const TRLayerSize(
-      width: TRLayerWidth.fixed(TRGeneratedMeasurements.overlayWidthSm),
-    ),
     this.onOpenChange,
     this.placement = TRLayerPlacement.bottomStart,
     this.title,
     this.useRootOverlay = true,
+    this.width = TRPanelWidth.small,
     super.key,
   }) : defaultOpen = false;
 
@@ -79,12 +86,14 @@ class TRPopover extends StatelessWidget {
   final TRPopoverController? controller;
   final bool defaultOpen;
   final Widget? description;
-  final TRLayerSize layerSize;
   final bool? open;
   final ValueChanged<bool>? onOpenChange;
   final TRLayerPlacement placement;
   final Widget? title;
   final bool useRootOverlay;
+
+  /// Named width of the complete surface. Height follows its content.
+  final TRPanelWidth width;
 
   @override
   Widget build(BuildContext context) => TRAnchoredLayer(
@@ -93,19 +102,19 @@ class TRPopover extends StatelessWidget {
     open: open,
     onOpenChange: onOpenChange,
     placement: placement,
-    size: layerSize,
+    size: TRLayerSize(width: TRLayerWidth.fixed(width._extent)),
     useRootOverlay: useRootOverlay,
     triggerBuilder: (context, open, openLayer, closeLayer, toggleLayer) =>
         _TRPopoverTrigger(open: open, onActivate: toggleLayer, child: trigger),
     layerBuilder: (context) {
-      final rail = ActionRail(context, actions, TRGeneratedSpacing.lg);
+      final rail = ActionRail(context, actions, TRFloatingStyles.anchoredInset);
       return TRLayerSurface(
         kind: TRLayerBoundaryKind.popover,
         minWidth: 0,
         maxWidth: double.infinity,
         padding: rail.outer.copyWith(
-          top: TRGeneratedSpacing.lg,
-          bottom: TRGeneratedSpacing.lg,
+          top: TRFloatingStyles.anchoredInset,
+          bottom: TRFloatingStyles.anchoredInset,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

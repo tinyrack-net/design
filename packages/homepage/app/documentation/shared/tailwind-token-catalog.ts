@@ -593,6 +593,61 @@ export const tailwindTokenBridge = [
   },
   {
     group: 'spacing',
+    runtimeVariable: '--tinyrack-floating-radius-anchored',
+    themeVariable: '--spacing-tinyrack-floating-radius-anchored',
+  },
+  {
+    group: 'spacing',
+    runtimeVariable: '--tinyrack-floating-radius-modal',
+    themeVariable: '--spacing-tinyrack-floating-radius-modal',
+  },
+  {
+    group: 'spacing',
+    runtimeVariable: '--tinyrack-floating-inset-anchored',
+    themeVariable: '--spacing-tinyrack-floating-inset-anchored',
+  },
+  {
+    group: 'spacing',
+    runtimeVariable: '--tinyrack-floating-inset-modal',
+    themeVariable: '--spacing-tinyrack-floating-inset-modal',
+  },
+  {
+    group: 'spacing',
+    runtimeVariable: '--tinyrack-floating-panel-width-small',
+    themeVariable: '--spacing-tinyrack-floating-panel-width-small',
+  },
+  {
+    group: 'spacing',
+    runtimeVariable: '--tinyrack-floating-panel-width-medium',
+    themeVariable: '--spacing-tinyrack-floating-panel-width-medium',
+  },
+  {
+    group: 'spacing',
+    runtimeVariable: '--tinyrack-floating-panel-width-large',
+    themeVariable: '--spacing-tinyrack-floating-panel-width-large',
+  },
+  {
+    group: 'spacing',
+    runtimeVariable: '--tinyrack-floating-dialog-width-standard',
+    themeVariable: '--spacing-tinyrack-floating-dialog-width-standard',
+  },
+  {
+    group: 'spacing',
+    runtimeVariable: '--tinyrack-floating-dialog-width-large',
+    themeVariable: '--spacing-tinyrack-floating-dialog-width-large',
+  },
+  {
+    group: 'spacing',
+    runtimeVariable: '--tinyrack-floating-dialog-height-large',
+    themeVariable: '--spacing-tinyrack-floating-dialog-height-large',
+  },
+  {
+    group: 'spacing',
+    runtimeVariable: '--tinyrack-floating-sheet-breakpoint',
+    themeVariable: '--spacing-tinyrack-floating-sheet-breakpoint',
+  },
+  {
+    group: 'spacing',
     runtimeVariable: '--tinyrack-spinner-size-sm',
     themeVariable: '--spacing-tinyrack-spinner-size-sm',
   },
@@ -792,6 +847,11 @@ export const tailwindTokenBridge = [
     themeVariable: '--scale-tinyrack-overlay-closed',
   },
   {
+    group: 'scale',
+    runtimeVariable: '--tinyrack-floating-sheet-extent',
+    themeVariable: '--scale-tinyrack-floating-sheet',
+  },
+  {
     group: 'decoration',
     runtimeVariable: '--tinyrack-text-decoration-thickness',
     themeVariable: '--text-decoration-thickness-tinyrack',
@@ -825,6 +885,41 @@ export const tailwindTokenBridge = [
     group: 'color',
     runtimeVariable: '--tinyrack-surface-pressed',
     themeVariable: '--color-tinyrack-surface-pressed',
+  },
+  {
+    group: 'color',
+    runtimeVariable: '--tinyrack-surface-floating',
+    themeVariable: '--color-tinyrack-surface-floating',
+  },
+  {
+    group: 'color',
+    runtimeVariable: '--tinyrack-border-floating',
+    themeVariable: '--color-tinyrack-border-floating',
+  },
+  {
+    group: 'color',
+    runtimeVariable: '--tinyrack-surface-floating-muted',
+    themeVariable: '--color-tinyrack-surface-floating-muted',
+  },
+  {
+    group: 'color',
+    runtimeVariable: '--tinyrack-surface-floating-hover',
+    themeVariable: '--color-tinyrack-surface-floating-hover',
+  },
+  {
+    group: 'color',
+    runtimeVariable: '--tinyrack-surface-floating-selected',
+    themeVariable: '--color-tinyrack-surface-floating-selected',
+  },
+  {
+    group: 'color',
+    runtimeVariable: '--tinyrack-surface-floating-pressed',
+    themeVariable: '--color-tinyrack-surface-floating-pressed',
+  },
+  {
+    group: 'color',
+    runtimeVariable: '--tinyrack-control-border-floating',
+    themeVariable: '--color-tinyrack-control-border-floating',
   },
   {
     group: 'color',

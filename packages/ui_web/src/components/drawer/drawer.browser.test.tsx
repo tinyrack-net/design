@@ -58,8 +58,8 @@ test('applies the drawer width, box model, and disabled appearance without a DOM
 
   expect(popupStyle.boxSizing).toBe('border-box');
   expect(Number.parseFloat(popupStyle.maxWidth)).toBeGreaterThan(0);
-  expect(contentStyle.paddingTop).toBe('12px');
-  expect(contentStyle.paddingInlineStart).toBe('12px');
+  expect(contentStyle.paddingTop).toBe('16px');
+  expect(contentStyle.paddingInlineStart).toBe('16px');
   expect(triggerStyle.cursor).toBe('not-allowed');
   expect(triggerStyle.opacity).toBe('0.5');
 });
@@ -360,7 +360,7 @@ test.each(['left', 'right'] as const)(
       style.borderBottomWidth,
       style.borderLeftWidth,
     ]).toEqual(['0px', '0px', '0px', '0px']);
-    expect(style.boxShadow).not.toBe('none');
+    expect(style.boxShadow).toBe('none');
     await view.unmount();
     if (originalTheme === undefined) {
       delete document.documentElement.dataset['theme'];

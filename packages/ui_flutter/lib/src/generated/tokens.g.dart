@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 final class TRGeneratedColorTheme {
   const TRGeneratedColorTheme({
-    required this.surfaceFloating,
-    required this.borderFloating,
     required this.actionDangerText,
     required this.actionSuccessText,
     required this.choiceHint,
@@ -16,6 +14,13 @@ final class TRGeneratedColorTheme {
     required this.surfaceHover,
     required this.surfaceSelected,
     required this.surfacePressed,
+    required this.surfaceFloating,
+    required this.borderFloating,
+    required this.surfaceFloatingMuted,
+    required this.surfaceFloatingHover,
+    required this.surfaceFloatingSelected,
+    required this.surfaceFloatingPressed,
+    required this.controlBorderFloating,
     required this.actionNeutral,
     required this.actionNeutralHover,
     required this.actionNeutralPressed,
@@ -86,8 +91,6 @@ final class TRGeneratedColorTheme {
     required this.scrim,
   });
 
-  final Color surfaceFloating;
-  final Color borderFloating;
   final Color actionDangerText;
   final Color actionSuccessText;
   final Color choiceHint;
@@ -99,6 +102,13 @@ final class TRGeneratedColorTheme {
   final Color surfaceHover;
   final Color surfaceSelected;
   final Color surfacePressed;
+  final Color surfaceFloating;
+  final Color borderFloating;
+  final Color surfaceFloatingMuted;
+  final Color surfaceFloatingHover;
+  final Color surfaceFloatingSelected;
+  final Color surfaceFloatingPressed;
+  final Color controlBorderFloating;
   final Color actionNeutral;
   final Color actionNeutralHover;
   final Color actionNeutralPressed;
@@ -171,8 +181,6 @@ final class TRGeneratedColorTheme {
 
 abstract final class TRGeneratedColors {
   static const light = TRGeneratedColorTheme(
-    surfaceFloating: Color(0xffffffff),
-    borderFloating: Color(0xffe6e8e6),
     actionDangerText: Color(0xff991b1b),
     actionSuccessText: Color(0xff166534),
     choiceHint: Color(0xff5d625e),
@@ -184,6 +192,13 @@ abstract final class TRGeneratedColors {
     surfaceHover: Color(0xfff2f4f2),
     surfaceSelected: Color(0xffeaedea),
     surfacePressed: Color(0xffdce0dc),
+    surfaceFloating: Color(0xffffffff),
+    borderFloating: Color(0xffe6e8e6),
+    surfaceFloatingMuted: Color(0xfff7f8f7),
+    surfaceFloatingHover: Color(0xfff2f4f2),
+    surfaceFloatingSelected: Color(0xffeaedea),
+    surfaceFloatingPressed: Color(0xffdce0dc),
+    controlBorderFloating: Color(0xffd3d7d3),
     actionNeutral: Color(0xffeaedea),
     actionNeutralHover: Color(0xffdce0dc),
     actionNeutralPressed: Color(0xffd3d7d3),
@@ -255,8 +270,6 @@ abstract final class TRGeneratedColors {
   );
 
   static const dark = TRGeneratedColorTheme(
-    surfaceFloating: Color(0xff232523),
-    borderFloating: Color(0xff474b48),
     actionDangerText: Color(0xfffecaca),
     actionSuccessText: Color(0xff86efac),
     choiceHint: Color(0xffd3d7d3),
@@ -268,6 +281,13 @@ abstract final class TRGeneratedColors {
     surfaceHover: Color(0xff2c302d),
     surfaceSelected: Color(0xff343735),
     surfacePressed: Color(0xff3d413e),
+    surfaceFloating: Color(0xff232523),
+    borderFloating: Color(0xff474b48),
+    surfaceFloatingMuted: Color(0xff2c302d),
+    surfaceFloatingHover: Color(0xff343735),
+    surfaceFloatingSelected: Color(0xff3d413e),
+    surfaceFloatingPressed: Color(0xff474b48),
+    controlBorderFloating: Color(0xff474b48),
     actionNeutral: Color(0xff343735),
     actionNeutralHover: Color(0xff3d413e),
     actionNeutralPressed: Color(0xff474b48),
@@ -532,6 +552,18 @@ abstract final class TRGeneratedMeasurements {
   static const double overlayWidthSm = 320.0;
   static const double overlayWidthMd = 512.0;
   static const double overlayInlineInset = 24.0;
+  static const double floatingRadiusAnchored = 10.0;
+  static const double floatingRadiusModal = 14.0;
+  static const double floatingInsetAnchored = 16.0;
+  static const double floatingInsetModal = 16.0;
+  static const double floatingPanelWidthSmall = 320.0;
+  static const double floatingPanelWidthMedium = 384.0;
+  static const double floatingPanelWidthLarge = 512.0;
+  static const double floatingDialogWidthStandard = 512.0;
+  static const double floatingDialogWidthLarge = 720.0;
+  static const double floatingDialogHeightLarge = 560.0;
+  static const double floatingSheetExtent = 0.85;
+  static const double floatingSheetBreakpoint = 600.0;
   static const double overlayClosedScale = 0.98;
 }
 

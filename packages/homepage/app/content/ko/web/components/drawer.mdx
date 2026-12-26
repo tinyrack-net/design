@@ -14,6 +14,8 @@ import * as Stories from '../../../../documentation/components/drawer.demo.js';
 
 `TRDrawer`는 Base UI의 제어형·비제어형 상태, 스와이프와 스냅 지점 제스처, 포커스 관리, 키보드 닫기, 포털, React 19 ref와 `render` prop을 보존해요. 모션은 `swipeDirection`과 사용자의 모션 최소화 설정을 따라요. 플레이그라운드는 드로어 이벤트로 `open`과 `snapPoint`를 동기화하고, 초기화하면 아래로 열리는 전체 높이의 닫힌 기본값으로 되돌아가요.
 
+`TRDrawer.Header`는 제목과 닫기 버튼을 한 줄에 둬요. 스와이프하지 않고도 닫을 수 있도록 현지화한 `closeLabel`을 전달하세요.
+
 ## 설치
 
 <ComponentInstall surfaces={[{ label: 'React', install: 'pnpm add @tinyrack/ui', styleImports: ["@import '@tinyrack/ui/components/drawer.css';"],
@@ -25,7 +27,7 @@ import * as Stories from '../../../../documentation/components/drawer.demo.js';
 
 ## 사용법
 
-<ComponentExampleTabs id="drawer-basic" title="기본" preview={<div data-docs-example-item=""><TRDrawer.Root><TRDrawer.Trigger>설정 열기</TRDrawer.Trigger><TRDrawer.Portal><TRDrawer.Backdrop /><TRDrawer.Viewport><TRDrawer.Popup><TRDrawer.Content><TRDrawer.Title>랙 설정</TRDrawer.Title><TRDrawer.Description>배포 환경 설정을 변경하세요.</TRDrawer.Description><TRDrawer.Close>닫기</TRDrawer.Close></TRDrawer.Content></TRDrawer.Popup></TRDrawer.Viewport></TRDrawer.Portal></TRDrawer.Root></div>} sources={[{ label: 'React', language: 'tsx', code: Stories.drawerBasicSourceKo }]} />
+<ComponentExampleTabs id="drawer-basic" title="기본" preview={<div data-docs-example-item=""><TRDrawer.Root><TRDrawer.Trigger>설정 열기</TRDrawer.Trigger><TRDrawer.Portal><TRDrawer.Backdrop /><TRDrawer.Viewport><TRDrawer.Popup><TRDrawer.Content><TRDrawer.Header closeLabel="닫기"><TRDrawer.Title>랙 설정</TRDrawer.Title></TRDrawer.Header><TRDrawer.Description>배포 환경 설정을 변경하세요.</TRDrawer.Description></TRDrawer.Content></TRDrawer.Popup></TRDrawer.Viewport></TRDrawer.Portal></TRDrawer.Root></div>} sources={[{ label: 'React', language: 'tsx', code: Stories.drawerBasicSourceKo }]} />
 
 ## 예시
 

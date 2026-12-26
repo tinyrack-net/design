@@ -397,6 +397,7 @@ describe('core.css source contract', () => {
         'tinyrack-layer',
       ),
       '--scale-tinyrack-overlay-closed': 'var(--tinyrack-overlay-closed-scale)',
+      '--scale-tinyrack-floating-sheet': 'var(--tinyrack-floating-sheet-extent)',
       '--text-decoration-thickness-tinyrack':
         'var(--tinyrack-text-decoration-thickness)',
       '--text-underline-offset-tinyrack': 'var(--tinyrack-text-underline-offset)',

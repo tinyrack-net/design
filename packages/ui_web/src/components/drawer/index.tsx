@@ -4,6 +4,7 @@ import { TRDrawerContent } from './drawer-content.js';
 import { TRDrawerDescription } from './drawer-description.js';
 import type { TRDrawerHandle as DrawerHandleType } from './drawer-handle.js';
 import { createDrawerHandle } from './drawer-handle.js';
+import { TRDrawerHeader } from './drawer-header.js';
 import { TRDrawerIndent } from './drawer-indent.js';
 import { TRDrawerIndentBackground } from './drawer-indent-background.js';
 import { TRDrawerPopup } from './drawer-popup.js';
@@ -21,6 +22,7 @@ export const TRDrawer = {
   Close: TRDrawerClose,
   Content: TRDrawerContent,
   Description: TRDrawerDescription,
+  Header: TRDrawerHeader,
   Indent: TRDrawerIndent,
   IndentBackground: TRDrawerIndentBackground,
   Popup: TRDrawerPopup,
@@ -57,6 +59,7 @@ export type { TRDrawerCloseProps } from './drawer-close.js';
 export type { TRDrawerContentProps } from './drawer-content.js';
 export type { TRDrawerDescriptionProps } from './drawer-description.js';
 export type { TRDrawerHandle } from './drawer-handle.js';
+export type { TRDrawerHeaderProps } from './drawer-header.js';
 export type { TRDrawerIndentProps } from './drawer-indent.js';
 export type { TRDrawerIndentBackgroundProps } from './drawer-indent-background.js';
 export type { TRDrawerPopupProps } from './drawer-popup.js';
@@ -74,6 +77,7 @@ export {
   TRDrawerClose,
   TRDrawerContent,
   TRDrawerDescription,
+  TRDrawerHeader,
   TRDrawerIndent,
   TRDrawerIndentBackground,
   TRDrawerPopup,

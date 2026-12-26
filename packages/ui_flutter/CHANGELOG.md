@@ -1,8 +1,10 @@
 ## Unreleased
 - **Breaking:** Remove `TRDialogPlacement`. Dialogs and alert dialogs are always centered; use `TRDrawer` for edge panels.
+- **Breaking:** Replace `TRDialog.fixedSize` and `alignment` with the named `TRDialogSize`, and `TRPopover.layerSize` with `TRPanelWidth`. The Web package uses the same names and tokens.
 - Give every floating surface one frame per family: anchored layers and feedback use 10px corners and the overlay shadow, modals use 14px corners, one title style and a 16px inset. Add `surfaceFloating` and `borderFloating`, one step above the page in dark mode.
 - Show toasts and snackbars on the shared floating surface instead of an inverse one. Snackbars accept a `variant`, and messages arriving behind a snackbar wait instead of being dropped.
 - Give titled drawers a close button.
+- Add `showTRPanel` for details no trigger anchors, and let an open `TRAdaptivePanel` change form on resize, stay `locked`, or own a scrolling list.
 - Add `TRAdaptivePanel` for a popover that becomes a bottom sheet on compact screens, and `TRSurface.lifted` for drag previews.
 - Check for hand-made overlays, routes and shadows with `overlay/manual-surface`.
 - Mark the selected row of a settings card with `surfaceSelected` at rest, so it stays visible on the muted card.

@@ -78,7 +78,7 @@ test('opens an alert task, dismisses with Escape, and restores focus', async () 
     '.tr-alert-dialog-close',
   );
   const popupStyle = getComputedStyle(popup as HTMLElement);
-  expect(popupStyle.padding).toBe('12px');
+  expect(popupStyle.padding).toBe('16px');
   expect(popupStyle.gap).toBe('8px');
   expect(actionStyle.display).toBe('flex');
   expect(actionStyle.flexDirection).toBe('row');

@@ -325,19 +325,97 @@ void main() {
       expect(controller.isOpen, isFalse);
       expect(find.text('Panel'), findsNothing);
     }
-    // Resizing across the breakpoint leaves no orphaned surface.
+    // Resizing across the breakpoint moves the same panel to its other form
+    // without starting a new draft.
     controller.open();
     await t.pumpAndSettle();
-    expect(find.text('Panel'), findsOneWidget);
-    t.view.physicalSize = const Size(390, 800);
-    await t.pumpAndSettle();
-    expect(find.text('Panel'), findsNothing);
-    controller.open();
-    await t.pumpAndSettle();
-    expect(find.byType(TRDrawer), findsOneWidget);
+    final before = opened;
+    for (final (width, drawer) in [
+      (390.0, true),
+      (1000.0, false),
+      (390.0, true),
+    ]) {
+      t.view.physicalSize = Size(width, 800);
+      await t.pumpAndSettle();
+      expect(find.text('Panel'), findsOneWidget);
+      expect(find.byType(TRDrawer), drawer ? findsOneWidget : findsNothing);
+      expect(controller.isOpen, isTrue);
+    }
+    expect(opened, before);
     // Neither does removing the page that owns it.
     await t.pumpWidget(app(const SizedBox()));
     await t.pumpAndSettle();
     expect(find.byType(TRDrawer), findsNothing);
   });
+
+  for (final width in [390.0, 1000.0]) {
+    testWidgets('a locked panel only closes through its owner ($width)', (
+      t,
+    ) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = Size(width, 800);
+      addTearDown(t.view.reset);
+      final controller = TRPanelController();
+      addTearDown(controller.dispose);
+      await t.pumpWidget(
+        app(
+          Center(
+            child: TRAdaptivePanel(
+              controller: controller,
+              locked: true,
+              contentScrolls: true,
+              title: const Text('Panel'),
+              triggerBuilder: (_, toggle) =>
+                  TRButton(onPressed: toggle, child: const Text('Open')),
+              contentBuilder: (_) => ListView(
+                shrinkWrap: true,
+                children: [
+                  for (var i = 0; i < 60; i++)
+                    SizedBox(height: 40, child: Text('$i')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      controller.open();
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      await t.tapAt(const Offset(4, 4));
+      await t.pumpAndSettle();
+      expect(find.text('Panel'), findsOneWidget);
+      controller.close();
+      await t.pumpAndSettle();
+      expect(find.text('Panel'), findsNothing);
+      expect(controller.isOpen, isFalse);
+    });
+
+    testWidgets('unanchored details adapt too ($width)', (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = Size(width, 800);
+      addTearDown(t.view.reset);
+      await t.pumpWidget(app(const SizedBox.expand()));
+      final result = showTRPanel<int>(
+        context: host,
+        title: const Text('Details'),
+        contentBuilder: (_) => const Text('Body'),
+        actionsBuilder: (context) => TRButton(
+          onPressed: () => Navigator.pop(context, 7),
+          child: const Text('Done'),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(
+        find.byType(TRDrawer),
+        width < 600 ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.byType(TRDialog),
+        width < 600 ? findsNothing : findsOneWidget,
+      );
+      await t.tap(find.text('Done'));
+      await t.pumpAndSettle();
+      expect(await result, 7);
+    });
+  }
 }
