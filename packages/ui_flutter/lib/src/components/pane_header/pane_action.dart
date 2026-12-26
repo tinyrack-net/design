@@ -125,11 +125,7 @@ class _PaneActionRow extends StatelessWidget {
             : TRButton(
                 uiSize: target,
                 intent: intent,
-                appearance: session
-                    ? TRAppearance.ghost
-                    : primary
-                    ? TRAppearance.solid
-                    : TRAppearance.outline,
+                appearance: session ? TRAppearance.ghost : TRAppearance.solid,
                 leading: icon == null ? null : Icon(icon),
                 loading: action.loading,
                 onPressed: action.onPressed,

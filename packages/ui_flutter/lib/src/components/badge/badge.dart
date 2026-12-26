@@ -58,13 +58,12 @@ class TRBadge extends StatelessWidget {
     };
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surfaceForStatus(variant),
-        border: Border.all(
-          color: colors.borderForStatus(variant),
-          width: borderWidth,
-        ),
+        // A borderless tag stays distinct from the round, pressable controls.
+        color: variant == TRStatusVariant.neutral
+            ? colors.surfaceSelected
+            : colors.surfaceForStatus(variant, subtle: true),
         borderRadius: const BorderRadius.all(
-          Radius.circular(TRGeneratedRadii.full),
+          Radius.circular(TRGeneratedRadii.sm),
         ),
       ),
       child: Padding(
@@ -74,9 +73,11 @@ class TRBadge extends StatelessWidget {
         ),
         child: DefaultTextStyle.merge(
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: colors.foregroundForStatus(variant),
+            color: variant == TRStatusVariant.neutral
+                ? colors.textMuted
+                : colors.foregroundForStatus(variant),
             fontSize: fontSize,
-            fontWeight: TRGeneratedFontWeights.strong,
+            fontWeight: TRGeneratedFontWeights.medium,
             height: TRGeneratedTypographyLineHeights.xs,
             letterSpacing: letterSpacing,
           ),

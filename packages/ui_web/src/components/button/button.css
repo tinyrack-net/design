@@ -8,9 +8,9 @@
     --_tr-btn-gap: var(--tinyrack-control-gap-md);
     --_tr-btn-font-size: var(--tinyrack-control-font-size-md);
     --_tr-btn-line-height: var(--tinyrack-control-line-height-md);
-    --_tr-btn-variant-fill: var(--tinyrack-surface-muted);
-    --_tr-btn-variant-fill-hover: var(--tinyrack-surface-hover);
-    --_tr-btn-variant-fill-pressed: var(--tinyrack-surface-selected);
+    --_tr-btn-variant-fill: var(--tinyrack-action-neutral);
+    --_tr-btn-variant-fill-hover: var(--tinyrack-action-neutral-hover);
+    --_tr-btn-variant-fill-pressed: var(--tinyrack-action-neutral-pressed);
     --_tr-btn-variant-border: var(--tinyrack-control-border);
     --_tr-btn-variant-foreground: var(--tinyrack-text);
     --_tr-btn-variant-text: var(--tinyrack-text);
@@ -51,6 +51,18 @@
     white-space: nowrap;
   }
 
+  .tr-btn:focus-visible {
+    outline: var(--tinyrack-focus-width) solid var(--tinyrack-focus);
+    outline-offset: var(--tinyrack-focus-offset);
+  }
+
+  .tr-btn:disabled,
+  .tr-btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: var(--tr-btn-disabled-opacity, var(--tinyrack-opacity-disabled));
+    pointer-events: none;
+  }
+
   .tr-btn[data-ui-size="sm"] {
     --_tr-btn-height: var(--tinyrack-control-height-sm);
     --_tr-btn-padding-x: var(--tinyrack-control-padding-inline-sm);
@@ -76,9 +88,9 @@
   }
 
   .tr-btn[data-intent="neutral"] {
-    --_tr-btn-variant-fill: var(--tinyrack-surface-muted);
-    --_tr-btn-variant-fill-hover: var(--tinyrack-surface-hover);
-    --_tr-btn-variant-fill-pressed: var(--tinyrack-surface-selected);
+    --_tr-btn-variant-fill: var(--tinyrack-action-neutral);
+    --_tr-btn-variant-fill-hover: var(--tinyrack-action-neutral-hover);
+    --_tr-btn-variant-fill-pressed: var(--tinyrack-action-neutral-pressed);
     --_tr-btn-variant-border: var(--tinyrack-control-border);
     --_tr-btn-variant-foreground: var(--tinyrack-text-muted);
     --_tr-btn-variant-text: var(--tinyrack-text);
@@ -203,18 +215,6 @@
 
   .tr-btn:active:not(:disabled):not([aria-disabled="true"]) {
     transform: translateY(var(--tr-btn-press-distance, var(--_tr-btn-press-distance)));
-  }
-
-  .tr-btn:focus-visible {
-    outline: var(--tinyrack-focus-width) solid var(--tinyrack-focus);
-    outline-offset: var(--tinyrack-focus-offset);
-  }
-
-  .tr-btn:disabled,
-  .tr-btn[aria-disabled="true"] {
-    cursor: not-allowed;
-    opacity: var(--tr-btn-disabled-opacity, var(--tinyrack-opacity-disabled));
-    pointer-events: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -160,6 +160,9 @@
   --color-tinyrack-surface-hover: var(--tinyrack-surface-hover);
   --color-tinyrack-surface-selected: var(--tinyrack-surface-selected);
   --color-tinyrack-surface-pressed: var(--tinyrack-surface-pressed);
+  --color-tinyrack-action-neutral: var(--tinyrack-action-neutral);
+  --color-tinyrack-action-neutral-hover: var(--tinyrack-action-neutral-hover);
+  --color-tinyrack-action-neutral-pressed: var(--tinyrack-action-neutral-pressed);
   --color-tinyrack-text: var(--tinyrack-text);
   --color-tinyrack-text-muted: var(--tinyrack-text-muted);
   --color-tinyrack-text-placeholder: var(--tinyrack-text-placeholder);

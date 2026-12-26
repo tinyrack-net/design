@@ -156,10 +156,10 @@ class TRButton extends StatelessWidget {
       return switch (intent) {
         TRIntent.neutral =>
           pressed
-              ? generated.surfaceSelected
+              ? generated.actionNeutralPressed
               : hovered
-              ? generated.surfaceHover
-              : generated.surfaceMuted,
+              ? generated.actionNeutralHover
+              : generated.actionNeutral,
         TRIntent.primary =>
           pressed
               ? generated.primaryPressed

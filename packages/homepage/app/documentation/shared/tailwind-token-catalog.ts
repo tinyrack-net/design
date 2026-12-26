@@ -828,6 +828,21 @@ export const tailwindTokenBridge = [
   },
   {
     group: 'color',
+    runtimeVariable: '--tinyrack-action-neutral',
+    themeVariable: '--color-tinyrack-action-neutral',
+  },
+  {
+    group: 'color',
+    runtimeVariable: '--tinyrack-action-neutral-hover',
+    themeVariable: '--color-tinyrack-action-neutral-hover',
+  },
+  {
+    group: 'color',
+    runtimeVariable: '--tinyrack-action-neutral-pressed',
+    themeVariable: '--color-tinyrack-action-neutral-pressed',
+  },
+  {
+    group: 'color',
     runtimeVariable: '--tinyrack-text',
     themeVariable: '--color-tinyrack-text',
   },

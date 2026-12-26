@@ -328,7 +328,7 @@ class _TREditorState extends State<TREditor> {
                 alignment: WrapAlignment.end,
                 children: [
                   TRButton(
-                    appearance: TRAppearance.outline,
+                    appearance: TRAppearance.ghost,
                     onPressed: cancel,
                     child: Text(widget.cancelLabel ?? labels.cancelButtonLabel),
                   ),

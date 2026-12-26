@@ -25,9 +25,6 @@ class TRAlert extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.tinyrackTheme;
-    final generated = Theme.of(context).brightness == Brightness.light
-        ? TRGeneratedColors.light
-        : TRGeneratedColors.dark;
     final foreground = colors.foregroundForStatus(variant);
     final languageCode = Localizations.localeOf(context).languageCode;
     final descriptionHeight = languageCode == 'ko' || languageCode == 'ja'
@@ -76,9 +73,7 @@ class TRAlert extends StatelessWidget {
         decoration: BoxDecoration(
           color: colors.surfaceForStatus(variant, subtle: true),
           border: Border.all(
-            color: variant == TRStatusVariant.neutral
-                ? generated.controlBorder
-                : colors.borderForStatus(variant),
+            color: colors.border,
             width: TRGeneratedBorders.defaultWidth,
           ),
           borderRadius: const BorderRadius.all(

@@ -241,11 +241,11 @@ test.each([
     expect(
       contrastRatio(restingStyles.color, alertStyles.backgroundColor),
     ).toBeGreaterThanOrEqual(4.5);
-    if (variant !== 'neutral') {
-      expect(
-        contrastRatio(alertStyles.borderTopColor, alertStyles.backgroundColor),
-      ).toBeGreaterThanOrEqual(3);
-    }
+    // The frame is decorative and shared by every variant. The title, text and
+    // fill carry the status, so only the text pairs have a contrast minimum.
+    expect(alertStyles.borderTopColor).toBe(
+      theme === 'tinyrack-light' ? 'rgb(230, 232, 230)' : 'rgb(52, 55, 53)',
+    );
 
     await button.hover();
     await expect

@@ -108,10 +108,7 @@ void main() {
           ).cancelButtonLabel,
         );
         final save = find.widgetWithText(TRButton, "Save");
-        expect(
-          tester.widget<TRButton>(cancel).appearance,
-          TRAppearance.outline,
-        );
+        expect(tester.widget<TRButton>(cancel).appearance, TRAppearance.ghost);
         expect(tester.getRect(cancel).height, tester.getRect(save).height);
         expect(tester.getCenter(cancel).dy, tester.getCenter(save).dy);
         expect(

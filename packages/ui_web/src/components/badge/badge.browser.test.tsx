@@ -78,7 +78,8 @@ test('maps every documented size and status variant to stable data attributes', 
     const style = getComputedStyle(badge as HTMLElement);
     expect(style.display).toBe('inline-flex');
     expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
-    expect(style.borderColor).not.toBe('rgba(0, 0, 0, 0)');
+    expect(style.borderColor).toBe('rgba(0, 0, 0, 0)');
+    expect(style.borderRadius).toBe('6px');
     expect(style.color).not.toBe('rgba(0, 0, 0, 0)');
     backgrounds.set(`${theme}-${variant}`, style.backgroundColor);
     dimensions.set(`${theme}-${size}-${variant}`, {

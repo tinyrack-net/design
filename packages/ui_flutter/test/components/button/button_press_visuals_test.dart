@@ -139,7 +139,6 @@ void main() {
   ) async {
     await _pumpButton(tester, disableAnimations: false);
     final rest = _labelTop(tester);
-    final colors = _colors;
 
     final gesture = await tester.startGesture(
       tester.getCenter(find.byType(TRButton)),
@@ -150,7 +149,7 @@ void main() {
     final entering = _surface(tester);
     expect(
       (entering.decoration! as BoxDecoration).color,
-      colors.surfaceSelected,
+      TRGeneratedColors.light.actionNeutralPressed,
     );
     expect(entering.duration, TRGeneratedMotion.immediate);
     expect(entering.curve, TRGeneratedMotion.easeOut);
@@ -159,10 +158,13 @@ void main() {
     await tester.pump(TRGeneratedMotion.immediate ~/ 2);
     final halfwayColor = _paintedSurfaceColor(tester);
     expect(halfwayColor, isNot(startColor));
-    expect(halfwayColor, isNot(colors.surfaceSelected));
+    expect(halfwayColor, isNot(TRGeneratedColors.light.actionNeutralPressed));
 
     await tester.pump(TRGeneratedMotion.immediate ~/ 2);
-    expect(_paintedSurfaceColor(tester), colors.surfaceSelected);
+    expect(
+      _paintedSurfaceColor(tester),
+      TRGeneratedColors.light.actionNeutralPressed,
+    );
     expect(
       _labelTop(tester) - rest,
       TRGeneratedMeasurements.controlPressDistance,
@@ -187,7 +189,10 @@ void main() {
     );
     await tester.pump();
     expect(_surface(tester).duration, Duration.zero);
-    expect(_paintedSurfaceColor(tester), _colors.surfaceSelected);
+    expect(
+      _paintedSurfaceColor(tester),
+      TRGeneratedColors.light.actionNeutralPressed,
+    );
 
     await gesture.up();
     await tester.pump();

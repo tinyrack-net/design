@@ -14,6 +14,9 @@ final class TRGeneratedColorTheme {
     required this.surfaceHover,
     required this.surfaceSelected,
     required this.surfacePressed,
+    required this.actionNeutral,
+    required this.actionNeutralHover,
+    required this.actionNeutralPressed,
     required this.text,
     required this.textMuted,
     required this.textPlaceholder,
@@ -92,6 +95,9 @@ final class TRGeneratedColorTheme {
   final Color surfaceHover;
   final Color surfaceSelected;
   final Color surfacePressed;
+  final Color actionNeutral;
+  final Color actionNeutralHover;
+  final Color actionNeutralPressed;
   final Color text;
   final Color textMuted;
   final Color textPlaceholder;
@@ -172,6 +178,9 @@ abstract final class TRGeneratedColors {
     surfaceHover: Color(0xfff2f4f2),
     surfaceSelected: Color(0xffeaedea),
     surfacePressed: Color(0xffdce0dc),
+    actionNeutral: Color(0xffeaedea),
+    actionNeutralHover: Color(0xffdce0dc),
+    actionNeutralPressed: Color(0xffd3d7d3),
     text: Color(0xff232523),
     textMuted: Color(0xff5d625e),
     textPlaceholder: Color(0xff707570),
@@ -251,6 +260,9 @@ abstract final class TRGeneratedColors {
     surfaceHover: Color(0xff2c302d),
     surfaceSelected: Color(0xff343735),
     surfacePressed: Color(0xff3d413e),
+    actionNeutral: Color(0xff343735),
+    actionNeutralHover: Color(0xff3d413e),
+    actionNeutralPressed: Color(0xff474b48),
     text: Color(0xfff7f8f7),
     textMuted: Color(0xffa6aba7),
     textPlaceholder: Color(0xffa6aba7),

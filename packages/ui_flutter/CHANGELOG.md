@@ -1,4 +1,6 @@
 ## Unreleased
+- Quiet status surfaces: `TRBadge` is a borderless, small-cornered tag with medium text, and `TRAlert` uses the neutral border around its subtle status fill.
+- Give neutral solid buttons a visible fill with separate hover and pressed steps. Labelled secondary pane actions use it instead of an outline, and the editor cancel action is a ghost button.
 - Restore the quiet frame and medium corners of solid selects, text fields, textareas and OTP slots. Select options return to medium labels and wider spacing, with the selected option marked by its fill and semantics instead of a check.
 - Make compact `TRChatToolDisclosure` history quieter: one small line without icons or success checks, a chevron beside the text and amber problems. Rows own their 44px target and message clearance; `joinBefore`, `joinAfter` and `nested` stack them at 32px. Add `issueLabel`.
 - Close only the open menu on Escape, even after focus leaves it, instead of also dismissing the surface behind it.

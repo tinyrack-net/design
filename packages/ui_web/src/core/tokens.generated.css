@@ -130,6 +130,9 @@
   --tinyrack-surface-hover: #f2f4f2;
   --tinyrack-surface-selected: #eaedea;
   --tinyrack-surface-pressed: #dce0dc;
+  --tinyrack-action-neutral: #eaedea;
+  --tinyrack-action-neutral-hover: #dce0dc;
+  --tinyrack-action-neutral-pressed: #d3d7d3;
   --tinyrack-text: #232523;
   --tinyrack-text-muted: #5d625e;
   --tinyrack-text-placeholder: #707570;
@@ -204,6 +207,9 @@
   --tinyrack-surface-hover: #2c302d;
   --tinyrack-surface-selected: #343735;
   --tinyrack-surface-pressed: #3d413e;
+  --tinyrack-action-neutral: #343735;
+  --tinyrack-action-neutral-hover: #3d413e;
+  --tinyrack-action-neutral-pressed: #474b48;
   --tinyrack-text: #f7f8f7;
   --tinyrack-text-muted: #a6aba7;
   --tinyrack-text-placeholder: #a6aba7;

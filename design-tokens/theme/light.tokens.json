@@ -31,6 +31,18 @@
         "$type": "color",
         "$value": "{palettes.neutral.250}"
       },
+      "actionNeutral": {
+        "$type": "color",
+        "$value": "{palettes.neutral.150}"
+      },
+      "actionNeutralHover": {
+        "$type": "color",
+        "$value": "{palettes.neutral.250}"
+      },
+      "actionNeutralPressed": {
+        "$type": "color",
+        "$value": "{palettes.neutral.300}"
+      },
       "text": {
         "$type": "color",
         "$value": "{palettes.neutral.900}"

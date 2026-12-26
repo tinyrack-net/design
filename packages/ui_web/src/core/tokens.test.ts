@@ -25,6 +25,9 @@ const semanticColorNames = [
   'surfaceHover',
   'surfaceSelected',
   'surfacePressed',
+  'actionNeutral',
+  'actionNeutralHover',
+  'actionNeutralPressed',
   'text',
   'textMuted',
   'textPlaceholder',
@@ -137,7 +140,7 @@ describe('tinyrack design tokens', () => {
   it('provides exactly the public light and dark functional colors', () => {
     for (const mode of ['light', 'dark'] as const) {
       expect(Object.keys(tinyrackSemanticColors[mode])).toEqual(semanticColorNames);
-      expect(Object.keys(tinyrackSemanticColors[mode])).toHaveLength(70);
+      expect(Object.keys(tinyrackSemanticColors[mode])).toHaveLength(73);
     }
   });
 
