@@ -1,2 +1,2 @@
 export PATH="/c/Program Files/nodejs:$PATH"
-npx lint-staged
+node node_modules/lint-staged/bin/lint-staged.js
