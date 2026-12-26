@@ -2,6 +2,23 @@
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
   "semanticColors": {
     "light": {
+      "surfaceFloating": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 1, 1],
+          "hex": "#ffffff"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "#ffffff"
+          }
+        }
+      },
+      "borderFloating": {
+        "$type": "color",
+        "$value": "{palettes.neutral.200}"
+      },
       "actionDangerText": {
         "$type": "color",
         "$value": "{palettes.red.800}"
@@ -37,6 +54,14 @@
       }
     },
     "dark": {
+      "surfaceFloating": {
+        "$type": "color",
+        "$value": "{palettes.neutral.900}"
+      },
+      "borderFloating": {
+        "$type": "color",
+        "$value": "{palettes.neutral.700}"
+      },
       "actionDangerText": {
         "$type": "color",
         "$value": "{palettes.red.200}"

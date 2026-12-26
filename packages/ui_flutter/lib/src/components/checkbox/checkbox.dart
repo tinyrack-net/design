@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../ui_density.dart';
 import '../../generated/tokens.g.dart';
+import '../../internal/floating.dart';
 import '../../internal/focus_source.dart';
 import '../../internal/press_interaction.dart';
 import '../../internal/form_registry.dart';
@@ -123,7 +124,7 @@ class _TRCheckboxState extends State<TRCheckbox>
         ? colors.primary
         : interactive
         ? generated.inputEdge
-        : generated.controlBorder;
+        : TRFloatingContent.controlEdgeOf(colors, generated.controlBorder);
     final size = switch (uiSize) {
       TRUiSize.md => TRGeneratedSpacing.md,
       TRUiSize.lg => TRGeneratedSpacing.lg,

@@ -237,12 +237,7 @@ export const reactComponentParity = {
   ),
   dialog: contract('dialog', 'Dialog size and placement adapt to available space.', {
     excluded: [...placement, 'software keyboard inset'],
-    sharedContract: [
-      'modal lifecycle',
-      'focus restoration',
-      'dismissal',
-      'placement intent',
-    ],
+    sharedContract: ['modal lifecycle', 'focus restoration', 'dismissal'],
   }),
   drawer: contract('drawer', 'Viewport insets and drag physics are platform-owned.', {
     excluded: ['safe-area insets', 'drag physics', 'absolute viewport geometry'],

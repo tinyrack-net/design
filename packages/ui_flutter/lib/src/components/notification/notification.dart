@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/floating.dart';
 import '../../internal/layer.dart';
 import '../../internal/optical.dart';
 import '../../theme.dart';
@@ -629,11 +630,9 @@ class _TRNotificationCardState extends State<_TRNotificationCard>
         // is left to the content: a floor tall enough for a description would
         // otherwise pad every one-line report with dead space.
         width: TRGeneratedLayerMetrics.toastWidth,
-        decoration: BoxDecoration(
-          color: colors.surface,
-          border: Border.all(color: generated.controlBorder),
-          borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
-          boxShadow: const [TRGeneratedShadows.raised],
+        decoration: TRFloatingStyles.decorationOf(
+          context,
+          TRFloatingFamily.feedback,
         ),
         // The variant reads as a leading bar inside the card rather than as a
         // heavier border side. Flutter can only stroke a rounded rectangle
@@ -641,8 +640,8 @@ class _TRNotificationCardState extends State<_TRNotificationCard>
         // side and a radius asserted on every paint and dropped the radius in
         // a release build.
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(
-            TRGeneratedRadii.md - TRGeneratedBorders.defaultWidth,
+          borderRadius: TRFloatingStyles.innerRadiusOf(
+            TRFloatingFamily.feedback,
           ),
           // Intrinsic height so the accent bar can stretch to whatever the
           // content ends up being, without the bar itself having any say in how

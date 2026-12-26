@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/floating.dart';
 import '../../internal/press_interaction.dart';
 import '../../theme.dart';
 import '../../types.dart';
@@ -467,7 +468,12 @@ class _TRNumberStepButton extends StatelessWidget {
               ),
             ),
             side: WidgetStatePropertyAll(
-              BorderSide(color: generated.controlBorder),
+              BorderSide(
+                color: TRFloatingContent.controlEdgeOf(
+                  colors,
+                  generated.controlBorder,
+                ),
+              ),
             ),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             visualDensity: VisualDensity.standard,

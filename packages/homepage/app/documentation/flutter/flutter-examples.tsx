@@ -4219,12 +4219,11 @@ TRSelect<String>(
       id: 'dialog-nested-layers',
       title: { en: 'Nested layers', ja: 'ネストしたレイヤー', ko: '중첩 레이어' },
       description: {
-        en: 'Select and Menu can open inside a dialog. Start and end placements resolve through the current text direction.',
-        ja: 'Dialog 内でも Select と Menu を開けます。start と end の配置は現在の文字方向に従います。',
-        ko: 'Dialog 안에서도 Select와 Menu를 열 수 있어요. start와 end 배치는 현재 문자 방향에 맞춰 해석돼요.',
+        en: 'Select and Menu can open inside a dialog.',
+        ja: 'Dialog 内でも Select と Menu を開けます。',
+        ko: 'Dialog 안에서도 Select와 Menu를 열 수 있어요.',
       },
       dart: String.raw`TRDialog(
-  placement: TRDialogPlacement.end,
   title: const Text('Deployment settings'),
   content: Column(
     children: [
@@ -4326,6 +4325,27 @@ TRSelect<String>(
       TRMenuItem(onPressed: openLogs, child: const Text('Open logs')),
       TRMenuItem(onPressed: restart, child: const Text('Restart')),
     ],
+  ),
+)`,
+    },
+    {
+      id: 'popover-adaptive-panel',
+      title: { en: 'Adaptive panel', ja: 'アダプティブパネル', ko: '적응형 패널' },
+      description: {
+        en: 'Use TRAdaptivePanel for page settings or details. It is a popover on wide screens and a bottom sheet on compact ones.',
+        ja: 'ページの設定や詳細には TRAdaptivePanel を使います。広い画面では Popover、狭い画面ではボトムシートになります。',
+        ko: '페이지의 설정이나 상세 정보에는 TRAdaptivePanel을 사용하세요. 넓은 화면에서는 Popover, 좁은 화면에서는 하단 시트로 열려요.',
+      },
+      dart: String.raw`TRAdaptivePanel(
+  title: const Text('Rack alpha'),
+  triggerBuilder: (context, toggle) => TRButton(
+    onPressed: toggle,
+    child: const Text('View rack'),
+  ),
+  contentBuilder: (_) => const Text('4 services are healthy.'),
+  actionsBuilder: (context, close) => TRButton(
+    onPressed: close,
+    child: const Text('Done'),
   ),
 )`,
     },

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../generated/tokens.g.dart';
 import '../theme.dart';
 import '../types.dart';
+import 'floating.dart';
 
 /// The fill and border a field paints for one interaction state.
 @immutable
@@ -67,7 +68,7 @@ TRFieldChrome resolveFieldChrome({
           // Editing by pointer keeps the quiet resting edge.
           : enabled && !readOnly && hovered
           ? tokens.borderStrong
-          : tokens.controlBorder,
+          : TRFloatingContent.controlEdgeOf(colors, tokens.controlBorder),
       borderWidth: emphasized
           ? TRGeneratedBorders.focusWidth
           : TRGeneratedBorders.defaultWidth,

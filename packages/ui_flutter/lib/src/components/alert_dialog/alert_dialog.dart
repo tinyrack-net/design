@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
+import '../../internal/floating.dart';
 import '../../internal/framed_actions.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/optical.dart';
@@ -11,7 +12,6 @@ import '../../internal/layer.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../button/button.dart';
-import '../dialog/dialog.dart';
 import '../scroll_area/scroll_area.dart';
 
 // @tinyrack-preview alert-dialog
@@ -22,7 +22,6 @@ class TRAlertDialog extends StatelessWidget {
     this.actions = const [],
     this.content,
     this.description,
-    this.placement = TRDialogPlacement.middle,
     this.semanticLabel,
     super.key,
   });
@@ -33,20 +32,16 @@ class TRAlertDialog extends StatelessWidget {
   final List<TRButton> actions;
   final Widget? content;
   final Widget? description;
-  final TRDialogPlacement placement;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.tinyrackTheme;
-    final generated = Theme.of(context).brightness == Brightness.light
-        ? TRGeneratedColors.light
-        : TRGeneratedColors.dark;
     final locale = Localizations.localeOf(context).languageCode;
     final media = MediaQuery.of(context);
     final start = opticalInset(context, actions.firstOrNull, start: true);
     final end = opticalInset(context, actions.lastOrNull);
-    final rail = surfaceRail(TRGeneratedSpacing.md, [start, end]);
+    final rail = surfaceRail(TRFloatingStyles.modalInset, [start, end]);
     final dialogWidth = math.max(
       0.0,
       math.min(
@@ -58,15 +53,8 @@ class TRAlertDialog extends StatelessWidget {
       0.0,
       media.size.height - TRGeneratedMeasurements.overlayInlineInset * 2,
     );
-    final alignment = switch (placement) {
-      TRDialogPlacement.middle => AlignmentDirectional.center,
-      TRDialogPlacement.top => AlignmentDirectional.topCenter,
-      TRDialogPlacement.bottom => AlignmentDirectional.bottomCenter,
-      TRDialogPlacement.start => AlignmentDirectional.centerStart,
-      TRDialogPlacement.end => AlignmentDirectional.centerEnd,
-    };
     return Align(
-      alignment: alignment,
+      alignment: AlignmentDirectional.center,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: dialogHeight,
@@ -78,12 +66,14 @@ class TRAlertDialog extends StatelessWidget {
             kind: TRLayerBoundaryKind.alertDialog,
             child: Material(
               clipBehavior: Clip.antiAlias,
-              color: colors.surface,
+              color: TRFloatingStyles.fillOf(context),
               elevation: 0,
               shadowColor: Colors.transparent,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(TRGeneratedRadii.lg),
-                side: BorderSide(color: generated.controlBorder),
+                borderRadius: BorderRadius.circular(
+                  TRFloatingStyles.radiusOf(TRFloatingFamily.modal),
+                ),
+                side: TRFloatingStyles.sideOf(context),
               ),
               surfaceTintColor: Colors.transparent,
               type: MaterialType.card,
@@ -95,9 +85,11 @@ class TRAlertDialog extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
                     TRGeneratedBorders.defaultWidth,
-                    TRGeneratedSpacing.md + TRGeneratedBorders.defaultWidth,
+                    TRFloatingStyles.modalInset +
+                        TRGeneratedBorders.defaultWidth,
                     TRGeneratedBorders.defaultWidth,
-                    TRGeneratedSpacing.md + TRGeneratedBorders.defaultWidth,
+                    TRFloatingStyles.modalInset +
+                        TRGeneratedBorders.defaultWidth,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,30 +101,7 @@ class TRAlertDialog extends StatelessWidget {
                         child: TRLayerPartBoundary(
                           name: 'title',
                           child: DefaultTextStyle.merge(
-                            style: TextStyle(
-                              color: colors.text,
-                              fontFamily: TRGeneratedFontFamilies.body,
-                              fontFamilyFallback:
-                                  TRGeneratedFontFamilies.fallback,
-                              fontSize: TRGeneratedTypographySizes.lg,
-                              fontWeight: TRGeneratedFontWeights.medium,
-                              height: switch (locale) {
-                                'ko' =>
-                                  (TRGeneratedTypographySizes.lg +
-                                          TRGeneratedSpacing.sm -
-                                          TRGeneratedBorders.defaultWidth) /
-                                      TRGeneratedTypographySizes.lg,
-                                'ja' =>
-                                  (TRGeneratedTypographySizes.lg +
-                                          TRGeneratedSpacing.lg) /
-                                      TRGeneratedTypographySizes.lg,
-                                _ =>
-                                  (TRGeneratedTypographySizes.lg +
-                                          TRGeneratedSpacing.xs +
-                                          TRGeneratedBorders.defaultWidth / 2) /
-                                      TRGeneratedTypographySizes.lg,
-                              },
-                            ),
+                            style: TRFloatingStyles.modalTitleOf(context),
                             child: title,
                           ),
                         ),

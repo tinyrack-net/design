@@ -351,7 +351,7 @@ void main() {
       expect(border.top.style, BorderStyle.solid);
       expect(
         border.top.color,
-        TinyrackTheme.light().extension<TinyrackThemeData>()!.border,
+        TinyrackTheme.light().extension<TinyrackThemeData>()!.borderFloating,
       );
       expect(border.top.width, TRGeneratedBorders.defaultWidth);
     });
@@ -391,7 +391,7 @@ void main() {
               .first,
         );
         final border = (surface.decoration! as BoxDecoration).border! as Border;
-        expect(border.top.color, colors.border, reason: '$brightness');
+        expect(border.top.color, colors.borderFloating, reason: '$brightness');
         expect(
           border.top.width,
           TRGeneratedBorders.defaultWidth,
@@ -1593,6 +1593,7 @@ void main() {
       tester,
     ) async {
       await tester.binding.setSurfaceSize(const Size(400, 600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         MaterialApp(
           theme: TinyrackTheme.light(),
@@ -1715,46 +1716,6 @@ void main() {
       expect(find.text('Protected'), findsNothing);
     });
 
-    testWidgets('resolves logical start and end placement in RTL', (
-      tester,
-    ) async {
-      await tester.binding.setSurfaceSize(const Size(800, 600));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        _app(
-          const TRDialog(
-            placement: TRDialogPlacement.start,
-            content: Text('Start'),
-          ),
-          textDirection: TextDirection.rtl,
-        ),
-      );
-
-      final startSurface = find.descendant(
-        of: find.byType(TRDialog),
-        matching: find.byWidgetPredicate(
-          (widget) => widget is Material && widget.type == MaterialType.card,
-        ),
-      );
-      expect(tester.getCenter(startSurface).dx, greaterThan(400));
-      await tester.pumpWidget(
-        _app(
-          const TRDialog(
-            placement: TRDialogPlacement.end,
-            content: Text('End'),
-          ),
-          textDirection: TextDirection.rtl,
-        ),
-      );
-      final endSurface = find.descendant(
-        of: find.byType(TRDialog),
-        matching: find.byWidgetPredicate(
-          (widget) => widget is Material && widget.type == MaterialType.card,
-        ),
-      );
-      expect(tester.getCenter(endSurface).dx, lessThan(400));
-    });
-
     testWidgets('supports nested menu and select layers', (tester) async {
       await tester.pumpWidget(
         _app(
@@ -1865,7 +1826,7 @@ void main() {
                   onPressed: () => showTRDialog<void>(
                     context: context,
                     builder: (_) => const TRDialog(
-                      placement: TRDialogPlacement.top,
+                      alignment: Alignment.topCenter,
                       content: Text('Safe dialog'),
                     ),
                   ),

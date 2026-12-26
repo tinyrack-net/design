@@ -9,6 +9,8 @@ import '../../internal/press_interaction.dart';
 import '../../layer_size.dart';
 import '../../types.dart';
 
+export 'adaptive_panel.dart';
+
 /// Controls an uncontrolled [TRPopover].
 class TRPopoverController extends ChangeNotifier {
   TRPopoverController({bool open = false})

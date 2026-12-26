@@ -13,6 +13,8 @@ final class TinyrackThemeData extends ThemeExtension<TinyrackThemeData> {
     required this.surfaceHover,
     required this.surfaceSelected,
     required this.surfacePressed,
+    required this.surfaceFloating,
+    required this.borderFloating,
     required this.scrim,
     required this.text,
     required this.textMuted,
@@ -49,6 +51,8 @@ final class TinyrackThemeData extends ThemeExtension<TinyrackThemeData> {
       surfaceHover: colors.surfaceHover,
       surfaceSelected: colors.surfaceSelected,
       surfacePressed: colors.surfacePressed,
+      surfaceFloating: colors.surfaceFloating,
+      borderFloating: colors.borderFloating,
       scrim: colors.scrim,
       text: colors.text,
       textMuted: colors.textMuted,
@@ -84,6 +88,10 @@ final class TinyrackThemeData extends ThemeExtension<TinyrackThemeData> {
   final Color surfaceHover;
   final Color surfaceSelected;
   final Color surfacePressed;
+
+  /// Fill and edge shared by every menu, dialog, sheet and message.
+  final Color surfaceFloating;
+  final Color borderFloating;
   final Color scrim;
   final Color text;
   final Color textMuted;
@@ -180,6 +188,8 @@ final class TinyrackThemeData extends ThemeExtension<TinyrackThemeData> {
     Color? surfaceHover,
     Color? surfaceSelected,
     Color? surfacePressed,
+    Color? surfaceFloating,
+    Color? borderFloating,
     Color? scrim,
     Color? text,
     Color? textMuted,
@@ -214,6 +224,8 @@ final class TinyrackThemeData extends ThemeExtension<TinyrackThemeData> {
       surfaceHover: surfaceHover ?? this.surfaceHover,
       surfaceSelected: surfaceSelected ?? this.surfaceSelected,
       surfacePressed: surfacePressed ?? this.surfacePressed,
+      surfaceFloating: surfaceFloating ?? this.surfaceFloating,
+      borderFloating: borderFloating ?? this.borderFloating,
       scrim: scrim ?? this.scrim,
       text: text ?? this.text,
       textMuted: textMuted ?? this.textMuted,
@@ -253,6 +265,8 @@ final class TinyrackThemeData extends ThemeExtension<TinyrackThemeData> {
       surfaceHover: Color.lerp(surfaceHover, other.surfaceHover, t)!,
       surfaceSelected: Color.lerp(surfaceSelected, other.surfaceSelected, t)!,
       surfacePressed: Color.lerp(surfacePressed, other.surfacePressed, t)!,
+      surfaceFloating: Color.lerp(surfaceFloating, other.surfaceFloating, t)!,
+      borderFloating: Color.lerp(borderFloating, other.borderFloating, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,
       text: Color.lerp(text, other.text, t)!,
       textMuted: Color.lerp(textMuted, other.textMuted, t)!,

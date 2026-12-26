@@ -1106,6 +1106,34 @@ final nested = ui.TRViewerToolbar(leading:[ui.TRToolbar(children:[find])]);
     }
   });
 
+  test('floating surfaces cannot be drawn by a consumer', () async {
+    source('''
+import 'package:flutter/widgets.dart';
+import 'package:tinyrack_ui/tinyrack_ui.dart' as ui;
+final light = ui.TinyrackTheme.light();
+final dark = ui.TinyrackTheme.dark();
+final entry = OverlayEntry(builder:(_) => SizedBox());
+const shadow = BoxDecoration(boxShadow:[ui.TRShadows.raised]);
+const own = BoxShadow();
+void open(BuildContext c) => showGeneralDialog(context:c,pageBuilder:(_,_,_) => SizedBox());
+abstract class Mine extends PopupRoute<void> {}
+final lifted = ui.TRSurface.lifted(child:SizedBox());
+void good(BuildContext c) => ui.showTRDialog(context:c,builder:(_) => ui.TRDialog(title:Text('Name')));
+''');
+    for (final strict in [false, true]) {
+      final result = await checkTinyrackProject(
+        TinyrackCheckOptions(root: root.path, strict: strict),
+      );
+      expect(
+        result.violations
+            .where((v) => v.ruleId == 'overlay/manual-surface')
+            .map((v) => v.line),
+        unorderedEquals([5, 6, 7, 8, 9]),
+        reason: 'strict: $strict',
+      );
+    }
+  });
+
   test('does not accept local methods that spoof theme setup', () async {
     source('''
       class TinyrackTheme {

@@ -180,13 +180,9 @@ export const cardPlayground = flutterPlayground(
 
 export const dialogPlayground = flutterPlayground(
   'dialog',
-  { open: false, placement: 'middle' },
+  { open: false },
   {
     open: { control: 'boolean' },
-    placement: {
-      control: 'select',
-      options: ['middle', 'top', 'bottom', 'start', 'end'],
-    },
   },
 );
 

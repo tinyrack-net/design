@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 
+import '../../internal/floating.dart';
 import '../../internal/framed_actions.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/optical.dart';
@@ -10,9 +11,6 @@ import '../../internal/layer.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../scroll_area/scroll_area.dart';
-
-/// Logical dialog placement that follows the ambient text direction.
-enum TRDialogPlacement { middle, top, bottom, start, end }
 
 // @tinyrack-preview dialog
 /// A structured Tinyrack dialog surface for use with [showTRDialog].
@@ -22,16 +20,11 @@ class TRDialog extends StatelessWidget {
     this.description,
     this.content,
     this.actions,
-    this.placement = TRDialogPlacement.middle,
     this.fixedSize,
     this.alignment,
     this.semanticLabel,
     super.key,
   }) : assert(
-         placement == TRDialogPlacement.middle ||
-             (fixedSize == null && alignment == null),
-       ),
-       assert(
          title != null ||
              description != null ||
              content != null ||
@@ -44,13 +37,12 @@ class TRDialog extends StatelessWidget {
   /// even with short content. Children own focus, actions and accessible labels.
   final Size? fixedSize;
 
-  /// Optional floating placement within the safe frame. Not used by sheets.
+  /// Optional floating placement within the safe frame. Edge panels are drawers.
   final AlignmentGeometry? alignment;
   final Widget? title;
   final Widget? description;
   final Widget? content;
   final Widget? actions;
-  final TRDialogPlacement placement;
   final String? semanticLabel;
 
   @override
@@ -59,7 +51,7 @@ class TRDialog extends StatelessWidget {
     final media = MediaQuery.of(context);
     final start = opticalInset(context, actions, start: true);
     final end = opticalInset(context, actions);
-    final rail = surfaceRail(TRGeneratedSpacing.md, [start, end]);
+    final rail = surfaceRail(TRFloatingStyles.modalInset, [start, end]);
     final languageCode = Localizations.localeOf(context).languageCode;
     final descriptionHeightFactor = languageCode == 'ko' || languageCode == 'ja'
         ? (TRGeneratedTypographySizes.sm *
@@ -70,83 +62,42 @@ class TRDialog extends StatelessWidget {
         : 1.0;
     final maxHeight =
         media.size.height - TRGeneratedSpacing.size4xl - TRGeneratedSpacing.lg;
-    final alignment = switch (placement) {
-      TRDialogPlacement.middle => this.alignment ?? AlignmentDirectional.center,
-      TRDialogPlacement.top => AlignmentDirectional.topCenter,
-      TRDialogPlacement.bottom => AlignmentDirectional.bottomCenter,
-      TRDialogPlacement.start => AlignmentDirectional.centerStart,
-      TRDialogPlacement.end => AlignmentDirectional.centerEnd,
-    };
-    final isHorizontalSheet =
-        placement == TRDialogPlacement.top ||
-        placement == TRDialogPlacement.bottom;
-    final isVerticalSheet =
-        placement == TRDialogPlacement.start ||
-        placement == TRDialogPlacement.end;
-    final radius = switch (placement) {
-      TRDialogPlacement.middle => const BorderRadius.all(
-        Radius.circular(TRGeneratedRadii.xl),
-      ),
-      TRDialogPlacement.top => const BorderRadius.vertical(
-        bottom: Radius.circular(TRGeneratedRadii.xl),
-      ),
-      TRDialogPlacement.bottom => const BorderRadius.vertical(
-        top: Radius.circular(TRGeneratedRadii.xl),
-      ),
-      TRDialogPlacement.start => const BorderRadiusDirectional.horizontal(
-        end: Radius.circular(TRGeneratedRadii.xl),
-      ),
-      TRDialogPlacement.end => const BorderRadiusDirectional.horizontal(
-        start: Radius.circular(TRGeneratedRadii.xl),
-      ),
-    };
-    final inset = placement == TRDialogPlacement.middle
-        ? const EdgeInsets.all(TRGeneratedSpacing.md)
-        : EdgeInsets.zero;
-    final sheetWidth = math.max(
+    final width = math.max(
       0.0,
       math.min(
         media.size.width - TRGeneratedSpacing.xl,
         TRGeneratedMeasurements.overlayWidthMd,
       ),
     );
-    final baseConstraints = BoxConstraints(
-      maxHeight: isVerticalSheet ? media.size.height : maxHeight,
-      maxWidth: isHorizontalSheet
-          ? media.size.width
-          : isVerticalSheet
-          ? sheetWidth
-          : TRGeneratedMeasurements.overlayWidthMd,
-      minWidth: isHorizontalSheet ? media.size.width : sheetWidth,
-    );
     final dialogConstraints = fixedSize != null
         ? BoxConstraints.tightFor(
             width: fixedSize!.width,
             height: math.min(fixedSize!.height, math.max(0.0, maxHeight)),
           )
-        : isVerticalSheet
-        ? baseConstraints.copyWith(minHeight: media.size.height)
-        : baseConstraints;
+        : BoxConstraints(
+            minWidth: width,
+            maxWidth: TRGeneratedMeasurements.overlayWidthMd,
+            maxHeight: maxHeight,
+          );
 
     final shape = RoundedRectangleBorder(
-      borderRadius: radius,
-      side: BorderSide(
-        color: colors.border,
-        width: TRGeneratedBorders.defaultWidth,
+      borderRadius: BorderRadius.circular(
+        TRFloatingStyles.radiusOf(TRFloatingFamily.modal),
       ),
+      side: TRFloatingStyles.sideOf(context),
     );
 
     return Align(
-      alignment: alignment,
+      alignment: alignment ?? AlignmentDirectional.center,
       child: Padding(
-        padding: inset,
+        padding: const EdgeInsets.all(TRGeneratedSpacing.md),
         child: ConstrainedBox(
           constraints: dialogConstraints,
           child: TRLayerBoundary(
             kind: TRLayerBoundaryKind.dialog,
             child: Material(
               clipBehavior: Clip.antiAlias,
-              color: colors.surface,
+              color: TRFloatingStyles.fillOf(context),
               elevation: 0,
               shadowColor: Colors.transparent,
               shape: shape,
@@ -164,14 +115,12 @@ class TRDialog extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       vertical:
-                          TRGeneratedSpacing.md +
+                          TRFloatingStyles.modalInset +
                           TRGeneratedBorders.defaultWidth,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: isVerticalSheet
-                          ? MainAxisSize.max
-                          : MainAxisSize.min,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         if (title case final title?)
                           Padding(
@@ -184,15 +133,7 @@ class TRDialog extends StatelessWidget {
                               child: TRLayerPartBoundary(
                                 name: 'title',
                                 child: DefaultTextStyle.merge(
-                                  style: TextStyle(
-                                    color: colors.text,
-                                    fontFamily: TRGeneratedFontFamilies.body,
-                                    fontFamilyFallback:
-                                        TRGeneratedFontFamilies.fallback,
-                                    fontSize: TRGeneratedTypographySizes.lg,
-                                    fontWeight: TRGeneratedFontWeights.bold,
-                                    height: TRGeneratedTypographyLineHeights.sm,
-                                  ),
+                                  style: TRFloatingStyles.modalTitleOf(context),
                                   child: title,
                                 ),
                               ),
@@ -228,7 +169,7 @@ class TRDialog extends StatelessWidget {
                           ),
                         if (content case final content?)
                           Flexible(
-                            fit: fixedSize != null || isVerticalSheet
+                            fit: fixedSize != null
                                 ? FlexFit.tight
                                 : FlexFit.loose,
                             child: SizedBox(

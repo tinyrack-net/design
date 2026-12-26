@@ -67,7 +67,7 @@ const fixtureOverrides: Partial<
     sharedOptions: { appearance: ['solid', 'outline', 'ghost'], uiSize: controlSizes },
     states: ['resting', 'focusVisible', 'disabled', 'loading'],
   },
-  dialog: { sharedOptions: { placement: ['middle', 'top', 'bottom', 'start', 'end'] } },
+  dialog: { sharedOptions: {} },
   drawer: { sharedOptions: { swipeDirection: ['down', 'up', 'left', 'right'] } },
   'icon-button': {
     sharedOptions: {

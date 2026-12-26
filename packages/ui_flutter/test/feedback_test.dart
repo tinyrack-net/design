@@ -142,7 +142,11 @@ void main() {
       await t.pumpAndSettle();
       expect(taps, 1);
       expect(find.text('Undo'), findsNothing);
+      // The problem is read first, but the confirmation is not lost.
       expect(find.text('Failed'), findsOneWidget);
+      await t.tap(find.text('Failed'));
+      await t.pumpAndSettle();
+      expect(find.text('Copied'), findsOneWidget);
       await t.pumpWidget(const SizedBox());
     },
   );

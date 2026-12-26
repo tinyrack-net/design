@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../components/button/button.dart';
@@ -38,14 +40,25 @@ double surfaceRail(
 /// Outer padding and residual body padding for panels with a separate footer.
 /// Their sum is the same on both sides, even for mixed ghost/solid actions.
 class ActionRail {
-  ActionRail(BuildContext context, Widget? actions, double base) {
+  ///
+  /// [headerEnd] is the transparent margin of a trailing header icon. The
+  /// surface gives up that much padding, so the whole target stays hittable.
+  ActionRail(
+    BuildContext context,
+    Widget? actions,
+    double base, {
+    double headerEnd = 0,
+  }) {
     final start = opticalInset(context, actions, start: true);
     final end = opticalInset(context, actions);
+    final reach = math.max(end, headerEnd);
     final rail = surfaceRail(base, [start, end]);
-    outer = EdgeInsetsDirectional.only(start: rail - start, end: rail - end);
-    inner = EdgeInsetsDirectional.only(start: start, end: end);
+    outer = EdgeInsetsDirectional.only(start: rail - start, end: rail - reach);
+    inner = EdgeInsetsDirectional.only(start: start, end: reach);
+    footer = EdgeInsetsDirectional.only(end: reach - end);
+    header = EdgeInsetsDirectional.only(start: start, end: reach - headerEnd);
   }
-  late final EdgeInsetsDirectional outer, inner;
+  late final EdgeInsetsDirectional outer, inner, footer, header;
   Widget content(Widget child) =>
       inner.horizontal == 0 ? child : Padding(padding: inner, child: child);
 }

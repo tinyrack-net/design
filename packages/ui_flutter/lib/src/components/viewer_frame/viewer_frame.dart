@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../internal/floating.dart';
 import '../../internal/optical.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
@@ -148,7 +149,6 @@ class _OverlaySurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.tinyrackTheme;
     final start = opticalInset(context, child, start: true);
     final end = opticalInset(context, child);
     final rail = surfaceRail(TRSpacing.small, [
@@ -159,11 +159,9 @@ class _OverlaySurface extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surface,
-          border: Border.all(color: colors.border),
-          borderRadius: const BorderRadius.all(TRRadii.large),
-          boxShadow: const [TRShadows.overlay],
+        decoration: TRFloatingStyles.decorationOf(
+          context,
+          TRFloatingFamily.anchored,
         ),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(

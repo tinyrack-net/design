@@ -2654,9 +2654,9 @@ class _RackFormState extends State<RackForm> {
   snackbar: {
     title: 'Snackbar',
     description: {
-      en: 'Offer one action such as Undo. Hover or focus pauses dismissal.',
-      ko: '실행 취소처럼 한 가지 동작을 제공해요. 마우스를 올리거나 포커스를 두면 자동으로 닫히지 않아요.',
-      ja: '元に戻すなどの操作を一つだけ提示します。ホバー中やフォーカス中は自動で閉じません。',
+      en: 'Offer one action such as Undo. Hover or focus pauses dismissal. Set variant for failures.',
+      ko: '실행 취소처럼 한 가지 동작을 제공해요. 마우스를 올리거나 포커스를 두면 자동으로 닫히지 않아요. 실패에는 variant를 지정하세요.',
+      ja: '元に戻すなどの操作を一つだけ提示します。ホバー中やフォーカス中は自動で閉じません。失敗には variant を指定します。',
     },
     usage:
       "TRFeedbackRegion(\n  semanticLabel: 'Feedback',\n  child: Builder(builder: (context) => TRButton(\n    onPressed: () => TRSnackbar.show(context, message: 'Archived', actionLabel: 'Undo', onAction: restore),\n    child: const Text('Archive'),\n  )),\n)",
@@ -3769,9 +3769,9 @@ class _InstallCommandState extends State<InstallCommand> {
   dialog: {
     title: 'Dialog',
     description: {
-      en: 'Present modal content on a Navigator route with typed results, focus containment, and five logical placements.',
-      ko: '타입이 있는 결과, 포커스 가두기, 5가지 논리적 배치를 지원하는 Navigator route로 모달 콘텐츠를 표시해요.',
-      ja: '型付きの結果、フォーカスの閉じ込め、5 つの論理配置に対応した Navigator route でモーダルコンテンツを表示します。',
+      en: 'Present modal content on a Navigator route with typed results, and focus containment. Use Drawer for edge panels.',
+      ko: '타입이 있는 결과, 포커스 가두기를 지원하는 Navigator route로 모달 콘텐츠를 표시해요. 가장자리 패널에는 Drawer를 사용하세요.',
+      ja: '型付きの結果、フォーカスの閉じ込めに対応した Navigator route でモーダルコンテンツを表示します。端のパネルには Drawer を使います。',
     },
     contractRows: [
       {

@@ -130,7 +130,7 @@ void main() {
       final surface = tester.getRect(_surface(TRDialog));
       expect(
         tester.getTopLeft(find.text('Rename workspace')).dx,
-        surface.left + TRSpacing.medium + TRControlMetrics.borderWidth,
+        surface.left + TRSpacing.large + TRControlMetrics.borderWidth,
       );
     });
 
@@ -179,7 +179,7 @@ void main() {
       final surface = tester.getRect(_surface(TRAlertDialog));
       expect(
         tester.getTopLeft(find.text('Delete host?')).dx,
-        surface.left + TRSpacing.medium + TRControlMetrics.borderWidth,
+        surface.left + TRSpacing.large + TRControlMetrics.borderWidth,
       );
     });
 
@@ -215,7 +215,12 @@ void main() {
 
       expect(
         _paddingAround(tester, _surfaceColumn(TRDrawer)),
-        const EdgeInsets.all(TRSpacing.medium + TRControlMetrics.borderWidth),
+        const EdgeInsets.fromLTRB(
+          TRSpacing.large + TRControlMetrics.borderWidth,
+          TRSpacing.medium + TRControlMetrics.borderWidth,
+          TRSpacing.large + TRControlMetrics.borderWidth,
+          TRSpacing.large + TRControlMetrics.borderWidth,
+        ),
         reason:
             'the Material shape border paints over the box without reserving '
             'room, and the web panel is box-sizing: border-box',
@@ -237,7 +242,7 @@ void main() {
 
       expect(
         _paddingAround(tester, _surfaceColumn(TRDrawer)),
-        const EdgeInsets.all(TRSpacing.medium),
+        const EdgeInsets.all(TRSpacing.large),
         reason:
             'a side drawer has no border to inset past -- `.tr-drawer-popup` '
             'drops it for the left and right swipe directions',
@@ -285,7 +290,7 @@ void main() {
           expect(scrollbar.right, surface.right - TRControlMetrics.borderWidth);
           expect(
             tester.getTopLeft(find.byKey(const Key('long-body'))).dx,
-            surface.left + TRSpacing.medium + TRControlMetrics.borderWidth,
+            surface.left + TRSpacing.large + TRControlMetrics.borderWidth,
           );
 
           final titleTop = tester.getTopLeft(find.text(dialog.title)).dy;

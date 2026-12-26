@@ -799,7 +799,7 @@ List<String> _supportedArgs(String component) => switch (component) {
   'drop-overlay' => ['visible'],
   'focus-ring' => ['focused'],
   'code-block' => ['code', 'language', 'wrap'],
-  'dialog' => ['open', 'placement'],
+  'dialog' => ['open'],
   'autocomplete' => [
     'appearance',
     'completionMode',
@@ -1103,9 +1103,6 @@ Map<String, Object?>? _validateArgs(
       'swipeDirection' =>
         value is String &&
             const {'down', 'up', 'left', 'right'}.contains(value),
-      'placement' =>
-        value is String &&
-            const {'middle', 'top', 'bottom', 'start', 'end'}.contains(value),
       'shape' when component == 'skeleton' =>
         value is String &&
             const {'text', 'rectangle', 'circle'}.contains(value),
@@ -4540,15 +4537,9 @@ class _PreviewDialogState extends State<_PreviewDialog> {
     if (_routeOpen) return;
     setState(() => _routeOpen = true);
     widget.onStateChanged({'open': true});
-    final placement = TRDialogPlacement.values.byName(
-      widget.args['placement'] is String
-          ? widget.args['placement']! as String
-          : 'middle',
-    );
     await showTRDialog<void>(
       context: context,
       builder: (dialogContext) => TRDialog(
-        placement: placement,
         title: Text(
           _pick('Deploy rack?', '랙을 배포할까요?', 'ラックをデプロイしますか？'),
           key: widget.partKeys.putIfAbsent('popup', GlobalKey.new),

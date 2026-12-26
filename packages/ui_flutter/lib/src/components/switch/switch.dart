@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import '../../internal/floating.dart';
 import '../../internal/focus_source.dart';
 import '../../internal/settings_field.dart';
 import '../../internal/press_interaction.dart';
@@ -133,12 +134,16 @@ class _TRSwitchState extends State<TRSwitch>
         ? (checked ? generated.primaryPressed : colors.surfacePressed)
         : checked
         ? (hovered ? generated.primaryHover : colors.primary)
-        : (hovered ? colors.surfaceHover : colors.surfaceMuted);
+        : (hovered
+              ? (TRFloatingContent.isRaised(colors)
+                    ? colors.surfaceSelected
+                    : colors.surfaceHover)
+              : colors.surfaceMuted);
     final borderColor = widget.invalid
         ? colors.dangerBorder
         : checked
         ? (hovered ? generated.primaryHover : colors.primary)
-        : generated.controlBorder;
+        : TRFloatingContent.controlEdgeOf(colors, generated.controlBorder);
     final thumbColor = checked ? colors.onPrimary : colors.text;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final motionDuration = trPressedMotionDuration(context, pressed: down);

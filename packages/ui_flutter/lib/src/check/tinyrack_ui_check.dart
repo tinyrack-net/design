@@ -254,6 +254,18 @@ const _overlayMethods = <String, String>{
   'showMenu': 'TRMenu',
   'showModalBottomSheet': 'TRDrawer',
 };
+
+/// Framework primitives that would let a consumer draw its own layer.
+const _manualOverlays = <String>{
+  'OverlayEntry',
+  'OverlayPortal',
+  'RawDialogRoute',
+  'DialogRoute',
+  'ModalBottomSheetRoute',
+  'PopupRoute',
+  'showGeneralDialog',
+  'showBottomSheet',
+};
 const _tinyrackTokenOwners = <String>{
   'TRBreakpoints',
   'TRChatTypography',
@@ -625,6 +637,12 @@ final class _CheckVisitor extends RecursiveAstVisitor<void> {
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final element = node.constructorName.element;
     _checkLayout(node);
+    if (_fromFlutterSdk(element)) {
+      final owner = _ownerName(element);
+      if (_manualOverlays.contains(owner) || owner == 'BoxShadow') {
+        _manualSurface(node, owner!);
+      }
+    }
     if (strict) _strictWidget(node);
     _checkComponent(node, element, _materialComponents);
     _checkComponent(node, element, _cupertinoComponents);
@@ -643,10 +661,30 @@ final class _CheckVisitor extends RecursiveAstVisitor<void> {
     super.visitInstanceCreationExpression(node);
   }
 
+  void _manualSurface(AstNode node, String name) => _add(
+    node,
+    'overlay/manual-surface',
+    '$name draws a floating surface outside the design system.',
+    'Use a Tinyrack dialog, drawer, panel, menu, toast or TRSurface.lifted.',
+  );
+
+  @override
+  void visitExtendsClause(ExtendsClause node) {
+    final element = node.superclass.element;
+    final name = element?.lookupName;
+    if (_fromFlutterSdk(element) && _manualOverlays.contains(name)) {
+      _manualSurface(node, name!);
+    }
+    super.visitExtendsClause(node);
+  }
+
   @override
   void visitMethodInvocation(MethodInvocation node) {
     final element = node.methodName.element;
     final name = node.methodName.name;
+    if (_fromFlutterSdk(element) && _manualOverlays.contains(name)) {
+      _manualSurface(node, name);
+    }
     final replacement = _fromFlutterDesignUi(element)
         ? _overlayMethods[name]
         : null;
@@ -677,12 +715,20 @@ final class _CheckVisitor extends RecursiveAstVisitor<void> {
   @override
   void visitPrefixedIdentifier(PrefixedIdentifier node) {
     _checkFrameworkVisualConstant(node, node.element);
+    if (_fromTinyrack(node.element) &&
+        _ownerName(node.element) == 'TRShadows') {
+      _manualSurface(node, 'TRShadows');
+    }
     super.visitPrefixedIdentifier(node);
   }
 
   @override
   void visitPropertyAccess(PropertyAccess node) {
     _checkFrameworkVisualConstant(node, node.propertyName.element);
+    final element = node.propertyName.element;
+    if (_fromTinyrack(element) && _ownerName(element) == 'TRShadows') {
+      _manualSurface(node, 'TRShadows');
+    }
     super.visitPropertyAccess(node);
   }
 }

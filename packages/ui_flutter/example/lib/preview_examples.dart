@@ -116,6 +116,7 @@ const previewExampleScenarios = <String, PreviewExampleBuilder>{
   'alert-dialog-states': _alertDialogStates,
   'alert-dialog-scrollable': _alertDialogScrollable,
   'popover-nested-menu': _popoverNestedMenu,
+  'popover-adaptive-panel': _popoverAdaptivePanel,
   'autocomplete-modes': _autocompleteModes,
   'autocomplete-async': _autocompleteAsync,
   'autocomplete-states': _autocompleteStates,
@@ -3825,7 +3826,6 @@ Widget _dialogNestedLayers(BuildContext context, Locale locale) => TRButton(
   onPressed: () => showTRDialog<void>(
     context: context,
     builder: (dialogContext) => TRDialog(
-      placement: TRDialogPlacement.end,
       title: Text(_pick(locale, 'Deployment settings', '배포 설정', 'デプロイ設定')),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -4078,6 +4078,27 @@ Widget _popoverNestedMenu(BuildContext context, Locale locale) => TRPopover(
     ],
   ),
 );
+
+Widget _popoverAdaptivePanel(BuildContext context, Locale locale) =>
+    TRAdaptivePanel(
+      title: Text(_pick(locale, 'Rack alpha', '랙 알파', 'ラック alpha')),
+      triggerBuilder: (context, toggle) => TRButton(
+        onPressed: toggle,
+        child: Text(_pick(locale, 'View rack', '랙 보기', 'ラックを表示')),
+      ),
+      contentBuilder: (_) => Text(
+        _pick(
+          locale,
+          '4 services are healthy.',
+          '서비스 4개가 정상이에요.',
+          'サービス 4 件が正常です。',
+        ),
+      ),
+      actionsBuilder: (context, close) => TRButton(
+        onPressed: close,
+        child: Text(_pick(locale, 'Done', '완료', '完了')),
+      ),
+    );
 
 const _autocompleteItems = [
   TRAutocompleteItem(value: 'seoul', label: 'Seoul'),

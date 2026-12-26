@@ -11,7 +11,9 @@ import '../theme.dart';
 import '../tokens.dart';
 import '../types.dart';
 import '../ui_density.dart';
+import 'floating.dart';
 import 'focus_source.dart';
+import 'header_controls.dart';
 import 'press_interaction.dart';
 
 /// Internal render-tree marker used by layer tests and preview diagnostics.
@@ -36,7 +38,8 @@ enum TRLayerBoundaryKind {
 }
 
 class TRLayerBoundary extends SingleChildRenderObjectWidget {
-  const TRLayerBoundary({required this.kind, required super.child, super.key});
+  TRLayerBoundary({required this.kind, required Widget child, super.key})
+    : super(child: TRFloatingContent(child: child));
 
   final TRLayerBoundaryKind kind;
 
@@ -312,28 +315,19 @@ class TRLayerSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.tinyrackTheme;
     return TRLayerBoundary(
       kind: kind,
       child: Container(
         constraints:
             constraints ??
             BoxConstraints(minWidth: minWidth, maxWidth: maxWidth),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          // A layer already separates itself from the page with a shadow, so
-          // its edge only has to close the shape. The quiet border keeps that
-          // edge from reading heavier than the content it frames.
-          border: Border.all(
-            color: colors.border,
-            width: TRGeneratedBorders.defaultWidth,
-          ),
-          borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
-          boxShadow: const [TRGeneratedShadows.overlay],
+        decoration: TRFloatingStyles.decorationOf(
+          context,
+          TRFloatingFamily.anchored,
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(
-            TRGeneratedRadii.md - TRGeneratedBorders.defaultWidth,
+          borderRadius: TRFloatingStyles.innerRadiusOf(
+            TRFloatingFamily.anchored,
           ),
           child: Padding(padding: padding, child: child),
         ),
@@ -655,7 +649,9 @@ class _TRAnchoredLayerState extends State<TRAnchoredLayer> {
             popupSize: popupSize,
             child: _TRLayerTapGroups(
               groups: [...enclosingGroups, _tapRegionGroup],
-              child: Builder(builder: widget.layerBuilder),
+              child: HeaderControls.reset(
+                child: Builder(builder: widget.layerBuilder),
+              ),
             ),
           );
           if (widget.requestFocus) {

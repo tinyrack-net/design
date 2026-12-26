@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../generated/tokens.g.dart';
+import '../../internal/floating.dart';
 import '../../theme.dart';
 
 /// An opaque themed background for a page or a routed content region.
@@ -22,10 +24,21 @@ class TRSurface extends StatelessWidget {
   /// A transparent material host for focus, ink and inherited text in overlays.
   const TRSurface.overlay({required this.child, super.key})
     : _kind = _SurfaceKind.overlay;
+
+  /// A row or card following the pointer while it is reordered. It keeps the
+  /// corner of the item it was lifted from.
+  const TRSurface.lifted({required this.child, super.key, bool card = false})
+    : _kind = card ? _SurfaceKind.liftedCard : _SurfaceKind.liftedRow;
   final _SurfaceKind _kind;
 
   /// Content painted over the surface.
   final Widget child;
+
+  BorderRadius get _liftedRadius => BorderRadius.circular(
+    _kind == _SurfaceKind.liftedCard
+        ? TRGeneratedRadii.xl
+        : TRGeneratedRadii.md,
+  );
 
   @override
   Widget build(BuildContext context) => switch (_kind) {
@@ -38,7 +51,25 @@ class TRSurface extends StatelessWidget {
       type: MaterialType.transparency,
       child: child,
     ),
+    _SurfaceKind.liftedRow || _SurfaceKind.liftedCard => Material(
+      type: MaterialType.transparency,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: TRFloatingStyles.fillOf(context),
+          borderRadius: _liftedRadius,
+          boxShadow: const [TRGeneratedShadows.raised],
+        ),
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            border: Border.fromBorderSide(TRFloatingStyles.sideOf(context)),
+            borderRadius: _liftedRadius,
+          ),
+          child: child,
+        ),
+      ),
+    ),
   };
 }
 
-enum _SurfaceKind { fill, page, overlay }
+enum _SurfaceKind { fill, page, overlay, liftedRow, liftedCard }

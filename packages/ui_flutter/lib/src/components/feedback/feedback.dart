@@ -5,6 +5,7 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/floating.dart';
 import '../../internal/optical.dart';
 import '../../internal/press_interaction.dart';
 import '../../theme.dart';
@@ -34,13 +35,10 @@ abstract final class TRSnackbar {
     required String message,
     required String actionLabel,
     required VoidCallback onAction,
+    TRStatusVariant variant = TRStatusVariant.neutral,
   }) {
     context.findAncestorStateOfType<_Region>()?.show(
-      _Message(
-        message,
-        TRStatusVariant.neutral,
-        action: (label: actionLabel, run: onAction),
-      ),
+      _Message(message, variant, action: (label: actionLabel, run: onAction)),
     );
   }
 }
@@ -195,13 +193,27 @@ class _Region extends State<TRFeedbackRegion> with TickerProviderStateMixin {
         box.size;
   }
 
+  /// Problems are read before confirmations. A repeat adds nothing new.
+  void enqueue(_Message next) {
+    if (next.action == null &&
+        pending.any(
+          (m) =>
+              m.action == null &&
+              m.text == next.text &&
+              m.variant == next.variant,
+        )) {
+      return;
+    }
+    final slot = next.urgent ? pending.indexWhere((m) => !m.urgent) : -1;
+    pending.insert(slot < 0 ? pending.length : slot, next);
+  }
+
   void show(_Message next) {
     final visible = current;
     if (visible != null &&
         (visible.action != null ||
             visible.urgent && !next.urgent && next.action == null)) {
-      if (next.action == null && !next.urgent) return;
-      pending.add(next);
+      enqueue(next);
       return;
     }
     final fresh = visible == null;
@@ -436,21 +448,19 @@ class _Surface extends StatelessWidget {
   final VoidCallback activate;
   @override
   Widget build(BuildContext context) {
-    final light = Theme.of(context).brightness == Brightness.light;
-    final colors = light ? TRGeneratedColors.light : TRGeneratedColors.dark;
-    final inverse = light ? TRGeneratedColors.dark : TRGeneratedColors.light;
+    final colors = context.tinyrackTheme;
     final icon = switch (message.variant) {
       TRStatusVariant.neutral => null,
-      TRStatusVariant.info => (LucideIcons.info, inverse.infoForeground),
+      TRStatusVariant.info => (LucideIcons.info, colors.infoForeground),
       TRStatusVariant.success => (
         LucideIcons.circleCheck,
-        inverse.successForeground,
+        colors.successForeground,
       ),
       TRStatusVariant.warning => (
         LucideIcons.triangleAlert,
-        inverse.warningForeground,
+        colors.warningForeground,
       ),
-      TRStatusVariant.danger => (LucideIcons.circleX, inverse.dangerForeground),
+      TRStatusVariant.danger => (LucideIcons.circleX, colors.dangerForeground),
     };
     final action = message.action;
     final button = action == null
@@ -475,14 +485,26 @@ class _Surface extends StatelessWidget {
         height:
             TRGeneratedFlutterRendering.normalLineMd /
             TRGeneratedTypographySizes.sm,
-        color: colors.textInverse,
+        color: colors.text,
       ),
     );
+    final body = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: TRGeneratedSpacing.sm,
+      children: [
+        if (icon case (final glyph, final foreground))
+          Icon(
+            glyph,
+            color: foreground,
+            size: TRGeneratedControlMetrics.mdIconSize,
+          ),
+        Flexible(child: text),
+      ],
+    );
     return Container(
-      decoration: BoxDecoration(
-        color: colors.surfaceInverse,
-        borderRadius: BorderRadius.circular(TRGeneratedRadii.xl),
-        boxShadow: const [TRGeneratedShadows.raised],
+      decoration: TRFloatingStyles.decorationOf(
+        context,
+        TRFloatingFamily.feedback,
       ),
       padding: action == null
           ? const EdgeInsets.symmetric(
@@ -496,30 +518,12 @@ class _Surface extends StatelessWidget {
               TRGeneratedSpacing.sm,
             ),
       child: button == null
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: TRGeneratedSpacing.sm,
-              children: [
-                if (icon case (final glyph, final foreground))
-                  Icon(
-                    glyph,
-                    color: foreground,
-                    size: TRGeneratedControlMetrics.lgIconSize,
-                  ),
-                Flexible(child: text),
-              ],
-            )
+          ? body
           : OverflowBar(
               spacing: TRGeneratedSpacing.sm,
               alignment: MainAxisAlignment.spaceBetween,
               overflowAlignment: OverflowBarAlignment.end,
-              children: [
-                text,
-                Theme(
-                  data: light ? TinyrackTheme.dark() : TinyrackTheme.light(),
-                  child: button,
-                ),
-              ],
+              children: [body, button],
             ),
     );
   }

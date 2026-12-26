@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 final class TRGeneratedColorTheme {
   const TRGeneratedColorTheme({
+    required this.surfaceFloating,
+    required this.borderFloating,
     required this.actionDangerText,
     required this.actionSuccessText,
     required this.choiceHint,
@@ -84,6 +86,8 @@ final class TRGeneratedColorTheme {
     required this.scrim,
   });
 
+  final Color surfaceFloating;
+  final Color borderFloating;
   final Color actionDangerText;
   final Color actionSuccessText;
   final Color choiceHint;
@@ -167,6 +171,8 @@ final class TRGeneratedColorTheme {
 
 abstract final class TRGeneratedColors {
   static const light = TRGeneratedColorTheme(
+    surfaceFloating: Color(0xffffffff),
+    borderFloating: Color(0xffe6e8e6),
     actionDangerText: Color(0xff991b1b),
     actionSuccessText: Color(0xff166534),
     choiceHint: Color(0xff5d625e),
@@ -249,6 +255,8 @@ abstract final class TRGeneratedColors {
   );
 
   static const dark = TRGeneratedColorTheme(
+    surfaceFloating: Color(0xff232523),
+    borderFloating: Color(0xff474b48),
     actionDangerText: Color(0xfffecaca),
     actionSuccessText: Color(0xff86efac),
     choiceHint: Color(0xffd3d7d3),

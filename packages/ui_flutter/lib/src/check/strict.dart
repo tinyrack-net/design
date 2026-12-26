@@ -52,6 +52,8 @@ const tinyrackRules = {
   'layout/card-inset': 'Let the card own content and heading insets.',
   'layout/card-header':
       'Use a section header rather than composing heading rows.',
+  'overlay/manual-surface':
+      'Floating surfaces and their shadows belong to Tinyrack components.',
   'layout/viewer-toolbar':
       'Keep viewer commands in one fixed TRViewerToolbar row.',
   'a11y/action-label': 'Give icon actions a nonempty accessible name.',

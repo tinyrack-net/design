@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../internal/focus_source.dart';
+import '../../internal/floating.dart';
 import '../../internal/press_interaction.dart';
 
 import '../../ui_density.dart';
@@ -131,7 +132,7 @@ class _TRToggleState extends State<TRToggle>
     };
     final borderColor = pressed
         ? colors.primaryForeground
-        : generated.controlBorder;
+        : TRFloatingContent.controlEdgeOf(colors, generated.controlBorder);
     final height = switch (uiSize) {
       TRUiSize.md => TRGeneratedControlMetrics.mdHeight,
       TRUiSize.lg => TRGeneratedControlMetrics.lgHeight,

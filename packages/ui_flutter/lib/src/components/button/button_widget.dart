@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'dart:math' as math;
 import 'dart:ui' show PointerDeviceKind;
+import '../../internal/floating.dart';
 import '../../internal/framed_actions.dart';
 import '../../internal/header_controls.dart';
 import '../../internal/focus_source.dart';
@@ -194,7 +195,10 @@ class TRButton extends StatelessWidget {
     }
 
     final borderColor = switch (intent) {
-      TRIntent.neutral => generated.controlBorder,
+      TRIntent.neutral => TRFloatingContent.controlEdgeOf(
+        colors,
+        generated.controlBorder,
+      ),
       TRIntent.primary => colors.primaryForeground,
       TRIntent.info => generated.infoBorder,
       TRIntent.success => generated.successBorder,

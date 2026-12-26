@@ -3,7 +3,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
+import 'package:lucide_flutter/lucide_flutter.dart';
 
+import '../../internal/floating.dart';
 import '../../internal/framed_actions.dart';
 import '../../generated/tokens.g.dart';
 import '../../internal/drawer_scroll_region.dart';
@@ -11,6 +13,9 @@ import '../../internal/layer.dart';
 import '../../internal/optical.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
+import '../../types.dart';
+import '../../ui_density.dart';
+import '../button/button.dart';
 
 /// Logical edge from which a drawer enters.
 enum TRDrawerPlacement { top, bottom, start, end }
@@ -157,6 +162,17 @@ class _TRDrawerState extends State<TRDrawer>
 
   bool get _draggable => !_horizontal || widget.showDragHandle;
 
+  /// A titled drawer always shows how to leave without dragging. A drawer
+  /// inside a page only closes through its owner, never by popping the page.
+  bool get _closable =>
+      _draggable &&
+      (widget.onDismiss != null || ModalRoute.of(context) is PopupRoute);
+
+  void _close() {
+    widget.onDismiss?.call();
+    if (ModalRoute.of(context) is PopupRoute) Navigator.maybePop(context);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -278,11 +294,6 @@ class _TRDrawerState extends State<TRDrawer>
   @override
   Widget build(BuildContext context) {
     final colors = context.tinyrackTheme;
-    // The web drawer frames itself with `--tinyrack-control-border`, which #444
-    // separated from the surface `border` weight (dark: #a3a3a3 vs #404040).
-    final generated = Theme.of(context).brightness == Brightness.light
-        ? TRGeneratedColors.light
-        : TRGeneratedColors.dark;
     final media = MediaQuery.of(context);
     final direction = Directionality.of(context);
     final physicalStart = direction == TextDirection.ltr
@@ -346,16 +357,23 @@ class _TRDrawerState extends State<TRDrawer>
         );
       }
     }
-    final rail = ActionRail(context, widget.actions, TRGeneratedSpacing.md);
+    final rail = ActionRail(
+      context,
+      widget.actions,
+      TRFloatingStyles.modalInset,
+      headerEnd: widget.title != null && _closable
+          ? _DrawerHeader.reachOf(context)
+          : 0,
+    );
     final horizontal = rail.outer.resolve(direction);
     final body = Material(
-      color: colors.surface,
+      color: TRFloatingStyles.fillOf(context),
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
         side: borderWidth == 0
             ? BorderSide.none
-            : BorderSide(color: generated.controlBorder, width: borderWidth),
+            : TRFloatingStyles.sideOf(context),
       ),
       clipBehavior: Clip.antiAlias,
       child: Semantics(
@@ -378,9 +396,14 @@ class _TRDrawerState extends State<TRDrawer>
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               horizontal.left + borderWidth,
-              TRGeneratedSpacing.md + borderWidth,
+              (showDragHandle
+                      ? TRGeneratedSpacing.md
+                      : TRFloatingStyles.modalInset) +
+                  borderWidth,
               horizontal.right + borderWidth,
-              TRGeneratedSpacing.md + borderWidth + media.viewInsets.bottom,
+              TRFloatingStyles.modalInset +
+                  borderWidth +
+                  media.viewInsets.bottom,
             ),
             child: Column(
               mainAxisSize: _fitsContent ? MainAxisSize.min : MainAxisSize.max,
@@ -392,25 +415,15 @@ class _TRDrawerState extends State<TRDrawer>
                     const SizedBox(height: TRGeneratedSpacing.sm),
                 ],
                 if (widget.title case final title?)
-                  TRLayerPartBoundary(
-                    name: 'title',
-                    child: DefaultTextStyle.merge(
-                      style: TextStyle(
-                        color: colors.text,
-                        fontFamily: TRGeneratedFontFamilies.body,
-                        fontFamilyFallback: TRGeneratedFontFamilies.fallback,
-                        fontSize: TRGeneratedTypographySizes.lg,
-                        fontWeight: TRGeneratedFontWeights.medium,
-                        // `.tr-drawer-title` sets no line-height, so the web
-                        // uses `normal` and the font's own metrics decide. The
-                        // control line height is a different thing entirely --
-                        // it belongs to buttons and inputs, and at lg it is 20
-                        // against the 23 the browser actually lays out.
-                        height:
-                            TRGeneratedFlutterRendering.normalLineLg /
-                            TRGeneratedTypographySizes.lg,
+                  _DrawerHeader(
+                    rail: rail,
+                    onClose: _closable ? _close : null,
+                    child: TRLayerPartBoundary(
+                      name: 'title',
+                      child: DefaultTextStyle.merge(
+                        style: TRFloatingStyles.modalTitleOf(context),
+                        child: title,
                       ),
-                      child: rail.content(title),
                     ),
                   ),
                 if (widget.description case final description?) ...[
@@ -456,9 +469,12 @@ class _TRDrawerState extends State<TRDrawer>
                 ),
                 if (widget.actions case final actions?) ...[
                   const SizedBox(height: TRGeneratedSpacing.md),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: FramedActions(child: actions),
+                  Padding(
+                    padding: rail.footer,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: FramedActions(child: actions),
+                    ),
                   ),
                 ],
               ],
@@ -510,6 +526,45 @@ class _TRDrawerState extends State<TRDrawer>
           : SizedBox.fromSize(size: size, child: interactiveBody),
     );
   }
+}
+
+/// Title on the content rail with an optional close target beside it.
+class _DrawerHeader extends StatelessWidget {
+  const _DrawerHeader({
+    required this.rail,
+    required this.onClose,
+    required this.child,
+  });
+
+  final ActionRail rail;
+  final VoidCallback? onClose;
+  final Widget child;
+
+  /// How far the target reaches past the rail without its ring touching the
+  /// frame.
+  static double reachOf(BuildContext context) => math.min(
+    TRControlMetrics.iconInsetOf(TRUiDensityScope.resolveSize(context, null)),
+    TRFloatingStyles.modalInset - ghostClearance,
+  );
+
+  @override
+  Widget build(BuildContext context) => onClose == null
+      ? rail.content(child)
+      : Padding(
+          padding: rail.header,
+          child: Row(
+            spacing: TRGeneratedSpacing.sm,
+            children: [
+              Expanded(child: child),
+              TRIconButton(
+                appearance: TRAppearance.ghost,
+                icon: const Icon(LucideIcons.x),
+                label: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: onClose,
+              ),
+            ],
+          ),
+        );
 }
 
 /// Places a non-route drawer over or beside application content.

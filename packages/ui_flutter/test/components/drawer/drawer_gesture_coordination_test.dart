@@ -236,7 +236,7 @@ void main() {
     final position = _scrollPosition(tester, drawer);
     expect(
       tester.getSize(find.byKey(const ValueKey('tr-drawer-drag-region'))),
-      const Size(400 - TRSpacing.medium * 2 - 2, TRSpacing.twoExtraLarge),
+      const Size(400 - TRSpacing.large * 2 - 2, TRSpacing.twoExtraLarge),
     );
 
     await tester.drag(find.text('Item 0'), const Offset(0, -200));
