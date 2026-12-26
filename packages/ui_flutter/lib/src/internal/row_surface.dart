@@ -243,7 +243,11 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
     final showFocusRing = focusVisible(hasFocus: _focused);
     final background = widget.enabled && _pressed
         ? colors.surfacePressed
-        : widget.enabled && !isGroup && widget.selected && _hovered
+        // Settings cards are already muted, so hover alone cannot mark a row.
+        : widget.enabled &&
+              !isGroup &&
+              widget.selected &&
+              (_hovered || widget.settings)
         ? colors.surfaceSelected
         : widget.enabled &&
               (_hovered || _focused || (!isGroup && widget.selected))

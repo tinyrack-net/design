@@ -374,7 +374,9 @@ void _rowContracts(
         );
       }
 
-      await check(c.surfaceHover);
+      // Settings cards are already muted; a hover fill disappears on them.
+      final resting = card ? c.surfaceHover : c.surfaceSelected;
+      await check(resting);
       final point = original.first.bottomCenter - const Offset(0, 1);
       expect(_hits(t, _paint('Active'), point), isTrue);
       expect(_hits(t, _paint('Active'), original[1].topCenter), isFalse);
@@ -388,15 +390,15 @@ void _rowContracts(
       final disabled = original[1].centerRight - const Offset(1, 0);
       await mouse.moveTo(disabled);
       await mouse.down(disabled);
-      await check(c.surfaceHover);
+      await check(resting);
       await mouse.up();
       await mouse.moveTo(Offset.zero);
       await t.sendKeyEvent(LogicalKeyboardKey.tab);
-      await check(c.surfaceHover, focus: true);
+      await check(resting, focus: true);
       await t.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(calls, 2);
       await t.sendKeyEvent(LogicalKeyboardKey.tab);
-      await check(c.surfaceHover, disclosure: true);
+      await check(resting, disclosure: true);
       await t.sendKeyEvent(LogicalKeyboardKey.space);
       await t.pumpAndSettle();
       expect(
