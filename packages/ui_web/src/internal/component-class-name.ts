@@ -1,7 +1,5 @@
 export type ComponentClassName<State = unknown> =
-  | string
-  | ((state: State) => string | undefined)
-  | undefined;
+  string | ((state: State) => string | undefined) | undefined;
 
 export function mergeClassNames(...classNames: Array<string | undefined>) {
   return classNames.filter(Boolean).join(' ');

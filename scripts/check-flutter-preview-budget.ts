@@ -18,9 +18,11 @@ const flutterFontRoot = resolve(root, 'packages/ui_flutter/assets/fonts');
 // cupertino_ui 1.1.6 compile the unchanged catalog to 3,571,261 bytes on the
 // same SDK. Flutter 3.50.0, the pinned SDK, compiles the unchanged origin/main
 // catalog to 3,646,994 bytes, and lucide_flutter 1.74 with material_ui 1.11.1
-// keeps the catalog at that size. Retain a narrow margin above that measured
-// catalog.
-const maximumMainBytes = 3_650_000;
+// keeps the catalog at that size. With the same SDK on Windows, 4197fc61
+// compiles to 3,644,846 bytes; the settings, session header, disclosure and chat
+// activity components added since then bring it to 3,665,949 bytes. Retain a
+// narrow margin above that measured catalog.
+const maximumMainBytes = 3_680_000;
 const maximumPreviewBytes = 65_000_000;
 const maximumFlutterFontBytes = 16_500_000;
 const expectedFlutterFonts = [

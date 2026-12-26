@@ -8,12 +8,7 @@ import { TRSpinner } from '../spinner/index.js';
 
 export type TRButtonAppearance = 'solid' | 'outline' | 'ghost';
 export type TRButtonIntent =
-  | 'neutral'
-  | 'primary'
-  | 'info'
-  | 'success'
-  | 'warning'
-  | 'danger';
+  'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger';
 export type TRButtonUiSize = TRControlUiSize;
 export type TRButtonVariant = 'secondary' | 'primary' | 'danger';
 export type TRButtonProps = ComponentProps<typeof BaseButton> & {

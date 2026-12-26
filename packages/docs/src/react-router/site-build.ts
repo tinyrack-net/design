@@ -2,8 +2,7 @@ import { copyFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export type StaticSiteNotFoundStrategy =
-  | { html: string; mode: 'html' }
-  | { mode: 'spa-fallback' };
+  { html: string; mode: 'html' } | { mode: 'spa-fallback' };
 
 export function finalizeStaticSiteBuild(
   clientRoot: string,

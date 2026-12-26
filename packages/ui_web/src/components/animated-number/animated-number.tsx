@@ -50,9 +50,7 @@ type RollPresentation = {
 };
 
 type AnimatedNumberPresentation =
-  | StaticPresentation
-  | CountPresentation
-  | RollPresentation;
+  StaticPresentation | CountPresentation | RollPresentation;
 
 type AnimatedNumberStyle = CSSProperties & {
   '--tr-animated-number-duration'?: string;

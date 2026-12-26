@@ -7,12 +7,7 @@ import { mergeClassNames } from '../../internal/component-class-name.js';
 
 export type TRLinkButtonAppearance = 'solid' | 'outline' | 'ghost';
 export type TRLinkButtonIntent =
-  | 'neutral'
-  | 'primary'
-  | 'info'
-  | 'success'
-  | 'warning'
-  | 'danger';
+  'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger';
 export type TRLinkButtonUiSize = TRControlUiSize;
 export type TRLinkButtonProps = useRender.ComponentProps<'a'> & {
   appearance?: TRLinkButtonAppearance;

@@ -32,9 +32,7 @@ export type TRDocsNavigationGroup = {
 };
 
 export type TRDocsNavigationItem =
-  | TRDocsNavigationGroup
-  | TRDocsNavigationLink
-  | TRDocsNavigationPage;
+  TRDocsNavigationGroup | TRDocsNavigationLink | TRDocsNavigationPage;
 
 export type TRDocsNavigationLinkState = {
   active: boolean;

@@ -6,12 +6,7 @@ export type ParsedDocsTsxPage = {
 };
 
 type StaticValue =
-  | boolean
-  | null
-  | number
-  | string
-  | StaticValue[]
-  | { [key: string]: StaticValue };
+  boolean | null | number | string | StaticValue[] | { [key: string]: StaticValue };
 
 function skipQuoted(source: string, start: number, quote: string) {
   let index = start + 1;

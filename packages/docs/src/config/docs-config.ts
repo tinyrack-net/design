@@ -70,9 +70,7 @@ export type DocsNavigationGroupConfig = {
 };
 
 export type DocsNavigationConfigItem =
-  | DocsNavigationGroupConfig
-  | DocsNavigationLinkConfig
-  | DocsNavigationPageConfig;
+  DocsNavigationGroupConfig | DocsNavigationLinkConfig | DocsNavigationPageConfig;
 
 export type DocsHeaderPathLinkConfig = {
   label: DocsLocalizedLabel;
@@ -84,8 +82,7 @@ export type DocsHeaderInstanceLinkConfig = {
 };
 
 export type DocsHeaderLinkConfig =
-  | DocsHeaderInstanceLinkConfig
-  | DocsHeaderPathLinkConfig;
+  DocsHeaderInstanceLinkConfig | DocsHeaderPathLinkConfig;
 
 export type DocsHeaderConfig = {
   links?: readonly DocsHeaderLinkConfig[];
@@ -245,9 +242,7 @@ export type DocsResolvedNavigationGroup = {
 };
 
 export type DocsResolvedNavigationItem =
-  | DocsResolvedNavigationGroup
-  | DocsResolvedNavigationLink
-  | DocsResolvedNavigationPage;
+  DocsResolvedNavigationGroup | DocsResolvedNavigationLink | DocsResolvedNavigationPage;
 
 export type DocsResolvedLocale = DocsI18nLocaleConfig & {
   id: string;

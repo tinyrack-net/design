@@ -10,11 +10,11 @@
  */
 
 export type TRCodeToken = {
-  bgColor?: string;
-  color?: string;
+  bgColor?: string | undefined;
+  color?: string | undefined;
   content: string;
-  fontStyle?: number;
-  htmlStyle?: Record<string, string>;
+  fontStyle?: number | undefined;
+  htmlStyle?: Record<string, string> | undefined;
   offset: number;
 };
 
@@ -42,9 +42,7 @@ export type TRCodeHighlighter = (
 ) => Promise<TRCodeHighlightResult | null>;
 
 export type TRCodeHighlightFailureReason =
-  | 'highlight-failed'
-  | 'no-highlighter'
-  | 'unsupported-language';
+  'highlight-failed' | 'no-highlighter' | 'unsupported-language';
 
 export type TRCodeHighlightFailure = {
   code: string;
@@ -55,9 +53,4 @@ export type TRCodeHighlightFailure = {
 
 /** Value of the `data-highlight` attribute rendered on the `pre` element. */
 export type TRCodeHighlightState =
-  | 'error'
-  | 'highlighted'
-  | 'no-highlighter'
-  | 'pending'
-  | 'plain'
-  | 'unsupported';
+  'error' | 'highlighted' | 'no-highlighter' | 'pending' | 'plain' | 'unsupported';

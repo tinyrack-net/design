@@ -3,10 +3,7 @@ export const WELCOME_MOTION_SAMPLE_MS = 80;
 export const WELCOME_DEPLOYMENT_CYCLE_MS = 24_000;
 
 export type WelcomeDeploymentPhase =
-  | 'complete'
-  | 'deploying'
-  | 'resetting'
-  | 'verifying';
+  'complete' | 'deploying' | 'resetting' | 'verifying';
 
 export type WelcomeDeploymentDisplayPhase = Exclude<
   WelcomeDeploymentPhase,

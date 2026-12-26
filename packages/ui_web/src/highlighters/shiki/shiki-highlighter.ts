@@ -17,8 +17,8 @@ export type TRShikiCodeToTokens = (
     themes: { dark: string; light: string };
   },
 ) => Promise<{
-  bg?: string;
-  fg?: string;
+  bg?: string | undefined;
+  fg?: string | undefined;
   tokens: TRCodeToken[][];
 }>;
 
