@@ -134,11 +134,7 @@ class _TRSwitchState extends State<TRSwitch>
         ? (checked ? generated.primaryPressed : colors.surfacePressed)
         : checked
         ? (hovered ? generated.primaryHover : colors.primary)
-        : (hovered
-              ? (TRFloatingContent.isRaised(colors)
-                    ? colors.surfaceSelected
-                    : colors.surfaceHover)
-              : colors.surfaceMuted);
+        : (hovered ? colors.surfaceHover : colors.surfaceMuted);
     final borderColor = widget.invalid
         ? colors.dangerBorder
         : checked

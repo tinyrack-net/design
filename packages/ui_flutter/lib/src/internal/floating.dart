@@ -18,7 +18,8 @@ enum TRFloatingFamily {
 }
 
 /// Keeps quiet fills visible on a floating surface. In dark mode that surface
-/// already uses the muted fill, so muted content moves one step further up.
+/// already uses the muted fill, so the whole ladder moves one step further up:
+/// a muted row must still answer hover, selection and press.
 /// Applying it twice, as nested layers do, changes nothing.
 class TRFloatingContent extends StatelessWidget {
   const TRFloatingContent({required this.child, super.key});
@@ -27,7 +28,7 @@ class TRFloatingContent extends StatelessWidget {
 
   static bool isRaised(TinyrackThemeData colors) =>
       colors.surfaceFloating != colors.surface &&
-      colors.surfaceMuted == colors.surfaceHover;
+      colors.surfaceMuted != colors.surfaceFloating;
 
   /// Resting edge of a framed control, one step stronger on a raised surface.
   static Color controlEdgeOf(TinyrackThemeData colors, Color resting) =>
@@ -44,7 +45,12 @@ class TRFloatingContent extends StatelessWidget {
               extensions: [
                 for (final extension in theme.extensions.values)
                   if (extension is! TinyrackThemeData) extension,
-                colors.copyWith(surfaceMuted: colors.surfaceHover),
+                colors.copyWith(
+                  surfaceMuted: colors.surfaceHover,
+                  surfaceHover: colors.surfaceSelected,
+                  surfaceSelected: colors.surfacePressed,
+                  surfacePressed: colors.borderStrong,
+                ),
               ],
             ),
       child: child,

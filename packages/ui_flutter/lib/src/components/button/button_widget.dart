@@ -137,14 +137,14 @@ class TRButton extends StatelessWidget {
     Color fill({required bool hovered, required bool pressed}) {
       if (appearance != TRAppearance.solid) {
         final hoverColor = switch (intent) {
-          TRIntent.neutral || TRIntent.primary => generated.surfaceHover,
+          TRIntent.neutral || TRIntent.primary => colors.surfaceHover,
           TRIntent.info => generated.infoSurfaceHover,
           TRIntent.success => generated.successSurfaceHover,
           TRIntent.warning => generated.warningSurfaceHover,
           TRIntent.danger => generated.dangerSurfaceHover,
         };
         final pressedColor = switch (intent) {
-          TRIntent.neutral || TRIntent.primary => generated.surfaceSelected,
+          TRIntent.neutral || TRIntent.primary => colors.surfaceSelected,
           TRIntent.info => generated.infoSurfacePressed,
           TRIntent.success => generated.successSurfacePressed,
           TRIntent.warning => generated.warningSurfacePressed,

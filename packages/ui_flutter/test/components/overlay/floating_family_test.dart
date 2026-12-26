@@ -196,7 +196,15 @@ void main() {
     );
     expect(once.surfaceMuted, isNot(once.surfaceFloating));
     expect(twice.surfaceMuted, once.surfaceMuted);
-    expect(once.surfaceSelected, isNot(once.surfaceMuted));
+    // Resting, hover, selected and pressed rows must all differ.
+    expect({
+      once.surfaceFloating,
+      once.surfaceMuted,
+      once.surfaceHover,
+      once.surfaceSelected,
+      once.surfacePressed,
+    }, hasLength(5));
+    expect(twice.surfaceHover, once.surfaceHover);
     const resting = Color(0xff343735);
     expect(TRFloatingContent.controlEdgeOf(once, resting), once.borderStrong);
     final page = TinyrackTheme.dark().extension<TinyrackThemeData>()!;

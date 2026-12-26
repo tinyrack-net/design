@@ -126,7 +126,7 @@ class _TRToggleState extends State<TRToggle>
         TRGeneratedOpacity.hover,
       )!,
       (true, false, true) || (false, true, _) => colors.surfacePressed,
-      (true, false, false) => generated.surfaceSelected,
+      (true, false, false) => colors.surfaceSelected,
       (false, false, true) => colors.surfaceHover,
       (false, false, false) => colors.surface,
     };
