@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../generated/tokens.g.dart';
+import '../../internal/menu_escape.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 
@@ -34,6 +35,7 @@ class _TitleState extends State<TRDesktopTitleBar> {
   final _bar = MenuController();
   final _compact = MenuController();
   final _first = MenuController();
+  late final _escape = TRMenuEscape(_compact.close);
   bool _alt = false;
   MenuController? _target;
   @override
@@ -45,6 +47,7 @@ class _TitleState extends State<TRDesktopTitleBar> {
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_key);
+    _escape.closed();
     super.dispose();
   }
 
@@ -160,6 +163,8 @@ class _TitleState extends State<TRDesktopTitleBar> {
       _target = _compact;
       return MenuAnchor(
         controller: _compact,
+        onOpen: _escape.opened,
+        onClose: _escape.closed,
         menuChildren: widget.menus,
         builder: (context, controller, child) => IconButton(
           tooltip: widget.menuLabel,

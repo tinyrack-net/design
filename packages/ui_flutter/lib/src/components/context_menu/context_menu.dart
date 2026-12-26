@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../generated/tokens.g.dart';
+import '../../internal/menu_escape.dart';
 import '../../internal/layer.dart';
 import '../../tokens.dart';
 import '../../ui_density.dart';
@@ -405,36 +406,7 @@ class _TRFlutterMenuHostState extends State<_TRFlutterMenuHost>
   MenuController get _menuController =>
       widget.menuController ?? _internalMenuController;
 
-  bool _escapeHandlerInstalled = false;
-
-  void _installEscapeHandler() {
-    if (_escapeHandlerInstalled) return;
-    _escapeHandlerInstalled = true;
-    HardwareKeyboard.instance.addHandler(_handleEscape);
-  }
-
-  void _removeEscapeHandler() {
-    if (!_escapeHandlerInstalled) return;
-    _escapeHandlerInstalled = false;
-    HardwareKeyboard.instance.removeHandler(_handleEscape);
-  }
-
-  /// Closes the open menu on Escape wherever focus is.
-  ///
-  /// The close waits for a microtask so the focused child sees the key first:
-  /// a terminal closes the menu itself instead of sending Escape to its
-  /// program, and by the time the microtask runs there is nothing left to do.
-  bool _handleEscape(KeyEvent event) {
-    if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.escape ||
-        !_menuController.isOpen) {
-      return false;
-    }
-    scheduleMicrotask(() {
-      if (_menuController.isOpen) _menuController.close();
-    });
-    return false;
-  }
+  late final _escape = TRMenuEscape(() => _menuController.close());
 
   @override
   void initState() {
@@ -453,7 +425,7 @@ class _TRFlutterMenuHostState extends State<_TRFlutterMenuHost>
 
   @override
   void dispose() {
-    _removeEscapeHandler();
+    _escape.closed();
     widget.controller.detach(this);
     super.dispose();
   }
@@ -501,11 +473,11 @@ class _TRFlutterMenuHostState extends State<_TRFlutterMenuHost>
         ),
       ],
       onClose: () {
-        _removeEscapeHandler();
+        _escape.closed();
         widget.onClose?.call();
       },
       onOpen: () {
-        _installEscapeHandler();
+        _escape.opened();
         widget.onOpen?.call();
       },
       style: TRLayerStyles.menu(

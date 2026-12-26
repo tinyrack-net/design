@@ -9,6 +9,7 @@ import '../../layer_size.dart';
 import '../../theme.dart';
 import '../../tokens.dart';
 import '../../types.dart';
+import '../../internal/menu_escape.dart';
 import '../focus_ring/focus_ring.dart';
 import '../adaptive_pane/adaptive_pane.dart';
 import '../drawer/drawer.dart';
@@ -202,6 +203,7 @@ class _TRMenuState extends State<TRMenu> {
   final GlobalKey _anchorKey = GlobalKey(debugLabel: 'TRMenu anchor');
   Size _anchorSize = Size.zero;
   bool _sheetOpen = false;
+  late final _escape = TRMenuEscape(() => _controller.close());
 
   void _toggle(MenuController controller) {
     if (controller.isOpen) {
@@ -246,6 +248,7 @@ class _TRMenuState extends State<TRMenu> {
 
   @override
   void dispose() {
+    _escape.closed();
     _internalFocusNode?.dispose();
     super.dispose();
   }
@@ -390,8 +393,14 @@ class _TRMenuState extends State<TRMenu> {
                 ),
               ),
             ],
-            onClose: _handleClose,
-            onOpen: _handleOpen,
+            onClose: () {
+              _escape.closed();
+              _handleClose();
+            },
+            onOpen: () {
+              _escape.opened();
+              _handleOpen();
+            },
             style: TRLayerStyles.menu(
               context,
               size: widget.layerSize,
