@@ -30,6 +30,77 @@ TRCodeHighlightResult _highlighted(String value, {Color? color}) {
 }
 
 void main() {
+  testWidgets('titled blocks share one text edge and one action rail', (
+    tester,
+  ) async {
+    for (final direction in TextDirection.values) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: TinyrackTheme.light(),
+          home: Scaffold(
+            body: Directionality(
+              textDirection: direction,
+              child: const SizedBox(
+                width: 320,
+                child: Column(
+                  children: [
+                    TRCodeBlock(
+                      code: 'run',
+                      title: 'Command',
+                      wrap: true,
+                      trailing: TRCopyButton(value: 'run'),
+                    ),
+                    TRCodeBlock(
+                      code: 'output',
+                      title: 'Result',
+                      wrap: true,
+                      trailing: TRCopyButton(value: 'output'),
+                    ),
+                    TRCodeBlock(
+                      code: '',
+                      title: 'Empty',
+                      placeholder: 'No output',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      double lead(String text) {
+        final rect = tester.getRect(find.text(text));
+        return direction == TextDirection.ltr ? rect.left : 320 - rect.right;
+      }
+
+      final edge = lead('Command');
+      for (final text in ['run', 'Result', 'output', 'Empty', 'No output']) {
+        expect(lead(text), closeTo(edge, 0.5), reason: text);
+      }
+      final copies = find.byType(TRCopyButton);
+      expect(
+        tester.getRect(copies.first).left,
+        tester.getRect(copies.last).left,
+      );
+      for (final (i, title) in ['Command', 'Result'].indexed) {
+        final frame = tester.getRect(find.byType(TRCodeBlock).at(i));
+        final copy = tester.getRect(copies.at(i));
+        expect(
+          copy.center.dy,
+          closeTo(tester.getCenter(find.text(title)).dy, 1),
+        );
+        // The action never overlaps the code or leaves the frame.
+        expect(
+          copy.bottom,
+          lessThan(tester.getRect(find.text(['run', 'output'][i])).top),
+        );
+        expect(frame.contains(copy.topLeft), isTrue);
+        expect(frame.contains(copy.bottomRight), isTrue);
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   for (final direction in TextDirection.values) {
     testWidgets('embedded code shares the card text rail in $direction', (
       t,

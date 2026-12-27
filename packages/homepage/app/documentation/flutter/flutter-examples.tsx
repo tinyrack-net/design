@@ -2111,6 +2111,7 @@ class _AlignmentGroupState extends State<AlignmentGroup> {
   spacing: TRSpacing.medium,
   children: const [
     TRCodeBlock(code: 'rack-a: healthy'),
+    TRCodeBlock(code: 'rack-a: healthy', title: 'Output'),
     TRCodeBlock(
       code: '{\n  "status": "healthy"\n}',
       language: 'json',

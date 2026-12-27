@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
@@ -20,6 +21,8 @@ class TRCodeBlock extends StatefulWidget {
     this.highlighter,
     this.language,
     this.onHighlightFailure,
+    this.title,
+    this.placeholder,
     this.trailing,
     this.footer,
     this.wrap = false,
@@ -42,6 +45,8 @@ class TRCodeBlock extends StatefulWidget {
   }) : embedded = true,
        framed = false,
        inset = false,
+       title = null,
+       placeholder = null,
        trailing = null;
 
   final bool embedded;
@@ -51,7 +56,16 @@ class TRCodeBlock extends StatefulWidget {
   final String? language;
   final ValueChanged<TRCodeHighlightFailure>? onHighlightFailure;
 
-  /// Action pinned to the block's top-trailing corner, clear of the code.
+  /// Names the block in a header row above the code. [trailing] moves into that
+  /// row, so stacked blocks share one action rail and code keeps the full width.
+  final String? title;
+
+  /// Shown instead of blank code, e.g. while output is pending. Never selectable
+  /// as if it were content.
+  final String? placeholder;
+
+  /// Action pinned to the block's top-trailing corner, clear of the code. With a
+  /// [title] it sits in the header row instead.
   final Widget? trailing;
 
   /// Actions below the code, without reserving an inline gutter.
@@ -309,6 +323,9 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
       );
     }
     final trailing = widget.trailing;
+    if (widget.title case final title?) {
+      return _titled(context, title, code, trailing, footer, result);
+    }
     final body = trailing == null
         ? code
         : Row(
@@ -378,6 +395,102 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
                   ),
                 ],
               ),
+      ),
+    );
+  }
+
+  Widget _titled(
+    BuildContext context,
+    String title,
+    Widget code,
+    Widget? trailing,
+    Widget? footer,
+    TRCodeHighlightResult? result,
+  ) {
+    final colors = context.tinyrackTheme;
+    const inset = TRGeneratedSpacing.md;
+    final command = opticalInset(context, trailing);
+    final note = TRGeneratedTextStyles.bodySm.copyWith(
+      color: colors.textMuted,
+      fontFamilyFallback: TRGeneratedFontFamilies.fallback,
+    );
+    final placeholder = widget.code.trim().isEmpty ? widget.placeholder : null;
+    final line = BorderSide(
+      color: colors.border,
+      width: TRGeneratedBorders.defaultWidth,
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color:
+            result?.backgroundColor ??
+            (widget.inset ? colors.surface : colors.surfaceMuted),
+        border: widget.framed ? Border.fromBorderSide(line) : null,
+        borderRadius: widget.framed
+            ? BorderRadius.circular(TRGeneratedRadii.lg)
+            : null,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(TRGeneratedBorders.defaultWidth),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(border: Border(bottom: line)),
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: inset,
+                  // The glyph ends on the code rail while the whole target and
+                  // its focus ring stay inside the frame.
+                  end: trailing == null
+                      ? inset
+                      : math.max(ghostClearance, edgePadding(inset, command)),
+                  top: ghostClearance,
+                  bottom: ghostClearance,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: TRControlMetrics.heightOf(
+                      TRUiDensityScope.secondaryActionSize(context),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SelectionContainer.disabled(
+                          child: Text(
+                            title,
+                            style: note,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                      ?trailing,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(inset),
+              child: placeholder == null
+                  ? code
+                  : SelectionContainer.disabled(
+                      child: Text(placeholder, style: note),
+                    ),
+            ),
+            if (footer != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: inset,
+                  end: inset,
+                  bottom: inset,
+                ),
+                child: footer,
+              ),
+          ],
+        ),
       ),
     );
   }

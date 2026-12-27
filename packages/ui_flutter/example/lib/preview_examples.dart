@@ -707,6 +707,7 @@ Widget _codeBlockModes(BuildContext context, Locale locale) => const SizedBox(
     spacing: TRSpacing.medium,
     children: [
       TRCodeBlock(code: 'rack-a: healthy'),
+      TRCodeBlock(code: 'rack-a: healthy', title: 'Output'),
       TRListCard(
         children: [
           TRFlowColumn.related(

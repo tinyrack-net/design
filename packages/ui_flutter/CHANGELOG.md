@@ -1,4 +1,5 @@
 ## Unreleased
+- Add `TRCodeBlock.title`, a header row that also holds `trailing`, so stacked blocks share one action rail and code keeps the full width. Add `placeholder` for blank or pending content. The Web block has no action slot, so it has no counterpart.
 - Keep failed steps quiet in compact `TRChatToolDisclosure` history: a muted cross and muted text instead of danger and amber. Standard rows keep their status colors.
 - Fill a primary solid icon in a session header, including `TRPaneAction(iconOnly: true)`. Unavailable commands rest on the neutral surface with dimmed ink, and loading keeps the fill behind the spinner. Labelled commands stay neutral. The Web package has no pane header, so it has no counterpart.
 - Put compact `TRChatToolDisclosure` rows on fixed rails: status glyph first, then the text, with problems, `secondaryLabel` and the chevron at the end. `nested` rows show `subject` on a second line. Add `pinnedInset` to keep an open header in view while its details scroll.
