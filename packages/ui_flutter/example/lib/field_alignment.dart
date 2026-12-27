@@ -315,6 +315,8 @@ class _FieldAlignmentState extends State<FieldAlignment> {
                                 paneActions: [
                                   TRPaneAction(
                                     label: 'Save',
+                                    icon: LucideIcons.save,
+                                    iconOnly: true,
                                     intent: TRIntent.primary,
                                     onPressed: () {},
                                   ),

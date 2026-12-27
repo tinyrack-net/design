@@ -13,6 +13,9 @@ class TRPaneAction {
   final String label;
   final IconData? icon;
   final bool iconOnly;
+
+  /// In a session header only a primary [iconOnly] command is filled.
+  /// Labelled commands stay neutral, also when they collapse to their icon.
   final TRIntent intent;
   final bool loading;
   final VoidCallback? onPressed;
@@ -109,7 +112,10 @@ class _PaneActionRow extends StatelessWidget {
 
       Widget button(TRPaneAction action, bool collapse) {
         final icon = action.icon;
-        final intent = session ? TRIntent.neutral : action.intent;
+        final intent =
+            session && !(action.iconOnly && action.intent == TRIntent.primary)
+            ? TRIntent.neutral
+            : action.intent;
         final primary = intent == TRIntent.primary;
         final iconOnly = icon != null && (collapse || action.iconOnly);
         return iconOnly
@@ -152,6 +158,9 @@ class _PaneActionRow extends StatelessWidget {
           ? TRControlMetrics.iconInsetOf(target)
           : session && last is TRButton && last.leading != null
           ? 0.0
+          // Filled or not, a session icon mirrors the leading control.
+          : session && last is TRIconButton
+          ? TRControlMetrics.iconInsetOf(target)
           : opticalInset(context, last);
       Widget command(Widget child, double limit) => session && child is TRButton
           ? ConstrainedBox(

@@ -92,7 +92,18 @@ class TRButton extends StatelessWidget {
         ? TRGeneratedColors.light
         : TRGeneratedColors.dark;
     final header = HeaderControls.of(context);
-    final appearance = header ? TRAppearance.ghost : this.appearance;
+    // One filled glyph can lead a neutral header. Without a callback it rests
+    // on the shared neutral surface; while busy it keeps its fill.
+    final prominent =
+        header &&
+        _hideChildWhenLoading &&
+        _segment == null &&
+        intent == TRIntent.primary &&
+        this.appearance == TRAppearance.solid &&
+        (onPressed != null || loading);
+    final appearance = header && !prominent
+        ? TRAppearance.ghost
+        : this.appearance;
     final disabled = onPressed == null || loading;
     final size = Size(
       0,
@@ -114,7 +125,7 @@ class TRButton extends StatelessWidget {
       TRUiSize.lg => TRGeneratedControlMetrics.lgGap,
       TRUiSize.xl => TRGeneratedControlMetrics.xlGap,
     };
-    final buttonForeground = header && intent == TRIntent.primary
+    final buttonForeground = header && !prominent && intent == TRIntent.primary
         ? colors.text
         : appearance == TRAppearance.solid
         ? switch (intent) {
@@ -323,7 +334,7 @@ class TRButton extends StatelessWidget {
       fill: fill,
       focusNode: focusNode,
       onActivate: onPressed,
-      opacity: disabled ? TRGeneratedOpacity.disabled : 1,
+      opacity: disabled && !prominent ? TRGeneratedOpacity.disabled : 1,
       builder: (effectiveFocusNode, statesController, effectiveOnPressed) {
         // Material's button is the one node assistive technology treats as
         // the button, and it merges its child into itself. An explicit name
