@@ -417,5 +417,40 @@ void main() {
       await t.pumpAndSettle();
       expect(await result, 7);
     });
+
+    testWidgets('open details follow the window from $width', (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = Size(width, 800);
+      addTearDown(t.view.reset);
+      await t.pumpWidget(app(const SizedBox.expand()));
+      final result = showTRPanel<int>(
+        context: host,
+        size: TRDialogSize.large,
+        title: const Text('Details'),
+        contentBuilder: (_) => const Text('Body'),
+        actionsBuilder: (context) => TRButton(
+          onPressed: () => Navigator.pop(context, 7),
+          child: const Text('Done'),
+        ),
+      );
+      await t.pumpAndSettle();
+      for (final next in [1280.0, 390.0, width]) {
+        t.view.physicalSize = Size(next, 800);
+        await t.pumpAndSettle();
+        expect(
+          find.byType(TRDrawer),
+          next < 600 ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.byType(TRDialog),
+          next < 600 ? findsNothing : findsOneWidget,
+        );
+        expect(find.text('Body'), findsOneWidget);
+        expect(t.takeException(), isNull);
+      }
+      await t.tap(find.text('Done'));
+      await t.pumpAndSettle();
+      expect(await result, 7);
+    });
   }
 }

@@ -592,12 +592,13 @@ single-line label. It has no tap action
 and retains the complete accessible label. Keep both in the same list slot
 with the same neighbors; only explicit expansion adds detail height.
 
-Use `subject` for a safe target. Compact rows show it beside the action, standard rows below it. The button name includes the untruncated subject.
+Use `subject` for a safe target. Standard and `nested` rows show it below the action, other compact rows beside it. The button name includes the untruncated subject.
 
 A compact row owns its clearance to messages inside a 44px target, so place it
 next to them without a gap. Set `joinAfter` and `joinBefore` where two activity
 rows touch: their text then keeps a 32px pitch. Set `nested` on rows inside
-another disclosure's `details`. Summarize problems with `issueLabel`.
+another disclosure's `details`. Summarize problems with `issueLabel`. Set
+`pinnedInset` on a long group to keep its header below a floating page header.
 
 `TRChatToolDisclosure` accepts an optional `secondaryLabel` for the concrete
 activity after its action label. A running disclosure or `TRChatStatusRow`

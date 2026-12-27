@@ -1,6 +1,5 @@
-import 'dart:ui' show SemanticsRole;
-
 import '../../internal/disclosure.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import '../../internal/disclosure_feedback.dart';
@@ -294,6 +293,7 @@ class TRChatToolDisclosure extends StatefulWidget {
     this.joinBefore = false,
     this.joinAfter = false,
     this.issueLabel,
+    this.pinnedInset,
     this.open,
     this.defaultOpen = false,
     this.onOpenChange,
@@ -318,21 +318,23 @@ class TRChatToolDisclosure extends StatefulWidget {
     this.subject,
     super.key,
   }) : open = null,
+       pinnedInset = null,
        defaultOpen = false,
        onOpenChange = null,
        details = const SizedBox.shrink();
 
   final VoidCallback? onPressed;
 
-  /// Leading glyph of a standard row. Compact history omits it.
+  /// Leading glyph of a standard row. Compact history shows its status there.
   final IconData icon;
   final String label;
 
-  /// Optional concrete activity shown after [label] in the compact row.
+  /// Optional short detail, such as elapsed time. Compact rows show it at the
+  /// end of the line, standard rows after [label].
   final String? secondaryLabel;
 
-  /// Optional target, on a second line in standard rows and beside the label
-  /// in compact ones. Supply a safe display name, never raw arguments.
+  /// Optional target, on a second line in standard and [nested] rows and
+  /// beside the label in other compact ones. The host decides what to reveal.
   final String? subject;
 
   /// Concise problems in a compact row, shown instead of [statusLabel].
@@ -352,6 +354,10 @@ class TRChatToolDisclosure extends StatefulWidget {
   /// A compact row listed inside another disclosure's details.
   final bool nested;
 
+  /// Keeps the header of an open disclosure this far below the top of the
+  /// enclosing viewport while its details scroll, so it can always be closed.
+  final double? pinnedInset;
+
   /// Another compact activity row touches this edge. Drops its clearance.
   final bool joinBefore, joinAfter;
   final Widget details;
@@ -368,6 +374,16 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
   bool _focused = false;
   bool _hovered = false;
   int? _pointer;
+  final _pinned = GlobalKey();
+
+  /// Closing a pinned header must leave it where the reader pressed it.
+  void _unpin() {
+    final box = _pinned.currentContext?.findRenderObject();
+    final position = Scrollable.maybeOf(context)?.position;
+    if (box is! _RenderPinnedDisclosure || position == null) return;
+    final shift = box._shift;
+    if (shift > 0) position.jumpTo(position.pixels - shift);
+  }
 
   void _release() {
     if (_pointer != null) setState(() => _pointer = null);
@@ -393,6 +409,7 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
         return;
       }
       final next = !open;
+      if (!next) _unpin();
       if (widget.open == null) setState(() => _uncontrolledOpen = next);
       widget.onOpenChange?.call(next);
     }
@@ -469,7 +486,10 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                             issue: widget.issueLabel,
                             status: widget.status,
                             statusLabel: widget.statusLabel,
-                            open: widget.nested ? null : open,
+                            stacked: widget.nested,
+                            open: widget.nested && widget.onPressed == null
+                                ? null
+                                : open,
                           )
                         : _ActivityHeader(
                             label: displayLabel,
@@ -490,30 +510,31 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
     );
     // Details can contain other disclosures or copy buttons. Keep their
     // gestures, focus and accessibility nodes independent of the header.
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Dragging away cancels activation; it must not select the label
-        // when the transcript owns a SelectionArea. Details stay selectable.
-        SelectionContainer.disabled(child: header),
-        if (widget.onPressed == null)
-          DisclosureRegion(
-            open: open,
-            child: widget.compact
-                ? _CompactDetails(nested: widget.nested, child: widget.details)
-                : Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      top: TRGeneratedSpacing.sm,
-                      bottom: TRGeneratedSpacing.md,
-                      start:
-                          TRGeneratedControlMetrics.mdIconSize +
-                          TRGeneratedSpacing.sm,
-                    ),
-                    child: widget.details,
-                  ),
-          ),
-      ],
+    // Dragging away cancels activation; it must not select the label
+    // when the transcript owns a SelectionArea. Details stay selectable.
+    final title = SelectionContainer.disabled(child: header);
+    if (widget.onPressed != null) return title;
+    return _PinnedDisclosure(
+      key: _pinned,
+      position: Scrollable.maybeOf(context)?.position,
+      inset: open ? widget.pinnedInset : null,
+      color: colors.surface,
+      header: title,
+      details: DisclosureRegion(
+        open: open,
+        child: widget.compact
+            ? _CompactDetails(nested: widget.nested, child: widget.details)
+            : Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  top: TRGeneratedSpacing.sm,
+                  bottom: TRGeneratedSpacing.md,
+                  start:
+                      TRGeneratedControlMetrics.mdIconSize +
+                      TRGeneratedSpacing.sm,
+                ),
+                child: widget.details,
+              ),
+      ),
     );
   }
 }
@@ -547,7 +568,8 @@ class _CompactDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) => nested
       ? Padding(
-          padding: const EdgeInsets.only(
+          padding: const EdgeInsetsDirectional.only(
+            start: TRGeneratedControlMetrics.mdIconSize + TRGeneratedSpacing.sm,
             top: TRGeneratedSpacing.xs,
             bottom: TRGeneratedSpacing.sm,
           ),
@@ -571,8 +593,8 @@ class _CompactDetails extends StatelessWidget {
         );
 }
 
-/// One quiet line: the text comes first and its chevron follows it, instead of
-/// spanning the reading column. Preparation shares it without a chevron.
+/// One quiet line on fixed rails: status first, then the text, with problems,
+/// time and the chevron at the end. Preparation shares it without a chevron.
 class _CompactActivityHeader extends StatelessWidget {
   const _CompactActivityHeader({
     required this.label,
@@ -582,11 +604,15 @@ class _CompactActivityHeader extends StatelessWidget {
     this.subject,
     this.issue,
     this.open,
+    this.stacked = false,
   });
   final String label, statusLabel;
   final String? secondary, subject, issue;
   final TRChatToolStatus status;
   final bool? open;
+
+  /// Show the subject on its own line, for steps told apart by their target.
+  final bool stacked;
 
   @override
   Widget build(BuildContext context) {
@@ -602,6 +628,7 @@ class _CompactActivityHeader extends StatelessWidget {
     final settled =
         status == TRChatToolStatus.failed || status == TRChatToolStatus.denied;
     final problem = issue ?? (settled ? statusLabel : null);
+    final target = subject != null && subject!.isNotEmpty ? subject : null;
     return ConstrainedBox(
       constraints: const BoxConstraints(
         minHeight: TRGeneratedControlMetrics.mdHeight,
@@ -611,43 +638,54 @@ class _CompactActivityHeader extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) => Row(
             children: [
-              if (status == TRChatToolStatus.running) ...[
-                const SizedBox(
-                  width: TRGeneratedControlMetrics.mdIconSize,
-                  child: Center(
-                    child: _TRChatStatusGlyph(
-                      icon: null,
-                      status: TRChatToolStatus.running,
-                    ),
+              SizedBox(
+                width: TRGeneratedControlMetrics.mdIconSize,
+                child: Center(
+                  child: _TRChatStatusGlyph(
+                    icon: status == TRChatToolStatus.succeeded
+                        ? LucideIcons.check
+                        : null,
+                    status: status,
                   ),
                 ),
-                const SizedBox(width: TRGeneratedSpacing.sm),
-              ],
-              Flexible(
-                child: Text.rich(
-                  TextSpan(
-                    text: label,
-                    children: [
-                      if (subject case final text? when text.isNotEmpty)
-                        TextSpan(
-                          text: ' $text',
-                          style: TextStyle(color: colors.textPlaceholder),
-                        ),
-                      if (secondary case final text? when text.isNotEmpty)
-                        TextSpan(text: ' $text'),
-                    ],
-                  ),
-                  style: style,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(width: TRGeneratedSpacing.sm),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        text: label,
+                        children: [
+                          if (target != null && !stacked)
+                            TextSpan(
+                              text: ' $target',
+                              style: TextStyle(color: colors.textPlaceholder),
+                            ),
+                        ],
+                      ),
+                      style: style,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (target != null && stacked)
+                      TRText(
+                        target,
+                        variant: TRTextVariant.caption,
+                        color: TRTextColor.muted,
+                        truncate: true,
+                      ),
+                  ],
                 ),
               ),
               if (problem != null && problem.isNotEmpty) ...[
                 const SizedBox(width: TRGeneratedSpacing.sm),
                 ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: constraints.maxWidth / 2,
+                    maxWidth: constraints.maxWidth / 3,
                   ),
                   child: TRText(
                     problem,
@@ -655,6 +693,20 @@ class _CompactActivityHeader extends StatelessWidget {
                     color: status == TRChatToolStatus.denied
                         ? TRTextColor.muted
                         : TRTextColor.warning,
+                    truncate: true,
+                  ),
+                ),
+              ],
+              if (secondary case final text? when text.isNotEmpty) ...[
+                const SizedBox(width: TRGeneratedSpacing.sm),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth / 3,
+                  ),
+                  child: TRText(
+                    text,
+                    variant: variant,
+                    color: TRTextColor.muted,
                     truncate: true,
                   ),
                 ),
@@ -672,6 +724,169 @@ class _CompactActivityHeader extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Stacks a header and its details, and holds the header [inset] below the top
+/// of the enclosing viewport while the details scroll beneath it. The header
+/// never leaves the bounds of its own disclosure.
+class _PinnedDisclosure extends MultiChildRenderObjectWidget {
+  _PinnedDisclosure({
+    super.key,
+    required this.position,
+    required this.inset,
+    required this.color,
+    required Widget header,
+    required Widget details,
+  }) : super(children: [header, details]);
+  final ScrollPosition? position;
+  final double? inset;
+  final Color color;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderPinnedDisclosure(position, inset, color);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderPinnedDisclosure renderObject,
+  ) => renderObject.update(position, inset, color);
+}
+
+class _PinnedParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderPinnedDisclosure extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _PinnedParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _PinnedParentData> {
+  _RenderPinnedDisclosure(this._position, this._inset, this._color);
+  ScrollPosition? _position;
+  double? _inset;
+  Color _color;
+
+  void update(ScrollPosition? position, double? inset, Color color) {
+    if (position != _position) {
+      if (attached) {
+        _position?.removeListener(_scrolled);
+        position?.addListener(_scrolled);
+      }
+      _position = position;
+    }
+    if (inset == _inset && color == _color) return;
+    _inset = inset;
+    _color = color;
+    markNeedsPaint();
+    markNeedsSemanticsUpdate();
+  }
+
+  void _scrolled() {
+    if (_inset == null) return;
+    markNeedsPaint();
+    markNeedsSemanticsUpdate();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _position?.addListener(_scrolled);
+  }
+
+  @override
+  void detach() {
+    _position?.removeListener(_scrolled);
+    super.detach();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _PinnedParentData) {
+      child.parentData = _PinnedParentData();
+    }
+  }
+
+  double get _shift {
+    final inset = _inset;
+    final header = firstChild;
+    final viewport = RenderAbstractViewport.maybeOf(this);
+    if (inset == null || header == null || viewport == null) return 0;
+    final top = localToGlobal(Offset.zero, ancestor: viewport).dy;
+    final room = size.height - header.size.height;
+    return room <= 0 ? 0 : (inset - top).clamp(0.0, room);
+  }
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth;
+    final inner = BoxConstraints.tightFor(width: width);
+    var y = 0.0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      child.layout(inner, parentUsesSize: true);
+      (child.parentData! as _PinnedParentData).offset = Offset(0, y);
+      y += child.size.height;
+    }
+    size = constraints.constrain(Size(width, y));
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _sum(width);
+  @override
+  double computeMaxIntrinsicHeight(double width) => _sum(width);
+  double _sum(double width) {
+    var height = 0.0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      height += child.getMaxIntrinsicHeight(width);
+    }
+    return height;
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final inner = BoxConstraints.tightFor(width: constraints.maxWidth);
+    var height = 0.0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      height += child.getDryLayout(inner).height;
+    }
+    return constraints.constrain(Size(constraints.maxWidth, height));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final header = firstChild!;
+    final details = childAfter(header)!;
+    context.paintChild(
+      details,
+      offset + (details.parentData! as _PinnedParentData).offset,
+    );
+    final shift = _shift;
+    final at = offset + Offset(0, shift);
+    // Only cover the details while they actually pass beneath the header.
+    if (shift > 0) {
+      context.canvas.drawRect(at & header.size, Paint()..color = _color);
+    }
+    context.paintChild(header, at);
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    super.applyPaintTransform(child, transform);
+    if (child == firstChild) transform.translateByDouble(0, _shift, 0, 1);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final header = firstChild!;
+    final details = childAfter(header)!;
+    bool hit(RenderBox child, Offset at) => result.addWithPaintOffset(
+      offset: at,
+      position: position,
+      hitTest: (result, local) => child.hitTest(result, position: local),
+    );
+    final at = Offset(0, _shift);
+    if (hit(header, at)) return true;
+    // A pinned header is opaque: never press a step hidden behind it.
+    if ((at & header.size).contains(position)) return false;
+    return hit(details, (details.parentData! as _PinnedParentData).offset);
   }
 }
 

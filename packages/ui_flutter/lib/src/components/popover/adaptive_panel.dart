@@ -89,7 +89,8 @@ class _TRAdaptivePanelState extends State<TRAdaptivePanel> {
 
   bool get _isOpen => _popover || _sheet;
   bool get _compact =>
-      MediaQuery.sizeOf(context).width < TRGeneratedMeasurements.floatingSheetBreakpoint;
+      MediaQuery.sizeOf(context).width <
+      TRGeneratedMeasurements.floatingSheetBreakpoint;
 
   @override
   void initState() {
@@ -262,31 +263,51 @@ class _TRAdaptivePanelState extends State<TRAdaptivePanel> {
 }
 
 /// Shows details that no trigger anchors, e.g. from a menu or a toolbar: a
-/// dialog on wide screens and a bottom sheet on compact ones.
+/// dialog on wide screens and a bottom sheet on compact ones. An open panel
+/// changes form with the window and keeps its route and result.
+///
+/// Use [TRDialogSize.large] when the content changes while open. The dialog
+/// and the sheet then keep one height, so their actions stay put.
 Future<T?> showTRPanel<T>({
   required BuildContext context,
   required Widget title,
   required WidgetBuilder contentBuilder,
   WidgetBuilder? actionsBuilder,
+  TRDialogSize size = TRDialogSize.standard,
 }) {
-  final compact =
-      MediaQuery.sizeOf(context).width < TRGeneratedMeasurements.floatingSheetBreakpoint;
-  if (!compact) {
-    return showTRDialog<T>(
-      context: context,
-      builder: (context) => TRDialog(
+  bool compact(BuildContext context) =>
+      MediaQuery.sizeOf(context).width <
+      TRGeneratedMeasurements.floatingSheetBreakpoint;
+  // Keeps scroll offsets and other content state when the form changes.
+  final content = GlobalKey();
+  Widget surface(BuildContext context) {
+    final body = Builder(key: content, builder: contentBuilder);
+    final actions = actionsBuilder?.call(context);
+    if (!compact(context)) {
+      return SafeArea(
+        child: TRDialog(
+          size: size,
+          title: title,
+          content: body,
+          actions: actions,
+        ),
+      );
+    }
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: TRDrawer(
+        maxExtent: TRGeneratedMeasurements.floatingSheetExtent,
+        snapPoints: size == TRDialogSize.standard
+            ? null
+            : const [TRGeneratedMeasurements.floatingSheetExtent],
         title: title,
-        content: Builder(builder: contentBuilder),
-        actions: actionsBuilder?.call(context),
+        content: body,
+        actions: actions,
       ),
     );
   }
-  return showTRDrawer<T>(
-    context: context,
-    builder: (context) => TRDrawer(
-      title: title,
-      content: Builder(builder: contentBuilder),
-      actions: actionsBuilder?.call(context),
-    ),
-  );
+
+  return compact(context)
+      ? showTRDrawer<T>(context: context, builder: surface)
+      : showTRDialog<T>(context: context, useSafeArea: false, builder: surface);
 }

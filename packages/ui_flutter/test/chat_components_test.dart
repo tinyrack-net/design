@@ -89,13 +89,16 @@ void main() {
       final a = t.getRect(rows.first), b = t.getRect(rows.last);
       expect(a.bottom, b.top);
       expect(a.height, b.height);
-      // Joined rows keep one text pitch; the running glyph leads its label.
+      // Joined rows keep one text pitch and one text edge in every state.
       expect(
         t.getCenter(find.text('Read')).dy -
             t.getCenter(find.text('Inspect')).dy,
         TRControlMetrics.heightOf(TRUiSize.md),
       );
-      expect(t.getRect(find.text('Read')).left, b.left);
+      expect(
+        t.getRect(find.text('Read')).left,
+        t.getRect(find.text('Inspect')).left,
+      );
       expect(
         t.getRect(find.byType(TRSpinner)).left,
         greaterThanOrEqualTo(a.left),
@@ -142,10 +145,10 @@ void main() {
           direction == TextDirection.ltr
               ? label.left - row.left
               : row.right - label.right,
-          0,
+          24,
         );
         expect(find.byIcon(LucideIcons.file), findsNothing);
-        expect(find.byIcon(LucideIcons.check), findsNothing);
+        expect(find.byIcon(LucideIcons.check), findsOneWidget);
         expect(find.bySemanticsLabel('Read, README.md, Done'), findsOneWidget);
         expect(row.height, scale == 1 ? 44 : greaterThanOrEqualTo(44));
       }
@@ -243,6 +246,139 @@ void main() {
       t.getRect(find.text('Output')).left,
       t.getRect(find.text('Step 1')).left,
     );
+  });
+
+  testWidgets('every state shares one text edge and one trailing edge', (
+    t,
+  ) async {
+    for (final direction in TextDirection.values) {
+      await t.pumpWidget(
+        _app(
+          Directionality(
+            textDirection: direction,
+            child: SizedBox(
+              width: 340,
+              child: Column(
+                children: [
+                  for (final status in TRChatToolStatus.values)
+                    TRChatToolDisclosure(
+                      compact: true,
+                      icon: LucideIcons.terminal,
+                      label: status.name,
+                      secondaryLabel: '12s',
+                      status: status,
+                      statusLabel: 'State',
+                      details: const Text('Details'),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      double lead(Rect r) => direction == TextDirection.ltr ? r.left : -r.right;
+      expect({
+        for (final s in TRChatToolStatus.values)
+          lead(t.getRect(find.text(s.name))),
+      }, hasLength(1));
+      final times = find.text('12s');
+      expect({
+        for (var i = 0; i < 4; i++)
+          direction == TextDirection.ltr
+              ? t.getRect(times.at(i)).right
+              : t.getRect(times.at(i)).left,
+      }, hasLength(1));
+    }
+  });
+
+  testWidgets('nested steps show a long target on their own line', (t) async {
+    await t.pumpWidget(
+      _app(
+        SizedBox(
+          width: 320,
+          child: TRChatToolDisclosure.action(
+            nested: true,
+            icon: LucideIcons.terminal,
+            label: 'Run command',
+            subject: 'git worktree add ${'long ' * 40}',
+            secondaryLabel: '12s',
+            status: TRChatToolStatus.failed,
+            statusLabel: 'Failed',
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+    final label = t.getRect(find.text('Run command'));
+    final target = t.getRect(find.textContaining('git worktree'));
+    expect(target.left, label.left);
+    expect(target.top, greaterThanOrEqualTo(label.bottom));
+    expect(target.right, lessThan(t.getRect(find.text('Failed')).left));
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('a pinned header stays reachable and closes in place', (t) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    var steps = 0;
+    await t.pumpWidget(
+      MaterialApp(
+        theme: TinyrackTheme.light(),
+        home: Scaffold(
+          body: ListView(
+            controller: scroll,
+            children: [
+              const SizedBox(height: 200),
+              TRChatToolDisclosure(
+                compact: true,
+                pinnedInset: 60,
+                defaultOpen: true,
+                icon: LucideIcons.layers,
+                label: 'Group',
+                status: TRChatToolStatus.succeeded,
+                statusLabel: 'Done',
+                details: Column(
+                  children: [
+                    for (var i = 0; i < 60; i++)
+                      TRChatToolDisclosure.action(
+                        nested: true,
+                        icon: LucideIcons.file,
+                        label: 'Step $i',
+                        status: TRChatToolStatus.succeeded,
+                        statusLabel: 'Done',
+                        onPressed: () => steps++,
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 1200),
+            ],
+          ),
+        ),
+      ),
+    );
+    final group = find.text('Group');
+    final rest = t.getTopLeft(group).dy;
+    scroll.jumpTo(100);
+    await t.pump();
+    expect(t.getTopLeft(group).dy, rest - 100);
+    scroll.jumpTo(900);
+    await t.pump();
+    final pinned = t.getTopLeft(group).dy;
+    expect(pinned, rest - 200 + 60);
+    // The header covers the steps beneath it and still takes the press.
+    await t.tapAt(t.getCenter(group));
+    await t.pumpAndSettle();
+    expect(steps, 0);
+    expect(find.text('Step 0'), findsNothing);
+    expect(t.getTopLeft(group).dy, closeTo(pinned, 1));
+
+    // It never leaves the bounds of its own disclosure.
+    await t.tapAt(t.getCenter(group));
+    await t.pumpAndSettle();
+    scroll.jumpTo(60 * 32 + 200 - 40);
+    await t.pump();
+    expect(t.getTopLeft(group).dy, lessThan(pinned));
   });
 
   testWidgets(

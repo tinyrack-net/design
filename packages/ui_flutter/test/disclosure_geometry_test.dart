@@ -661,7 +661,8 @@ void main() {
       await tester.tap(find.text('Run'));
       await tester.pumpAndSettle();
       final details = tester.getRect(find.text('Result'));
-      expect(details.left - label.left, 12); // Inset from the group rule.
+      expect(details.left - header.left, 12); // Inset from the group rule.
+      expect(label.left - header.left, 24); // After the status rail.
       expect(tester.getRect(row).bottom - details.bottom, 12);
     });
   }
