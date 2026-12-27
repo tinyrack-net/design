@@ -642,10 +642,14 @@ class _CompactActivityHeader extends StatelessWidget {
                 width: TRGeneratedControlMetrics.mdIconSize,
                 child: Center(
                   child: _TRChatStatusGlyph(
-                    icon: status == TRChatToolStatus.succeeded
-                        ? LucideIcons.check
-                        : null,
+                    // One failed step is ordinary: the work goes on after it.
+                    icon: switch (status) {
+                      TRChatToolStatus.succeeded => LucideIcons.check,
+                      TRChatToolStatus.failed => LucideIcons.x,
+                      _ => null,
+                    },
                     status: status,
+                    quiet: true,
                   ),
                 ),
               ),
@@ -690,9 +694,7 @@ class _CompactActivityHeader extends StatelessWidget {
                   child: TRText(
                     problem,
                     variant: variant,
-                    color: status == TRChatToolStatus.denied
-                        ? TRTextColor.muted
-                        : TRTextColor.warning,
+                    color: TRTextColor.muted,
                     truncate: true,
                   ),
                 ),
@@ -1180,7 +1182,14 @@ class _ActivityLabel extends StatelessWidget {
 /// static loader glyph next to shimmering text reads as stuck: the eye looks
 /// for rotation in a loader shape. Reduced motion keeps the static glyph.
 class _TRChatStatusGlyph extends StatelessWidget {
-  const _TRChatStatusGlyph({required this.icon, required this.status});
+  const _TRChatStatusGlyph({
+    required this.icon,
+    required this.status,
+    this.quiet = false,
+  });
+
+  /// Tell states apart by shape alone, as in compact history.
+  final bool quiet;
 
   final IconData? icon;
   final TRChatToolStatus status;
@@ -1198,7 +1207,9 @@ class _TRChatStatusGlyph extends StatelessWidget {
     return Icon(
       icon ?? _statusIcon(status),
       size: TRVisualSize.sm.iconSize,
-      color: _statusColor(context.tinyrackTheme, status),
+      color: quiet
+          ? context.tinyrackTheme.textMuted
+          : _statusColor(context.tinyrackTheme, status),
     );
   }
 }

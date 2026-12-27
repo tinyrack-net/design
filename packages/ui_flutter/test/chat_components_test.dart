@@ -234,11 +234,14 @@ void main() {
     // The group names its problems instead of repeating a generic status.
     expect(find.text('Failed'), findsOneWidget);
     final theme = t.element(find.text('1 failed')).tinyrackTheme;
-    expect(
-      t.widget<Text>(find.text('1 failed')).style!.color,
-      theme.warningForeground,
-    );
+    expect(t.widget<Text>(find.text('1 failed')).style!.color, theme.textMuted);
     expect(t.widget<Text>(find.text('Group')).style!.color, theme.textMuted);
+    // A failed step differs in shape and wording, never in alarm.
+    final crosses = find.byIcon(LucideIcons.x);
+    expect(crosses, findsNWidgets(2));
+    for (final icon in t.widgetList<Icon>(crosses)) {
+      expect(icon.color, theme.textMuted);
+    }
     expect(find.bySemanticsLabel('Group, 1 failed, Failed'), findsOneWidget);
     await t.tap(find.text('Step 1'));
     await t.pumpAndSettle();
