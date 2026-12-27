@@ -1,6 +1,5 @@
 ## Unreleased
 - Fill a primary solid icon in a session header, including `TRPaneAction(iconOnly: true)`. Unavailable commands rest on the neutral surface with dimmed ink, and loading keeps the fill behind the spinner. Labelled commands stay neutral. The Web package has no pane header, so it has no counterpart.
-||||||| parent of 7801aa38 (feat(flutter): align chat tool rows and adapt open panels)
 - Put compact `TRChatToolDisclosure` rows on fixed rails: status glyph first, then the text, with problems, `secondaryLabel` and the chevron at the end. `nested` rows show `subject` on a second line. Add `pinnedInset` to keep an open header in view while its details scroll.
 - Let an open `showTRPanel` change between dialog and sheet with the window, and accept a `TRDialogSize`.
 - **Breaking:** Remove `TRDialogPlacement`. Dialogs and alert dialogs are always centered; use `TRDrawer` for edge panels.
