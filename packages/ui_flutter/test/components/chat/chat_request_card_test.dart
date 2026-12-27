@@ -357,8 +357,60 @@ void main() {
     expect(find.text('Allow'), findsNothing);
     expect(
       tester.getSize(find.byType(TRChatRequestCard)).height,
-      lessThan(TRControlMetrics.heightOf(TRUiSize.md)),
+      TRControlMetrics.heightOf(TRUiSize.md),
     );
+  });
+
+  testWidgets('an answered request shares the rhythm of activity rows', (
+    tester,
+  ) async {
+    TRChatToolDisclosure row(String label, {bool before = false}) =>
+        TRChatToolDisclosure(
+          compact: true,
+          joinBefore: before,
+          joinAfter: !before,
+          icon: LucideIcons.terminal,
+          label: label,
+          status: TRChatToolStatus.succeeded,
+          statusLabel: 'Done',
+          details: const Text('Output'),
+        );
+    Future<void> show(String title) => tester.pumpWidget(
+      _app(
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            row('Before'),
+            TRChatRequestCard(
+              icon: LucideIcons.messageCircleQuestionMark,
+              title: title,
+              resolvedLabel: 'Yes',
+            ),
+            row('After', before: true),
+          ],
+        ),
+      ),
+    );
+    await show('Go?');
+    Rect at(String text) => tester.getRect(find.textContaining(text));
+    expect(at('Go?').left, at('Before').left);
+    expect(at('Go?').height, at('Before').height);
+    expect(at('Go?').center.dy - at('Before').center.dy, closeTo(32, 0.5));
+    expect(at('After').center.dy - at('Go?').center.dy, closeTo(32, 0.5));
+    final above = at('Go?').top - at('Before').bottom;
+
+    await show('Long question ' * 12);
+    final long = at('Long question');
+    expect(long.top - at('Before').bottom, lessThanOrEqualTo(above));
+    expect(
+      long.top - at('Before').bottom,
+      closeTo(at('After').top - long.bottom, 0.5),
+    );
+    final icon = tester.getRect(
+      find.byIcon(LucideIcons.messageCircleQuestionMark),
+    );
+    expect(icon.center.dy, closeTo(long.top + at('Before').height / 2, 1));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('actions wrap on a narrow card instead of overflowing', (

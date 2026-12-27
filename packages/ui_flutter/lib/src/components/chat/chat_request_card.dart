@@ -77,7 +77,9 @@ class TRChatRequestCard extends StatelessWidget {
   /// actions that change something, danger for destructive ones.
   final TRIntent intent;
 
-  /// Set once the request is answered; the card then shows only this line.
+  /// Set once the request is answered; the card then shows only this line. It
+  /// has the metrics of a joined compact activity row, so place it next to
+  /// those rows without a gap.
   final String? resolvedLabel;
 
   /// Icon for the resolved line; defaults to [icon].
@@ -88,6 +90,11 @@ class TRChatRequestCard extends StatelessWidget {
     final colors = context.tinyrackTheme;
     final resolved = resolvedLabel;
     if (resolved != null) {
+      // One rhythm with the compact activity rows it sits between.
+      final variant = TRUiDensityScope.of(context) == TRUiDensity.comfortable
+          ? TRTextVariant.caption
+          : TRTextVariant.bodySm;
+      final style = TRTypography.resolve(context, variant);
       return Align(
         heightFactor: 1,
         alignment: AlignmentDirectional.topStart,
@@ -95,29 +102,42 @@ class TRChatRequestCard extends StatelessWidget {
           container: true,
           label: '$title. $resolved',
           excludeSemantics: true,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: TRGeneratedSpacing.xs,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: TRGeneratedControlMetrics.mdHeight,
             ),
-            child: Row(
-              spacing: TRSpacing.small,
-              children: [
-                SizedBox(
-                  width: TRGeneratedControlMetrics.mdIconSize,
-                  child: Icon(
-                    resolvedIcon ?? icon,
-                    size: TRGeneratedControlMetrics.mdIconSize,
-                    color: colors.textMuted,
-                  ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: TRGeneratedSpacing.xs,
+              ),
+              child: Center(
+                heightFactor: 1,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: TRSpacing.small,
+                  children: [
+                    // Centered on the first line, however far the text wraps.
+                    SizedBox(
+                      width: TRGeneratedControlMetrics.mdIconSize,
+                      height: MediaQuery.textScalerOf(
+                        context,
+                      ).scale(style.fontSize! * style.height!),
+                      child: Icon(
+                        resolvedIcon ?? icon,
+                        size: TRVisualSize.sm.iconSize,
+                        color: colors.textMuted,
+                      ),
+                    ),
+                    Expanded(
+                      child: TRText(
+                        '$title · $resolved',
+                        variant: variant,
+                        color: TRTextColor.muted,
+                      ),
+                    ),
+                  ],
                 ),
-                Expanded(
-                  child: TRText(
-                    '$title · $resolved',
-                    variant: TRTextVariant.bodySm,
-                    color: TRTextColor.muted,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
