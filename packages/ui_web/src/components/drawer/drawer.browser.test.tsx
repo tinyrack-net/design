@@ -6,6 +6,9 @@ import { render } from 'vitest-browser-react';
 import { openedRect, settledRect } from '../../../test-support/motion.ts';
 import { createDrawerHandle, TRDrawer, TRDrawerBackdrop } from './index.js';
 
+/** Fractional text layout may round a flush edge past the viewport. */
+const subpixel = 0.01;
+
 function TypedHandleFixture() {
   const handle = createDrawerHandle<{ title: string }>();
 
@@ -593,7 +596,7 @@ test('23 keeps bottom drawer content scrollable above the safe area', async () =
   // few frames and keeps the assertion correct if this fixture ever switches to
   // the trigger path.
   const popupRect = await openedRect(popup as HTMLElement);
-  expect(popupRect.bottom).toBeLessThanOrEqual(window.innerHeight);
+  expect(popupRect.bottom).toBeLessThanOrEqual(window.innerHeight + subpixel);
   expect(getComputedStyle(content as HTMLElement).overflowY).toBe('auto');
   expect(
     Number.parseFloat(getComputedStyle(content as HTMLElement).paddingBottom),
@@ -601,7 +604,7 @@ test('23 keeps bottom drawer content scrollable above the safe area', async () =
   const closeRect = await settledRect(
     document.querySelector('.tr-drawer-close') as HTMLElement,
   );
-  expect(closeRect.bottom).toBeLessThanOrEqual(window.innerHeight);
+  expect(closeRect.bottom).toBeLessThanOrEqual(window.innerHeight + subpixel);
 });
 
 test('24 lands a trigger-opened bottom drawer inside the viewport', async () => {
@@ -631,6 +634,6 @@ test('24 lands a trigger-opened bottom drawer inside the viewport', async () => 
   // and `getAnimations()` reports nothing at that instant, so waiting on
   // animations alone would not catch it. Only settling on a stable box does.
   const settled = await openedRect(popup as HTMLElement);
-  expect(settled.bottom).toBeLessThanOrEqual(window.innerHeight);
+  expect(settled.bottom).toBeLessThanOrEqual(window.innerHeight + subpixel);
   expect(settled.height).toBeGreaterThan(0);
 });

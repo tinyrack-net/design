@@ -521,7 +521,7 @@ test('tracks Tinyrack light and dark themes without re-highlighting', async () =
   await expect
     .poll(() => renderedThemeColors(ref.current))
     .toEqual({
-      background: 'rgb(10, 12, 16)',
+      background: 'rgb(1, 4, 9)',
       token: 'rgb(255, 148, 146)',
     });
   expect(ref.current?.innerHTML).toBe(highlightedMarkup);

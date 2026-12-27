@@ -7,11 +7,12 @@ import { renderToString } from 'react-dom/server.browser';
 import { expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
+import { openedRect } from '../../../test-support/motion.ts';
 import { TRTabs } from '../tabs/index.js';
 import { TRDialog, type TRDialogPopupProps, TRDialogRoot } from './index.js';
 
 const invalidSize: TRDialogPopupProps = {
-  // @ts-expect-error TRDialog.Popup no longer exposes a size recipe.
+  // @ts-expect-error Only the named sizes shared with Flutter are accepted.
   size: 'sm',
 };
 void invalidSize;
@@ -251,8 +252,7 @@ test('portals into a custom container and stays centered in the viewport', async
     );
     const popup = portalContainer.querySelector<HTMLElement>('.tr-dialog-box');
     if (popup === null) throw new Error('Expected the portaled dialog popup.');
-    await expect.poll(() => getComputedStyle(popup).opacity).toBe('1');
-    const bounds = popup.getBoundingClientRect();
+    const bounds = await openedRect(popup);
     expect(bounds.left).toBeGreaterThanOrEqual(0);
     expect(bounds.left).toBeCloseTo(window.innerWidth - bounds.right, 0);
     expect(bounds.top).toBeCloseTo(window.innerHeight - bounds.bottom, 0);
