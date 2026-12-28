@@ -1,4 +1,5 @@
 ## Unreleased
+- Keep keyboard focus in searchable `TRSelect` fields when the pointer moves over options.
 - Distinguish selected text from editing and selected-row backgrounds with a dedicated light/dark highlight shared with Web.
 - Keep the free-answer field inset inside its painted background without moving the option labels. Give split-view dividers a centered grip and pointer, drag and keyboard focus feedback.
 - Show the rotating chevron on nested compact `TRChatToolDisclosure` rows. Set `inlineSubject` to keep the target on the label line. The Web package has no corresponding chat disclosure.

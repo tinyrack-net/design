@@ -57,6 +57,7 @@ class _TRSelectPanel<T> extends StatelessWidget {
       primary: false,
       padding: optionsPadding,
       child: _TRSelectOptions<T>(
+        searchable: searchable,
         items: items,
         selectedValue: selectedValue,
         interactive: interactive,

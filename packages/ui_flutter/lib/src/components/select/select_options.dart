@@ -10,6 +10,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
     required this.items,
     required this.selectedValue,
     required this.interactive,
+    required this.searchable,
     required this.noResultsText,
     required this.onSelected,
     required this.uiSize,
@@ -23,6 +24,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
   final List<TRSelectItem<T>> items;
   final T? selectedValue;
   final bool interactive;
+  final bool searchable;
 
   final String noResultsText;
   final ValueChanged<T?> onSelected;
@@ -87,6 +89,8 @@ class _TRSelectOptions<T> extends StatelessWidget {
         // Select owns both presentations. Never close an unrelated ancestor
         // menu when a Select happens to be composed inside one.
         closeOnActivate: false,
+        // Hover should highlight rows without interrupting search input.
+        requestFocusOnHover: !searchable,
         focusNode: focusNodes?[index],
         leadingIcon: item.leading,
         onPressed: enabled ? () => onSelected(item.value) : null,

@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +42,28 @@ Future<void> _open(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('hovering options keeps search focused and accepts more input', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(const TRSelect<String>(items: _items, searchable: true)),
+    );
+    await _open(tester);
+    await tester.enterText(_searchField, 'a');
+    await tester.pumpAndSettle();
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.focusNode.hasPrimaryFocus, isTrue);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(_searchField));
+    await mouse.moveTo(tester.getCenter(_option('Beta')));
+    await tester.pumpAndSettle();
+    expect(field.focusNode.hasPrimaryFocus, isTrue);
+    tester.testTextInput.enterText('al');
+    await tester.pumpAndSettle();
+    expect(_option('Alpha'), findsOneWidget);
+    expect(_option('Beta'), findsNothing);
+  });
   testWidgets('a plain select shows no search field', (tester) async {
     await tester.pumpWidget(_app(const TRSelect<String>(items: _items)));
 
