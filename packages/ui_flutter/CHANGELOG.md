@@ -1,4 +1,5 @@
 ## Unreleased
+- Show the rotating chevron on nested compact `TRChatToolDisclosure` rows. Set `inlineSubject` to keep the target on the label line. The Web package has no corresponding chat disclosure.
 - Give an answered `TRChatRequestCard` the text size, icon rail and height of a joined compact activity row, with its icon on the first line of wrapped text.
 - Add `TRCodeBlock.title`, a header row that also holds `trailing`, so stacked blocks share one action rail and code keeps the full width. Add `placeholder` for blank or pending content. The Web block has no action slot, so it has no counterpart.
 - Keep failed steps quiet in compact `TRChatToolDisclosure` history: a muted cross and muted text instead of danger and amber. Standard rows keep their status colors.

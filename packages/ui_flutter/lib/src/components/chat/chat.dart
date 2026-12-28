@@ -290,6 +290,7 @@ class TRChatToolDisclosure extends StatefulWidget {
     this.compactSuccess = false,
     this.compact = false,
     this.nested = false,
+    this.inlineSubject = false,
     this.joinBefore = false,
     this.joinAfter = false,
     this.issueLabel,
@@ -311,6 +312,7 @@ class TRChatToolDisclosure extends StatefulWidget {
     this.compact = true,
     this.compactSuccess = true,
     this.nested = false,
+    this.inlineSubject = false,
     this.joinBefore = false,
     this.joinAfter = false,
     this.issueLabel,
@@ -353,6 +355,10 @@ class TRChatToolDisclosure extends StatefulWidget {
 
   /// A compact row listed inside another disclosure's details.
   final bool nested;
+
+  /// Keep a nested compact target beside its label, truncating before the
+  /// trailing status and chevron. The row remains a single accessible button.
+  final bool inlineSubject;
 
   /// Keeps the header of an open disclosure this far below the top of the
   /// enclosing viewport while its details scroll, so it can always be closed.
@@ -486,10 +492,8 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
                             issue: widget.issueLabel,
                             status: widget.status,
                             statusLabel: widget.statusLabel,
-                            stacked: widget.nested,
-                            open: widget.nested && widget.onPressed == null
-                                ? null
-                                : open,
+                            stacked: widget.nested && !widget.inlineSubject,
+                            open: open,
                           )
                         : _ActivityHeader(
                             label: displayLabel,

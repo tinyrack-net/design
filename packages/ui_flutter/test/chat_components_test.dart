@@ -294,6 +294,73 @@ void main() {
     }
   });
 
+  testWidgets(
+    'nested tool chevrons track expansion on the same rail as actions',
+    (t) async {
+      for (final direction in TextDirection.values) {
+        await t.pumpWidget(
+          _app(
+            Directionality(
+              textDirection: direction,
+              child: SizedBox(
+                width: 320,
+                child: Column(
+                  children: [
+                    const TRChatToolDisclosure(
+                      nested: true,
+                      inlineSubject: true,
+                      compact: true,
+                      icon: LucideIcons.terminal,
+                      label: 'Run',
+                      subject: 'flutter test',
+                      status: TRChatToolStatus.succeeded,
+                      statusLabel: 'Done',
+                      details: Text('Output'),
+                    ),
+                    TRChatToolDisclosure.action(
+                      nested: true,
+                      inlineSubject: true,
+                      icon: LucideIcons.file,
+                      label: 'Read',
+                      subject: 'README.md',
+                      status: TRChatToolStatus.succeeded,
+                      statusLabel: 'Done',
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        final arrows = find.byType(AnimatedRotation);
+        final run = find.text('Run flutter test');
+        final read = find.text('Read README.md');
+        expect(t.getSize(run).height, t.getSize(read).height);
+        expect(t.getCenter(run).dy, t.getCenter(arrows.first).dy);
+        expect(t.getCenter(read).dy, t.getCenter(arrows.last).dy);
+        expect(
+          find.bySemanticsLabel('Run, flutter test, Done'),
+          findsOneWidget,
+        );
+        expect(arrows, findsNWidgets(2));
+        expect(t.getCenter(arrows.first).dx, t.getCenter(arrows.last).dx);
+        expect(t.widget<AnimatedRotation>(arrows.first).turns, 0);
+        await t.tap(arrows.first);
+        await t.pumpAndSettle();
+        expect(find.text('Output'), findsOneWidget);
+        expect(
+          t.widget<AnimatedRotation>(arrows.first).turns,
+          direction == TextDirection.ltr ? .25 : -.25,
+        );
+        expect(t.widget<AnimatedRotation>(arrows.last).turns, 0);
+        await t.tap(arrows.first);
+        await t.pumpAndSettle();
+        expect(t.widget<AnimatedRotation>(arrows.first).turns, 0);
+      }
+    },
+  );
+
   testWidgets('nested steps show a long target on their own line', (t) async {
     await t.pumpWidget(
       _app(
