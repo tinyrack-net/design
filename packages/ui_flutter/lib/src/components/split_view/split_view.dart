@@ -42,6 +42,9 @@ class TRSplitView extends StatefulWidget {
 
 class _TRSplitViewState extends State<TRSplitView> {
   final FocusNode _focusNode = FocusNode();
+  bool _hovered = false;
+  bool _focused = false;
+  bool _dragging = false;
   double? _dragRatio;
   double? _lastReportedRatio;
 
@@ -176,17 +179,42 @@ class _TRSplitViewState extends State<TRSplitView> {
       _report(next, available);
     }
 
-    void finish() {
-      final value = _lastReportedRatio ?? ratio;
-      widget.onRatioChangeEnd?.call(value);
-      setState(() => _dragRatio = null);
+    void resetDrag() {
+      setState(() {
+        _dragging = false;
+        _dragRatio = null;
+        _lastReportedRatio = null;
+      });
     }
 
+    void startDrag(DragStartDetails _) => setState(() => _dragging = true);
+    void cancelDrag() {
+      if (_dragging) resetDrag();
+    }
+
+    void finish() {
+      widget.onRatioChangeEnd?.call(_lastReportedRatio ?? ratio);
+      resetDrag();
+    }
+
+    final active = _dragging || _focused;
+    final lineColor = active
+        ? colors.focus
+        : _hovered
+        ? colors.borderStrong
+        : colors.border;
+    final gripColor = active
+        ? colors.focus
+        : _hovered
+        ? colors.text
+        : colors.textMuted;
+    const thickness = TRGeneratedSpacing.xs;
+    const length = TRGeneratedSpacing.size2xl;
     final line = Center(
       child: SizedBox(
         width: horizontal ? TRGeneratedBorders.defaultWidth : double.infinity,
         height: horizontal ? double.infinity : TRGeneratedBorders.defaultWidth,
-        child: ColoredBox(color: colors.border),
+        child: ColoredBox(color: lineColor),
       ),
     );
     return Semantics(
@@ -205,6 +233,7 @@ class _TRSplitViewState extends State<TRSplitView> {
       },
       child: Focus(
         focusNode: _focusNode,
+        onFocusChange: (value) => setState(() => _focused = value),
         onKeyEvent: (_, event) {
           if (event is! KeyDownEvent) return KeyEventResult.ignored;
           final increase = horizontal
@@ -220,10 +249,16 @@ class _TRSplitViewState extends State<TRSplitView> {
         },
         child: MouseRegion(
           cursor: cursor,
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
           child: GestureDetector(
             key: const ValueKey<String>('tr-split-view-separator'),
             behavior: HitTestBehavior.opaque,
             onTap: _focusNode.requestFocus,
+            onHorizontalDragStart: horizontal ? startDrag : null,
+            onHorizontalDragCancel: horizontal ? cancelDrag : null,
+            onVerticalDragStart: horizontal ? null : startDrag,
+            onVerticalDragCancel: horizontal ? null : cancelDrag,
             onHorizontalDragUpdate: horizontal
                 ? (details) => adjust(details.delta.dx)
                 : null,
@@ -232,7 +267,25 @@ class _TRSplitViewState extends State<TRSplitView> {
                 ? null
                 : (details) => adjust(details.delta.dy),
             onVerticalDragEnd: horizontal ? null : (_) => finish(),
-            child: line,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                line,
+                SizedBox(
+                  width: horizontal ? thickness : length,
+                  height: horizontal ? length : thickness,
+                  child: DecoratedBox(
+                    key: const ValueKey('tr-split-view-grip'),
+                    decoration: BoxDecoration(
+                      color: gripColor,
+                      borderRadius: BorderRadius.circular(
+                        TRGeneratedRadii.full,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

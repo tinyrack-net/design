@@ -494,12 +494,10 @@ abstract final class TinyrackTheme {
         color: colors.text,
         size: TRGeneratedControlMetrics.mdIconSize,
       ),
-      // Selection is otherwise drawn with Material's default accent, which is
-      // outside the token set. The highlight paints behind the glyphs, so the
-      // opaque selected-surface token is the right fill for it.
+      // Text ranges must stand out even on editing and selected rows.
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: colors.text,
-        selectionColor: colors.surfaceSelected,
+        selectionColor: generated.textSelection,
         selectionHandleColor: colors.focus,
       ),
       inputDecorationTheme: InputDecorationThemeData(

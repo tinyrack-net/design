@@ -84,8 +84,32 @@ void main() {
           Rect text(String s) => t.getRect(find.text(s));
           final label = text('News');
           expect(start(text('Other')), closeTo(start(label), .01));
+          final frame = find
+              .descendant(
+                of: find.byType(TRTextField),
+                matching: find.byType(AnimatedContainer),
+              )
+              .first;
+          final resting = t.getRect(frame);
+          final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+          await mouse.addPointer(location: resting.center);
+          addTearDown(mouse.removePointer);
+          await t.pumpAndSettle();
+          void checkInsets() {
+            final surface = t.getRect(frame);
+            final editor = t.getRect(find.byType(EditableText));
+            expect(surface, resting);
+            expectEqualGaps([
+              editor.left - surface.left,
+              surface.right - editor.right,
+            ]);
+            expectVerticallyCentered(surface, editor);
+          }
+
+          checkInsets();
           await t.enterText(find.byType(EditableText), 'Typed');
           await t.pumpAndSettle();
+          checkInsets();
           expect(
             start(t.getRect(find.byType(EditableText))),
             closeTo(start(label), .01),

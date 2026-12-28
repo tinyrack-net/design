@@ -8,6 +8,17 @@
   color: var(--tinyrack-text);
 }
 
+:where(
+  :root,
+  [data-theme="tinyrack-light"],
+  [data-theme="tinyrack-dark"],
+  input,
+  textarea
+)::selection {
+  background-color: var(--tinyrack-text-selection);
+  color: var(--tinyrack-text);
+}
+
 @theme static {
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
@@ -184,6 +195,7 @@
   --color-tinyrack-surface: var(--tinyrack-surface);
   --color-tinyrack-surface-muted: var(--tinyrack-surface-muted);
   --color-tinyrack-surface-hover: var(--tinyrack-surface-hover);
+  --color-tinyrack-text-selection: var(--tinyrack-text-selection);
   --color-tinyrack-surface-selected: var(--tinyrack-surface-selected);
   --color-tinyrack-surface-pressed: var(--tinyrack-surface-pressed);
   --color-tinyrack-surface-floating: var(--tinyrack-surface-floating);

@@ -367,7 +367,29 @@ void main() {
 
       expect(selection.cursorColor, tokens.text);
       expect(selection.selectionHandleColor, tokens.focus);
-      expect(selection.selectionColor, tokens.surfaceSelected);
+      expect(selection.selectionColor, tokens.textSelection);
+      double contrast(Color a, Color b) {
+        final x = a.computeLuminance() + .05;
+        final y = b.computeLuminance() + .05;
+        return x > y ? x / y : y / x;
+      }
+
+      for (final surface in [
+        tokens.surface,
+        tokens.surfaceMuted,
+        tokens.surfaceHover,
+        tokens.surfaceEditing,
+        tokens.surfaceSelected,
+      ]) {
+        expect(
+          contrast(tokens.textSelection, surface),
+          greaterThanOrEqualTo(2.4),
+        );
+      }
+      expect(
+        contrast(tokens.textSelection, tokens.text),
+        greaterThanOrEqualTo(4.5),
+      );
     }
   });
 

@@ -520,11 +520,14 @@ class _TRTextFieldInteractionFrameState
   final effectiveUiSize = layout.size;
   final settings = SettingsFieldScope.of(context);
   final row = SettingsFieldScope.isTextRow(context) && editor == null;
+  // Only a full text row paints outside its own content padding.
   final horizontalPadding =
-      settings ||
+      row ||
           (textInputAction == TextInputAction.search &&
               HeaderControls.of(context))
       ? 0.0
+      : settings
+      ? SettingsFieldScope.insetOf(context)
       : layout.inline -
             TRGeneratedFlutterRendering.textFieldPaddingInlineCorrection;
   final fontSize = editor != null

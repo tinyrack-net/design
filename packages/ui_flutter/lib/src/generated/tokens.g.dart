@@ -12,6 +12,7 @@ final class TRGeneratedColorTheme {
     required this.surface,
     required this.surfaceMuted,
     required this.surfaceHover,
+    required this.textSelection,
     required this.surfaceSelected,
     required this.surfacePressed,
     required this.surfaceFloating,
@@ -100,6 +101,7 @@ final class TRGeneratedColorTheme {
   final Color surface;
   final Color surfaceMuted;
   final Color surfaceHover;
+  final Color textSelection;
   final Color surfaceSelected;
   final Color surfacePressed;
   final Color surfaceFloating;
@@ -190,6 +192,7 @@ abstract final class TRGeneratedColors {
     surface: Color(0xffffffff),
     surfaceMuted: Color(0xfff7f8f7),
     surfaceHover: Color(0xfff2f4f2),
+    textSelection: Color(0xff518dda),
     surfaceSelected: Color(0xffeaedea),
     surfacePressed: Color(0xffdce0dc),
     surfaceFloating: Color(0xffffffff),
@@ -279,6 +282,7 @@ abstract final class TRGeneratedColors {
     surface: Color(0xff191b1a),
     surfaceMuted: Color(0xff232523),
     surfaceHover: Color(0xff2c302d),
+    textSelection: Color(0xff3873bd),
     surfaceSelected: Color(0xff343735),
     surfacePressed: Color(0xff3d413e),
     surfaceFloating: Color(0xff232523),

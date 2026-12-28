@@ -1,18 +1,98 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
 
-Widget _app(Widget child, {TextDirection direction = TextDirection.ltr}) =>
-    MaterialApp(
-      theme: TinyrackTheme.light(),
-      home: Directionality(
-        textDirection: direction,
-        child: Scaffold(body: SizedBox(width: 600, height: 400, child: child)),
-      ),
-    );
+import '../../support/geometry.dart';
+
+Widget _app(
+  Widget child, {
+  bool dark = false,
+  TextDirection direction = TextDirection.ltr,
+}) => MaterialApp(
+  theme: dark ? TinyrackTheme.dark() : TinyrackTheme.light(),
+  home: Directionality(
+    textDirection: direction,
+    child: Scaffold(body: SizedBox(width: 600, height: 400, child: child)),
+  ),
+);
 
 void main() {
+  for (final axis in Axis.values) {
+    testWidgets(
+      'centers and highlights the $axis grip without shifting panes',
+      (tester) async {
+        final horizontal = axis == Axis.horizontal;
+        await tester.pumpWidget(
+          _app(
+            TRSplitView(
+              axis: axis,
+              ratio: .5,
+              separatorLabel: 'Resize panes',
+              onRatioChanged: (_) {},
+              first: const SizedBox.expand(key: ValueKey('first')),
+              second: const SizedBox.expand(),
+            ),
+            dark: !horizontal,
+            direction: horizontal ? TextDirection.rtl : TextDirection.ltr,
+          ),
+        );
+        final target = find.byKey(const ValueKey('tr-split-view-separator'));
+        final line = find.descendant(
+          of: target,
+          matching: find.byType(ColoredBox),
+        );
+        final grip = find.byKey(const ValueKey('tr-split-view-grip'));
+        final pane = find.byKey(const ValueKey('first'));
+        final initial = tester.getRect(pane);
+        final colors = Theme.of(
+          tester.element(target),
+        ).extension<TinyrackThemeData>()!;
+        void check(Color dividerColor, Color gripColor) {
+          expect(tester.widget<ColoredBox>(line).color, dividerColor);
+          expect(
+            (tester.widget<DecoratedBox>(grip).decoration as BoxDecoration)
+                .color,
+            gripColor,
+          );
+          final outer = tester.getRect(target);
+          final inner = tester.getRect(grip);
+          expect(inner.center, tester.getCenter(line));
+          expectEqualGaps([inner.left - outer.left, outer.right - inner.right]);
+          expectEqualGaps([inner.top - outer.top, outer.bottom - inner.bottom]);
+          expect(inner.height > inner.width, horizontal);
+          expect(tester.getRect(pane), initial);
+        }
+
+        check(colors.border, colors.textMuted);
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer();
+        await mouse.moveTo(tester.getCenter(target));
+        await tester.pump();
+        check(colors.borderStrong, colors.text);
+        await mouse.removePointer();
+        await tester.pump();
+        check(colors.border, colors.textMuted);
+        final drag = await tester.startGesture(tester.getCenter(target));
+        await drag.moveBy(
+          horizontal ? const Offset(40, 0) : const Offset(0, 40),
+        );
+        await tester.pump();
+        check(colors.focus, colors.focus);
+        await drag.up();
+        await tester.pump();
+        check(colors.border, colors.textMuted);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        check(colors.focus, colors.focus);
+        FocusManager.instance.primaryFocus!.unfocus();
+        await tester.pumpAndSettle();
+        check(colors.border, colors.textMuted);
+      },
+    );
+  }
+
   testWidgets('lays out two panes from a controlled ratio', (tester) async {
     await tester.pumpWidget(
       _app(

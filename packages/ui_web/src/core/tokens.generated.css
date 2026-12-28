@@ -140,6 +140,7 @@
   --tinyrack-surface: #ffffff;
   --tinyrack-surface-muted: #f7f8f7;
   --tinyrack-surface-hover: #f2f4f2;
+  --tinyrack-text-selection: #518dda;
   --tinyrack-surface-selected: #eaedea;
   --tinyrack-surface-pressed: #dce0dc;
   --tinyrack-surface-floating: #ffffff;
@@ -224,6 +225,7 @@
   --tinyrack-surface: #191b1a;
   --tinyrack-surface-muted: #232523;
   --tinyrack-surface-hover: #2c302d;
+  --tinyrack-text-selection: #3873bd;
   --tinyrack-surface-selected: #343735;
   --tinyrack-surface-pressed: #3d413e;
   --tinyrack-surface-floating: #232523;

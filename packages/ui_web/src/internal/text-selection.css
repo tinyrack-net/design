@@ -1,0 +1,10 @@
+:where(
+  :root,
+  [data-theme="tinyrack-light"],
+  [data-theme="tinyrack-dark"],
+  input,
+  textarea
+)::selection {
+  background-color: var(--tinyrack-text-selection);
+  color: var(--tinyrack-text);
+}

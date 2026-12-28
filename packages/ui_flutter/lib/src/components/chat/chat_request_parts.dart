@@ -74,9 +74,10 @@ class TRChatRequestOptions extends StatelessWidget {
                 size: TRGeneratedControlMetrics.mdIconSize,
                 color: context.tinyrackTheme.textMuted,
               ),
-              // The option frame already owns the leading icon and text inset.
+              // Move the gap and end inset inside the painted editor.
+              editor: true,
               child: SettingsFieldScope(
-                inset: 0,
+                inset: chatRequestRowInset,
                 select: false,
                 child: TRTextField(
                   controller: other,
@@ -113,9 +114,11 @@ class _RowFrame extends StatelessWidget {
   const _RowFrame({
     required this.leading,
     required this.child,
+    this.editor = false,
     this.vertical = 0,
   });
 
+  final bool editor;
   final double vertical;
   final Widget leading;
   final Widget child;
@@ -124,12 +127,14 @@ class _RowFrame extends StatelessWidget {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: BoxConstraints(minHeight: _rowHeight(context)),
     child: Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: chatRequestRowInset,
-        vertical: vertical,
+      padding: EdgeInsetsDirectional.fromSTEB(
+        chatRequestRowInset,
+        vertical,
+        editor ? 0 : chatRequestRowInset,
+        vertical,
       ),
       child: Row(
-        spacing: TRSpacing.small,
+        spacing: editor ? 0 : chatRequestRowInset,
         children: [
           SizedBox(
             width: TRGeneratedControlMetrics.lgIconSize,

@@ -14,6 +14,19 @@
         "$type": "color",
         "$value": "{palettes.neutral.850}"
       },
+      "textSelection": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2196078431372549, 0.45098039215686275, 0.7411764705882353],
+          "hex": "#3873bd"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "#3873bd"
+          }
+        }
+      },
       "surfaceSelected": {
         "$type": "color",
         "$value": "{palettes.neutral.800}"
