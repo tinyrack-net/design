@@ -1,4 +1,5 @@
 ## Unreleased
+- Keep both rounded ends visible when hovering or pressing nested compact `TRChatToolDisclosure` rows.
 - Add optional long-press and secondary-click send options to the Flutter-only `TRChatComposer`. Dismissing the adaptive panel keeps the draft.
 - Keep keyboard focus in searchable `TRSelect` fields when the pointer moves over options.
 - Distinguish selected text from editing and selected-row backgrounds with a dedicated light/dark highlight shared with Web.

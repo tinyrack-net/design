@@ -590,6 +590,8 @@ class _CompactDetails extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsetsDirectional.only(
                 start: TRGeneratedSpacing.md,
+                // Keep the nested feedback outset inside the animated clip.
+                end: TRSpacing.small,
               ),
               child: child,
             ),

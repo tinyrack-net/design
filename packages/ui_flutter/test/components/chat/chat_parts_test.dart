@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
@@ -39,6 +40,58 @@ final _png = Uint8List.fromList(const [
 ]);
 
 void main() {
+  testWidgets('nested tool feedback fits the disclosure clip on both sides', (
+    t,
+  ) async {
+    for (final direction in TextDirection.values) {
+      await t.pumpWidget(
+        _app(
+          Directionality(
+            textDirection: direction,
+            child: TRChatToolDisclosure(
+              icon: LucideIcons.layers,
+              label: 'Tools',
+              compact: true,
+              open: true,
+              status: TRChatToolStatus.succeeded,
+              statusLabel: 'Done',
+              details: TRChatToolDisclosure.action(
+                icon: LucideIcons.layers,
+                label: 'Read',
+                nested: true,
+                status: TRChatToolStatus.succeeded,
+                statusLabel: 'Done',
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final group = t.getRect(find.byType(TRChatToolDisclosure).first);
+      final row = find.byType(TRChatToolDisclosure).last;
+      final ink = find
+          .descendant(of: row, matching: find.byType(AnimatedContainer))
+          .first;
+      final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer();
+      final point = t.getCenter(row);
+      await mouse.moveTo(point);
+      for (final pressed in [false, true]) {
+        if (pressed) await mouse.down(point);
+        await t.pumpAndSettle();
+        final rect = t.getRect(ink);
+        expect(rect.left, greaterThanOrEqualTo(group.left));
+        expect(rect.right, lessThanOrEqualTo(group.right));
+        expectEqualGaps([
+          t.getRect(row).left - rect.left,
+          rect.right - t.getRect(row).right,
+        ]);
+      }
+      await mouse.up();
+      await mouse.removePointer();
+    }
+  });
   for (final direction in TextDirection.values) {
     testWidgets(
       'ghost ink follows both chat edges with full targets in $direction',
