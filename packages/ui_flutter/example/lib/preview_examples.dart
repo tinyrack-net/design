@@ -1059,6 +1059,10 @@ Widget _chatComposition(BuildContext context, Locale locale) => SizedBox(
         loadingLabel: _pick(locale, 'Loading', '불러오는 중', '読み込み中'),
         adaptive: true,
         sendWhileComposing: true,
+        sendOptionsBuilder: (context, submit) => TRButton(
+          onPressed: () => submit((_) {}),
+          child: Text(_pick(locale, 'Send later', '나중에 보내기', '後で送信')),
+        ),
         leading: TRMenu.icon(
           label: _pick(locale, 'Attach', '첨부', '添付'),
           icon: const Icon(LucideIcons.plus),

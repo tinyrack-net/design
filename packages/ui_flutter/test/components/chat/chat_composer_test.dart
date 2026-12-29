@@ -37,6 +37,44 @@ Rect _frame(WidgetTester tester) => tester.getRect(
 
 void main() {
   setUpAll(_loadFonts);
+  testWidgets('send options preserve the draft until selected', (t) async {
+    final input = TextEditingController(text: 'draft');
+    addTearDown(input.dispose);
+    final sent = <String>[];
+    await t.pumpWidget(
+      _app(
+        TRChatComposer(
+          adaptive: true,
+          controller: input,
+          onSend: sent.add,
+          sendOptionsBuilder: (context, submit) => TextButton(
+            onPressed: () => submit((text) => sent.add('alt:$text')),
+            child: const Text('Alternative'),
+          ),
+        ),
+      ),
+    );
+    final send = find.byType(TRIconButton);
+    await t.longPress(send);
+    await t.pumpAndSettle();
+    expect(find.text('Alternative'), findsOneWidget);
+    await t.tapAt(const Offset(5, 5));
+    await t.pumpAndSettle();
+    expect(input.text, 'draft');
+    expect(sent, isEmpty);
+    await t.tap(send, buttons: 2);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Alternative'));
+    await t.pumpAndSettle();
+    expect(sent, ['alt:draft']);
+    expect(input.text, isEmpty);
+    input.text = 'next';
+    await t.pumpAndSettle();
+    await t.tap(send);
+    await t.pumpAndSettle();
+    expect(sent, ['alt:draft', 'next']);
+    expect(find.text('Alternative'), findsNothing);
+  });
   for (final direction in TextDirection.values) {
     testWidgets(
       'attachment rail clips, follows additions only and keeps the last remove target visible ($direction)',

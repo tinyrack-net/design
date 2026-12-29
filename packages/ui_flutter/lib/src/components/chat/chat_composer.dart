@@ -12,6 +12,7 @@ import '../../ui_density.dart';
 import '../../tokens.dart';
 import '../../types.dart';
 import '../button/button.dart';
+import '../popover/popover.dart';
 import '../spinner/spinner.dart';
 import '../text/text.dart';
 import '../text_field/text_field.dart';
@@ -43,6 +44,8 @@ bool trChatComposerEnterSends(TargetPlatform platform) => switch (platform) {
 class TRChatComposer extends StatefulWidget {
   const TRChatComposer({
     required this.onSend,
+    this.sendOptionsBuilder,
+    this.sendOptionsTitle,
     this.controller,
     this.enabled = true,
     this.focusNode,
@@ -75,6 +78,18 @@ class TRChatComposer extends StatefulWidget {
 
   /// Called with the trimmed text when the user sends. The field is cleared.
   final ValueChanged<String> onSend;
+
+  /// Optional alternatives on long press or secondary click of enabled send.
+  /// Call `submit` with the handler for the chosen action. Only a selection
+  /// consumes the draft. Short presses and Enter still use [onSend].
+  final Widget Function(
+    BuildContext context,
+    void Function(ValueChanged<String> action) submit,
+  )?
+  sendOptionsBuilder;
+
+  /// Heading for the send options popover or compact sheet.
+  final Widget? sendOptionsTitle;
 
   /// Called when the user presses the stop button while [running].
   final VoidCallback? onStop;
@@ -230,6 +245,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
   @override
   void dispose() {
     _detach(_controller, _focus);
+    _options.dispose();
     _editorScroll.dispose();
     _ownController?.dispose();
     _ownFocus?.dispose();
@@ -243,7 +259,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
     Widget editor,
     TRUiSize size,
     double inset,
-    TRIconButton send,
+    Widget send,
     double halo,
     bool reduced,
   ) {
@@ -405,11 +421,15 @@ class _TRChatComposerState extends State<TRChatComposer> {
       !widget.running &&
       (_controller.text.trim().isNotEmpty || widget.canSendEmpty);
 
-  void _send() {
+  final _options = TRPanelController();
+
+  void _send() => _submit(widget.onSend);
+
+  void _submit(ValueChanged<String> action) {
     if (!_canSend) return;
     final text = _controller.text.trim();
     _controller.clear();
-    widget.onSend(text);
+    action(text);
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -455,7 +475,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
           );
     // A single focus and hit target switches commands immediately. Only the
     // decorative glyph fades, never a second live button or tooltip.
-    final action = TRIconButton(
+    final iconButton = TRIconButton(
       label: stop != null
           ? widget.stopLabel
           : widget.running
@@ -469,6 +489,30 @@ class _TRChatComposerState extends State<TRChatComposer> {
           : AnimatedSwitcher(duration: TRMotion.normal, child: glyph),
       onPressed: stop ?? (_canSend ? _send : null),
     );
+    final options = widget.sendOptionsBuilder;
+    final action = options == null || !_canSend
+        ? iconButton
+        : TRAdaptivePanel(
+            controller: _options,
+            placement: TRLayerPlacement.topEnd,
+            title: widget.sendOptionsTitle,
+            width: TRPanelWidth.medium,
+            triggerBuilder: (context, toggle) => GestureDetector(
+              onLongPress: toggle,
+              onSecondaryTap: toggle,
+              child: Tooltip(
+                message: widget.sendLabel,
+                triggerMode: TooltipTriggerMode.manual,
+                excludeFromSemantics: true,
+                child: iconButton,
+              ),
+            ),
+            contentBuilder: (context) => options(context, (handler) {
+              if (!mounted || !_options.isOpen) return;
+              _options.close();
+              _submit(handler);
+            }),
+          );
     // Flutter web dismisses the keyboard even on outside touch events.
     final button = TextFieldTapRegion(child: action);
     final adaptive =
