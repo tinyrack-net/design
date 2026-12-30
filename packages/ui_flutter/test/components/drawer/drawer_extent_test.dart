@@ -3,6 +3,45 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
 
 void main() {
+  testWidgets('a blocked swipe returns the sheet and its actions to rest', (
+    tester,
+  ) async {
+    var attempts = 0;
+    await tester.pumpWidget(
+      _host(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showTRDrawer<void>(
+              context: context,
+              builder: (_) => PopScope<void>(
+                canPop: false,
+                onPopInvokedWithResult: (popped, _) {
+                  if (!popped) attempts++;
+                },
+                child: const TRDrawer(
+                  content: SizedBox(height: 360),
+                  actions: Text('Save'),
+                ),
+              ),
+            ),
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    final action = find.text('Save');
+    final initial = tester.getRect(action);
+    await tester.drag(
+      find.byKey(const ValueKey('tr-drawer-drag-handle')),
+      const Offset(0, 350),
+    );
+    await tester.pumpAndSettle();
+    expect(attempts, 1);
+    expect(tester.getRect(action), initial);
+  });
+
   testWidgets('horizontal sheets show an optional drag handle by default', (
     tester,
   ) async {

@@ -265,8 +265,14 @@ class _TRDrawerState extends State<TRDrawer>
     };
     if (velocity < -800 ||
         _extentController.value < _resolvedSnapPoints.first / 2) {
+      // maybePop also returns true for a veto. Restore the resting extent
+      // while the route's PopScope handles the dismissal (e.g. discard edits).
+      final blocked =
+          ModalRoute.of(context)?.popDisposition ==
+          RoutePopDisposition.doNotPop;
       widget.onDismiss?.call();
       Navigator.maybeOf(context)?.maybePop();
+      if (blocked && mounted) _settleAt(0);
       return;
     }
     var nearest = 0;
@@ -276,6 +282,10 @@ class _TRDrawerState extends State<TRDrawer>
         nearest = index;
       }
     }
+    _settleAt(nearest);
+  }
+
+  void _settleAt(int nearest) {
     final target = _resolvedSnapPoints[nearest];
     if (MediaQuery.disableAnimationsOf(context)) {
       _extentController.value = target;
