@@ -39,9 +39,9 @@
     "*.{ts,tsx,js,jsx,cjs,mjs,css,json}": "node node_modules/@biomejs/biome/bin/biome check --write --error-on-warnings"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "@types/node": "26.6.12",
-    "ajv": "^8.20.0",
+    "ajv": "^8.21.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.1",
     "typescript": "7.1.2"
