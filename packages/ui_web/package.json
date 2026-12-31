@@ -64,7 +64,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
-    "@fontsource/ibm-plex-sans-kr": "5.3.1",
+    "@fontsource/ibm-plex-sans-kr": "6.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

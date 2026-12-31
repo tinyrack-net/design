@@ -235,8 +235,8 @@ importers:
         specifier: ^2.6.12
         version: 2.6.12
       '@fontsource/ibm-plex-sans-kr':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -739,8 +739,8 @@ packages:
   '@fontsource/ibm-plex-mono@6.0.1':
     resolution: {integrity: sha512-toZqdB27XPNgxVFgI9Tb+plJW+bYpppIKFObbFZCG31Vf5RC3e5xvRK1n7vxTTVGf3Z7qfHvFmTZ/GaawWpY5w==}
 
-  '@fontsource/ibm-plex-sans-kr@5.3.1':
-    resolution: {integrity: sha512-IxgGv2ZDqHmhuKcg7Zn8dev3iJFq+rapTM7OW5eenharc9RPuV3cqWoKpTOtRXFugMiffrdu+PgrpCYBm7TvkQ==}
+  '@fontsource/ibm-plex-sans-kr@6.0.0':
+    resolution: {integrity: sha512-99CiECmFZNjwkyPTil2POasDMgUIKNhWyKi2zH2CtBK4RUAAt320lTI9i0W625cS+Ke/3JJHwh/Onka+macHNw==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -3365,7 +3365,7 @@ snapshots:
 
   '@fontsource/ibm-plex-mono@6.0.1': {}
 
-  '@fontsource/ibm-plex-sans-kr@5.3.1': {}
+  '@fontsource/ibm-plex-sans-kr@6.0.0': {}
 
   '@img/colour@1.1.0': {}
 
