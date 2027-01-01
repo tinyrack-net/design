@@ -1,5 +1,5 @@
 ## Unreleased
-- Tighten Comfortable group, section and page spacing across Web and Flutter. Flutter transcript text now uses 17px body and 15px code, with 20px inline and 16px block bubble padding. Keep control targets unchanged.
+- Tighten Comfortable group, section and page spacing across Web and Flutter. Flutter transcript text now uses 17px body and 15px inline and block code, with 20px inline and 16px block bubble padding. Keep control targets unchanged.
 - Resolve visual spacing and radii from the nearest density across cards, flows, dialogs, menus and chat. `TRSpacing.of(context)` and `TRRadii.of(context)` expose the paired tokens; layout breakpoints stay fixed. Web scopes use `data-tinyrack-density`.
 - Keep Comfortable controls and menu targets accessible and preserve popup density. Flutter `TRAdaptiveActions(useSheet: ...)` lets a host choose a narrow touch sheet independently from control size for actions, panels and selects.
 - Add Flutter-only `TRTemplateField` for atomic inline references in a native text editor. The Web package has no corresponding template editor.

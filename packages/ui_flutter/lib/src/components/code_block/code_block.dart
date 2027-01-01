@@ -287,9 +287,9 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
     final result = _result;
     final content = Text.rich(
       result?.span ?? TextSpan(text: widget.code),
-      style: TRGeneratedTextStyles.code.copyWith(
-        color: result?.foregroundColor ?? colors.text,
-      ),
+      style: TRTypography.readingCodeOf(
+        context,
+      ).copyWith(color: result?.foregroundColor ?? colors.text),
     );
 
     final code = widget.wrap

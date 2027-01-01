@@ -268,6 +268,14 @@ abstract final class TRTypography {
   static const body = TRGeneratedTextStyles.body;
   static const bodySm = TRGeneratedTextStyles.bodySm;
   static const code = TRGeneratedTextStyles.code;
+
+  /// Monospace reading copy, shared by inline and fenced code.
+  static TextStyle readingCodeOf(BuildContext context) =>
+      TRUiDensityScope.of(context) == TRUiDensity.comfortable
+      ? code.copyWith(
+          fontSize: TRGeneratedTypographySizes.readingCodeComfortable,
+        )
+      : code;
   static const headingSm = TRGeneratedTextStyles.headingSm;
   static const headingMd = TRGeneratedTextStyles.headingMd;
   static const headingLg = TRGeneratedTextStyles.headingLg;

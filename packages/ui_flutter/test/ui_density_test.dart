@@ -32,6 +32,19 @@ void main() {
       expect(DefaultTextStyle.of(context).style.fontSize, touch ? 17 : 16);
       expect(TRChatTypography.bodyOf(context).fontSize, touch ? 17 : 16);
       expect(TRChatTypography.codeOf(context).fontSize, touch ? 15 : 14);
+      await t.pumpWidget(
+        _DensityHarness(
+          density: density,
+          child: const TRCodeBlock(code: 'answer()', wrap: true),
+        ),
+      );
+      final block = find
+          .descendant(
+            of: find.byType(TRCodeBlock),
+            matching: find.byType(RichText),
+          )
+          .first;
+      expect(t.widget<RichText>(block).text.style?.fontSize, touch ? 15 : 14);
     });
   }
   testWidgets('comfortable UI density enlarges controls that omit uiSize', (

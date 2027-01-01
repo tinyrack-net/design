@@ -37,11 +37,7 @@ abstract final class TRChatTypography {
         )
       : body;
   static TextStyle codeOf(BuildContext context) =>
-      TRUiDensityScope.of(context) == TRUiDensity.comfortable
-      ? code.copyWith(
-          fontSize: TRGeneratedTypographySizes.readingCodeComfortable,
-        )
-      : code;
+      TRTypography.readingCodeOf(context);
   static final body = TRTypography.body.copyWith(
     height: TRGeneratedTypographyLineHeights.reading,
   );
