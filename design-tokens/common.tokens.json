@@ -2363,7 +2363,7 @@
         "net.tinyrack": {
           "output": "0.75rem",
           "classification": "density",
-          "comfortable": 1
+          "comfortable": 0.875
         }
       }
     },
@@ -2377,7 +2377,7 @@
         "net.tinyrack": {
           "output": "1rem",
           "classification": "density",
-          "comfortable": 1.25
+          "comfortable": 1.125
         }
       }
     },
@@ -2391,7 +2391,7 @@
         "net.tinyrack": {
           "output": "1.5rem",
           "classification": "density",
-          "comfortable": 1.875
+          "comfortable": 1.75
         }
       }
     },

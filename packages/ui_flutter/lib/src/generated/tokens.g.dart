@@ -393,13 +393,13 @@ abstract final class TRGeneratedComfortableSpacing {
   static const double size2xs = 3.0;
   static const double xs = 6.0;
   static const double sm = 10.0;
-  static const double md = 16.0;
-  static const double lg = 20.0;
-  static const double xl = 30.0;
+  static const double md = 14.0;
+  static const double lg = 18.0;
+  static const double xl = 28.0;
   static const double size2xl = 40.0;
   static const double size3xl = 60.0;
-  static const double bubbleInline = 24.0;
-  static const double bubbleBlock = 18.0;
+  static const double bubbleInline = 20.0;
+  static const double bubbleBlock = 16.0;
   static const double size4xl = 80.0;
 }
 
@@ -434,6 +434,8 @@ abstract final class TRGeneratedTypographySizes {
   static const double size6xl = 56.0;
   static const double settingsGroupLabel = 13.0;
   static const double readingTitle = 22.0;
+  static const double readingBodyComfortable = 17.0;
+  static const double readingCodeComfortable = 15.0;
 }
 
 abstract final class TRGeneratedTypographyLineHeights {

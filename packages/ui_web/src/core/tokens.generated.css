@@ -216,9 +216,9 @@
   --tinyrack-space-2xs: 0.1875rem;
   --tinyrack-space-xs: 0.375rem;
   --tinyrack-space-sm: 0.625rem;
-  --tinyrack-space-md: 1rem;
-  --tinyrack-space-lg: 1.25rem;
-  --tinyrack-space-xl: 1.875rem;
+  --tinyrack-space-md: 0.875rem;
+  --tinyrack-space-lg: 1.125rem;
+  --tinyrack-space-xl: 1.75rem;
   --tinyrack-space-2xl: 2.5rem;
   --tinyrack-space-3xl: 3.75rem;
   --tinyrack-radius-xs: 0.25rem;

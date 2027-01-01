@@ -3,6 +3,37 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tinyrack_ui/tinyrack_ui.dart';
 
 void main() {
+  for (final density in TRUiDensity.values) {
+    testWidgets('chat balances bubble clearance and reading scale: $density', (
+      t,
+    ) async {
+      final touch = density == TRUiDensity.comfortable;
+      await t.pumpWidget(
+        _DensityHarness(
+          density: density,
+          child: const TRChatUserBubble(child: Text('Question')),
+        ),
+      );
+      final text = find.text('Question');
+      final context = t.element(text);
+      final face = t.getRect(
+        find
+            .descendant(
+              of: find.byType(TRChatUserBubble),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      final label = t.getRect(text);
+      expect(label.left - face.left, 20);
+      expect(face.right - label.right, 20);
+      expect(label.top - face.top, touch ? 16 : 14);
+      expect(face.bottom - label.bottom, touch ? 16 : 14);
+      expect(DefaultTextStyle.of(context).style.fontSize, touch ? 17 : 16);
+      expect(TRChatTypography.bodyOf(context).fontSize, touch ? 17 : 16);
+      expect(TRChatTypography.codeOf(context).fontSize, touch ? 15 : 14);
+    });
+  }
   testWidgets('comfortable UI density enlarges controls that omit uiSize', (
     tester,
   ) async {

@@ -345,6 +345,32 @@
             "classification": "fixed"
           }
         }
+      },
+      "readingBodyComfortable": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.0625,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "1.0625rem",
+            "classification": "fixed"
+          }
+        }
+      },
+      "readingCodeComfortable": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.9375,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "0.9375rem",
+            "classification": "fixed"
+          }
+        }
       }
     }
   },
@@ -358,8 +384,7 @@
       "$extensions": {
         "net.tinyrack": {
           "output": "1.25rem",
-          "classification": "density",
-          "comfortable": 1.5
+          "classification": "fixed"
         }
       }
     },
@@ -373,7 +398,7 @@
         "net.tinyrack": {
           "output": "0.875rem",
           "classification": "density",
-          "comfortable": 1.125
+          "comfortable": 1
         }
       }
     },

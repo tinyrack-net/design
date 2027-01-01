@@ -29,10 +29,19 @@ export 'chat_request_parts.dart';
 /// layout and links, and should let MediaQuery scale the text exactly once.
 /// These roles inherit the transcript foreground unless explicitly colored.
 abstract final class TRChatTypography {
-  static TextStyle bodyOf(BuildContext context) => TRTypography.resolve(
-    context,
-    TRTextVariant.body,
-  ).copyWith(height: TRGeneratedTypographyLineHeights.reading);
+  /// Reading and bubble copy share a font size, not their line height.
+  static TextStyle bodyOf(BuildContext context) =>
+      TRUiDensityScope.of(context) == TRUiDensity.comfortable
+      ? body.copyWith(
+          fontSize: TRGeneratedTypographySizes.readingBodyComfortable,
+        )
+      : body;
+  static TextStyle codeOf(BuildContext context) =>
+      TRUiDensityScope.of(context) == TRUiDensity.comfortable
+      ? code.copyWith(
+          fontSize: TRGeneratedTypographySizes.readingCodeComfortable,
+        )
+      : code;
   static final body = TRTypography.body.copyWith(
     height: TRGeneratedTypographyLineHeights.reading,
   );
@@ -265,10 +274,10 @@ class TRChatUserBubble extends StatelessWidget {
               vertical: TRSpacing.of(context).bubbleBlock,
             ),
             child: DefaultTextStyle.merge(
-              style: TRTypography.resolve(
-                context,
-                TRTextVariant.body,
-              ).copyWith(color: context.tinyrackTheme.text),
+              style: TRTypography.body.copyWith(
+                fontSize: TRChatTypography.bodyOf(context).fontSize,
+                color: context.tinyrackTheme.text,
+              ),
               child: child,
             ),
           ),

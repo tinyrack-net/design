@@ -250,7 +250,7 @@ export function validateTokenClassifications(value: unknown, path = ''): void {
     }
     return;
   }
-  if (!scale || path === 'radii.full') {
+  if (!scale || path === 'radii.full' || path === 'spacing.bubbleInline') {
     if (
       classification === 'density' ||
       comfortable !== undefined ||

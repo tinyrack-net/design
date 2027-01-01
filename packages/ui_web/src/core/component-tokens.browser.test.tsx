@@ -109,7 +109,7 @@ test.each(['tinyrack-light', 'tinyrack-dark'])(
     cards.forEach((card, index) => {
       const roomy = index === 1 || index === 3;
       const style = getComputedStyle(card);
-      expect(style.paddingTop).toBe(roomy ? '16px' : '12px');
+      expect(style.paddingTop).toBe(roomy ? '14px' : '12px');
       expect(style.borderTopLeftRadius).toBe(roomy ? '12px' : '10px');
       expect(style.borderTopWidth).toBe('1px');
       const controls = card.querySelectorAll('.tr-btn, .tr-field-control');

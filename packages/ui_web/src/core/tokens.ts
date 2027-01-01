@@ -65,9 +65,9 @@ export const tinyrackComfortableSpacing = {
   '2xs': '0.1875rem',
   xs: '0.375rem',
   sm: '0.625rem',
-  md: '1rem',
-  lg: '1.25rem',
-  xl: '1.875rem',
+  md: '0.875rem',
+  lg: '1.125rem',
+  xl: '1.75rem',
   '2xl': '2.5rem',
   '3xl': '3.75rem',
 } as const;

@@ -272,7 +272,10 @@ test('both density scales preserve Standard and expose matching Web and Dart key
       const next = flutter[comfortable][name];
       assert.equal(flutter[group][name], standard);
       const amount = Number.parseFloat(next) * (next.endsWith('rem') ? 16 : 1);
-      assert.ok(name === 'full' ? amount === px : amount > px, `${group}.${name}`);
+      assert.ok(
+        name === 'full' || name === 'bubbleInline' ? amount === px : amount > px,
+        `${group}.${name}`,
+      );
       assert.ok(standardFields?.includes(`double ${field} = ${px}.0;`));
       assert.ok(comfortableFields?.includes(`double ${field} = ${amount}.0;`));
       if (['bubbleInline', 'bubbleBlock', '4xl', 'chat'].includes(name)) {

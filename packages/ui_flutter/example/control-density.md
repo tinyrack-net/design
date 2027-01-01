@@ -41,3 +41,5 @@ space. Keep the parent flexible instead of wrapping it in a small square.
 `TRAvatar`, `TRBadge` and `TRSpinner` are displays, not additional tap
 zones. They inherit visual size, or accept `uiSize: TRVisualSize.sm` for
 compact metadata. Use `TRIconButton` for an actionable glyph.
+
+Chat renderers use `TRChatTypography.bodyOf(context)` and `TRChatTypography.codeOf(context)` for reading copy. The bubble owns its padding; control targets remain independent.
