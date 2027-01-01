@@ -232,6 +232,8 @@ const publicTypes = <Type>[
   TRQrCode,
   TRRadialMeter,
   TRRadii,
+  TRResolvedSpacing,
+  TRResolvedRadii,
   TRRadio,
   TRRadioLabelAlignment,
   TRRadioGroup,

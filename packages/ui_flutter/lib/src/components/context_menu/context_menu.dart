@@ -454,6 +454,7 @@ class _TRFlutterMenuHostState extends State<_TRFlutterMenuHost>
         TRUiDensityScope(
           density: density,
           controlSize: controlSize,
+          popupSize: rowSize,
           child: TRLayerSurface(
             kind: TRLayerBoundaryKind.contextMenu,
             minWidth: TRControlMetrics.heightOf(rowSize) * 5,

@@ -290,7 +290,7 @@ class _TRNumberFieldState extends State<TRNumberField> {
     final uiSize = TRUiDensityScope.resolveSize(context, widget.uiSize);
     final control = Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: TRGeneratedSpacing.xs,
+      spacing: TRSpacing.of(context).xs,
       children: [
         _TRNumberStepButton(
           uiSize: uiSize,
@@ -345,7 +345,7 @@ class _TRNumberFieldState extends State<TRNumberField> {
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            spacing: TRGeneratedSpacing.sm,
+            spacing: TRSpacing.of(context).sm,
             children: [_label(colors), control],
           );
     if (supportingText == null) return labelled;

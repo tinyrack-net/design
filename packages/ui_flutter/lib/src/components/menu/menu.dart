@@ -27,16 +27,27 @@ const _defaultMenuLayerSize = TRLayerSize(
 /// Opt in to bottom sheets for flat action menus on compact viewports.
 /// Controlled menus, cascading menus and persistent choices stay anchored.
 class TRAdaptiveActions extends InheritedWidget {
-  const TRAdaptiveActions({required super.child, super.key});
-  @override
-  bool updateShouldNotify(TRAdaptiveActions oldWidget) => false;
+  const TRAdaptiveActions({this.useSheet, required super.child, super.key});
 
-  static bool supports(BuildContext context, List<Widget> actions) =>
-      context.getInheritedWidgetOfExactType<TRAdaptiveActions>() != null &&
-      TRAdaptiveWidthClass.fromWidth(MediaQuery.sizeOf(context).width) ==
-          TRAdaptiveWidthClass.compact &&
-      actions.isNotEmpty &&
-      actions.every((item) => item is TRMenuItem && item.closeOnActivate);
+  /// Whether eligible actions open a sheet. By default only compact viewports
+  /// use a sheet. Set false to keep the anchor or true to opt in at any width.
+  final bool? useSheet;
+
+  @override
+  bool updateShouldNotify(TRAdaptiveActions oldWidget) =>
+      useSheet != oldWidget.useSheet;
+
+  static bool supports(BuildContext context, List<Widget> actions) {
+    final policy = context.getInheritedWidgetOfExactType<TRAdaptiveActions>();
+    if (policy == null ||
+        actions.isEmpty ||
+        !actions.every((item) => item is TRMenuItem && item.closeOnActivate)) {
+      return false;
+    }
+    return policy.useSheet ??
+        TRAdaptiveWidthClass.fromWidth(MediaQuery.sizeOf(context).width) ==
+            TRAdaptiveWidthClass.compact;
+  }
 
   /// Dispatch only after the sheet is popped so commands can push another route.
   static Future<void> show(
@@ -46,29 +57,35 @@ class TRAdaptiveActions extends InheritedWidget {
     VoidCallback? onOpen,
     VoidCallback? onClose,
   }) async {
+    final scope = context.getInheritedWidgetOfExactType<TRUiDensityScope>();
     final items = actions.cast<TRMenuItem>();
     onOpen?.call();
     final run = await showTRDrawer<VoidCallback>(
       context: context,
-      builder: (sheet) => TRDrawer(
-        semanticLabel: label,
-        maxExtent: .85,
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final item in items)
-              TRMenuItem(
-                leadingIcon: item.leadingIcon,
-                trailingIcon: item.trailingIcon,
-                semanticLabel: item.semanticLabel,
-                autofocus: item.autofocus,
-                onPressed: item.onPressed == null
-                    ? null
-                    : () => Navigator.pop(sheet, item.onPressed),
-                child: item.child,
-              ),
-          ],
+      builder: (sheet) => TRUiDensityScope(
+        density: scope?.density ?? TRUiDensity.standard,
+        controlSize: scope?.controlSize,
+        popupSize: scope?.popupSize,
+        child: TRDrawer(
+          semanticLabel: label,
+          maxExtent: .85,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final item in items)
+                TRMenuItem(
+                  leadingIcon: item.leadingIcon,
+                  trailingIcon: item.trailingIcon,
+                  semanticLabel: item.semanticLabel,
+                  autofocus: item.autofocus,
+                  onPressed: item.onPressed == null
+                      ? null
+                      : () => Navigator.pop(sheet, item.onPressed),
+                  child: item.child,
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -180,7 +197,8 @@ class TRMenu extends StatefulWidget {
   ///
   /// A menu trigger stands in a row beside buttons and fields, so it takes the
   /// same sizes they do rather than fixing one density. Popup rows ignore this
-  /// override and use the nearest [TRUiDensityScope]'s popup size.
+  /// override and use the nearest [TRUiDensityScope]'s popup size, with a
+  /// minimum of [TRUiSize.xl] for comfortable commands.
   final TRUiSize? uiSize;
 
   final bool useRootOverlay;
@@ -280,7 +298,8 @@ class _TRMenuState extends State<TRMenu> {
     _measureAnchor();
     final uiSize = TRUiDensityScope.resolveSize(context, widget.uiSize);
     final density = TRUiDensityScope.of(context);
-    final controlSize = TRUiDensityScope.popupSizeOf(context);
+    final controlSize = TRUiDensityScope.controlSizeOf(context);
+    final popupSize = TRUiDensityScope.popupSizeOf(context);
     final controller = _controller;
     final colors = context.tinyrackTheme;
     final split = widget.primaryAction != null;
@@ -290,7 +309,7 @@ class _TRMenuState extends State<TRMenu> {
     final iconLabel = widget.label;
     final square = iconLabel != null;
     final round = widget.round || square;
-    final radius = round ? TRGeneratedRadii.full : TRGeneratedRadii.md;
+    final radius = round ? TRGeneratedRadii.full : TRRadii.of(context).md;
     Color triggerBackground(Set<WidgetState> states) {
       if (states.contains(WidgetState.pressed)) return colors.surfacePressed;
       if (controller.isOpen || states.contains(WidgetState.hovered)) {
@@ -374,6 +393,7 @@ class _TRMenuState extends State<TRMenu> {
               TRUiDensityScope(
                 density: density,
                 controlSize: controlSize,
+                popupSize: popupSize,
                 child: _TRMenuEntryMotion(
                   child: TRLayerSurface(
                     constraints: trLayerConstraints(
@@ -541,8 +561,17 @@ class _TRMenuEntryMotionState extends State<_TRMenuEntryMotion>
   );
 }
 
+TRUiSize _menuRowSize(BuildContext context) =>
+    TRUiDensityScope.of(context) == TRUiDensity.comfortable
+    ? TRUiSize.xl
+    : TRLayerStyles.rowSizeOf(context);
+
 ButtonStyle _menuItemStyle(BuildContext context) {
-  final style = TRLayerStyles.item(context, showFocusBorder: false);
+  final style = TRLayerStyles.item(
+    context,
+    uiSize: _menuRowSize(context),
+    showFocusBorder: false,
+  );
   if (MenuController.maybeOf(context) == null) return style;
   // Material moves focus on pointer hover. After arrow navigation the
   // stationary pointer still hovers the old row; only focus tracks the target.
@@ -765,7 +794,8 @@ class _TRMenuSubmenuState extends State<TRMenuSubmenu> {
   Widget build(BuildContext context) {
     _measureAnchor();
     final density = TRUiDensityScope.of(context);
-    final controlSize = TRUiDensityScope.popupSizeOf(context);
+    final controlSize = TRUiDensityScope.controlSizeOf(context);
+    final popupSize = TRUiDensityScope.popupSizeOf(context);
     return KeyedSubtree(
       key: _triggerKey,
       child: TRMaterialPressable(
@@ -781,6 +811,7 @@ class _TRMenuSubmenuState extends State<TRMenuSubmenu> {
             TRUiDensityScope(
               density: density,
               controlSize: controlSize,
+              popupSize: popupSize,
               child: TRLayerSurface(
                 constraints: trLayerConstraints(
                   context,
@@ -822,16 +853,16 @@ class TRMenuGroupLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rowSize = TRLayerStyles.rowSizeOf(context);
+    final rowSize = _menuRowSize(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(
         TRControlMetrics.inlinePaddingOf(rowSize),
-        TRGeneratedSpacing.sm,
+        TRSpacing.of(context).sm,
         TRControlMetrics.inlinePaddingOf(rowSize),
-        TRGeneratedSpacing.xs,
+        TRSpacing.of(context).xs,
       ),
       child: DefaultTextStyle.merge(
-        style: TRTypography.caption.copyWith(
+        style: TRTypography.resolve(context, TRTextVariant.caption).copyWith(
           color: context.tinyrackTheme.textMuted,
           fontFamilyFallback: TRGeneratedFontFamilies.fallback,
           fontWeight: TRGeneratedFontWeights.strong,
@@ -859,7 +890,7 @@ class _TRMenuIndicator extends StatelessWidget {
         ? 'radioIndicator'
         : 'checkboxIndicator',
     child: SizedBox.square(
-      dimension: TRGeneratedSpacing.lg,
+      dimension: TRSpacing.of(context).lg,
       child: switch (kind) {
         _TRMenuIndicatorKind.empty => null,
         _TRMenuIndicatorKind.check || _TRMenuIndicatorKind.mixed => Icon(
@@ -867,7 +898,7 @@ class _TRMenuIndicator extends StatelessWidget {
               ? LucideIcons.check
               : LucideIcons.minus,
           color: context.tinyrackTheme.primaryForeground,
-          size: TRGeneratedSpacing.lg,
+          size: TRSpacing.of(context).lg,
         ),
         _TRMenuIndicatorKind.dot => Center(
           child: DecoratedBox(
@@ -875,7 +906,7 @@ class _TRMenuIndicator extends StatelessWidget {
               color: context.tinyrackTheme.primaryForeground,
               shape: BoxShape.circle,
             ),
-            child: const SizedBox.square(dimension: TRGeneratedSpacing.sm),
+            child: SizedBox.square(dimension: TRSpacing.of(context).sm),
           ),
         ),
       },
@@ -889,7 +920,7 @@ class TRMenuSeparator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: TRGeneratedSpacing.xs),
+    padding: EdgeInsets.symmetric(vertical: TRSpacing.of(context).xs),
     child: ColoredBox(
       color: context.tinyrackTheme.border,
       child: const SizedBox(height: TRGeneratedBorders.defaultWidth),

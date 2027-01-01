@@ -130,6 +130,7 @@ class _TRCheckboxState extends State<TRCheckbox>
       TRUiSize.lg => TRGeneratedSpacing.lg,
       TRUiSize.xl => TRGeneratedControlMetrics.xlIconSize,
     };
+    final target = TRUiDensityScope.minimumTargetOf(context);
     final indicatorFontSize = switch (uiSize) {
       TRUiSize.md =>
         TRGeneratedTypographySizes.size2xs - TRGeneratedSpacing.size3xs,
@@ -156,47 +157,52 @@ class _TRCheckboxState extends State<TRCheckbox>
             curve: TRMotion.standard,
             duration: motionDuration,
             opacity: disabled ? TRGeneratedOpacity.disabled : 1,
-            child: CustomPaint(
-              foregroundPainter: _TRCheckboxFocusRingPainter(
-                color: colors.focus,
-                visible: showFocusRing,
-              ),
-              child: AnimatedContainer(
-                curve: TRMotion.standard,
-                duration: motionDuration,
-                height: size,
-                width: size,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
-                  border: Border.all(
-                    color: borderColor,
-                    width: TRGeneratedBorders.strongWidth,
+            child: SizedBox.square(
+              dimension: target > size ? target : size,
+              child: Center(
+                child: CustomPaint(
+                  foregroundPainter: _TRCheckboxFocusRingPainter(
+                    color: colors.focus,
+                    visible: showFocusRing,
                   ),
-                  color: down
-                      ? (filled
-                            ? generated.primaryPressed
-                            : colors.surfacePressed)
-                      : filled
-                      ? colors.primary
-                      : colors.surface,
-                ),
-                child: filled
-                    ? Center(
-                        // The checked and mixed states already say this.
-                        child: ExcludeSemantics(
-                          child: Text(
-                            widget.indeterminate ? '−' : '✓',
-                            style: TextStyle(
-                              color: colors.onPrimary,
-                              fontFamily: TRGeneratedFontFamilies.body,
-                              fontSize: indicatorFontSize,
-                              fontWeight: TRGeneratedFontWeights.bold,
-                              height: TRGeneratedTypographyLineHeights.xs,
+                  child: AnimatedContainer(
+                    curve: TRMotion.standard,
+                    duration: motionDuration,
+                    height: size,
+                    width: size,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
+                      border: Border.all(
+                        color: borderColor,
+                        width: TRGeneratedBorders.strongWidth,
+                      ),
+                      color: down
+                          ? (filled
+                                ? generated.primaryPressed
+                                : colors.surfacePressed)
+                          : filled
+                          ? colors.primary
+                          : colors.surface,
+                    ),
+                    child: filled
+                        ? Center(
+                            // The checked and mixed states already say this.
+                            child: ExcludeSemantics(
+                              child: Text(
+                                widget.indeterminate ? '−' : '✓',
+                                style: TextStyle(
+                                  color: colors.onPrimary,
+                                  fontFamily: TRGeneratedFontFamilies.body,
+                                  fontSize: indicatorFontSize,
+                                  fontWeight: TRGeneratedFontWeights.bold,
+                                  height: TRGeneratedTypographyLineHeights.xs,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                      )
-                    : null,
+                          )
+                        : null,
+                  ),
+                ),
               ),
             ),
           ),
@@ -337,7 +343,7 @@ class _TRCheckboxGroupState extends State<TRCheckboxGroup> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            spacing: TRGeneratedSpacing.sm,
+            spacing: TRSpacing.of(context).sm,
             children: widget.children,
           ),
         ),

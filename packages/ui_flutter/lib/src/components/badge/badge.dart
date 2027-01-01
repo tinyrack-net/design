@@ -81,7 +81,12 @@ class TRBadge extends StatelessWidget {
             height: TRGeneratedTypographyLineHeights.xs,
             letterSpacing: letterSpacing,
           ),
-          child: child,
+          child: TRUiDensityScope.of(context) == TRUiDensity.comfortable
+              ? IconTheme.merge(
+                  data: IconThemeData(size: uiSize.iconSize),
+                  child: child,
+                )
+              : child,
         ),
       ),
     );

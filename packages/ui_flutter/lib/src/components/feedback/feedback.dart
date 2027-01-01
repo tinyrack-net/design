@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -291,23 +292,23 @@ class _Region extends State<TRFeedbackRegion> with TickerProviderStateMixin {
                 final compact =
                     constraints.maxWidth <
                     TRGeneratedBreakpoints.adaptiveCompact;
-                const edge = TRGeneratedSpacing.lg;
+                final edge = TRSpacing.of(context).lg;
                 final safe = media.padding;
                 final floor = math.max(media.viewInsets.bottom, safe.bottom);
                 final target = anchor;
                 final bottom = target == null
                     ? floor +
                           (compact
-                              ? TRGeneratedSpacing.size3xl
-                              : TRGeneratedSpacing.size4xl)
+                              ? TRSpacing.of(context).size3xl
+                              : TRSpacing.of(context).size4xl)
                     : math.max(
                         floor + edge,
                         constraints.maxHeight -
                             target.top +
                             (compact
                                 ? edge
-                                : TRGeneratedSpacing.lg +
-                                      TRGeneratedSpacing.xs),
+                                : TRSpacing.of(context).lg +
+                                      TRSpacing.of(context).xs),
                       );
                 final left = safe.left + edge,
                     right = constraints.maxWidth - safe.right - edge;
@@ -400,7 +401,7 @@ class _Region extends State<TRFeedbackRegion> with TickerProviderStateMixin {
                           floor,
                           constraints.maxHeight -
                               safe.top -
-                              TRGeneratedSpacing.size4xl,
+                              TRSpacing.of(context).size4xl,
                         ),
                       ),
                       child: Align(
@@ -422,7 +423,7 @@ class _Region extends State<TRFeedbackRegion> with TickerProviderStateMixin {
                                 child: Transform.translate(
                                   offset: Offset(
                                     0,
-                                    TRGeneratedSpacing.sm * (1 - t),
+                                    TRSpacing.of(context).sm * (1 - t),
                                   ),
                                   child: child,
                                 ),
@@ -471,7 +472,7 @@ class _Surface extends StatelessWidget {
             child: Text(action.label),
           );
     final offset = opticalInset(context, button);
-    final rail = surfaceRail(TRGeneratedSpacing.lg, [offset]);
+    final rail = surfaceRail(TRSpacing.of(context).lg, [offset]);
     final text = Text(
       message.text,
       maxLines: action == null ? 3 : null,
@@ -490,7 +491,7 @@ class _Surface extends StatelessWidget {
     );
     final body = Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: TRGeneratedSpacing.sm,
+      spacing: TRSpacing.of(context).sm,
       children: [
         if (icon case (final glyph, final foreground))
           Icon(
@@ -507,20 +508,20 @@ class _Surface extends StatelessWidget {
         TRFloatingFamily.feedback,
       ),
       padding: action == null
-          ? const EdgeInsets.symmetric(
-              horizontal: TRGeneratedSpacing.lg,
-              vertical: TRGeneratedSpacing.md,
+          ? EdgeInsets.symmetric(
+              horizontal: TRSpacing.of(context).lg,
+              vertical: TRSpacing.of(context).md,
             )
           : EdgeInsetsDirectional.fromSTEB(
               rail,
-              TRGeneratedSpacing.sm,
+              TRSpacing.of(context).sm,
               edgePadding(rail, offset),
-              TRGeneratedSpacing.sm,
+              TRSpacing.of(context).sm,
             ),
       child: button == null
           ? body
           : OverflowBar(
-              spacing: TRGeneratedSpacing.sm,
+              spacing: TRSpacing.of(context).sm,
               alignment: MainAxisAlignment.spaceBetween,
               overflowAlignment: OverflowBarAlignment.end,
               children: [body, button],

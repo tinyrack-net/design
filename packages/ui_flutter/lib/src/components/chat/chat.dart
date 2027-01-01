@@ -25,10 +25,14 @@ export 'chat_parts.dart';
 export 'chat_request_card.dart';
 export 'chat_request_parts.dart';
 
-/// Reading styles stay independent of toolbar density. Renderers own block
+/// Reading styles follow text density, not the toolbar size. Renderers own block
 /// layout and links, and should let MediaQuery scale the text exactly once.
 /// These roles inherit the transcript foreground unless explicitly colored.
 abstract final class TRChatTypography {
+  static TextStyle bodyOf(BuildContext context) => TRTypography.resolve(
+    context,
+    TRTextVariant.body,
+  ).copyWith(height: TRGeneratedTypographyLineHeights.reading);
   static final body = TRTypography.body.copyWith(
     height: TRGeneratedTypographyLineHeights.reading,
   );
@@ -99,7 +103,10 @@ class TRChatResponse extends StatelessWidget {
     spacing: TRSpacing.extraSmall,
     children: [
       if (body case final content?)
-        DefaultTextStyle.merge(style: TRChatTypography.body, child: content),
+        DefaultTextStyle.merge(
+          style: TRChatTypography.bodyOf(context),
+          child: content,
+        ),
       if (footer case final child?)
         ConstrainedBox(
           constraints: const BoxConstraints(
@@ -161,7 +168,7 @@ class TRChatMessageRow extends StatelessWidget {
         ? (iconSize - lineExtent) / 2
         : 0.0;
     final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: TRGeneratedSpacing.xs),
+      padding: EdgeInsets.symmetric(vertical: TRSpacing.of(context).xs),
       child: Row(
         crossAxisAlignment: firstLine
             ? CrossAxisAlignment.start
@@ -185,7 +192,7 @@ class TRChatMessageRow extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: TRGeneratedSpacing.sm),
+          SizedBox(width: TRSpacing.of(context).sm),
           Expanded(
             child: Padding(
               padding: EdgeInsets.only(top: contentInset),
@@ -248,19 +255,20 @@ class TRChatUserBubble extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: context.tinyrackTheme.surfaceMuted,
-            borderRadius: const BorderRadius.all(
-              Radius.circular(TRGeneratedRadii.chat),
+            borderRadius: BorderRadius.all(
+              Radius.circular(TRRadii.of(context).chat),
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: TRGeneratedSpacing.bubbleInline,
-              vertical: TRGeneratedSpacing.bubbleBlock,
+            padding: EdgeInsets.symmetric(
+              horizontal: TRSpacing.of(context).bubbleInline,
+              vertical: TRSpacing.of(context).bubbleBlock,
             ),
             child: DefaultTextStyle.merge(
-              style: TRTypography.body.copyWith(
-                color: context.tinyrackTheme.text,
-              ),
+              style: TRTypography.resolve(
+                context,
+                TRTextVariant.body,
+              ).copyWith(color: context.tinyrackTheme.text),
               child: child,
             ),
           ),
@@ -269,7 +277,7 @@ class TRChatUserBubble extends StatelessWidget {
     );
     final label = semanticLabel;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: TRGeneratedSpacing.xs),
+      padding: EdgeInsets.symmetric(vertical: TRSpacing.of(context).xs),
       child: label == null
           ? bubble
           : Semantics(container: true, label: label, child: bubble),
@@ -529,12 +537,12 @@ class _TRChatToolDisclosureState extends State<TRChatToolDisclosure> {
         child: widget.compact
             ? _CompactDetails(nested: widget.nested, child: widget.details)
             : Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  top: TRGeneratedSpacing.sm,
-                  bottom: TRGeneratedSpacing.md,
+                padding: EdgeInsetsDirectional.only(
+                  top: TRSpacing.of(context).sm,
+                  bottom: TRSpacing.of(context).md,
                   start:
                       TRGeneratedControlMetrics.mdIconSize +
-                      TRGeneratedSpacing.sm,
+                      TRSpacing.of(context).sm,
                 ),
                 child: widget.details,
               ),
@@ -572,15 +580,16 @@ class _CompactDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) => nested
       ? Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: TRGeneratedControlMetrics.mdIconSize + TRGeneratedSpacing.sm,
-            top: TRGeneratedSpacing.xs,
-            bottom: TRGeneratedSpacing.sm,
+          padding: EdgeInsetsDirectional.only(
+            start:
+                TRGeneratedControlMetrics.mdIconSize + TRSpacing.of(context).sm,
+            top: TRSpacing.of(context).xs,
+            bottom: TRSpacing.of(context).sm,
           ),
           child: child,
         )
       : Padding(
-          padding: const EdgeInsets.only(bottom: TRGeneratedSpacing.md),
+          padding: EdgeInsets.only(bottom: TRSpacing.of(context).md),
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: BorderDirectional(
@@ -588,8 +597,8 @@ class _CompactDetails extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: TRGeneratedSpacing.md,
+              padding: EdgeInsetsDirectional.only(
+                start: TRSpacing.of(context).md,
                 // Keep the nested feedback outset inside the animated clip.
                 end: TRSpacing.small,
               ),
@@ -640,7 +649,7 @@ class _CompactActivityHeader extends StatelessWidget {
         minHeight: TRGeneratedControlMetrics.mdHeight,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: TRGeneratedSpacing.xs),
+        padding: EdgeInsets.symmetric(vertical: TRSpacing.of(context).xs),
         child: LayoutBuilder(
           builder: (context, constraints) => Row(
             children: [
@@ -659,7 +668,7 @@ class _CompactActivityHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: TRGeneratedSpacing.sm),
+              SizedBox(width: TRSpacing.of(context).sm),
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -692,7 +701,7 @@ class _CompactActivityHeader extends StatelessWidget {
                 ),
               ),
               if (problem != null && problem.isNotEmpty) ...[
-                const SizedBox(width: TRGeneratedSpacing.sm),
+                SizedBox(width: TRSpacing.of(context).sm),
                 ConstrainedBox(
                   constraints: BoxConstraints(
                     maxWidth: constraints.maxWidth / 3,
@@ -706,7 +715,7 @@ class _CompactActivityHeader extends StatelessWidget {
                 ),
               ],
               if (secondary case final text? when text.isNotEmpty) ...[
-                const SizedBox(width: TRGeneratedSpacing.sm),
+                SizedBox(width: TRSpacing.of(context).sm),
                 ConstrainedBox(
                   constraints: BoxConstraints(
                     maxWidth: constraints.maxWidth / 3,
@@ -720,7 +729,7 @@ class _CompactActivityHeader extends StatelessWidget {
                 ),
               ],
               if (open case final open?) ...[
-                const SizedBox(width: TRGeneratedSpacing.xs),
+                SizedBox(width: TRSpacing.of(context).xs),
                 DisclosureChevron(
                   open: open,
                   size: TRGeneratedControlMetrics.smIconSize,
@@ -928,10 +937,10 @@ class _ActivityHeader extends StatelessWidget {
       child: Padding(
         // The leading rail starts at the transcript edge, like
         // TRChatStatusRow. Only the chevron needs an end inset.
-        padding: const EdgeInsetsDirectional.only(
-          end: TRGeneratedSpacing.xs,
-          top: TRGeneratedSpacing.sm,
-          bottom: TRGeneratedSpacing.sm,
+        padding: EdgeInsetsDirectional.only(
+          end: TRSpacing.of(context).xs,
+          top: TRSpacing.of(context).sm,
+          bottom: TRSpacing.of(context).sm,
         ),
         child: LayoutBuilder(
           builder: (context, constraints) => Row(
@@ -944,7 +953,7 @@ class _ActivityHeader extends StatelessWidget {
                   color: statusColor,
                 ),
               ),
-              const SizedBox(width: TRGeneratedSpacing.sm),
+              SizedBox(width: TRSpacing.of(context).sm),
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -965,7 +974,7 @@ class _ActivityHeader extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: TRGeneratedSpacing.sm),
+              SizedBox(width: TRSpacing.of(context).sm),
               if (status != TRChatToolStatus.running) ...[
                 if (compactSuccess && status == TRChatToolStatus.succeeded)
                   Icon(
@@ -984,7 +993,7 @@ class _ActivityHeader extends StatelessWidget {
                       status: status,
                     ),
                   ),
-                const SizedBox(width: TRGeneratedSpacing.xs),
+                SizedBox(width: TRSpacing.of(context).xs),
               ],
               DisclosureChevron(
                 open: open,
@@ -1096,7 +1105,7 @@ class TRChatStatusRow extends StatelessWidget {
               child: _TRChatStatusGlyph(icon: icon, status: this.status),
             ),
           ),
-          const SizedBox(width: TRGeneratedSpacing.sm),
+          SizedBox(width: TRSpacing.of(context).sm),
           Expanded(
             child: _ActivityLabel(label: label, status: this.status),
           ),
@@ -1114,22 +1123,20 @@ class TRChatStatusRow extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           heightFactor: 1,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: TRGeneratedSpacing.xs,
-            ),
+            padding: EdgeInsets.symmetric(vertical: TRSpacing.of(context).xs),
             child: status,
           ),
         ),
       );
     }
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: TRGeneratedSpacing.xs),
+      padding: EdgeInsets.symmetric(vertical: TRSpacing.of(context).xs),
       child: action == null
           ? status
           : Row(
               children: [
                 Expanded(child: status),
-                const SizedBox(width: TRGeneratedSpacing.sm),
+                SizedBox(width: TRSpacing.of(context).sm),
                 TRButton(
                   appearance: TRAppearance.ghost,
                   uiSize: TRUiDensityScope.secondaryActionSize(context),

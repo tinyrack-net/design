@@ -182,7 +182,7 @@ abstract final class TRLayerStyles {
         states,
         child,
         color: background(states),
-        borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
+        borderRadius: BorderRadius.circular(TRRadii.of(context).sm),
       ),
       backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
       foregroundColor: WidgetStateProperty.resolveWith(
@@ -205,7 +205,7 @@ abstract final class TRLayerStyles {
       ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
+          borderRadius: BorderRadius.circular(TRRadii.of(context).sm),
         ),
       ),
       side: WidgetStateProperty.resolveWith((states) {
@@ -254,7 +254,7 @@ abstract final class TRLayerStyles {
         states,
         child,
         color: background(states),
-        borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
+        borderRadius: BorderRadius.circular(TRRadii.of(context).sm),
       ),
       backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
       foregroundColor: WidgetStateProperty.resolveWith(
@@ -277,7 +277,7 @@ abstract final class TRLayerStyles {
       ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
+          borderRadius: BorderRadius.circular(TRRadii.of(context).sm),
         ),
       ),
       side: const WidgetStatePropertyAll(

@@ -4,15 +4,30 @@
     "light": {
       "actionDangerText": {
         "$type": "color",
-        "$value": "{palettes.red.800}"
+        "$value": "{palettes.red.800}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "actionSuccessText": {
         "$type": "color",
-        "$value": "{palettes.green.800}"
+        "$value": "{palettes.green.800}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "choiceHint": {
         "$type": "color",
-        "$value": "{palettes.neutral.600}"
+        "$value": "{palettes.neutral.600}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "surfaceEditing": {
         "$type": "color",
@@ -23,31 +38,57 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#ecefec"
+            "output": "#ecefec",
+            "classification": "fixed"
           }
         }
       },
       "inputEdge": {
         "$type": "color",
-        "$value": "{palettes.neutral.500}"
+        "$value": "{palettes.neutral.500}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "inputEdgeHover": {
         "$type": "color",
-        "$value": "{palettes.neutral.600}"
+        "$value": "{palettes.neutral.600}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       }
     },
     "dark": {
       "actionDangerText": {
         "$type": "color",
-        "$value": "{palettes.red.200}"
+        "$value": "{palettes.red.200}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "actionSuccessText": {
         "$type": "color",
-        "$value": "{palettes.green.300}"
+        "$value": "{palettes.green.300}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "choiceHint": {
         "$type": "color",
-        "$value": "{palettes.neutral.300}"
+        "$value": "{palettes.neutral.300}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "surfaceEditing": {
         "$type": "color",
@@ -58,40 +99,83 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#303330"
+            "output": "#303330",
+            "classification": "fixed"
           }
         }
       },
       "inputEdge": {
         "$type": "color",
-        "$value": "{palettes.neutral.400}"
+        "$value": "{palettes.neutral.400}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "inputEdgeHover": {
         "$type": "color",
-        "$value": "{palettes.neutral.300}"
+        "$value": "{palettes.neutral.300}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       }
     }
   },
   "breakpoints": {
     "adaptiveCompact": {
       "$type": "dimension",
-      "$value": { "value": 37.5, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "37.5rem" } }
+      "$value": {
+        "value": 37.5,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "37.5rem",
+          "classification": "layout"
+        }
+      }
     },
     "adaptiveMedium": {
       "$type": "dimension",
-      "$value": { "value": 52.5, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "52.5rem" } }
+      "$value": {
+        "value": 52.5,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "52.5rem",
+          "classification": "layout"
+        }
+      }
     },
     "adaptiveLarge": {
       "$type": "dimension",
-      "$value": { "value": 75, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "75rem" } }
+      "$value": {
+        "value": 75,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "75rem",
+          "classification": "layout"
+        }
+      }
     },
     "adaptiveExtraLarge": {
       "$type": "dimension",
-      "$value": { "value": 100, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "100rem" } }
+      "$value": {
+        "value": 100,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "100rem",
+          "classification": "layout"
+        }
+      }
     },
     "xl": {
       "$type": "dimension",
@@ -101,7 +185,8 @@
       },
       "$extensions": {
         "net.tinyrack": {
-          "output": "80rem"
+          "output": "80rem",
+          "classification": "layout"
         }
       }
     }
@@ -110,41 +195,95 @@
     "xl": {
       "height": {
         "$type": "dimension",
-        "$value": { "value": 3, "unit": "rem" },
-        "$extensions": { "net.tinyrack": { "output": "3rem" } }
+        "$value": {
+          "value": 3,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "3rem",
+            "classification": "fixed"
+          }
+        }
       },
       "paddingInline": {
         "$type": "dimension",
-        "$value": { "value": 1.25, "unit": "rem" },
-        "$extensions": { "net.tinyrack": { "output": "1.25rem" } }
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "1.25rem",
+            "classification": "fixed"
+          }
+        }
       },
       "gap": {
         "$type": "dimension",
-        "$value": { "value": 0.5, "unit": "rem" },
-        "$extensions": { "net.tinyrack": { "output": "0.5rem" } }
+        "$value": {
+          "value": 0.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "0.5rem",
+            "classification": "fixed"
+          }
+        }
       },
       "fontSize": {
         "$type": "dimension",
         "$value": "{typography.fontSize.md}",
-        "$extensions": { "net.tinyrack": { "output": "md" } }
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "md",
+            "classification": "fixed"
+          }
+        }
       },
       "lineHeight": {
         "$type": "dimension",
-        "$value": { "value": 1.5, "unit": "rem" },
-        "$extensions": { "net.tinyrack": { "output": "1.5rem" } }
+        "$value": {
+          "value": 1.5,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "1.5rem",
+            "classification": "fixed"
+          }
+        }
       },
       "iconSize": {
         "$type": "dimension",
-        "$value": { "value": 1.25, "unit": "rem" },
-        "$extensions": { "net.tinyrack": { "output": "1.25rem" } }
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "1.25rem",
+            "classification": "fixed"
+          }
+        }
       }
     }
   },
   "radii": {
     "chat": {
       "$type": "dimension",
-      "$value": { "value": 1.5, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "1.5rem" } }
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "1.5rem",
+          "classification": "density",
+          "comfortable": 1.875
+        }
+      }
     }
   },
   "typography": {
@@ -152,42 +291,91 @@
       "settingsGroupLabelComfortable": {
         "$type": "number",
         "$value": 1.4285714285714286,
-        "$extensions": { "net.tinyrack": { "output": "1.4285714285714286" } }
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "1.4285714285714286",
+            "classification": "fixed"
+          }
+        }
       },
       "settingsGroupLabel": {
         "$type": "number",
         "$value": 1.3846153846153846,
-        "$extensions": { "net.tinyrack": { "output": "1.3846153846153846" } }
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "1.3846153846153846",
+            "classification": "fixed"
+          }
+        }
       },
       "reading": {
         "$type": "number",
         "$value": 1.7,
-        "$extensions": { "net.tinyrack": { "output": "1.7" } }
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "1.7",
+            "classification": "fixed"
+          }
+        }
       }
     },
     "fontSize": {
       "settingsGroupLabel": {
         "$type": "dimension",
-        "$value": { "value": 0.8125, "unit": "rem" },
-        "$extensions": { "net.tinyrack": { "output": "0.8125rem" } }
+        "$value": {
+          "value": 0.8125,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "0.8125rem",
+            "classification": "fixed"
+          }
+        }
       },
       "readingTitle": {
         "$type": "dimension",
-        "$value": { "value": 1.375, "unit": "rem" },
-        "$extensions": { "net.tinyrack": { "output": "1.375rem" } }
+        "$value": {
+          "value": 1.375,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "output": "1.375rem",
+            "classification": "fixed"
+          }
+        }
       }
     }
   },
   "spacing": {
     "bubbleInline": {
       "$type": "dimension",
-      "$value": { "value": 1.25, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "1.25rem" } }
+      "$value": {
+        "value": 1.25,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "1.25rem",
+          "classification": "density",
+          "comfortable": 1.5
+        }
+      }
     },
     "bubbleBlock": {
       "$type": "dimension",
-      "$value": { "value": 0.875, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "0.875rem" } }
+      "$value": {
+        "value": 0.875,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "0.875rem",
+          "classification": "density",
+          "comfortable": 1.125
+        }
+      }
     },
     "4xl": {
       "$type": "dimension",
@@ -197,7 +385,9 @@
       },
       "$extensions": {
         "net.tinyrack": {
-          "output": "4rem"
+          "output": "4rem",
+          "classification": "density",
+          "comfortable": 5
         }
       }
     }
@@ -205,63 +395,159 @@
   "measurements": {
     "overlay-width-lg": {
       "$type": "dimension",
-      "$value": { "value": 36.25, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "36.25rem" } }
+      "$value": {
+        "value": 36.25,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "36.25rem",
+          "classification": "layout"
+        }
+      }
     },
     "sidebar-compact-width": {
       "$type": "dimension",
-      "$value": { "value": 17, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "17rem" } }
+      "$value": {
+        "value": 17,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "17rem",
+          "classification": "layout"
+        }
+      }
     },
     "desktop-title-height": {
       "$type": "dimension",
-      "$value": { "value": 2.25, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "2.25rem" } }
+      "$value": {
+        "value": 2.25,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "2.25rem",
+          "classification": "layout"
+        }
+      }
     },
     "window-control-width": {
       "$type": "dimension",
-      "$value": { "value": 2.875, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "2.875rem" } }
+      "$value": {
+        "value": 2.875,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "2.875rem",
+          "classification": "layout"
+        }
+      }
     },
     "window-glyph-size": {
       "$type": "dimension",
-      "$value": { "value": 0.625, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "0.625rem" } }
+      "$value": {
+        "value": 0.625,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "0.625rem",
+          "classification": "fixed"
+        }
+      }
     },
     "preview-status-height": {
       "$type": "dimension",
-      "$value": { "value": 2.75, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "2.75rem" } }
+      "$value": {
+        "value": 2.75,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "2.75rem",
+          "classification": "layout"
+        }
+      }
     },
     "preview-gesture-height": {
       "$type": "dimension",
-      "$value": { "value": 2.125, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "2.125rem" } }
+      "$value": {
+        "value": 2.125,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "2.125rem",
+          "classification": "layout"
+        }
+      }
     },
     "preview-gesture-width": {
       "$type": "dimension",
-      "$value": { "value": 8.375, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "8.375rem" } }
+      "$value": {
+        "value": 8.375,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "8.375rem",
+          "classification": "layout"
+        }
+      }
     },
     "preview-gesture-thickness": {
       "$type": "dimension",
-      "$value": { "value": 0.3125, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "0.3125rem" } }
+      "$value": {
+        "value": 0.3125,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "0.3125rem",
+          "classification": "layout"
+        }
+      }
     },
     "compact-picker-width": {
       "$type": "dimension",
-      "$value": { "value": 10.5, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "10.5rem" } }
+      "$value": {
+        "value": 10.5,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "10.5rem",
+          "classification": "layout"
+        }
+      }
     },
     "reading-width": {
       "$type": "dimension",
-      "$value": { "value": 35, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "35rem" } }
+      "$value": {
+        "value": 35,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "35rem",
+          "classification": "layout"
+        }
+      }
     },
     "inline-panel-width": {
       "$type": "dimension",
-      "$value": { "value": 30, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "30rem" } }
+      "$value": {
+        "value": 30,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "30rem",
+          "classification": "layout"
+        }
+      }
     },
     "split-pane-min-extent": {
       "$type": "dimension",
@@ -271,7 +557,8 @@
       },
       "$extensions": {
         "net.tinyrack": {
-          "output": "12rem"
+          "output": "12rem",
+          "classification": "layout"
         }
       }
     },
@@ -283,7 +570,8 @@
       },
       "$extensions": {
         "net.tinyrack": {
-          "output": "0.375rem"
+          "output": "0.375rem",
+          "classification": "fixed"
         }
       }
     }
@@ -294,7 +582,8 @@
       "$value": 0.7,
       "$extensions": {
         "net.tinyrack": {
-          "output": "0.7"
+          "output": "0.7",
+          "classification": "fixed"
         }
       }
     }
@@ -302,39 +591,103 @@
   "spinnerMetrics": {
     "sizeXl": {
       "$type": "dimension",
-      "$value": { "value": 1.5, "unit": "rem" },
-      "$extensions": { "net.tinyrack": { "output": "1.5rem" } }
+      "$value": {
+        "value": 1.5,
+        "unit": "rem"
+      },
+      "$extensions": {
+        "net.tinyrack": {
+          "output": "1.5rem",
+          "classification": "fixed"
+        }
+      }
     }
   },
   "motion": {
     "duration": {
       "immediate": {
         "$type": "duration",
-        "$value": { "value": 50, "unit": "ms" }
+        "$value": {
+          "value": 50,
+          "unit": "ms"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "close-delay": {
         "$type": "duration",
-        "$value": { "value": 100, "unit": "ms" }
+        "$value": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "preview-close-delay": {
         "$type": "duration",
-        "$value": { "value": 300, "unit": "ms" }
+        "$value": {
+          "value": 300,
+          "unit": "ms"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "typeahead-delay": {
         "$type": "duration",
-        "$value": { "value": 500, "unit": "ms" }
+        "$value": {
+          "value": 500,
+          "unit": "ms"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "feedback": {
         "$type": "duration",
-        "$value": { "value": 2, "unit": "s" }
+        "$value": {
+          "value": 2,
+          "unit": "s"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "toast-short": {
         "$type": "duration",
-        "$value": { "value": 3, "unit": "s" }
+        "$value": {
+          "value": 3,
+          "unit": "s"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "toast": {
         "$type": "duration",
-        "$value": { "value": 5, "unit": "s" }
+        "$value": {
+          "value": 5,
+          "unit": "s"
+        },
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       }
     }
   },
@@ -348,7 +701,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "18.72px"
+            "output": "18.72px",
+            "classification": "fixed"
           }
         }
       }
@@ -359,7 +713,8 @@
         "$value": "packages/tinyrack_ui/PretendardJPVariable",
         "$extensions": {
           "net.tinyrack": {
-            "output": "packages/tinyrack_ui/PretendardJPVariable"
+            "output": "packages/tinyrack_ui/PretendardJPVariable",
+            "classification": "fixed"
           }
         }
       },
@@ -368,7 +723,8 @@
         "$value": "packages/tinyrack_ui/IBMPlexMono",
         "$extensions": {
           "net.tinyrack": {
-            "output": "packages/tinyrack_ui/IBMPlexMono"
+            "output": "packages/tinyrack_ui/IBMPlexMono",
+            "classification": "fixed"
           }
         }
       }
@@ -379,7 +735,8 @@
         "$value": 1.45,
         "$extensions": {
           "net.tinyrack": {
-            "output": 1.45
+            "output": 1.45,
+            "classification": "fixed"
           }
         }
       }
@@ -393,7 +750,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "0.296875px"
+            "output": "0.296875px",
+            "classification": "fixed"
           }
         }
       }
@@ -404,7 +762,8 @@
         "$value": 1.25,
         "$extensions": {
           "net.tinyrack": {
-            "output": 1.25
+            "output": 1.25,
+            "classification": "fixed"
           }
         }
       }
@@ -418,7 +777,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "18px"
+            "output": "18px",
+            "classification": "fixed"
           }
         }
       },
@@ -430,7 +790,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "20px"
+            "output": "20px",
+            "classification": "fixed"
           }
         }
       },
@@ -442,7 +803,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "23px"
+            "output": "23px",
+            "classification": "fixed"
           }
         }
       }
@@ -456,7 +818,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "0rem"
+            "output": "0rem",
+            "classification": "fixed"
           }
         }
       },
@@ -468,7 +831,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "0.1875rem"
+            "output": "0.1875rem",
+            "classification": "fixed"
           }
         }
       }
@@ -482,7 +846,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "18.9px"
+            "output": "18.9px",
+            "classification": "fixed"
           }
         }
       },
@@ -494,7 +859,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "41.59375px"
+            "output": "41.59375px",
+            "classification": "fixed"
           }
         }
       },
@@ -507,7 +873,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#ff5f57"
+            "output": "#ff5f57",
+            "classification": "fixed"
           }
         }
       },
@@ -520,7 +887,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#febc2e"
+            "output": "#febc2e",
+            "classification": "fixed"
           }
         }
       },
@@ -533,7 +901,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#28c840"
+            "output": "#28c840",
+            "classification": "fixed"
           }
         }
       }
@@ -547,7 +916,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "0.5rem"
+            "output": "0.5rem",
+            "classification": "fixed"
           }
         }
       },
@@ -559,7 +929,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "1.75rem"
+            "output": "1.75rem",
+            "classification": "fixed"
           }
         }
       },
@@ -571,7 +942,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "1.75rem"
+            "output": "1.75rem",
+            "classification": "fixed"
           }
         }
       },
@@ -583,7 +955,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "24rem"
+            "output": "24rem",
+            "classification": "layout"
           }
         }
       },
@@ -595,7 +968,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "32rem"
+            "output": "32rem",
+            "classification": "layout"
           }
         }
       },
@@ -607,7 +981,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "32rem"
+            "output": "32rem",
+            "classification": "layout"
           }
         }
       },
@@ -619,7 +994,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "2.5rem"
+            "output": "2.5rem",
+            "classification": "fixed"
           }
         }
       },
@@ -631,7 +1007,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "2rem"
+            "output": "2rem",
+            "classification": "fixed"
           }
         }
       },
@@ -640,7 +1017,8 @@
         "$value": 0,
         "$extensions": {
           "net.tinyrack": {
-            "output": 0
+            "output": 0,
+            "classification": "fixed"
           }
         }
       },
@@ -652,7 +1030,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "2.75rem"
+            "output": "2.75rem",
+            "classification": "fixed"
           }
         }
       },
@@ -664,7 +1043,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "0.25rem"
+            "output": "0.25rem",
+            "classification": "fixed"
           }
         }
       },
@@ -676,7 +1056,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "4.6875rem"
+            "output": "4.6875rem",
+            "classification": "fixed"
           }
         }
       },
@@ -688,7 +1069,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "48rem"
+            "output": "48rem",
+            "classification": "layout"
           }
         }
       },
@@ -700,7 +1082,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "64rem"
+            "output": "64rem",
+            "classification": "layout"
           }
         }
       },
@@ -712,7 +1095,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "18rem"
+            "output": "18rem",
+            "classification": "layout"
           }
         }
       },
@@ -724,7 +1108,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "4rem"
+            "output": "4rem",
+            "classification": "layout"
           }
         }
       },
@@ -733,7 +1118,8 @@
         "$value": 0,
         "$extensions": {
           "net.tinyrack": {
-            "output": 0
+            "output": 0,
+            "classification": "layout"
           }
         }
       },
@@ -745,7 +1131,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "3rem"
+            "output": "3rem",
+            "classification": "layout"
           }
         }
       }

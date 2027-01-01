@@ -1,3 +1,4 @@
+import '../tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../generated/tokens.g.dart';
@@ -64,7 +65,7 @@ class TRSuggestionContent extends StatelessWidget {
       children: [
         Flexible(flex: 2, child: label),
         for (final detail in details) ...[
-          const SizedBox(width: TRGeneratedSpacing.sm),
+          SizedBox(width: TRSpacing.of(context).sm),
           Flexible(child: detail),
         ],
       ],

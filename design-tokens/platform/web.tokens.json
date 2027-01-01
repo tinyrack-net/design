@@ -9,7 +9,8 @@
       },
       "$extensions": {
         "net.tinyrack": {
-          "output": "48rem"
+          "output": "48rem",
+          "classification": "layout"
         }
       }
     },
@@ -21,7 +22,8 @@
       },
       "$extensions": {
         "net.tinyrack": {
-          "output": "64rem"
+          "output": "64rem",
+          "classification": "layout"
         }
       }
     },
@@ -33,7 +35,8 @@
       },
       "$extensions": {
         "net.tinyrack": {
-          "output": "80rem"
+          "output": "80rem",
+          "classification": "layout"
         }
       }
     }
@@ -44,7 +47,8 @@
       "$value": 0.08,
       "$extensions": {
         "net.tinyrack": {
-          "output": "0.08em"
+          "output": "0.08em",
+          "classification": "fixed"
         }
       }
     },
@@ -53,7 +57,8 @@
       "$value": 0.18,
       "$extensions": {
         "net.tinyrack": {
-          "output": "0.18em"
+          "output": "0.18em",
+          "classification": "fixed"
         }
       }
     }

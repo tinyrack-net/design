@@ -19,6 +19,68 @@ export const tinyrackBreakpoints = {
   xl: '80rem',
 } as const;
 
+export const tinyrackComfortableFontSizes = {
+  '2xs': '0.75rem',
+  xs: '0.875rem',
+  sm: '1rem',
+  md: '1.125rem',
+  lg: '1.25rem',
+  xl: '1.375rem',
+  '2xl': '1.625rem',
+  '3xl': '2rem',
+  '4xl': '2.5rem',
+  '5xl': '3rem',
+  '6xl': '3.75rem',
+} as const;
+
+export const tinyrackComfortableControlMetrics = {
+  sm: {
+    height: '2.5rem',
+    paddingInline: '1rem',
+    gap: '0.375rem',
+    fontSize: 'xs',
+    lineHeight: '1.25rem',
+    iconSize: '1rem',
+  },
+  md: {
+    height: '3rem',
+    paddingInline: '1.25rem',
+    gap: '0.5rem',
+    fontSize: 'sm',
+    lineHeight: '1.5rem',
+    iconSize: '1.25rem',
+  },
+  lg: {
+    height: '3.5rem',
+    paddingInline: '1.5rem',
+    gap: '0.625rem',
+    fontSize: 'sm',
+    lineHeight: '1.5rem',
+    iconSize: '1.5rem',
+  },
+} as const;
+
+export const tinyrackComfortableSpacing = {
+  '3xs': '0.125rem',
+  '2xs': '0.1875rem',
+  xs: '0.375rem',
+  sm: '0.625rem',
+  md: '1rem',
+  lg: '1.25rem',
+  xl: '1.875rem',
+  '2xl': '2.5rem',
+  '3xl': '3.75rem',
+} as const;
+
+export const tinyrackComfortableRadii = {
+  xs: '0.25rem',
+  sm: '0.5rem',
+  md: '0.625rem',
+  lg: '0.75rem',
+  xl: '1.125rem',
+  full: '9999px',
+} as const;
+
 export const tinyrackComponentColors = {
   'scrim-base': '#000000',
   'window-frame-control-close': '#ff5f57',

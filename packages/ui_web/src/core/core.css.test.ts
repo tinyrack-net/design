@@ -4,6 +4,10 @@ import { describe, expect, it } from 'vitest';
 import {
   tinyrackBorders,
   tinyrackBreakpoints,
+  tinyrackComfortableControlMetrics,
+  tinyrackComfortableFontSizes,
+  tinyrackComfortableRadii,
+  tinyrackComfortableSpacing,
   tinyrackControlMetrics,
   tinyrackLayers,
   tinyrackMeasurements,
@@ -79,7 +83,10 @@ function tokenReferences(
 }
 
 function parseCssBlocks(css: string) {
-  const source = css.replaceAll(/\/\*[\s\S]*?\*\//g, '').trim();
+  const source = css
+    .replaceAll('\r\n', '\n')
+    .replaceAll(/\/\*[\s\S]*?\*\//g, '')
+    .trim();
   const blocks = new Map<string, string>();
   let cursor = 0;
 
@@ -165,6 +172,31 @@ function declarationsFor(header: string) {
   return parseDeclarations(block, header);
 }
 
+function controlsFor(
+  controls: typeof tinyrackControlMetrics | typeof tinyrackComfortableControlMetrics,
+) {
+  return Object.fromEntries(
+    Object.entries(controls).flatMap(([size, metrics]) => [
+      [`--tinyrack-control-height-${size}`, metrics.height],
+      [`--tinyrack-control-padding-inline-${size}`, metrics.paddingInline],
+      [`--tinyrack-control-gap-${size}`, metrics.gap],
+      [
+        `--tinyrack-control-font-size-${size}`,
+        `var(--tinyrack-text-${metrics.fontSize})`,
+      ],
+      [`--tinyrack-control-line-height-${size}`, metrics.lineHeight],
+      [`--tinyrack-control-icon-size-${size}`, metrics.iconSize],
+    ]),
+  );
+}
+const selection = `:where(
+  :root,
+  [data-theme="tinyrack-light"],
+  [data-theme="tinyrack-dark"],
+  input,
+  textarea
+)::selection`;
+
 describe('core.css source contract', () => {
   it('exposes TypeScript breakpoints only through the Tailwind theme', () => {
     const themeBreakpoints = Object.fromEntries(
@@ -193,32 +225,51 @@ describe('core.css source contract', () => {
     expect(coreCss).not.toContain('starlight');
     expect([...cssBlocks.keys()]).toEqual([
       ':where(html, body)',
+      selection,
       '@theme static',
       ':root',
+      '[data-tinyrack-density="standard"]',
+      '[data-tinyrack-density="comfortable"]',
       '[data-theme="tinyrack-light"]',
       '[data-theme="tinyrack-dark"]',
     ]);
+    expect(declarationsFor(selection)).toEqual({
+      'background-color': 'var(--tinyrack-text-selection)',
+      color: 'var(--tinyrack-text)',
+    });
     expect(declarationsFor(':where(html, body)')).toEqual({
       'background-color': 'var(--tinyrack-surface)',
       color: 'var(--tinyrack-text)',
     });
   });
 
-  it('matches every root foundation variable to its TypeScript token', () => {
-    const controlDeclarations = Object.fromEntries(
-      Object.entries(tinyrackControlMetrics).flatMap(([size, metrics]) => [
-        [`--tinyrack-control-height-${size}`, metrics.height],
-        [`--tinyrack-control-padding-inline-${size}`, metrics.paddingInline],
-        [`--tinyrack-control-gap-${size}`, metrics.gap],
-        [
-          `--tinyrack-control-font-size-${size}`,
-          `var(--tinyrack-text-${metrics.fontSize})`,
-        ],
-        [`--tinyrack-control-line-height-${size}`, metrics.lineHeight],
-        [`--tinyrack-control-icon-size-${size}`, metrics.iconSize],
-      ]),
-    );
+  it('rebinds exactly the density scales and local control font references', () => {
+    for (const [mode, spacing, radii, fonts, controls] of [
+      [
+        'standard',
+        tinyrackSpacing,
+        tinyrackRadii,
+        tinyrackTypography.fontSize,
+        tinyrackControlMetrics,
+      ],
+      [
+        'comfortable',
+        tinyrackComfortableSpacing,
+        tinyrackComfortableRadii,
+        tinyrackComfortableFontSizes,
+        tinyrackComfortableControlMetrics,
+      ],
+    ] as const) {
+      expect(declarationsFor(`[data-tinyrack-density="${mode}"]`)).toEqual({
+        ...tokenDeclarations(spacing, 'tinyrack-space'),
+        ...tokenDeclarations(radii, 'tinyrack-radius'),
+        ...tokenDeclarations(fonts, 'tinyrack-text'),
+        ...controlsFor(controls),
+      });
+    }
+  });
 
+  it('matches every root foundation variable to its TypeScript token', () => {
     expect(declarationsFor(':root')).toEqual({
       ...tokenDeclarations(tinyrackTypography.fontStack, 'tinyrack-font'),
       ...tokenDeclarations(tinyrackTypography.fontSize, 'tinyrack-text'),
@@ -238,7 +289,7 @@ describe('core.css source contract', () => {
       ...tokenDeclarations(tinyrackOpacity, 'tinyrack-opacity'),
       ...tokenDeclarations(tinyrackLayers, 'tinyrack-layer'),
       ...tokenDeclarations(tinyrackComponentColors, 'tinyrack'),
-      ...controlDeclarations,
+      ...controlsFor(tinyrackControlMetrics),
       ...tokenDeclarations(tinyrackMeasurements, 'tinyrack'),
       ...tokenDeclarations(tinyrackSpinnerMetrics, 'tinyrack-spinner'),
     });

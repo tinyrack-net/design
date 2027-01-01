@@ -7,6 +7,10 @@ export {
 export {
   tinyrackBorders,
   tinyrackBreakpoints,
+  tinyrackComfortableControlMetrics,
+  tinyrackComfortableFontSizes,
+  tinyrackComfortableRadii,
+  tinyrackComfortableSpacing,
   tinyrackControlMetrics,
   tinyrackLayers,
   tinyrackMeasurements,

@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
@@ -91,8 +92,8 @@ class _TRScrollAreaState extends State<TRScrollArea> {
             : colors.border,
       ),
       trackColor: WidgetStatePropertyAll(colors.surfaceMuted),
-      radius: const Radius.circular(TRGeneratedRadii.full),
-      thickness: const WidgetStatePropertyAll(TRGeneratedSpacing.sm),
+      radius: Radius.circular(TRGeneratedRadii.full),
+      thickness: WidgetStatePropertyAll(TRSpacing.of(context).sm),
     );
     Widget viewport;
     if (widget.hostsScrollable) {
@@ -169,7 +170,7 @@ class _TRScrollAreaState extends State<TRScrollArea> {
           ? Duration.zero
           : TRGeneratedMotion.fast,
       timeToFade: Duration.zero,
-      thickness: TRGeneratedSpacing.xs,
+      thickness: TRSpacing.of(context).xs,
       radius: const Radius.circular(TRGeneratedRadii.full),
       thumbColor: colors.border,
       trackColor: colors.surfaceMuted,

@@ -11,17 +11,28 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#ffffff"
+            "output": "#ffffff",
+            "classification": "fixed"
           }
         }
       },
       "surfaceMuted": {
         "$type": "color",
-        "$value": "{palettes.neutral.50}"
+        "$value": "{palettes.neutral.50}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "surfaceHover": {
         "$type": "color",
-        "$value": "{palettes.neutral.100}"
+        "$value": "{palettes.neutral.100}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "textSelection": {
         "$type": "color",
@@ -32,17 +43,28 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#518dda"
+            "output": "#518dda",
+            "classification": "fixed"
           }
         }
       },
       "surfaceSelected": {
         "$type": "color",
-        "$value": "{palettes.neutral.150}"
+        "$value": "{palettes.neutral.150}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "surfacePressed": {
         "$type": "color",
-        "$value": "{palettes.neutral.250}"
+        "$value": "{palettes.neutral.250}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "surfaceFloating": {
         "$type": "color",
@@ -53,97 +75,208 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#ffffff"
+            "output": "#ffffff",
+            "classification": "fixed"
           }
         }
       },
       "borderFloating": {
         "$type": "color",
-        "$value": "{palettes.neutral.200}"
+        "$value": "{palettes.neutral.200}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "surfaceFloatingMuted": {
         "$type": "color",
-        "$value": "{palettes.neutral.50}"
+        "$value": "{palettes.neutral.50}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "surfaceFloatingHover": {
         "$type": "color",
-        "$value": "{palettes.neutral.100}"
+        "$value": "{palettes.neutral.100}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "surfaceFloatingSelected": {
         "$type": "color",
-        "$value": "{palettes.neutral.150}"
+        "$value": "{palettes.neutral.150}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "surfaceFloatingPressed": {
         "$type": "color",
-        "$value": "{palettes.neutral.250}"
+        "$value": "{palettes.neutral.250}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "controlBorderFloating": {
         "$type": "color",
-        "$value": "{palettes.neutral.300}"
+        "$value": "{palettes.neutral.300}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "actionNeutral": {
         "$type": "color",
-        "$value": "{palettes.neutral.150}"
+        "$value": "{palettes.neutral.150}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "actionNeutralHover": {
         "$type": "color",
-        "$value": "{palettes.neutral.250}"
+        "$value": "{palettes.neutral.250}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "actionNeutralPressed": {
         "$type": "color",
-        "$value": "{palettes.neutral.300}"
+        "$value": "{palettes.neutral.300}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "text": {
         "$type": "color",
-        "$value": "{palettes.neutral.900}"
+        "$value": "{palettes.neutral.900}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "textMuted": {
         "$type": "color",
-        "$value": "{palettes.neutral.600}"
+        "$value": "{palettes.neutral.600}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "textPlaceholder": {
         "$type": "color",
-        "$value": "{palettes.neutral.500}"
+        "$value": "{palettes.neutral.500}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "border": {
         "$type": "color",
-        "$value": "{palettes.neutral.200}"
+        "$value": "{palettes.neutral.200}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "borderStrong": {
         "$type": "color",
-        "$value": "{palettes.neutral.400}"
+        "$value": "{palettes.neutral.400}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "controlBorder": {
         "$type": "color",
-        "$value": "{palettes.neutral.300}"
+        "$value": "{palettes.neutral.300}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "controlTrack": {
         "$type": "color",
-        "$value": "{palettes.neutral.300}"
+        "$value": "{palettes.neutral.300}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "focus": {
         "$type": "color",
-        "$value": "{palettes.neutral.700}"
+        "$value": "{palettes.neutral.700}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "surfaceInverse": {
         "$type": "color",
-        "$value": "{palettes.neutral.900}"
+        "$value": "{palettes.neutral.900}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "textInverse": {
         "$type": "color",
-        "$value": "{palettes.neutral.50}"
+        "$value": "{palettes.neutral.50}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "borderInverse": {
         "$type": "color",
-        "$value": "{palettes.neutral.400}"
+        "$value": "{palettes.neutral.400}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "skeletonFill": {
         "$type": "color",
-        "$value": "{palettes.neutral.300}"
+        "$value": "{palettes.neutral.300}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "skeletonHighlight": {
         "$type": "color",
-        "$value": "{palettes.neutral.100}"
+        "$value": "{palettes.neutral.100}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "illustrationFillPrimary": {
         "$type": "color",
@@ -154,45 +287,91 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#ffffff"
+            "output": "#ffffff",
+            "classification": "fixed"
           }
         }
       },
       "illustrationFillSecondary": {
         "$type": "color",
-        "$value": "{palettes.neutral.100}"
+        "$value": "{palettes.neutral.100}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "illustrationFillTertiary": {
         "$type": "color",
-        "$value": "{palettes.neutral.150}"
+        "$value": "{palettes.neutral.150}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "illustrationDetail": {
         "$type": "color",
-        "$value": "{palettes.neutral.400}"
+        "$value": "{palettes.neutral.400}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "illustrationStroke": {
         "$type": "color",
-        "$value": "{palettes.neutral.400}"
+        "$value": "{palettes.neutral.400}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "illustrationShadow": {
         "$type": "color",
-        "$value": "{palettes.neutral.100}"
+        "$value": "{palettes.neutral.100}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "primary": {
         "$type": "color",
-        "$value": "{palettes.neutral.900}"
+        "$value": "{palettes.neutral.900}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "primaryHover": {
         "$type": "color",
-        "$value": "{palettes.neutral.800}"
+        "$value": "{palettes.neutral.800}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "primaryPressed": {
         "$type": "color",
-        "$value": "{palettes.neutral.950}"
+        "$value": "{palettes.neutral.950}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "primaryForeground": {
         "$type": "color",
-        "$value": "{palettes.neutral.800}"
+        "$value": "{palettes.neutral.800}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "onPrimary": {
         "$type": "color",
@@ -203,45 +382,91 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#ffffff"
+            "output": "#ffffff",
+            "classification": "fixed"
           }
         }
       },
       "info": {
         "$type": "color",
-        "$value": "{palettes.blue.700}"
+        "$value": "{palettes.blue.700}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "infoHover": {
         "$type": "color",
-        "$value": "{palettes.blue.800}"
+        "$value": "{palettes.blue.800}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "infoPressed": {
         "$type": "color",
-        "$value": "{palettes.blue.900}"
+        "$value": "{palettes.blue.900}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "infoForeground": {
         "$type": "color",
-        "$value": "{palettes.blue.700}"
+        "$value": "{palettes.blue.700}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "infoSurface": {
         "$type": "color",
-        "$value": "{palettes.blue.50}"
+        "$value": "{palettes.blue.50}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "infoSurfaceSubtle": {
         "$type": "color",
-        "$value": "{palettes.blue.50}"
+        "$value": "{palettes.blue.50}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "infoSurfaceHover": {
         "$type": "color",
-        "$value": "{palettes.blue.100}"
+        "$value": "{palettes.blue.100}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "infoSurfacePressed": {
         "$type": "color",
-        "$value": "{palettes.blue.200}"
+        "$value": "{palettes.blue.200}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "infoBorder": {
         "$type": "color",
-        "$value": "{palettes.blue.600}"
+        "$value": "{palettes.blue.600}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "onInfo": {
         "$type": "color",
@@ -252,45 +477,91 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#ffffff"
+            "output": "#ffffff",
+            "classification": "fixed"
           }
         }
       },
       "success": {
         "$type": "color",
-        "$value": "{palettes.green.700}"
+        "$value": "{palettes.green.700}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "successHover": {
         "$type": "color",
-        "$value": "{palettes.green.800}"
+        "$value": "{palettes.green.800}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "successPressed": {
         "$type": "color",
-        "$value": "{palettes.green.900}"
+        "$value": "{palettes.green.900}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "successForeground": {
         "$type": "color",
-        "$value": "{palettes.green.700}"
+        "$value": "{palettes.green.700}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "successSurface": {
         "$type": "color",
-        "$value": "{palettes.green.50}"
+        "$value": "{palettes.green.50}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "successSurfaceSubtle": {
         "$type": "color",
-        "$value": "{palettes.green.50}"
+        "$value": "{palettes.green.50}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "successSurfaceHover": {
         "$type": "color",
-        "$value": "{palettes.green.100}"
+        "$value": "{palettes.green.100}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "successSurfacePressed": {
         "$type": "color",
-        "$value": "{palettes.green.200}"
+        "$value": "{palettes.green.200}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "successBorder": {
         "$type": "color",
-        "$value": "{palettes.green.600}"
+        "$value": "{palettes.green.600}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "onSuccess": {
         "$type": "color",
@@ -301,45 +572,91 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#ffffff"
+            "output": "#ffffff",
+            "classification": "fixed"
           }
         }
       },
       "warning": {
         "$type": "color",
-        "$value": "{palettes.amber.800}"
+        "$value": "{palettes.amber.800}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "warningHover": {
         "$type": "color",
-        "$value": "{palettes.amber.900}"
+        "$value": "{palettes.amber.900}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "warningPressed": {
         "$type": "color",
-        "$value": "{palettes.amber.950}"
+        "$value": "{palettes.amber.950}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "warningForeground": {
         "$type": "color",
-        "$value": "{palettes.amber.800}"
+        "$value": "{palettes.amber.800}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "warningSurface": {
         "$type": "color",
-        "$value": "{palettes.amber.50}"
+        "$value": "{palettes.amber.50}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "warningSurfaceSubtle": {
         "$type": "color",
-        "$value": "{palettes.amber.50}"
+        "$value": "{palettes.amber.50}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "warningSurfaceHover": {
         "$type": "color",
-        "$value": "{palettes.amber.100}"
+        "$value": "{palettes.amber.100}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "warningSurfacePressed": {
         "$type": "color",
-        "$value": "{palettes.amber.200}"
+        "$value": "{palettes.amber.200}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "warningBorder": {
         "$type": "color",
-        "$value": "{palettes.amber.600}"
+        "$value": "{palettes.amber.600}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "onWarning": {
         "$type": "color",
@@ -350,45 +667,91 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#ffffff"
+            "output": "#ffffff",
+            "classification": "fixed"
           }
         }
       },
       "danger": {
         "$type": "color",
-        "$value": "{palettes.red.700}"
+        "$value": "{palettes.red.700}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "dangerHover": {
         "$type": "color",
-        "$value": "{palettes.red.800}"
+        "$value": "{palettes.red.800}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "dangerPressed": {
         "$type": "color",
-        "$value": "{palettes.red.900}"
+        "$value": "{palettes.red.900}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "dangerForeground": {
         "$type": "color",
-        "$value": "{palettes.red.700}"
+        "$value": "{palettes.red.700}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "dangerSurface": {
         "$type": "color",
-        "$value": "{palettes.red.50}"
+        "$value": "{palettes.red.50}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "dangerSurfaceSubtle": {
         "$type": "color",
-        "$value": "{palettes.red.50}"
+        "$value": "{palettes.red.50}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "dangerSurfaceHover": {
         "$type": "color",
-        "$value": "{palettes.red.100}"
+        "$value": "{palettes.red.100}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "dangerSurfacePressed": {
         "$type": "color",
-        "$value": "{palettes.red.200}"
+        "$value": "{palettes.red.200}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "dangerBorder": {
         "$type": "color",
-        "$value": "{palettes.red.600}"
+        "$value": "{palettes.red.600}",
+        "$extensions": {
+          "net.tinyrack": {
+            "classification": "fixed"
+          }
+        }
       },
       "onDanger": {
         "$type": "color",
@@ -399,7 +762,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#ffffff"
+            "output": "#ffffff",
+            "classification": "fixed"
           }
         }
       },
@@ -413,7 +777,8 @@
         },
         "$extensions": {
           "net.tinyrack": {
-            "output": "#0000008f"
+            "output": "#0000008f",
+            "classification": "fixed"
           }
         }
       }

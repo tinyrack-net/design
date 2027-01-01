@@ -57,7 +57,7 @@ class TRMenubarMenu extends StatelessWidget {
       builder: (context, states) => SubmenuButton(
         // The bar insets its triggers, so shift the panel down by that inset to
         // attach it to the bar's bottom edge instead of the trigger's.
-        alignmentOffset: const Offset(0, TRGeneratedSpacing.xs),
+        alignmentOffset: Offset(0, TRSpacing.of(context).xs),
         controller: controller,
         focusNode: focusNode,
         statesController: states,
@@ -74,7 +74,7 @@ class TRMenubarMenu extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
                         // Matches the web popup's row gap.
-                        spacing: TRGeneratedRadii.xs,
+                        spacing: TRRadii.of(context).xs,
                         children: menuChildren,
                       ),
                     ),
@@ -96,7 +96,7 @@ class TRMenubarMenu extends StatelessWidget {
                 states,
                 child,
                 color: background(states),
-                borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
+                borderRadius: BorderRadius.circular(TRRadii.of(context).sm),
               ),
           fixedSize: WidgetStatePropertyAll(Size.fromHeight(height)),
           // The web trigger paints surface-hover exactly; Material would blend
@@ -116,7 +116,7 @@ class TRMenubarMenu extends StatelessWidget {
               // The same corner the standalone menu trigger uses on both
               // platforms; md here rounded the open trigger's tint differently
               // from the web, which only showed once the tint had contrast.
-              borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
+              borderRadius: BorderRadius.circular(TRRadii.of(context).sm),
             ),
           ),
           // The menubar trigger keeps WidgetState.focused while its menu is open,
@@ -170,17 +170,18 @@ class TRMenubar extends StatelessWidget {
       child: _TRMenubarScope(
         uiSize: uiSize,
         child: SizedBox(
-          height: TRControlMetrics.heightOf(uiSize) + TRGeneratedSpacing.xs * 2,
+          height:
+              TRControlMetrics.heightOf(uiSize) + TRSpacing.of(context).xs * 2,
           child: MenuBar(
             style: MenuStyle(
               backgroundColor: WidgetStatePropertyAll(colors.surface),
               elevation: const WidgetStatePropertyAll(0),
-              padding: const WidgetStatePropertyAll(
-                EdgeInsets.all(TRGeneratedSpacing.xs),
+              padding: WidgetStatePropertyAll(
+                EdgeInsets.all(TRSpacing.of(context).xs),
               ),
               shape: WidgetStatePropertyAll(
                 RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(TRGeneratedRadii.lg),
+                  borderRadius: BorderRadius.circular(TRRadii.of(context).lg),
                 ),
               ),
             ),

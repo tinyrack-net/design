@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
@@ -51,9 +52,9 @@ class TRBreadcrumbs extends StatelessWidget {
           ? japanese
                 ? null
                 : -TRGeneratedBorders.defaultWidth /
-                      (TRGeneratedSpacing.size3xs +
+                      (TRSpacing.of(context).size3xs +
                           TRGeneratedBorders.defaultWidth)
-          : -TRGeneratedBorders.defaultWidth / TRGeneratedSpacing.md,
+          : -TRGeneratedBorders.defaultWidth / TRSpacing.of(context).md,
       height: normalLineHeightFor(
         label,
         TRGeneratedTypographySizes.sm,
@@ -68,14 +69,14 @@ class TRBreadcrumbs extends StatelessWidget {
         style: textStyle,
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
-          runSpacing: TRGeneratedSpacing.xs,
-          spacing: TRGeneratedSpacing.xs,
+          runSpacing: TRSpacing.of(context).xs,
+          spacing: TRSpacing.of(context).xs,
           children: [
             for (var index = 0; index < items.length; index += 1) ...[
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
-                spacing: TRGeneratedSpacing.xs,
+                spacing: TRSpacing.of(context).xs,
                 children: [
                   items[index].onTap == null
                       ? Semantics(

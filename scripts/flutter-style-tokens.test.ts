@@ -3,7 +3,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { loadDesignTokens } from './design-token-source.ts';
+import {
+  loadDesignTokens,
+  validateTokenClassifications,
+} from './design-token-source.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const flutterSource = resolve(root, 'packages/ui_flutter/lib/src');
@@ -184,5 +187,109 @@ test('the Dart generator exposes every Flutter style category', () => {
     'TRGeneratedTypographyTracking',
   ]) {
     assert.match(generated, new RegExp(`class ${symbol}\\b`, 'u'));
+  }
+});
+
+test('each source token needs an explicit classification and only scales can grow', () => {
+  const dimension = { $type: 'dimension', $value: { value: 1, unit: 'rem' } };
+  const classified = (classification: string, comfortable?: number) => ({
+    ...dimension,
+    $extensions: { 'net.tinyrack': { classification, comfortable } },
+  });
+  assert.throws(
+    () => validateTokenClassifications({ newGroup: { inset: dimension } }),
+    /newGroup\.inset requires classification/,
+  );
+  assert.throws(
+    () => validateTokenClassifications({ unknown: classified('other') }),
+    /requires classification/,
+  );
+  for (const token of [
+    classified('fixed'),
+    classified('density'),
+    classified('density', 1),
+    classified('density', 0.5),
+  ]) {
+    assert.throws(
+      () => validateTokenClassifications({ spacing: { md: token } }),
+      /larger comfortable/,
+    );
+  }
+  assert.throws(
+    () => validateTokenClassifications({ radii: { full: classified('density', 2) } }),
+    /cannot vary/,
+  );
+  assert.throws(
+    () =>
+      validateTokenClassifications({ breakpoints: { sm: classified('layout', 2) } }),
+    /cannot vary/,
+  );
+});
+
+test('both density scales preserve Standard and expose matching Web and Dart keys', async () => {
+  const web = await loadDesignTokens(root, 'web');
+  const flutter = await loadDesignTokens(root, 'flutter');
+  const dart = readFileSync(join(flutterSource, 'generated', 'tokens.g.dart'), 'utf8');
+  const css = readFileSync(
+    join(root, 'packages/ui_web/src/core/tokens.generated.css'),
+    'utf8',
+  );
+  const baseline = {
+    spacing: {
+      '3xs': 1,
+      '2xs': 2,
+      xs: 4,
+      sm: 8,
+      md: 12,
+      lg: 16,
+      xl: 24,
+      '2xl': 32,
+      '3xl': 48,
+      bubbleInline: 20,
+      bubbleBlock: 14,
+      '4xl': 64,
+    },
+    radii: { xs: 3, sm: 6, md: 8, lg: 10, xl: 14, full: 9999, chat: 24 },
+  };
+  for (const [group, title, prefix] of [
+    ['spacing', 'Spacing', 'space'],
+    ['radii', 'Radii', 'radius'],
+  ] as const) {
+    const comfortable = `comfortable${title}`;
+    for (const platform of [flutter, web]) {
+      assert.deepEqual(
+        Object.keys(platform[comfortable]),
+        Object.keys(platform[group]),
+      );
+    }
+    const standardFields = dart.split(`class TRGenerated${title} {`)[1]?.split('}')[0];
+    const comfortableFields = dart
+      .split(`class TRGeneratedComfortable${title} {`)[1]
+      ?.split('}')[0];
+    for (const [name, px] of Object.entries(baseline[group])) {
+      const field = /^\d/.test(name) ? `size${name}` : name;
+      const standard = name === 'full' ? '9999px' : `${px / 16}rem`;
+      const next = flutter[comfortable][name];
+      assert.equal(flutter[group][name], standard);
+      const amount = Number.parseFloat(next) * (next.endsWith('rem') ? 16 : 1);
+      assert.ok(name === 'full' ? amount === px : amount > px, `${group}.${name}`);
+      assert.ok(standardFields?.includes(`double ${field} = ${px}.0;`));
+      assert.ok(comfortableFields?.includes(`double ${field} = ${amount}.0;`));
+      if (['bubbleInline', 'bubbleBlock', '4xl', 'chat'].includes(name)) {
+        assert.equal(web[comfortable][name], undefined);
+        continue;
+      }
+      assert.equal(web[group][name], standard);
+      assert.equal(web[comfortable][name], next);
+      for (const [mode, value] of [
+        ['standard', standard],
+        ['comfortable', next],
+      ]) {
+        const block = css
+          .split(`[data-tinyrack-density="${mode}"] {`)[1]
+          ?.split('}')[0];
+        assert.ok(block?.includes(`--tinyrack-${prefix}-${name}: ${value};`));
+      }
+    }
   }
 });

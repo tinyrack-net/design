@@ -465,7 +465,7 @@ void main() {
           expect(tester.getSize(rows.first).height, 48);
           expect(
             tester.getSize(rows.last).height,
-            density == TRUiDensity.comfortable ? 59 : 56,
+            density == TRUiDensity.comfortable ? 60 : 56,
           );
           expect(
             tester.getSemantics(find.text('Sync')),

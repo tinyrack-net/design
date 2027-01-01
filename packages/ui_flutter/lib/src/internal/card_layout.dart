@@ -9,7 +9,7 @@ import '../types.dart';
 class CardRowLayout extends InheritedWidget {
   const CardRowLayout({required this.inset, required super.child, super.key});
   final double inset;
-  static const content = TRSpacing.large;
+  static double content(BuildContext context) => TRSpacing.of(context).lg;
   static double surface(BuildContext context) =>
       switch (TRUiDensityScope.of(context)) {
         TRUiDensity.standard => TRSpacing.small,

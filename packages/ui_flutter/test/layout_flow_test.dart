@@ -68,18 +68,21 @@ void main() {
               ),
             ),
           );
+          final gapTokens = TRSpacing.of(
+            tester.element(find.byType(TRFlowColumn).first),
+          );
           final frames = find.byType(TRSettingsForm);
           final headers = find.byType(TRSectionHeader);
           final first = tester.getRect(frames.first);
           final next = tester.getRect(headers.last);
           final page = tester.getRect(find.byType(TRFlowColumn).first);
-          expectEqualGaps([next.top - first.bottom, TRLayoutGap.pageGroup]);
+          expectEqualGaps([next.top - first.bottom, gapTokens.xl]);
           expectEqualGaps([
             first.top - tester.getBottomLeft(headers.first).dy,
             tester.getTopLeft(frames.last).dy - next.bottom,
-            TRLayoutGap.group,
+            gapTokens.md,
           ]);
-          expect(next.top - first.bottom, greaterThan(TRLayoutGap.section));
+          expect(next.top - first.bottom, greaterThan(gapTokens.lg));
           expect(page.top, tester.getTopLeft(headers.first).dy);
           expect(page.bottom, tester.getBottomLeft(frames.last).dy);
         });
@@ -112,14 +115,12 @@ void main() {
               ),
             ),
           );
+          final gapTokens = TRSpacing.of(
+            tester.element(find.byType(TRFlowColumn).first),
+          );
           final faces = [for (var i = 0; i < 5; i++) _face(tester, i)];
           expectNoSurfaceOverlap(faces);
-          final gaps = [
-            TRLayoutGap.heading,
-            TRLayoutGap.group,
-            TRLayoutGap.field,
-            TRLayoutGap.section,
-          ];
+          final gaps = [gapTokens.sm, gapTokens.md, gapTokens.lg, gapTokens.lg];
           for (final (i, gap) in gaps.indexed) {
             expectEqualGaps([gap, faces[i + 1].top - faces[i].bottom]);
           }
@@ -156,14 +157,17 @@ void main() {
               rtl ? a.left - b.right : b.left - a.right;
 
           await tester.pumpWidget(app(700, actions));
+          final gapTokens = TRSpacing.of(
+            tester.element(find.byType(TRActionGroup)),
+          );
           final wide = faces();
           expectEqualGaps([
-            TRLayoutGap.action,
+            gapTokens.sm,
             gap(wide[0], wide[1]),
             gap(wide[1], wide[2]),
           ]);
           // Leave slack to distinguish start alignment from center or end.
-          final width = wide[0].width + wide[1].width + TRLayoutGap.action + 4;
+          final width = wide[0].width + wide[1].width + gapTokens.sm + 4;
           await tester.pumpWidget(app(width, actions));
           await tester.pumpAndSettle();
           final frame = tester.getRect(find.byType(TRActionGroup));
@@ -175,7 +179,7 @@ void main() {
           expect(start(last), start(frame));
           expect(last.bottom, frame.bottom);
           expectEqualGaps([
-            TRLayoutGap.action,
+            gapTokens.sm,
             gap(first, second),
             last.top - first.bottom,
             last.top - second.bottom,

@@ -94,9 +94,12 @@ class _TRSwitchState extends State<TRSwitch>
   @override
   Widget build(BuildContext context) {
     final uiSize = TRUiDensityScope.resolveSize(context, widget.uiSize);
-    final target = TRControlMetrics.heightOf(
-      TRUiDensityScope.resolveSize(context, null),
-    );
+    final minimum = TRUiDensityScope.minimumTargetOf(context);
+    final target = minimum > 0
+        ? minimum
+        : TRControlMetrics.heightOf(
+            TRUiDensityScope.resolveSize(context, null),
+          );
     final (width, height) = switch (uiSize) {
       TRUiSize.md => (
         TRSpacing.extraLarge + TRSpacing.extraSmall,

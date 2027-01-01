@@ -1,10 +1,12 @@
 import '../components/button/button.css';
+import '../components/card/card.css';
 import '../components/field/field.css';
 import '../components/tabs/tabs.css';
 import './core.css';
 import { afterEach, expect, test } from 'vitest';
 import { cleanup, render } from 'vitest-browser-react';
 import { TRButton } from '../components/button/index.js';
+import { TRCard } from '../components/card/index.js';
 import { TRField } from '../components/field/index.js';
 import { TRTabs } from '../components/tabs/index.js';
 
@@ -80,3 +82,44 @@ test('component recipe overrides remain isolated from the global recipe', async 
     getComputedStyle(document.querySelector('.tr-field-control') as Element).height,
   ).toBe('32px');
 });
+
+test.each(['tinyrack-light', 'tinyrack-dark'])(
+  'nested density scopes reset geometry and text in %s',
+  async (theme) => {
+    const sample = (
+      <TRCard.Root>
+        <TRButton uiSize="md">Deploy</TRButton>
+        <TRField.Root>
+          <TRField.Control aria-label="Rack" />
+        </TRField.Root>
+      </TRCard.Root>
+    );
+    await render(
+      <div data-theme={theme}>
+        {sample}
+        <section data-tinyrack-density="comfortable">
+          {sample}
+          <section data-tinyrack-density="standard">{sample}</section>
+          {sample}
+        </section>
+      </div>,
+    );
+    const cards = document.querySelectorAll('.tr-card');
+    expect(cards).toHaveLength(4);
+    cards.forEach((card, index) => {
+      const roomy = index === 1 || index === 3;
+      const style = getComputedStyle(card);
+      expect(style.paddingTop).toBe(roomy ? '16px' : '12px');
+      expect(style.borderTopLeftRadius).toBe(roomy ? '12px' : '10px');
+      expect(style.borderTopWidth).toBe('1px');
+      const controls = card.querySelectorAll('.tr-btn, .tr-field-control');
+      expect(controls).toHaveLength(2);
+      for (const control of controls) {
+        const metrics = getComputedStyle(control);
+        expect(metrics.height).toBe(roomy ? '48px' : '32px');
+        expect(metrics.fontSize).toBe(roomy ? '16px' : '14px');
+        expect(metrics.paddingLeft).toBe(roomy ? '20px' : '12px');
+      }
+    });
+  },
+);

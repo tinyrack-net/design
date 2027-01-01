@@ -134,7 +134,11 @@ class _TRRadioState extends State<TRRadio>
         : colors.surfaceHover;
     final size = switch (uiSize) {
       TRUiSize.md => TRGeneratedSpacing.md,
-      TRUiSize.lg || TRUiSize.xl => TRGeneratedSpacing.lg,
+      TRUiSize.lg => TRGeneratedSpacing.lg,
+      TRUiSize.xl =>
+        TRUiDensityScope.of(context) == TRUiDensity.comfortable
+            ? TRGeneratedControlMetrics.xlIconSize
+            : TRGeneratedSpacing.lg,
     };
     final indicatorSize = switch (uiSize) {
       TRUiSize.md => TRGeneratedSpacing.xs,
@@ -184,6 +188,7 @@ class _TRRadioState extends State<TRRadio>
             : null,
       ),
     );
+    final minimum = TRUiDensityScope.minimumTargetOf(context);
     final label = widget.label;
     final body = TRTypography.resolve(context, TRTextVariant.body);
     final lineExtent =
@@ -218,6 +223,9 @@ class _TRRadioState extends State<TRRadio>
           // select the radio it announces.
           excludeFromSemantics: true,
           child: Container(
+            constraints: minimum > 0
+                ? BoxConstraints(minWidth: minimum, minHeight: minimum)
+                : null,
             padding: settings
                 ? EdgeInsets.symmetric(
                     horizontal: SettingsFieldScope.insetOf(context),
@@ -253,35 +261,47 @@ class _TRRadioState extends State<TRRadio>
                   curve: TRMotion.standard,
                   duration: motionDuration,
                   opacity: disabled ? TRGeneratedOpacity.disabled : 1,
-                  child: label == null
-                      ? settings
-                            ? glyph
-                            : SizedBox.square(
-                                dimension: TRControlMetrics.heightOf(
-                                  TRUiDensityScope.resolveSize(context, null),
-                                ),
-                                child: Center(child: glyph),
-                              )
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: firstLine
-                              ? CrossAxisAlignment.start
-                              : CrossAxisAlignment.center,
-                          spacing: TRGeneratedSpacing.sm,
-                          children: [
-                            Padding(
-                              padding: EdgeInsets.only(top: glyphInset),
-                              child: glyph,
-                            ),
-                            // A long label wraps within the width it is given
-                            // instead of running past it. A caller that already
-                            // passes a Flexible keeps it as is.
-                            if (label is Flexible)
-                              label
-                            else
-                              Flexible(child: label),
-                          ],
-                        ),
+                  child: Align(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    alignment: label == null
+                        ? Alignment.center
+                        : AlignmentDirectional.centerStart,
+                    child: label == null
+                        ? settings
+                              ? glyph
+                              : SizedBox.square(
+                                  dimension: minimum > 0
+                                      ? minimum
+                                      : TRControlMetrics.heightOf(
+                                          TRUiDensityScope.resolveSize(
+                                            context,
+                                            null,
+                                          ),
+                                        ),
+                                  child: Center(child: glyph),
+                                )
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: firstLine
+                                ? CrossAxisAlignment.start
+                                : CrossAxisAlignment.center,
+                            spacing: TRSpacing.of(context).sm,
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.only(top: glyphInset),
+                                child: glyph,
+                              ),
+                              // A long label wraps within the width it is given
+                              // instead of running past it. A caller that already
+                              // passes a Flexible keeps it as is.
+                              if (label is Flexible)
+                                label
+                              else
+                                Flexible(child: label),
+                            ],
+                          ),
+                  ),
                 ),
               ),
             ),

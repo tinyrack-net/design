@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -517,12 +518,12 @@ class _TRMultiComboboxState<T extends Object>
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
-    spacing: TRGeneratedSpacing.xs,
+    spacing: TRSpacing.of(context).xs,
     children: [
       if (_values.isNotEmpty)
         Wrap(
-          spacing: TRGeneratedSpacing.xs,
-          runSpacing: TRGeneratedSpacing.xs,
+          spacing: TRSpacing.of(context).xs,
+          runSpacing: TRSpacing.of(context).xs,
           children: [
             for (final value in _values)
               InputChip(
@@ -804,7 +805,7 @@ class _TRComboboxInputState<T extends Object>
                 // geometry; its zero-height surrogate anchor must not treat a
                 // re-tap on the actual input as an outside interaction.
                 dismissOnTapOutside: false,
-                gap: TRGeneratedSpacing.sm,
+                gap: TRSpacing.of(context).sm,
                 requestFocus: false,
                 size: widget.layerSize,
                 triggerBuilder:
@@ -814,7 +815,7 @@ class _TRComboboxInputState<T extends Object>
                   kind: TRLayerBoundaryKind.combobox,
                   minWidth: 0,
                   maxWidth: double.infinity,
-                  padding: const EdgeInsets.all(TRGeneratedSpacing.xs),
+                  padding: EdgeInsets.all(TRSpacing.of(context).xs),
                   // Keyboard focus stays on the query field so arrow keys reach
                   // the highlight shortcuts instead of the option buttons.
                   child: ExcludeFocus(
@@ -851,7 +852,7 @@ class _TRComboboxInputState<T extends Object>
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (var index = 0; index < options.length; index++) ...[
-                  if (index > 0) const SizedBox(height: TRGeneratedSpacing.xs),
+                  if (index > 0) SizedBox(height: TRSpacing.of(context).xs),
                   _option(context, options[index], index, select),
                 ],
               ],
@@ -868,9 +869,9 @@ class _TRComboboxInputState<T extends Object>
     for (var index = 0; index < options.length; index += 2) {
       if (rows.isNotEmpty) {
         rows.add(
-          const TableRow(
+          TableRow(
             children: [
-              SizedBox(height: TRGeneratedSpacing.xs),
+              SizedBox(height: TRSpacing.of(context).xs),
               SizedBox.shrink(),
               SizedBox.shrink(),
             ],
@@ -881,7 +882,7 @@ class _TRComboboxInputState<T extends Object>
         TableRow(
           children: [
             _option(context, options[index], index, select),
-            const SizedBox(width: TRGeneratedSpacing.xs),
+            SizedBox(width: TRSpacing.of(context).xs),
             index + 1 < options.length
                 ? _option(context, options[index + 1], index + 1, select)
                 : const SizedBox.shrink(),
@@ -891,9 +892,9 @@ class _TRComboboxInputState<T extends Object>
     }
     return Table(
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      columnWidths: const {
+      columnWidths: {
         0: IntrinsicColumnWidth(flex: 1),
-        1: FixedColumnWidth(TRGeneratedSpacing.xs),
+        1: FixedColumnWidth(TRSpacing.of(context).xs),
         2: IntrinsicColumnWidth(flex: 1),
       },
       children: rows,

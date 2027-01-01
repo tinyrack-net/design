@@ -388,6 +388,31 @@ abstract final class TRGeneratedRadii {
   static const double chat = 24.0;
 }
 
+abstract final class TRGeneratedComfortableSpacing {
+  static const double size3xs = 2.0;
+  static const double size2xs = 3.0;
+  static const double xs = 6.0;
+  static const double sm = 10.0;
+  static const double md = 16.0;
+  static const double lg = 20.0;
+  static const double xl = 30.0;
+  static const double size2xl = 40.0;
+  static const double size3xl = 60.0;
+  static const double bubbleInline = 24.0;
+  static const double bubbleBlock = 18.0;
+  static const double size4xl = 80.0;
+}
+
+abstract final class TRGeneratedComfortableRadii {
+  static const double xs = 4.0;
+  static const double sm = 8.0;
+  static const double md = 10.0;
+  static const double lg = 12.0;
+  static const double xl = 18.0;
+  static const double full = 9999.0;
+  static const double chat = 30.0;
+}
+
 abstract final class TRGeneratedOpacity {
   static const double disabled = 0.5;
   static const double hover = 0.82;

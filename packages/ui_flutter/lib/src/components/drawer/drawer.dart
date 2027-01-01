@@ -310,17 +310,17 @@ class _TRDrawerState extends State<TRDrawer>
         ? TRDrawerPlacement.start
         : TRDrawerPlacement.end;
     final radius = switch (widget.placement) {
-      TRDrawerPlacement.top => const BorderRadius.vertical(
-        bottom: Radius.circular(TRGeneratedRadii.xl),
+      TRDrawerPlacement.top => BorderRadius.vertical(
+        bottom: Radius.circular(TRRadii.of(context).xl),
       ),
-      TRDrawerPlacement.bottom => const BorderRadius.vertical(
-        top: Radius.circular(TRGeneratedRadii.xl),
+      TRDrawerPlacement.bottom => BorderRadius.vertical(
+        top: Radius.circular(TRRadii.of(context).xl),
       ),
-      _ when widget.placement == physicalStart => const BorderRadius.horizontal(
-        right: Radius.circular(TRGeneratedRadii.xl),
+      _ when widget.placement == physicalStart => BorderRadius.horizontal(
+        right: Radius.circular(TRRadii.of(context).xl),
       ),
-      _ => const BorderRadius.horizontal(
-        left: Radius.circular(TRGeneratedRadii.xl),
+      _ => BorderRadius.horizontal(
+        left: Radius.circular(TRRadii.of(context).xl),
       ),
     };
     final size = _horizontal
@@ -345,8 +345,8 @@ class _TRDrawerState extends State<TRDrawer>
         child: ExcludeSemantics(
           child: Container(
             key: const ValueKey('tr-drawer-drag-handle'),
-            width: TRGeneratedSpacing.size2xl,
-            height: TRGeneratedSpacing.xs,
+            width: TRSpacing.of(context).size2xl,
+            height: TRSpacing.of(context).xs,
             decoration: BoxDecoration(
               color: colors.borderStrong,
               borderRadius: BorderRadius.circular(TRGeneratedRadii.full),
@@ -361,7 +361,7 @@ class _TRDrawerState extends State<TRDrawer>
           onVerticalDragEnd: _endDrag,
           onVerticalDragUpdate: _drag,
           child: SizedBox(
-            height: TRGeneratedSpacing.size2xl,
+            height: TRSpacing.of(context).size2xl,
             child: dragHandle,
           ),
         );
@@ -407,7 +407,7 @@ class _TRDrawerState extends State<TRDrawer>
             padding: EdgeInsets.fromLTRB(
               horizontal.left + borderWidth,
               (showDragHandle
-                      ? TRGeneratedSpacing.md
+                      ? TRSpacing.of(context).md
                       : TRFloatingStyles.modalInset) +
                   borderWidth,
               horizontal.right + borderWidth,
@@ -422,7 +422,7 @@ class _TRDrawerState extends State<TRDrawer>
                 if (showDragHandle) ...[
                   rail.content(dragHandle!),
                   if (widget.dragBehavior == TRDrawerDragBehavior.surface)
-                    const SizedBox(height: TRGeneratedSpacing.sm),
+                    SizedBox(height: TRSpacing.of(context).sm),
                 ],
                 if (widget.title case final title?)
                   _DrawerHeader(
@@ -437,7 +437,7 @@ class _TRDrawerState extends State<TRDrawer>
                     ),
                   ),
                 if (widget.description case final description?) ...[
-                  const SizedBox(height: TRGeneratedSpacing.md),
+                  SizedBox(height: TRSpacing.of(context).md),
                   TRLayerPartBoundary(
                     name: 'description',
                     child: DefaultTextStyle.merge(
@@ -450,7 +450,7 @@ class _TRDrawerState extends State<TRDrawer>
                   ),
                 ],
                 if (widget.title != null || widget.description != null)
-                  const SizedBox(height: TRGeneratedSpacing.md),
+                  SizedBox(height: TRSpacing.of(context).md),
                 Flexible(
                   fit: _fitsContent ? FlexFit.loose : FlexFit.tight,
                   child: DefaultTextStyle.merge(
@@ -478,7 +478,7 @@ class _TRDrawerState extends State<TRDrawer>
                   ),
                 ),
                 if (widget.actions case final actions?) ...[
-                  const SizedBox(height: TRGeneratedSpacing.md),
+                  SizedBox(height: TRSpacing.of(context).md),
                   Padding(
                     padding: rail.footer,
                     child: Align(
@@ -563,7 +563,7 @@ class _DrawerHeader extends StatelessWidget {
       : Padding(
           padding: rail.header,
           child: Row(
-            spacing: TRGeneratedSpacing.sm,
+            spacing: TRSpacing.of(context).sm,
             children: [
               Expanded(child: child),
               TRIconButton(

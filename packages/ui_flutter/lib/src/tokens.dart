@@ -6,6 +6,11 @@ import 'ui_density.dart';
 
 /// Platform-resolved spacing values in logical pixels.
 abstract final class TRSpacing {
+  /// Resolve visual metrics where they are rendered, including overlays.
+  static TRResolvedSpacing of(BuildContext context) => TRResolvedSpacing._(
+    TRUiDensityScope.of(context) == TRUiDensity.comfortable,
+  );
+
   static const threeExtraSmall = TRGeneratedSpacing.size3xs;
   static const extraSmall = TRGeneratedSpacing.xs;
   static const small = TRGeneratedSpacing.sm;
@@ -19,6 +24,11 @@ abstract final class TRSpacing {
 
 /// Platform-resolved corner radii in logical pixels.
 abstract final class TRRadii {
+  /// Resolve visual metrics where they are rendered, including overlays.
+  static TRResolvedRadii of(BuildContext context) => TRResolvedRadii._(
+    TRUiDensityScope.of(context) == TRUiDensity.comfortable,
+  );
+
   static const extraSmall = Radius.circular(TRGeneratedRadii.xs);
   static const small = Radius.circular(TRGeneratedRadii.sm);
   static const medium = Radius.circular(TRGeneratedRadii.md);
@@ -298,4 +308,63 @@ abstract final class TRTypography {
           : standard.letterSpacing,
     );
   }
+}
+
+/// Semantic spacing for the nearest density. Layout breakpoints and
+/// fixed strokes are deliberately not part of this interface.
+final class TRResolvedSpacing {
+  const TRResolvedSpacing._(this._comfortable);
+  final bool _comfortable;
+  double get size3xs => _comfortable
+      ? TRGeneratedComfortableSpacing.size3xs
+      : TRGeneratedSpacing.size3xs;
+  double get size2xs => _comfortable
+      ? TRGeneratedComfortableSpacing.size2xs
+      : TRGeneratedSpacing.size2xs;
+  double get xs =>
+      _comfortable ? TRGeneratedComfortableSpacing.xs : TRGeneratedSpacing.xs;
+  double get sm =>
+      _comfortable ? TRGeneratedComfortableSpacing.sm : TRGeneratedSpacing.sm;
+  double get md =>
+      _comfortable ? TRGeneratedComfortableSpacing.md : TRGeneratedSpacing.md;
+  double get lg =>
+      _comfortable ? TRGeneratedComfortableSpacing.lg : TRGeneratedSpacing.lg;
+  double get xl =>
+      _comfortable ? TRGeneratedComfortableSpacing.xl : TRGeneratedSpacing.xl;
+  double get size2xl => _comfortable
+      ? TRGeneratedComfortableSpacing.size2xl
+      : TRGeneratedSpacing.size2xl;
+  double get size3xl => _comfortable
+      ? TRGeneratedComfortableSpacing.size3xl
+      : TRGeneratedSpacing.size3xl;
+  double get bubbleInline => _comfortable
+      ? TRGeneratedComfortableSpacing.bubbleInline
+      : TRGeneratedSpacing.bubbleInline;
+  double get bubbleBlock => _comfortable
+      ? TRGeneratedComfortableSpacing.bubbleBlock
+      : TRGeneratedSpacing.bubbleBlock;
+  double get size4xl => _comfortable
+      ? TRGeneratedComfortableSpacing.size4xl
+      : TRGeneratedSpacing.size4xl;
+}
+
+/// Semantic radii for the nearest density. Layout breakpoints and
+/// fixed strokes are deliberately not part of this interface.
+final class TRResolvedRadii {
+  const TRResolvedRadii._(this._comfortable);
+  final bool _comfortable;
+  double get xs =>
+      _comfortable ? TRGeneratedComfortableRadii.xs : TRGeneratedRadii.xs;
+  double get sm =>
+      _comfortable ? TRGeneratedComfortableRadii.sm : TRGeneratedRadii.sm;
+  double get md =>
+      _comfortable ? TRGeneratedComfortableRadii.md : TRGeneratedRadii.md;
+  double get lg =>
+      _comfortable ? TRGeneratedComfortableRadii.lg : TRGeneratedRadii.lg;
+  double get xl =>
+      _comfortable ? TRGeneratedComfortableRadii.xl : TRGeneratedRadii.xl;
+  double get full =>
+      _comfortable ? TRGeneratedComfortableRadii.full : TRGeneratedRadii.full;
+  double get chat =>
+      _comfortable ? TRGeneratedComfortableRadii.chat : TRGeneratedRadii.chat;
 }

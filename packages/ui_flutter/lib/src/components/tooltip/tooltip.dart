@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -243,13 +244,13 @@ class _TRTooltipState extends State<TRTooltip> {
             color: generated.borderInverse,
             width: TRGeneratedBorders.defaultWidth,
           ),
-          borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
+          borderRadius: BorderRadius.circular(TRRadii.of(context).sm),
           boxShadow: const [TRGeneratedShadows.overlay],
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: TRGeneratedSpacing.sm,
-            vertical: TRGeneratedSpacing.xs,
+          padding: EdgeInsets.symmetric(
+            horizontal: TRSpacing.of(context).sm,
+            vertical: TRSpacing.of(context).xs,
           ),
           child: DefaultTextStyle(
             style: TRGeneratedTextStyles.bodySm.copyWith(

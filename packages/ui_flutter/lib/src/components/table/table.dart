@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
@@ -55,20 +56,21 @@ class TRTable extends StatelessWidget {
     // compact.
     final paddingY = switch (density) {
       TRTableDensity.compact => TRGeneratedControlMetrics.mdGap,
-      TRTableDensity.comfortable => TRGeneratedSpacing.lg,
+      TRTableDensity.comfortable => TRSpacing.of(context).lg,
       TRTableDensity.spacious =>
-        TRGeneratedSpacing.sm + TRGeneratedControlMetrics.mdGap,
+        TRSpacing.of(context).sm + TRGeneratedControlMetrics.mdGap,
     };
     final lineHeight = switch (density) {
       TRTableDensity.compact => TRGeneratedControlMetrics.mdLineHeight,
       TRTableDensity.comfortable =>
-        TRGeneratedControlMetrics.mdLineHeight + TRGeneratedSpacing.size3xs * 2,
-      TRTableDensity.spacious => TRGeneratedSpacing.xl,
+        TRGeneratedControlMetrics.mdLineHeight +
+            TRSpacing.of(context).size3xs * 2,
+      TRTableDensity.spacious => TRSpacing.of(context).xl,
     };
     final paddingX = switch (density) {
-      TRTableDensity.compact => TRGeneratedSpacing.md,
-      TRTableDensity.comfortable => TRGeneratedSpacing.lg,
-      TRTableDensity.spacious => TRGeneratedSpacing.xl,
+      TRTableDensity.compact => TRSpacing.of(context).md,
+      TRTableDensity.comfortable => TRSpacing.of(context).lg,
+      TRTableDensity.spacious => TRSpacing.of(context).xl,
     };
     // `border-collapse: collapse` keeps the row box at padding + line box; the
     // shared border sits between rows, which is what `horizontalInside` draws.
@@ -145,7 +147,7 @@ class TRTable extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           border: Border.all(color: colors.border),
-          borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+          borderRadius: BorderRadius.circular(TRRadii.of(context).md),
           color: colors.surface,
         ),
         child: Column(
@@ -158,7 +160,7 @@ class TRTable extends StatelessWidget {
                 // box as a control label; Material's titleSmall is neither.
                 padding: EdgeInsets.symmetric(
                   horizontal: paddingX,
-                  vertical: TRGeneratedSpacing.sm,
+                  vertical: TRSpacing.of(context).sm,
                 ),
                 child: DefaultTextStyle.merge(
                   style: TextStyle(

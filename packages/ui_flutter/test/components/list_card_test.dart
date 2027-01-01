@@ -323,7 +323,8 @@ void main() {
             final original = surfaces();
             final colors = t.element(find.byType(TRCard)).tinyrackTheme;
             final arc = Radius.circular(
-              TRRadii.large.x - TRControlMetrics.borderWidth,
+              TRRadii.of(t.element(find.byType(TRCard))).lg -
+                  TRControlMetrics.borderWidth,
             );
             final frames = find.byType(AnimatedContainer);
             BoxDecoration fill(int index) =>
@@ -351,7 +352,7 @@ void main() {
                   direction == TextDirection.ltr
                       ? label.left - interior.left
                       : interior.right - label.right,
-                  TRSpacing.large,
+                  TRSpacing.of(t.element(find.byType(TRCard))).lg,
                 );
               }
               expect(find.byType(TRSeparator), findsNWidgets(count - 1));

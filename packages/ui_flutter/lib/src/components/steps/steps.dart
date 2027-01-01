@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'dart:ui' show SemanticsRole;
 
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +16,7 @@ class TRStepsRoot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.tinyrackTheme;
-    const markerSize = TRGeneratedSpacing.xl;
+    final markerSize = TRSpacing.of(context).xl;
     const markerInsetBlockStart = 0.0;
 
     // A list of list items, like the web `ol`: each stage is announced on its
@@ -30,13 +31,13 @@ class TRStepsRoot extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var index = 0; index < children.length; index += 1) ...[
-            if (index > 0) const SizedBox(height: TRGeneratedSpacing.xl),
+            if (index > 0) SizedBox(height: TRSpacing.of(context).xl),
             Semantics(
               container: true,
               role: SemanticsRole.listItem,
               explicitChildNodes: true,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: markerSize),
+                constraints: BoxConstraints(minHeight: markerSize),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     border: Border(
@@ -77,8 +78,8 @@ class TRStepsRoot extends StatelessWidget {
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(
-                          left: markerSize + TRGeneratedSpacing.md,
+                        padding: EdgeInsets.only(
+                          left: markerSize + TRSpacing.of(context).md,
                         ),
                         child: children[index],
                       ),

@@ -264,7 +264,7 @@ class _RowSurfaceState extends State<RowSurface> with TRFocusSourceMixin {
         : widget.cardInset ??
               (widget.alignToControl
                   ? TRControlMetrics.iconInsetOf(widget.uiSize)
-                  : TRGeneratedSpacing.md);
+                  : TRSpacing.of(context).md);
     final endInk = indicator == null
         ? opticalInset(context, trailing, settings: widget.settings)
         : 0.0;
@@ -634,7 +634,7 @@ class RowContent extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         DefaultTextStyle.merge(style: labelStyle, child: label),
-        if (settings) const SizedBox(height: TRGeneratedSpacing.size2xs),
+        if (settings) SizedBox(height: TRSpacing.of(context).size2xs),
         DefaultTextStyle.merge(
           maxLines: settings ? null : 1,
           overflow: settings ? TextOverflow.clip : TextOverflow.ellipsis,

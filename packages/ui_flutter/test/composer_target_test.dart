@@ -85,9 +85,19 @@ void main() {
           );
           final adjacent = tester.getRect(find.byType(TRIconButton).at(2));
           final editor = tester.getRect(find.byType(TRTextField));
+          final targets = [
+            for (var i = 0; i < 4; i++)
+              tester.getRect(find.byType(TRIconButton).at(i)),
+          ]..sort((a, b) => a.left.compareTo(b.left));
+          for (final (index, hit) in targets.indexed) {
+            expect(hit.size, const Size.square(48));
+            expectVerticallyCentered(face, hit);
+            expect(hit.overlaps(editor), isFalse);
+            if (index > 0) expect(hit.overlaps(targets[index - 1]), isFalse);
+          }
           final ltr = direction == TextDirection.ltr;
           expect(frame.size, Size(320, expanded ? 102 : 58));
-          expect(editor.size, Size(expanded ? 302 : 126, 40));
+          expect(editor.size, Size(expanded ? 302 : 118, 40));
           expect(face.size, const Size.square(40));
           expectEqualGaps([
             frame.bottom - face.bottom,

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../generated/tokens.g.dart';
 import '../../types.dart';
 import '../dialog/dialog.dart';
+import '../menu/menu.dart' show TRAdaptiveActions;
 import '../drawer/drawer.dart';
 import 'popover.dart';
 
@@ -89,8 +90,11 @@ class _TRAdaptivePanelState extends State<TRAdaptivePanel> {
 
   bool get _isOpen => _popover || _sheet;
   bool get _compact =>
+      context
+          .dependOnInheritedWidgetOfExactType<TRAdaptiveActions>()
+          ?.useSheet ??
       MediaQuery.sizeOf(context).width <
-      TRGeneratedMeasurements.floatingSheetBreakpoint;
+          TRGeneratedMeasurements.floatingSheetBreakpoint;
 
   @override
   void initState() {
@@ -276,8 +280,11 @@ Future<T?> showTRPanel<T>({
   TRDialogSize size = TRDialogSize.standard,
 }) {
   bool compact(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<TRAdaptiveActions>()
+          ?.useSheet ??
       MediaQuery.sizeOf(context).width <
-      TRGeneratedMeasurements.floatingSheetBreakpoint;
+          TRGeneratedMeasurements.floatingSheetBreakpoint;
   // Keeps scroll offsets and other content state when the form changes.
   final content = GlobalKey();
   Widget surface(BuildContext context) {

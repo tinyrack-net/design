@@ -48,7 +48,7 @@ class TRListCard extends StatelessWidget {
         children: [
           if (header case final heading?)
             Padding(
-              padding: const EdgeInsets.all(CardRowLayout.content),
+              padding: EdgeInsets.all(CardRowLayout.content(context)),
               child: heading,
             ),
           if (children.isNotEmpty)
@@ -80,9 +80,9 @@ class TRDividedRows extends StatelessWidget {
     final card = _hasHeader != null;
     final rail = DisclosureRail.of(context, this);
     final settings = DisclosureRail.settingsOf(context, this);
-    final inset = card ? CardRowLayout.content : rail ?? 0.0;
-    const arc = Radius.circular(
-      TRGeneratedRadii.lg - TRGeneratedBorders.defaultWidth,
+    final inset = card ? CardRowLayout.content(context) : rail ?? 0.0;
+    final arc = Radius.circular(
+      TRRadii.of(context).lg - TRGeneratedBorders.defaultWidth,
     );
     Widget slot(int index) {
       final child = children[index];
@@ -127,15 +127,17 @@ class TRDividedRows extends StatelessWidget {
       } else if (!row) {
         body = card
             ? Padding(
-                padding: EdgeInsets.symmetric(horizontal: CardRowLayout.content)
-                    .copyWith(
+                padding:
+                    EdgeInsets.symmetric(
+                      horizontal: CardRowLayout.content(context),
+                    ).copyWith(
                       top: first
-                          ? (_hasHeader ? 0 : CardRowLayout.content)
+                          ? (_hasHeader ? 0 : CardRowLayout.content(context))
                           : gap,
-                      bottom: last ? CardRowLayout.content : gap,
+                      bottom: last ? CardRowLayout.content(context) : gap,
                     ),
                 child: CardContentBoundary(
-                  inset: CardRowLayout.content,
+                  inset: CardRowLayout.content(context),
                   child: child,
                 ),
               )
@@ -226,7 +228,7 @@ class TRSettingsSection extends StatelessWidget {
       children: [
         if (trailing case final action?)
           Row(
-            spacing: TRLayoutGap.inline,
+            spacing: TRSpacing.of(context).sm,
             children: [
               Expanded(child: caption),
               action,
@@ -235,14 +237,14 @@ class TRSettingsSection extends StatelessWidget {
         else
           caption,
         if (description case final detail?) ...[
-          const SizedBox(height: TRLayoutGap.caption),
+          SizedBox(height: TRSpacing.of(context).xs),
           TRText(
             detail,
             variant: TRTextVariant.bodySm,
             color: TRTextColor.muted,
           ),
         ],
-        const SizedBox(height: TRLayoutGap.heading),
+        SizedBox(height: TRSpacing.of(context).sm),
         ?child,
       ],
     );
@@ -262,7 +264,7 @@ class TRSectionHeader extends StatelessWidget {
   final Widget? trailing;
   @override
   Widget build(BuildContext context) => Row(
-    spacing: TRSpacing.medium,
+    spacing: TRSpacing.of(context).md,
     children: [
       Expanded(
         child: TRCardHeader(
@@ -374,16 +376,17 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
         widget._listInset ??
         switch (padding) {
           TRCardPadding.none => 0.0,
-          TRCardPadding.sm => TRGeneratedSpacing.sm,
-          TRCardPadding.md => TRGeneratedSpacing.md,
-          TRCardPadding.lg => CardRowLayout.content,
+          TRCardPadding.sm => TRSpacing.of(context).sm,
+          TRCardPadding.md => TRSpacing.of(context).md,
+          TRCardPadding.lg => CardRowLayout.content(context),
         };
     // Support the documented header/content/footer column and direct slots.
     // Move padding inside the column, never paint outside its hit-test box.
-    const innerRadius = TRGeneratedRadii.lg - TRGeneratedBorders.defaultWidth;
+    final innerRadius =
+        TRRadii.of(context).lg - TRGeneratedBorders.defaultWidth;
     final body = widget._media
         ? ClipRRect(
-            borderRadius: const BorderRadius.all(
+            borderRadius: BorderRadius.all(
               Radius.elliptical(
                 innerRadius,
                 innerRadius -
@@ -436,9 +439,7 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
             : colors.border,
         width: TRGeneratedBorders.defaultWidth,
       ),
-      borderRadius: const BorderRadius.all(
-        Radius.circular(TRGeneratedRadii.lg),
-      ),
+      borderRadius: BorderRadius.all(Radius.circular(TRRadii.of(context).lg)),
       boxShadow: widget.variant == TRCardVariant.elevated
           ? const [TRGeneratedShadows.raised]
           : null,
@@ -456,8 +457,8 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
                     width: TRGeneratedBorders.focusWidth,
                   )
                 : null,
-            borderRadius: const BorderRadius.all(
-              Radius.circular(TRGeneratedRadii.lg),
+            borderRadius: BorderRadius.all(
+              Radius.circular(TRRadii.of(context).lg),
             ),
           ),
           child: Padding(
@@ -482,7 +483,7 @@ class _TRCardState extends State<TRCard> with TRFocusSourceMixin {
                     : Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: CardRowLayout.content,
+                        spacing: CardRowLayout.content(context),
                         children: [
                           if (start == 0)
                             widget.header!
@@ -510,7 +511,7 @@ class TRCardHeader extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
-    spacing: TRGeneratedSpacing.xs,
+    spacing: TRSpacing.of(context).xs,
     children: children,
   );
 }
@@ -563,8 +564,8 @@ class TRCardFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FramedActions(
     child: Wrap(
-      spacing: TRGeneratedSpacing.sm,
-      runSpacing: TRGeneratedSpacing.sm,
+      spacing: TRSpacing.of(context).sm,
+      runSpacing: TRSpacing.of(context).sm,
       children: children,
     ),
   );

@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -173,7 +174,7 @@ class _TRPreviewCardState extends State<TRPreviewCard> {
         kind: TRLayerBoundaryKind.previewCard,
         minWidth: 0,
         maxWidth: double.infinity,
-        padding: const EdgeInsets.all(TRGeneratedSpacing.lg),
+        padding: EdgeInsets.all(TRSpacing.of(context).lg),
         child: widget.content,
       ),
     ),

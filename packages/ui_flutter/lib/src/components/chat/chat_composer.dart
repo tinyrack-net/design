@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
 import '../../internal/field_layout.dart';
-import '../../internal/framed_actions.dart';
 import '../../theme.dart';
 import '../../ui_density.dart';
 import '../../tokens.dart';
@@ -264,11 +263,16 @@ class _TRChatComposerState extends State<TRChatComposer> {
     bool reduced,
   ) {
     final side = TRControlMetrics.heightOf(size);
-    final start = widget.leading == null ? 0.0 : side;
+    final target = side + 2 * halo;
+    final gap = (TRSpacing.small - 2 * halo).clamp(0.0, TRSpacing.small);
+    // Keep the editor outside both the paint and the padding that redirects
+    // edge taps. The outer half of each end target lives in the frame gutter.
+    final start = widget.leading == null ? 0.0 : side + halo;
     final end =
         side +
-        (widget.accessory == null ? 0 : side + TRSpacing.small) +
-        (widget.secondaryAction == null ? 0 : side + TRSpacing.small);
+        halo +
+        (widget.accessory == null ? 0 : target + gap) +
+        (widget.secondaryAction == null ? 0 : target + gap);
     Widget controls(Widget child) => TRUiDensityScope(
       density: TRUiDensityScope.of(context),
       controlSize: size,
@@ -318,20 +322,19 @@ class _TRChatComposerState extends State<TRChatComposer> {
               painter.didExceedMaxLines || painter.maxIntrinsicWidth > room;
           painter.dispose();
         }
-        // Spend only the free half-gap beside the last control. Keep the
-        // original rail on narrow frames where it could touch the leading slot.
-        final available =
-            bounds.maxWidth >= start + end + 2 * TRSpacing.small + halo
-            ? halo
-            : 0.0;
+        // Neighboring controls share the gap between their painted faces.
+        // On a narrow rail spend the frame gutters before shrinking targets.
+        final gutter = TRSpacing.small - halo;
+        final occupied = end + halo + (widget.leading == null ? 0 : target);
+        final railInset = halo > 0 && bounds.maxWidth < occupied + 2 * gutter
+            ? 0.0
+            : gutter;
         return TweenAnimationBuilder<double>(
           tween: Tween(end: expand ? 1 : 0),
           duration: reduced ? Duration.zero : TRMotion.normal,
           curve: TRMotion.standard,
           child: editor,
           builder: (context, t, child) {
-            // Keep the original hit bounds while the editor crosses the rail.
-            final extra = (t == 0 || t == 1) ? available : 0.0;
             // Lift clear of the controls before widening into their columns.
             final narrow = 1 - ((t - .5) * 2).clamp(0.0, 1.0);
             // Anchor to the bottom, not the interpolated editor height: a
@@ -347,11 +350,7 @@ class _TRChatComposerState extends State<TRChatComposer> {
             Widget rail(double x, double order, Widget child) =>
                 Positioned.fill(
                   child: Padding(
-                    padding: EdgeInsets.only(
-                      left: TRSpacing.small - (x > 0 ? extra : 0),
-                      right: TRSpacing.small - (x > 0 ? extra : 0),
-                      bottom: halo - (x > 0 ? extra : 0),
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: railInset),
                     child: Align(
                       alignment: AlignmentDirectional(x, 1),
                       child: ordered(order, controls(child)),
@@ -365,7 +364,13 @@ class _TRChatComposerState extends State<TRChatComposer> {
                     start: start * narrow,
                     end: end * narrow,
                     top: halo,
-                    bottom: halo + (side + TRSpacing.extraSmall) * t,
+                    bottom:
+                        halo +
+                        (side +
+                                (halo > TRSpacing.extraSmall
+                                    ? halo
+                                    : TRSpacing.extraSmall)) *
+                            t,
                   ),
                   child: AnimatedSize(
                     duration: reduced ? Duration.zero : TRMotion.normal,
@@ -381,29 +386,12 @@ class _TRChatComposerState extends State<TRChatComposer> {
                   2,
                   Row(
                     mainAxisSize: MainAxisSize.min,
-                    spacing: TRSpacing.small - extra,
+                    spacing: gap,
                     children: [
-                      if (widget.accessory case final accessory?)
-                        Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            end: widget.secondaryAction == null ? 0 : extra,
-                          ),
-                          child: accessory,
-                        ),
+                      ?widget.accessory,
                       if (widget.secondaryAction case final action?)
                         TextFieldTapRegion(child: action),
-                      TextFieldTapRegion(
-                        // Enlarge the real Material and accessibility target, not
-                        // a second gesture detector around the painted glyph.
-                        child: FramedActions.icon(
-                          compactIcon: extra > 0,
-                          child: TRUiDensityScope(
-                            density: TRUiDensityScope.of(context),
-                            controlSize: extra > 0 ? TRUiSize.xl : size,
-                            child: send,
-                          ),
-                        ),
-                      ),
+                      TextFieldTapRegion(child: send),
                     ],
                   ),
                 ),
@@ -526,20 +514,17 @@ class _TRChatComposerState extends State<TRChatComposer> {
         widget.secondaryAction == null &&
         widget.attachments.isEmpty;
     final toolbarSize = TRUiDensityScope.resolveSize(context, null).compactStep;
-    // The plus stroke starts four units into a 24-unit Lucide view box.
+    final rowHeight = TRControlMetrics.heightOf(toolbarSize);
+    final minimum = TRUiDensityScope.minimumTargetOf(context);
+    final targetInset = minimum > rowHeight ? (minimum - rowHeight) / 2 : 0.0;
+    // Adaptive controls borrow both gutters. The ordinary toolbar instead
+    // lays out full targets from its start, moving the visible glyph inward.
+    final halo = adaptive ? targetInset : 0.0;
     final glyphInset =
         TRControlMetrics.iconInsetOf(toolbarSize) +
-        (TRControlMetrics.iconSizeOf(toolbarSize) / 6).floorToDouble();
+        (TRControlMetrics.iconSizeOf(toolbarSize) / 6).floorToDouble() +
+        (adaptive ? 0 : targetInset);
     final editorStart = adaptive || widget.leading != null ? glyphInset : null;
-    final rowHeight = TRControlMetrics.heightOf(toolbarSize);
-    // Borrow from the frame, not the editor or the painted button. The
-    // expanded editor leaves exactly one extraSmall gap above the rail.
-    final halo =
-        adaptive &&
-            toolbarSize == TRUiSize.lg &&
-            TRUiDensityScope.of(context) == TRUiDensity.comfortable
-        ? TRSpacing.extraSmall
-        : 0.0;
     // The outside arc and the circular send target share a center, both
     // when the one-line frame is a capsule and when the editor grows.
     final corner = adaptive

@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   tinyrackBorders,
   tinyrackBreakpoints,
+  tinyrackComfortableControlMetrics,
+  tinyrackComfortableFontSizes,
+  tinyrackComfortableRadii,
+  tinyrackComfortableSpacing,
   tinyrackControlMetrics,
   tinyrackLayers,
   tinyrackMeasurements,
@@ -23,6 +27,7 @@ const semanticColorNames = [
   'surface',
   'surfaceMuted',
   'surfaceHover',
+  'textSelection',
   'surfaceSelected',
   'surfacePressed',
   'surfaceFloating',
@@ -147,7 +152,7 @@ describe('tinyrack design tokens', () => {
   it('provides exactly the public light and dark functional colors', () => {
     for (const mode of ['light', 'dark'] as const) {
       expect(Object.keys(tinyrackSemanticColors[mode])).toEqual(semanticColorNames);
-      expect(Object.keys(tinyrackSemanticColors[mode])).toHaveLength(80);
+      expect(Object.keys(tinyrackSemanticColors[mode])).toHaveLength(81);
     }
   });
 
@@ -253,6 +258,8 @@ describe('tinyrack design tokens', () => {
     const approvedValues = new Set([
       '#ffffff',
       '#030303',
+      '#518dda',
+      '#3873bd',
       '#0000008f',
       '#000000b8',
       '#262d34',
@@ -296,6 +303,32 @@ describe('tinyrack design tokens', () => {
       expect(
         contrastRatio(semanticColors.primaryForeground, semanticColors.surface),
       ).toBeGreaterThanOrEqual(minimumContrastRatio);
+    }
+  });
+
+  it('grows the comfortable scales without changing the full radius or control font roles', () => {
+    for (const [standard, comfortable] of [
+      [tinyrackSpacing, tinyrackComfortableSpacing],
+      [tinyrackRadii, tinyrackComfortableRadii],
+      [tinyrackTypography.fontSize, tinyrackComfortableFontSizes],
+      ...(['sm', 'md', 'lg'] as const).map(
+        (size) =>
+          [
+            tinyrackControlMetrics[size],
+            tinyrackComfortableControlMetrics[size],
+          ] as const,
+      ),
+    ] as const) {
+      expect(Object.keys(comfortable)).toEqual(Object.keys(standard));
+      const values: Record<string, string> = comfortable;
+      for (const [key, value] of Object.entries(standard)) {
+        const next = values[key] ?? '';
+        if (key === 'full' || key === 'fontSize') expect(next).toBe(value);
+        else {
+          expect(next).toMatch(/rem$/);
+          expect(Number.parseFloat(next)).toBeGreaterThan(Number.parseFloat(value));
+        }
+      }
     }
   });
 

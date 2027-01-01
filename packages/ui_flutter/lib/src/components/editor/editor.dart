@@ -51,7 +51,7 @@ class TRDocumentLayout extends StatelessWidget {
             );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: TRSpacing.small,
+        spacing: TRSpacing.of(context).sm,
         children: [
           if (toolbar case final bar?) row(bar),
           if (search case final fields?) row(fields),
@@ -120,22 +120,22 @@ class TRDocumentSearch extends StatelessWidget {
     Widget rail(List<Widget> actions) => Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.start,
-      spacing: TRSpacing.extraSmall,
+      spacing: TRSpacing.of(context).xs,
       children: actions,
     );
     return Table(
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      columnWidths: const {
+      columnWidths: {
         0: FlexColumnWidth(),
-        1: FixedColumnWidth(TRSpacing.small),
+        1: FixedColumnWidth(TRSpacing.of(context).sm),
         2: IntrinsicColumnWidth(),
       },
       children: [
         TableRow(children: [find, const SizedBox.shrink(), rail(findActions)]),
         if (replace != null) ...[
-          const TableRow(
+          TableRow(
             children: [
-              SizedBox(height: TRSpacing.small),
+              SizedBox(height: TRSpacing.of(context).sm),
               SizedBox.shrink(),
               SizedBox.shrink(),
             ],
@@ -323,7 +323,7 @@ class _TREditorState extends State<TREditor> {
               title: widget.title,
               content: widget.content,
               actions: Wrap(
-                spacing: TRSpacing.small,
+                spacing: TRSpacing.of(context).sm,
                 runSpacing: TRSpacing.small,
                 alignment: WrapAlignment.end,
                 children: [

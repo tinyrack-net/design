@@ -7,7 +7,13 @@ type JsonObject = any;
 type Token = {
   $type: string;
   $value: unknown;
-  $extensions?: { 'net.tinyrack'?: { output?: string | number } };
+  $extensions?: {
+    'net.tinyrack'?: {
+      output?: string | number;
+      classification?: string;
+      comfortable?: number;
+    };
+  };
 };
 
 const referencePattern = /^\{([^}]+)\}$/;
@@ -208,6 +214,85 @@ function materialize(root: JsonObject, value: unknown, path = ''): unknown {
   );
 }
 
+// Validate each file before merging: an override must not hide a missing decision.
+export function validateTokenClassifications(value: unknown, path = ''): void {
+  if (!isToken(value)) {
+    object(value, path || 'tokens');
+    for (const [key, child] of Object.entries(value)) {
+      if (!key.startsWith('$'))
+        validateTokenClassifications(child, path ? `${path}.${key}` : key);
+    }
+    return;
+  }
+  const { classification, comfortable, output } =
+    value.$extensions?.['net.tinyrack'] ?? {};
+  if (
+    classification !== 'fixed' &&
+    classification !== 'density' &&
+    classification !== 'layout'
+  ) {
+    throw new Error(`${path} requires classification: fixed, density or layout`);
+  }
+  const control = path.startsWith('controlMetrics.');
+  const scale =
+    path.startsWith('spacing.') ||
+    path.startsWith('radii.') ||
+    ((control || path.startsWith('typography.fontSize.')) &&
+      classification === 'density');
+  // Controls follow the font role; don't apply a second size increase to aliases.
+  if (scale && control && path.endsWith('.fontSize')) {
+    if (
+      comfortable !== undefined ||
+      typeof output !== 'string' ||
+      value.$value !== `{typography.fontSize.${output}}`
+    ) {
+      throw new Error(`${path} must reference its typography role`);
+    }
+    return;
+  }
+  if (!scale || path === 'radii.full') {
+    if (
+      classification === 'density' ||
+      comfortable !== undefined ||
+      (scale && classification !== 'fixed')
+    ) {
+      throw new Error(`${path} cannot vary by density`);
+    }
+    return;
+  }
+  const standard = value.$value;
+  object(standard, path);
+  if (
+    classification !== 'density' ||
+    value.$type !== 'dimension' ||
+    typeof comfortable !== 'number' ||
+    !Number.isFinite(comfortable) ||
+    comfortable <= standard.value ||
+    (output !== undefined && output !== dimensionCss(standard))
+  ) {
+    throw new Error(
+      `${path} requires density classification and a larger comfortable dimension`,
+    );
+  }
+}
+
+function comfortableScale(scale: Record<string, Token>, requireDensity = false) {
+  return Object.fromEntries(
+    Object.entries(scale)
+      .filter(([key]) => !key.startsWith('$'))
+      .map(([name, token]) => {
+        const ext = token.$extensions?.['net.tinyrack'];
+        if (requireDensity && ext?.classification !== 'density')
+          throw new Error(`${name} requires density classification`);
+        if (typeof token.$value === 'string') return [name, ext?.output];
+        const dimension = token.$value;
+        object(dimension, name);
+        const value = ext?.comfortable ?? dimension.value;
+        return [name, dimensionCss({ value, unit: dimension.unit })];
+      }),
+  );
+}
+
 function validateDocument(root: JsonObject) {
   const visit = (value: unknown, path: string) => {
     if (isToken(value)) {
@@ -281,6 +366,7 @@ export async function loadDesignTokens(
         `Invalid DTCG source ${file}: ${formatAjv.errorsText(validateFormat.errors)}`,
       );
     }
+    validateTokenClassifications(document);
     merge(merged, document);
   }
   validateDocument(merged);
@@ -290,6 +376,17 @@ export async function loadDesignTokens(
   const dark = Object.keys(tokens.semanticColors.dark as JsonObject);
   if (JSON.stringify(light) !== JSON.stringify(dark)) {
     throw new Error('Light and dark semantic token keys must match in the same order.');
+  }
+  tokens.comfortableSpacing = comfortableScale(merged.spacing);
+  tokens.comfortableRadii = comfortableScale(merged.radii);
+  if (platform === 'web') {
+    tokens.comfortableFontSizes = comfortableScale(merged.typography.fontSize, true);
+    tokens.comfortableControlMetrics = Object.fromEntries(
+      Object.keys(tokens.controlMetrics).map((size) => [
+        size,
+        comfortableScale(merged.controlMetrics[size], true),
+      ]),
+    );
   }
   return tokens;
 }

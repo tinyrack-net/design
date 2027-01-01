@@ -312,7 +312,10 @@ void _rowContracts(
       for (var i = disclosureAt; i < surfaces.length; i++) {
         expect(surfaces[i].left, frame.left);
         expect(surfaces[i].right, frame.right);
-        expect(surfaces[i].top - surfaces[i - 1].bottom, TRLayoutGap.heading);
+        expect(
+          surfaces[i].top - surfaces[i - 1].bottom,
+          TRSpacing.of(t.element(group)).sm,
+        );
       }
       expect(surfaces.last.bottom, frame.bottom);
       return;

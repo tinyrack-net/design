@@ -318,7 +318,7 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: TRGeneratedSpacing.xs,
+        spacing: TRSpacing.of(context).xs,
         children: [code, footer],
       );
     }
@@ -332,7 +332,7 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: code),
-              const SizedBox(width: TRGeneratedSpacing.sm),
+              SizedBox(width: TRSpacing.of(context).sm),
               trailing,
             ],
           );
@@ -344,7 +344,7 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
     // A copy/expand footer can appear after highlighting or streaming. Reserve
     // its rail up front so it cannot change the scrollable viewport width.
     final size = TRUiDensityScope.resolveSize(context, null);
-    final inset = surfaceRail(TRGeneratedSpacing.lg, [
+    final inset = surfaceRail(TRSpacing.of(context).lg, [
       TRControlMetrics.ghostInsetOf(size == TRUiSize.md ? TRUiSize.lg : size),
       start,
       end,
@@ -369,21 +369,21 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
               )
             : null,
         borderRadius: widget.framed
-            ? BorderRadius.circular(TRGeneratedRadii.lg)
+            ? BorderRadius.circular(TRRadii.of(context).lg)
             : null,
       ),
       child: Padding(
         // The border is never part of the available optical gutter.
-        padding: const EdgeInsets.symmetric(
+        padding: EdgeInsets.symmetric(
           horizontal: border,
-          vertical: TRGeneratedSpacing.md + border,
+          vertical: TRSpacing.of(context).md + border,
         ),
         child: footer == null
             ? paddedBody
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: TRGeneratedSpacing.xs,
+                spacing: TRSpacing.of(context).xs,
                 children: [
                   paddedBody,
                   Padding(
@@ -408,7 +408,7 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
     TRCodeHighlightResult? result,
   ) {
     final colors = context.tinyrackTheme;
-    const inset = TRGeneratedSpacing.md;
+    final inset = TRSpacing.of(context).md;
     final command = opticalInset(context, trailing);
     final note = TRGeneratedTextStyles.bodySm.copyWith(
       color: colors.textMuted,
@@ -426,7 +426,7 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
             (widget.inset ? colors.surface : colors.surfaceMuted),
         border: widget.framed ? Border.fromBorderSide(line) : null,
         borderRadius: widget.framed
-            ? BorderRadius.circular(TRGeneratedRadii.lg)
+            ? BorderRadius.circular(TRRadii.of(context).lg)
             : null,
       ),
       child: Padding(
@@ -473,7 +473,7 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(inset),
+              padding: EdgeInsets.all(inset),
               child: placeholder == null
                   ? code
                   : SelectionContainer.disabled(
@@ -482,7 +482,7 @@ final class _TRCodeBlockState extends State<TRCodeBlock>
             ),
             if (footer != null)
               Padding(
-                padding: const EdgeInsetsDirectional.only(
+                padding: EdgeInsetsDirectional.only(
                   start: inset,
                   end: inset,
                   bottom: inset,

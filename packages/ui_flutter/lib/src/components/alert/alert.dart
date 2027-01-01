@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
@@ -44,7 +45,7 @@ class TRAlert extends StatelessWidget {
         ),
         if (description case final description?)
           Padding(
-            padding: const EdgeInsets.only(top: TRGeneratedSpacing.xs),
+            padding: EdgeInsets.only(top: TRSpacing.of(context).xs),
             child: DefaultTextStyle.merge(
               style: TRGeneratedTextStyles.bodySm.copyWith(
                 color: colors.text,
@@ -57,10 +58,10 @@ class TRAlert extends StatelessWidget {
           ),
         if (actions.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: TRGeneratedSpacing.md),
+            padding: EdgeInsets.only(top: TRSpacing.of(context).md),
             child: Wrap(
-              spacing: TRGeneratedSpacing.sm,
-              runSpacing: TRGeneratedSpacing.sm,
+              spacing: TRSpacing.of(context).sm,
+              runSpacing: TRSpacing.of(context).sm,
               children: actions,
             ),
           ),
@@ -76,14 +77,16 @@ class TRAlert extends StatelessWidget {
             color: colors.border,
             width: TRGeneratedBorders.defaultWidth,
           ),
-          borderRadius: const BorderRadius.all(
-            Radius.circular(TRGeneratedRadii.md),
+          borderRadius: BorderRadius.all(
+            Radius.circular(TRRadii.of(context).md),
           ),
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
-            vertical: TRGeneratedSpacing.md + TRGeneratedBorders.defaultWidth,
+            horizontal:
+                TRSpacing.of(context).lg + TRGeneratedBorders.defaultWidth,
+            vertical:
+                TRSpacing.of(context).md + TRGeneratedBorders.defaultWidth,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,7 +96,7 @@ class TRAlert extends StatelessWidget {
                   data: IconThemeData(color: foreground),
                   child: icon,
                 ),
-                const SizedBox(width: TRGeneratedSpacing.md),
+                SizedBox(width: TRSpacing.of(context).md),
               ],
               Expanded(child: content),
             ],

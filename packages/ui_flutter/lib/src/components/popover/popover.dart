@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -119,7 +120,7 @@ class TRPopover extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
-          spacing: TRGeneratedSpacing.sm,
+          spacing: TRSpacing.of(context).sm,
           children: [
             if (title case final title?)
               TRLayerPartBoundary(
@@ -139,7 +140,7 @@ class TRPopover extends StatelessWidget {
               ),
             TRLayerPartBoundary(name: 'content', child: rail.content(content)),
             if (actions case final actions?) ...[
-              const SizedBox(height: TRGeneratedSpacing.xs),
+              SizedBox(height: TRSpacing.of(context).xs),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: FramedActions(child: actions),

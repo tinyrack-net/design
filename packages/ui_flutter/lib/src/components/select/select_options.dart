@@ -48,9 +48,9 @@ class _TRSelectOptions<T> extends StatelessWidget {
     final colors = context.tinyrackTheme;
     if (items.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: TRGeneratedSpacing.sm,
-          vertical: TRGeneratedSpacing.xs,
+        padding: EdgeInsets.symmetric(
+          horizontal: TRSpacing.of(context).sm,
+          vertical: TRSpacing.of(context).xs,
         ),
         child: Text(
           noResultsText,
@@ -58,7 +58,10 @@ class _TRSelectOptions<T> extends StatelessWidget {
             color: colors.textMuted,
             fontFamily: TRGeneratedFontFamilies.body,
             fontFamilyFallback: TRGeneratedFontFamilies.fallback,
-            fontSize: TRGeneratedTypographySizes.xs,
+            fontSize: TRTypography.resolve(
+              context,
+              TRTextVariant.caption,
+            ).fontSize,
             height: TRGeneratedTypographyLineHeights.md,
           ),
         ),
@@ -67,7 +70,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      spacing: TRGeneratedSpacing.xs,
+      spacing: TRSpacing.of(context).xs,
       children: [
         for (var index = 0; index < items.length; index += 1)
           _row(context, index),
@@ -131,7 +134,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
                         softWrap: true,
                         overflow: TextOverflow.clip,
                       ),
-                      const SizedBox(height: TRGeneratedSpacing.size2xs),
+                      SizedBox(height: TRSpacing.of(context).size2xs),
                       Text(
                         item.description!,
                         softWrap: true,
@@ -140,7 +143,10 @@ class _TRSelectOptions<T> extends StatelessWidget {
                           color: context.tinyrackTheme.textMuted,
                           fontFamily: TRGeneratedFontFamilies.body,
                           fontFamilyFallback: TRGeneratedFontFamilies.fallback,
-                          fontSize: TRGeneratedTypographySizes.xs,
+                          fontSize: TRTypography.resolve(
+                            context,
+                            TRTextVariant.caption,
+                          ).fontSize,
                           height: TRGeneratedTypographyLineHeights.md,
                         ),
                       ),
@@ -171,7 +177,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
     final rowHeight = math.max(resolvedHeight, minimumRowHeight ?? 0);
     final gap = TRControlMetrics.gapOf(uiSize);
     final inset = described
-        ? TRGeneratedSpacing.xs
+        ? TRSpacing.of(context).xs
         : math.min(gap, (rowHeight - scaledLabelLine(context, uiSize)) / 2);
     Color background(Set<WidgetState> states) {
       if (states.contains(WidgetState.pressed)) return colors.surfacePressed;
@@ -189,7 +195,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
       // Material paints its side behind the animated fill. Paint the focus
       // stroke above the fill, or only anti-aliased corner pixels survive.
       backgroundBuilder: (context, states, child) {
-        final radius = BorderRadius.circular(TRGeneratedRadii.sm);
+        final radius = BorderRadius.circular(TRRadii.of(context).sm);
         final fill = trAnimatedPressBackground(
           context,
           states,
@@ -235,7 +241,7 @@ class _TRSelectOptions<T> extends StatelessWidget {
       ),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
+          borderRadius: BorderRadius.circular(TRRadii.of(context).sm),
         ),
       ),
       side: const WidgetStatePropertyAll(BorderSide.none),

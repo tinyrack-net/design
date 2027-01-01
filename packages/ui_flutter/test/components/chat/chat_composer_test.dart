@@ -632,7 +632,21 @@ void main() {
               tester.widget<TRButton>(find.widgetWithText(TRButton, 'Model')),
             ]) {
               final bounds = tester.getRect(find.byWidget(control));
-              expect(bounds.height, height);
+              final face = tester.getRect(
+                find
+                    .descendant(
+                      of: find.byWidget(control),
+                      matching: find.byWidgetPredicate(
+                        (w) =>
+                            w is AnimatedContainer &&
+                            w.decoration is BoxDecoration,
+                      ),
+                    )
+                    .first,
+              );
+              expect(bounds.height, size == TRUiSize.xl ? 48 : height);
+              expect(face.height, height);
+              expect(face.center, bounds.center);
               expect(bounds.center.dy, send.center.dy);
               expect(bounds.top, greaterThan(editor.bottom));
             }

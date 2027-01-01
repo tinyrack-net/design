@@ -412,7 +412,7 @@ class _TRNotificationRegionState extends State<TRNotificationRegion> {
               child: Material(
                 type: MaterialType.transparency,
                 child: SafeArea(
-                  minimum: const EdgeInsets.all(TRGeneratedSpacing.lg),
+                  minimum: EdgeInsets.all(TRSpacing.of(context).lg),
                   child: IgnorePointer(
                     ignoring: _entries.isEmpty,
                     child: Align(
@@ -463,8 +463,8 @@ class _TRNotificationRegionState extends State<TRNotificationRegion> {
                                         // from the middle of the stack does not hand
                                         // its animation state to its neighbour.
                                         key: entry.key,
-                                        padding: const EdgeInsets.only(
-                                          top: TRGeneratedSpacing.sm,
+                                        padding: EdgeInsets.only(
+                                          top: TRSpacing.of(context).sm,
                                         ),
                                         child: _TRNotificationCard(
                                           data: entry.data,
@@ -620,7 +620,7 @@ class _TRNotificationCardState extends State<_TRNotificationCard>
     final end = widget.data.dismissible
         ? TRControlMetrics.iconInsetOf(TRUiSize.md)
         : 0.0;
-    final rail = surfaceRail(TRGeneratedSpacing.md, [offset, end]);
+    final rail = surfaceRail(TRSpacing.of(context).md, [offset, end]);
     final start = edgePadding(rail, offset);
     final textInset = EdgeInsetsDirectional.only(start: rail - start);
     final card = TRLayerBoundary(
@@ -658,9 +658,9 @@ class _TRNotificationCardState extends State<_TRNotificationCard>
                   child: Padding(
                     padding: EdgeInsetsDirectional.fromSTEB(
                       start,
-                      TRGeneratedSpacing.md,
+                      TRSpacing.of(context).md,
                       edgePadding(rail, end),
-                      TRGeneratedSpacing.md,
+                      TRSpacing.of(context).md,
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -669,7 +669,7 @@ class _TRNotificationCardState extends State<_TRNotificationCard>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
-                            spacing: TRGeneratedSpacing.xs,
+                            spacing: TRSpacing.of(context).xs,
                             children: [
                               Padding(
                                 padding: textInset,
@@ -782,7 +782,7 @@ class _TRNotificationCardState extends State<_TRNotificationCard>
           child: Opacity(
             opacity: progress,
             child: Transform.translate(
-              offset: Offset(0, TRGeneratedSpacing.sm * (1 - progress)),
+              offset: Offset(0, TRSpacing.of(context).sm * (1 - progress)),
               child: child,
             ),
           ),

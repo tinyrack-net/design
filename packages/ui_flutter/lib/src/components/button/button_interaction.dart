@@ -20,6 +20,7 @@ class _TRButtonInteractionFrame extends StatefulWidget {
     FocusNode focusNode,
     WidgetStatesController statesController,
     VoidCallback? onPressed,
+    ButtonLayerBuilder? backgroundBuilder,
   )
   builder;
   final EdgeInsets faceInset;
@@ -219,11 +220,6 @@ class _TRButtonInteractionFrameState extends State<_TRButtonInteractionFrame>
     Curve curve,
     Duration duration,
   ) {
-    final target = widget.builder(
-      _materialFocusNode,
-      _statesController,
-      widget.disabled ? null : _handleNativeActivate,
-    );
     final outline = widget.outline;
     const cap = Radius.circular(TRGeneratedRadii.full);
     final radius = switch (widget.segment) {
@@ -266,9 +262,7 @@ class _TRButtonInteractionFrameState extends State<_TRButtonInteractionFrame>
             : const SizedBox.expand(),
       ),
     );
-    // Only the full-size Material button receives input. Keep one stable
-    // render tree as text scaling or density changes the decoration inset.
-    return Stack(
+    Widget surface(Widget? content) => Stack(
       fit: StackFit.passthrough,
       clipBehavior: Clip.none,
       children: [
@@ -277,9 +271,19 @@ class _TRButtonInteractionFrameState extends State<_TRButtonInteractionFrame>
             child: Padding(padding: widget.faceInset, child: face),
           ),
         ),
-        target,
+        ?content,
       ],
     );
+    // In comfortable density paint inside Material's input padding so taps
+    // outside a small face still reach the same recognizer and semantic node.
+    final padded = TRUiDensityScope.minimumTargetOf(context) > 0;
+    final target = widget.builder(
+      _materialFocusNode,
+      _statesController,
+      widget.disabled ? null : _handleNativeActivate,
+      padded ? (_, _, content) => surface(content) : null,
+    );
+    return padded ? target : surface(target);
   }
 }
 

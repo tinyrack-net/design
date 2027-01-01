@@ -1,3 +1,4 @@
+import '../../types.dart' show TRTextVariant;
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
@@ -92,7 +93,7 @@ class _TRCollapsibleState extends State<TRCollapsible> {
       color: colors.border,
       width: TRGeneratedBorders.defaultWidth,
     );
-    const corner = Radius.circular(TRGeneratedRadii.lg);
+    final corner = Radius.circular(TRRadii.of(context).lg);
     final attachedTop = widget.attachedEdge == TRCollapsibleAttachedEdge.top;
     final attachedBottom =
         widget.attachedEdge == TRCollapsibleAttachedEdge.bottom;
@@ -103,21 +104,21 @@ class _TRCollapsibleState extends State<TRCollapsible> {
     final inner = BorderRadius.vertical(
       top: attachedTop
           ? Radius.zero
-          : const Radius.circular(
-              TRGeneratedRadii.lg - TRGeneratedBorders.defaultWidth,
+          : Radius.circular(
+              TRRadii.of(context).lg - TRGeneratedBorders.defaultWidth,
             ),
       bottom: attachedBottom || open
           ? Radius.zero
-          : const Radius.circular(
-              TRGeneratedRadii.lg - TRGeneratedBorders.defaultWidth,
+          : Radius.circular(
+              TRRadii.of(context).lg - TRGeneratedBorders.defaultWidth,
             ),
     );
-    final inset = TRSpacing.large;
+    final inset = TRSpacing.of(context).lg;
     final rows = widget.content is TRDividedRows;
     final innerBottom = attachedBottom
         ? Radius.zero
-        : const Radius.circular(
-            TRGeneratedRadii.lg - TRGeneratedBorders.defaultWidth,
+        : Radius.circular(
+            TRRadii.of(context).lg - TRGeneratedBorders.defaultWidth,
           );
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -169,9 +170,10 @@ class _TRCollapsibleState extends State<TRCollapsible> {
                             )
                           : EdgeInsets.all(inset),
                       child: DefaultTextStyle.merge(
-                        style: TRTypography.bodySm.copyWith(
-                          color: colors.textMuted,
-                        ),
+                        style: TRTypography.resolve(
+                          context,
+                          TRTextVariant.bodySm,
+                        ).copyWith(color: colors.textMuted),
                         child: rows
                             ? ClipRRect(
                                 borderRadius: BorderRadius.only(

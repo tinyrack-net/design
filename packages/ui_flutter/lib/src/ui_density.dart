@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'generated/tokens.g.dart';
 import 'types.dart';
 
 /// Supplies semantic control, typography, indicator, and surface defaults to a
@@ -67,6 +68,13 @@ class TRUiDensityScope extends InheritedWidget {
     BuildContext context,
     TRVisualSize? size,
   ) => size ?? resolveSize(context, null).visual;
+
+  /// Minimum interactive extent in each axis, independent of visual size.
+  /// Standard leaves each component's existing hit geometry unchanged.
+  static double minimumTargetOf(BuildContext context) =>
+      of(context) == TRUiDensity.comfortable
+      ? TRGeneratedControlMetrics.xlHeight
+      : 0;
 
   /// Secondary commands retain comfortable touch targets on phones.
   static TRUiSize secondaryActionSize(BuildContext context) =>

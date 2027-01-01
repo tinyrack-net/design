@@ -246,9 +246,9 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
       error: row == null && (invalid || errorText != null),
       radius: maxLines == 1 && textInputAction == TextInputAction.search
           ? effectiveAppearance == TRFieldAppearance.ghost
-                ? TRGeneratedRadii.sm
+                ? TRRadii.of(context).sm
                 : TRGeneratedRadii.full
-          : TRGeneratedRadii.md,
+          : TRRadii.of(context).md,
       fillColor: fillColor,
       headerSearch: headerSearch,
       focusNode: row?.focusNode ?? focusNode,
@@ -289,8 +289,8 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
                   TRIconButton button => button,
                   Icon icon => layout.slot(icon, leading: false),
                   final child => Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: TRGeneratedSpacing.xs,
+                    padding: EdgeInsetsDirectional.only(
+                      end: TRSpacing.of(context).xs,
                     ),
                     child: child,
                   ),

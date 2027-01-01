@@ -82,19 +82,19 @@ class TRFieldset extends StatelessWidget {
                     color: generated.controlBorder,
                     width: TRGeneratedBorders.defaultWidth,
                   ),
-                  borderRadius: BorderRadius.circular(TRGeneratedRadii.lg),
+                  borderRadius: BorderRadius.circular(TRRadii.of(context).lg),
                 ),
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
-                    TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
-                    TRGeneratedSpacing.lg + legendOverlap,
-                    TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
-                    TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
+                    TRSpacing.of(context).lg + TRGeneratedBorders.defaultWidth,
+                    TRSpacing.of(context).lg + legendOverlap,
+                    TRSpacing.of(context).lg + TRGeneratedBorders.defaultWidth,
+                    TRSpacing.of(context).lg + TRGeneratedBorders.defaultWidth,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
-                    spacing: TRGeneratedSpacing.md,
+                    spacing: TRSpacing.of(context).md,
                     children: children,
                   ),
                 ),
@@ -102,13 +102,14 @@ class TRFieldset extends StatelessWidget {
             ),
             if (legend case final legend?)
               Positioned(
-                left: TRGeneratedSpacing.lg + TRGeneratedBorders.defaultWidth,
+                left:
+                    TRSpacing.of(context).lg + TRGeneratedBorders.defaultWidth,
                 top: legendInsetBlockStart,
                 child: ColoredBox(
                   color: colors.surface,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: TRGeneratedSpacing.xs,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: TRSpacing.of(context).xs,
                     ),
                     child: Text(legend, style: legendStyle),
                   ),

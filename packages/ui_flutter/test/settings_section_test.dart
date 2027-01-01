@@ -100,12 +100,20 @@ void main() {
                         (button.bottom > rect.bottom
                             ? button.bottom
                             : rect.bottom),
-                    8,
+                    TRSpacing.of(t.element(caption)).sm,
                   );
                 } else {
-                  expect(card.top - rect.bottom, 8);
+                  expect(
+                    card.top - rect.bottom,
+                    TRSpacing.of(t.element(caption)).sm,
+                  );
                 }
-                if (previous != null) expect(section.top - previous.bottom, 24);
+                if (previous != null) {
+                  expect(
+                    section.top - previous.bottom,
+                    TRSpacing.of(t.element(caption)).xl,
+                  );
+                }
                 results.addAll([rect, card]);
                 previous = card;
               }

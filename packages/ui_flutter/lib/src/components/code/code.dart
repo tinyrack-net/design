@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
@@ -23,17 +24,16 @@ class TRCode extends StatelessWidget {
           color: colors.border,
           width: TRGeneratedBorders.defaultWidth,
         ),
-        borderRadius: const BorderRadius.all(
-          Radius.circular(TRGeneratedRadii.sm),
-        ),
+        borderRadius: BorderRadius.all(Radius.circular(TRRadii.of(context).sm)),
       ),
       child: Padding(
         // CSS border-box sizing adds the border outside the padding; the
         // decoration border here paints inside, so widen the inset by it.
-        padding: const EdgeInsets.symmetric(
-          horizontal: TRGeneratedSpacing.xs + TRGeneratedBorders.defaultWidth,
+        padding: EdgeInsets.symmetric(
+          horizontal:
+              TRSpacing.of(context).xs + TRGeneratedBorders.defaultWidth,
           vertical:
-              TRGeneratedSpacing.size3xs + TRGeneratedBorders.defaultWidth,
+              TRSpacing.of(context).size3xs + TRGeneratedBorders.defaultWidth,
         ),
         child: Text(
           data,
@@ -42,7 +42,7 @@ class TRCode extends StatelessWidget {
             fontFamily: TRGeneratedFontFamilies.mono,
             letterSpacing:
                 TRGeneratedBorders.defaultWidth /
-                (TRGeneratedSpacing.size3xs +
+                (TRSpacing.of(context).size3xs +
                     TRGeneratedBorders.defaultWidth * 1.5),
             // Chromium sizes an inline code box from the font's normal
             // metrics; CanvasKit resolves them slightly taller.

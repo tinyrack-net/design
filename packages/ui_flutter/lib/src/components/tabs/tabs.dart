@@ -308,8 +308,8 @@ class _TRTabsState extends State<TRTabs> {
     if (panelBuilder == null) return strip;
 
     final panelPadding = switch (uiSize) {
-      TRUiSize.md => TRGeneratedSpacing.md,
-      TRUiSize.lg => TRGeneratedSpacing.lg,
+      TRUiSize.md => TRSpacing.of(context).md,
+      TRUiSize.lg => TRSpacing.of(context).lg,
       TRUiSize.xl => TRGeneratedControlMetrics.xlPaddingInline,
     };
     return Column(
@@ -367,7 +367,7 @@ class _TRTabsState extends State<TRTabs> {
               semanticLabel: widget.semanticLabel,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: TRGeneratedSpacing.sm,
+                spacing: TRSpacing.of(context).sm,
                 children: [
                   for (final (index, tab) in widget.tabs.indexed)
                     ConstrainedBox(
@@ -745,7 +745,7 @@ class _TRTabItemState extends State<_TRTabItem>
             data: IconThemeData(color: foreground),
             child: leading,
           ),
-          const SizedBox(width: TRGeneratedSpacing.sm),
+          SizedBox(width: TRSpacing.of(context).sm),
         ],
         Flexible(
           fit: widget.pill ? FlexFit.loose : FlexFit.tight,
@@ -779,7 +779,7 @@ class _TRTabItemState extends State<_TRTabItem>
         : colors.surfaceMuted;
     final inline = widget.pill
         ? TRControlMetrics.inlinePaddingOf(widget.uiSize)
-        : TRGeneratedSpacing.sm;
+        : TRSpacing.of(context).sm;
     final tabContent = SizedBox(
       height: widget.stripHeight,
       child: Stack(
@@ -819,7 +819,7 @@ class _TRTabItemState extends State<_TRTabItem>
                     child: label,
                   ),
                   if (widget.tab.onClose case final onClose?) ...<Widget>[
-                    const SizedBox(width: TRGeneratedSpacing.xs),
+                    SizedBox(width: TRSpacing.of(context).xs),
                     TRIconButton(
                       key: ValueKey<String>(
                         'tr-tabs-close-${widget.tab.value}',

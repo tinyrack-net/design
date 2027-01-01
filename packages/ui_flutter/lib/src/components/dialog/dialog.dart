@@ -105,7 +105,7 @@ class TRDialog extends StatelessWidget {
     return Align(
       alignment: Alignment.center,
       child: Padding(
-        padding: const EdgeInsets.all(TRGeneratedSpacing.md),
+        padding: EdgeInsets.all(TRSpacing.of(context).md),
         child: ConstrainedBox(
           constraints: dialogConstraints,
           child: TRLayerBoundary(
@@ -158,7 +158,7 @@ class TRDialog extends StatelessWidget {
                           Padding(
                             padding: EdgeInsets.fromLTRB(
                               rail,
-                              TRGeneratedSpacing.sm,
+                              TRSpacing.of(context).sm,
                               rail,
                               0,
                             ),
@@ -192,9 +192,9 @@ class TRDialog extends StatelessWidget {
                               child: Padding(
                                 padding: EdgeInsets.only(
                                   top: title != null && description == null
-                                      ? TRGeneratedSpacing.md
-                                      : TRGeneratedSpacing.sm,
-                                  bottom: TRGeneratedSpacing.sm,
+                                      ? TRSpacing.of(context).md
+                                      : TRSpacing.of(context).sm,
+                                  bottom: TRSpacing.of(context).sm,
                                 ),
                                 child: TRLayerPartBoundary(
                                   name: 'body',
@@ -234,7 +234,7 @@ class TRDialog extends StatelessWidget {
                             padding: EdgeInsetsDirectional.fromSTEB(
                               edgePadding(rail, start),
                               content != null
-                                  ? TRGeneratedSpacing.xs
+                                  ? TRSpacing.of(context).xs
                                   : FramedActions.gap(context),
                               edgePadding(rail, end),
                               0,

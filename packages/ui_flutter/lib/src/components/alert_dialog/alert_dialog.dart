@@ -94,7 +94,7 @@ class TRAlertDialog extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
-                    spacing: TRGeneratedSpacing.sm,
+                    spacing: TRSpacing.of(context).sm,
                     children: [
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: rail),
@@ -150,7 +150,9 @@ class TRAlertDialog extends StatelessWidget {
                       if (actions.isNotEmpty)
                         Padding(
                           padding: EdgeInsetsDirectional.only(
-                            top: TRGeneratedSpacing.md - TRGeneratedSpacing.sm,
+                            top:
+                                TRSpacing.of(context).md -
+                                TRSpacing.of(context).sm,
                             start: edgePadding(rail, start),
                             end: edgePadding(rail, end),
                           ),
@@ -160,8 +162,8 @@ class TRAlertDialog extends StatelessWidget {
                               child: Wrap(
                                 alignment: WrapAlignment.end,
                                 runAlignment: WrapAlignment.end,
-                                spacing: TRGeneratedSpacing.sm,
-                                runSpacing: TRGeneratedSpacing.sm,
+                                spacing: TRSpacing.of(context).sm,
+                                runSpacing: TRSpacing.of(context).sm,
                                 children: actions,
                               ),
                             ),

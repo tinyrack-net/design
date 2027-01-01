@@ -85,7 +85,10 @@ void main() {
           tester.getRect(find.byIcon(Icons.search)),
           tester.getRect(find.byIcon(Icons.close)),
         );
-        expect(searchGap, TRSpacing.extraSmall);
+        expect(
+          searchGap,
+          TRSpacing.of(tester.element(find.byIcon(Icons.search))).xs,
+        );
         expect(rect('find').left, rect('replace').left);
         expect(rect('find').right, rect('replace').right);
         expectEqualGaps([

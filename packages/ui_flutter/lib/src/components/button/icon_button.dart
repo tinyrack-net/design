@@ -39,26 +39,22 @@ class TRIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveUiSize = TRUiDensityScope.resolveSize(context, uiSize);
-    final size = TRControlMetrics.heightOf(effectiveUiSize);
     final iconSize = TRControlMetrics.iconSizeOf(effectiveUiSize);
-    final button = SizedBox.square(
-      dimension: size,
-      child: TRButton._(
-        true,
-        EdgeInsets.zero,
-        label,
-        appearance: appearance,
-        autofocus: autofocus,
-        focusNode: focusNode,
-        intent: intent,
-        loading: loading,
-        loadingLabel: loadingLabel ?? label,
-        onPressed: onPressed,
-        uiSize: effectiveUiSize,
-        child: IconTheme.merge(
-          data: IconThemeData(size: iconSize),
-          child: icon,
-        ),
+    final button = TRButton._(
+      true,
+      EdgeInsets.zero,
+      label,
+      appearance: appearance,
+      autofocus: autofocus,
+      focusNode: focusNode,
+      intent: intent,
+      loading: loading,
+      loadingLabel: loadingLabel ?? label,
+      onPressed: onPressed,
+      uiSize: effectiveUiSize,
+      child: IconTheme.merge(
+        data: IconThemeData(size: iconSize),
+        child: icon,
       ),
     );
     // Notification layers can live above the navigator.

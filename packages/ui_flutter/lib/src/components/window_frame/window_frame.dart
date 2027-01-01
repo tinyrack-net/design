@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
@@ -45,11 +46,11 @@ class TRWindowFrame extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border.all(color: colors.border),
-        borderRadius: BorderRadius.circular(TRGeneratedRadii.lg),
+        borderRadius: BorderRadius.circular(TRRadii.of(context).lg),
         color: colors.surface,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(TRGeneratedRadii.lg),
+        borderRadius: BorderRadius.circular(TRRadii.of(context).lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -96,7 +97,7 @@ class TRWindowFrameTitleBar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height:
         height ?? TRGeneratedControlMetrics.mdHeight + TRGeneratedSpacing.xs,
-    padding: const EdgeInsets.symmetric(horizontal: TRGeneratedSpacing.md),
+    padding: EdgeInsets.symmetric(horizontal: TRGeneratedSpacing.md),
     decoration: BoxDecoration(
       color: context.tinyrackTheme.surfaceMuted,
       border: Border(bottom: BorderSide(color: context.tinyrackTheme.border)),
@@ -149,7 +150,7 @@ class TRWindowFrameControl extends StatelessWidget {
               TRGeneratedFlutterRendering.windowFrameControlMaximize,
           },
     ),
-    child: const SizedBox.square(dimension: TRGeneratedSpacing.md),
+    child: SizedBox.square(dimension: TRGeneratedSpacing.md),
   );
 }
 
@@ -171,13 +172,13 @@ class TRWindowFrameAddressBar extends StatelessWidget {
     constraints: const BoxConstraints(
       maxWidth: TRGeneratedMeasurements.overlayWidthSm,
     ),
-    padding: const EdgeInsets.symmetric(
+    padding: EdgeInsets.symmetric(
       horizontal: TRGeneratedSpacing.md,
       vertical: TRGeneratedSpacing.xs,
     ),
     decoration: BoxDecoration(
       color: context.tinyrackTheme.surface,
-      borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+      borderRadius: BorderRadius.circular(TRRadii.of(context).md),
     ),
     child: DefaultTextStyle.merge(
       maxLines: 1,

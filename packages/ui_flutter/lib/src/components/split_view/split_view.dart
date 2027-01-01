@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -75,7 +76,7 @@ class _TRSplitViewState extends State<TRSplitView> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final dividerExtent = TRGeneratedBorders.defaultWidth;
-      final interactionExtent = TRGeneratedSpacing.sm;
+      final interactionExtent = TRSpacing.of(context).sm;
       final total = widget.axis == Axis.horizontal
           ? constraints.maxWidth
           : constraints.maxHeight;
@@ -86,7 +87,7 @@ class _TRSplitViewState extends State<TRSplitView> {
       final direction = Directionality.of(context);
       Widget pane(Widget child, bool first) {
         if (!widget.insetDivider) return child;
-        const gap = TRGeneratedSpacing.lg;
+        final gap = TRSpacing.of(context).lg;
         return Padding(
           padding: widget.axis == Axis.horizontal
               ? EdgeInsetsDirectional.only(
@@ -208,8 +209,8 @@ class _TRSplitViewState extends State<TRSplitView> {
         : _hovered
         ? colors.text
         : colors.textMuted;
-    const thickness = TRGeneratedSpacing.xs;
-    const length = TRGeneratedSpacing.size2xl;
+    final thickness = TRSpacing.of(context).xs;
+    final length = TRSpacing.of(context).size2xl;
     final line = Center(
       child: SizedBox(
         width: horizontal ? TRGeneratedBorders.defaultWidth : double.infinity,
@@ -224,11 +225,11 @@ class _TRSplitViewState extends State<TRSplitView> {
       increasedValue: '${((ratio + 0.05).clamp(0, 1) * 100).round()}%',
       decreasedValue: '${((ratio - 0.05).clamp(0, 1) * 100).round()}%',
       onIncrease: () {
-        adjust(TRGeneratedSpacing.lg);
+        adjust(TRSpacing.of(context).lg);
         finish();
       },
       onDecrease: () {
-        adjust(-TRGeneratedSpacing.lg);
+        adjust(-TRSpacing.of(context).lg);
         finish();
       },
       child: Focus(
@@ -243,7 +244,9 @@ class _TRSplitViewState extends State<TRSplitView> {
               ? event.logicalKey == LogicalKeyboardKey.arrowLeft
               : event.logicalKey == LogicalKeyboardKey.arrowUp;
           if (!increase && !decrease) return KeyEventResult.ignored;
-          adjust(increase ? TRGeneratedSpacing.lg : -TRGeneratedSpacing.lg);
+          adjust(
+            increase ? TRSpacing.of(context).lg : -TRSpacing.of(context).lg,
+          );
           finish();
           return KeyEventResult.handled;
         },

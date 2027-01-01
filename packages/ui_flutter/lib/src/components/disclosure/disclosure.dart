@@ -156,10 +156,11 @@ class _TRDisclosureRowState extends State<TRDisclosureRow> {
                 children: [
                   widget.label,
                   DefaultTextStyle.merge(
-                    style: TRTypography.bodySm.copyWith(
-                      color: context.tinyrackTheme.textMuted,
-                      fontWeight: TRGeneratedFontWeights.regular,
-                    ),
+                    style: TRTypography.resolve(context, TRTextVariant.bodySm)
+                        .copyWith(
+                          color: context.tinyrackTheme.textMuted,
+                          fontWeight: TRGeneratedFontWeights.regular,
+                        ),
                     child: widget.summary!,
                   ),
                 ],
@@ -230,8 +231,10 @@ class _TRDisclosureRowState extends State<TRDisclosureRow> {
   }
 }
 
-TextStyle _contentStyle(BuildContext context) =>
-    TRTypography.bodySm.copyWith(color: context.tinyrackTheme.textMuted);
+TextStyle _contentStyle(BuildContext context) => TRTypography.resolve(
+  context,
+  TRTextVariant.bodySm,
+).copyWith(color: context.tinyrackTheme.textMuted);
 
 /// A short text toggle that reveals content below it, such as
 /// "3 references". The label and chevron share one button target.
@@ -330,7 +333,10 @@ class _TRDisclosureButtonState extends State<TRDisclosureButton>
           visible: ring,
         ),
         child: DefaultTextStyle.merge(
-          style: TRTypography.bodySm.copyWith(color: color),
+          style: TRTypography.resolve(
+            context,
+            TRTextVariant.bodySm,
+          ).copyWith(color: color),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: TRSpacing.extraSmall,

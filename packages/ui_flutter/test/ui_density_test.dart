@@ -19,23 +19,33 @@ void main() {
     );
   });
 
-  testWidgets('explicit uiSize overrides comfortable density', (tester) async {
-    await tester.pumpWidget(
-      _DensityHarness(
-        density: TRUiDensity.comfortable,
-        child: TRButton(
-          uiSize: TRUiSize.md,
-          onPressed: () {},
-          child: const Text('Deploy'),
+  testWidgets(
+    'explicit button size changes the face, not the comfortable target',
+    (tester) async {
+      await tester.pumpWidget(
+        _DensityHarness(
+          density: TRUiDensity.comfortable,
+          child: TRButton(
+            uiSize: TRUiSize.md,
+            onPressed: () {},
+            child: const Text('Deploy'),
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(
-      tester.getSize(find.byType(TRButton)).height,
-      TRControlMetrics.heightOf(TRUiSize.md),
-    );
-  });
+      expect(tester.getSize(find.byType(TRButton)).height, 48);
+      final face = find.descendant(
+        of: find.byType(TRButton),
+        matching: find.byWidgetPredicate(
+          (w) => w is AnimatedContainer && w.decoration != null,
+        ),
+      );
+      expect(
+        tester.getSize(face).height,
+        TRControlMetrics.heightOf(TRUiSize.md),
+      );
+    },
+  );
 
   testWidgets('the default density preserves medium control geometry', (
     tester,
@@ -161,7 +171,7 @@ void main() {
       tester.getSize(find.byType(TRSelect<int>)).height,
       TRControlMetrics.heightOf(TRUiSize.xl),
     );
-    expect(tester.getSize(find.byType(TRCheckbox)), const Size.square(20));
+    expect(tester.getSize(find.byType(TRCheckbox)), const Size.square(48));
     expect(tester.getSize(find.byType(TRRadio)), const Size.square(48));
     expect(
       tester.getSize(
@@ -170,7 +180,7 @@ void main() {
           matching: find.byType(AnimatedContainer),
         ),
       ),
-      const Size.square(16),
+      const Size.square(20),
     );
     expect(
       tester.getSize(find.byType(TRToggle)).height,
@@ -224,7 +234,11 @@ void main() {
       find.descendant(of: find.byType(TRCard), matching: find.byType(Padding)),
     );
     final resolved = padding.padding.resolve(TextDirection.ltr);
-    expect(resolved.left, TRSpacing.large + TRControlMetrics.borderWidth);
+    expect(
+      resolved.left,
+      TRSpacing.of(tester.element(find.byType(TRCard))).lg +
+          TRControlMetrics.borderWidth,
+    );
     expect(resolved.top, greaterThan(resolved.left));
   });
 
@@ -293,7 +307,8 @@ void main() {
     );
     expect(
       padding.padding.resolve(TextDirection.ltr).left,
-      TRSpacing.small + TRControlMetrics.borderWidth,
+      TRSpacing.of(tester.element(find.byType(TRCard))).sm +
+          TRControlMetrics.borderWidth,
     );
   });
 }

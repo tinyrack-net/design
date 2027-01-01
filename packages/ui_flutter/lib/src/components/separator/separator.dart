@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
@@ -43,7 +44,7 @@ class TRSeparator extends StatelessWidget {
         ),
         TRSeparatorOrientation.vertical => ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: minLength ?? TRGeneratedSpacing.lg,
+            minHeight: minLength ?? TRSpacing.of(context).lg,
           ),
           child: ColoredBox(
             color: color,

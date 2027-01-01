@@ -345,7 +345,7 @@ class _TRAutocompleteOptionsViewState<T extends Object>
         // its surrogate anchor dismiss would treat a re-tap on the real field
         // as an outside tap and briefly unfocus it.
         dismissOnTapOutside: false,
-        gap: TRGeneratedSpacing.sm,
+        gap: TRSpacing.of(context).sm,
         requestFocus: false,
         size: widget.layerSize,
         triggerBuilder: (context, open, openLayer, closeLayer, toggleLayer) =>
@@ -355,7 +355,7 @@ class _TRAutocompleteOptionsViewState<T extends Object>
             kind: TRLayerBoundaryKind.autocomplete,
             minWidth: 0,
             maxWidth: double.infinity,
-            padding: const EdgeInsets.all(TRGeneratedSpacing.xs),
+            padding: EdgeInsets.all(TRSpacing.of(context).xs),
             child: ExcludeFocus(
               // A viewport always expands to its maximum cross-axis extent,
               // which makes TRLayerWidth.content indistinguishable from a fixed
@@ -376,7 +376,7 @@ class _TRAutocompleteOptionsViewState<T extends Object>
                         index++
                       ) ...[
                         if (index > 0)
-                          const SizedBox(height: TRGeneratedSpacing.xs),
+                          SizedBox(height: TRSpacing.of(context).xs),
                         _option(
                           context,
                           index,

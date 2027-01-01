@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -256,7 +257,7 @@ class _TRNavigationMenuEntryState<T> extends State<_TRNavigationMenuEntry<T>> {
                         ),
                       )
                     : null,
-                borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+                borderRadius: BorderRadius.circular(TRRadii.of(context).md),
               ),
               child: TRMaterialPressable(
                 enabled: widget.item.enabled,
@@ -288,7 +289,7 @@ class _TRNavigationMenuEntryState<T> extends State<_TRNavigationMenuEntry<T>> {
                         child,
                         color: color,
                         borderRadius: BorderRadius.circular(
-                          TRGeneratedRadii.md,
+                          TRRadii.of(context).md,
                         ),
                       );
                     },
@@ -302,17 +303,17 @@ class _TRNavigationMenuEntryState<T> extends State<_TRNavigationMenuEntry<T>> {
                           ? context.tinyrackTheme.text
                           : context.tinyrackTheme.textMuted,
                     ),
-                    fixedSize: const WidgetStatePropertyAll(
+                    fixedSize: WidgetStatePropertyAll(
                       Size.fromHeight(
                         TRGeneratedControlMetrics.mdHeight +
-                            TRGeneratedSpacing.xs,
+                            TRSpacing.of(context).xs,
                       ),
                     ),
-                    minimumSize: const WidgetStatePropertyAll(
+                    minimumSize: WidgetStatePropertyAll(
                       Size(
                         0,
                         TRGeneratedControlMetrics.mdHeight +
-                            TRGeneratedSpacing.xs,
+                            TRSpacing.of(context).xs,
                       ),
                     ),
                     padding: const WidgetStatePropertyAll(
@@ -323,7 +324,7 @@ class _TRNavigationMenuEntryState<T> extends State<_TRNavigationMenuEntry<T>> {
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(
-                          TRGeneratedRadii.md,
+                          TRRadii.of(context).md,
                         ),
                       ),
                     ),
@@ -366,7 +367,7 @@ class _TRNavigationMenuEntryState<T> extends State<_TRNavigationMenuEntry<T>> {
         kind: TRLayerBoundaryKind.navigationMenu,
         minWidth: 0,
         maxWidth: double.infinity,
-        padding: const EdgeInsets.all(TRGeneratedSpacing.xs),
+        padding: EdgeInsets.all(TRSpacing.of(context).xs),
         child: TRLayerPartBoundary(
           name: 'content',
           child: DefaultTextStyle.merge(

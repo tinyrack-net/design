@@ -658,13 +658,13 @@ class _TRInlineSuggestionTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.tinyrackTheme;
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: TRGeneratedSpacing.xs,
-        vertical: TRGeneratedSpacing.size3xs,
+      padding: EdgeInsets.symmetric(
+        horizontal: TRSpacing.of(context).xs,
+        vertical: TRSpacing.of(context).size3xs,
       ),
       decoration: BoxDecoration(
         color: colors.surfaceMuted,
-        borderRadius: BorderRadius.circular(TRGeneratedRadii.xs),
+        borderRadius: BorderRadius.circular(TRRadii.of(context).xs),
       ),
       child: Text(
         label,
@@ -695,15 +695,15 @@ class _TRInlineSuggestionsNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.tinyrackTheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(
+      padding: EdgeInsets.symmetric(
         horizontal: TRGeneratedControlMetrics.mdPaddingInline,
-        vertical: TRGeneratedSpacing.xs,
+        vertical: TRSpacing.of(context).xs,
       ),
       child: Row(
         children: [
           if (spinner) ...[
             const TRSpinner(),
-            const SizedBox(width: TRGeneratedSpacing.xs),
+            SizedBox(width: TRSpacing.of(context).xs),
           ],
           Flexible(
             child: Text(

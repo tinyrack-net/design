@@ -53,7 +53,7 @@ class _TRSkeletonState extends State<TRSkeleton> {
       TRSkeletonShape.text => TRGeneratedTypographySizes.md,
       TRSkeletonShape.rectangle =>
         TRGeneratedMeasurements.skeletonRectangleHeight,
-      TRSkeletonShape.circle => TRGeneratedSpacing.size3xl,
+      TRSkeletonShape.circle => TRSpacing.of(context).size3xl,
     };
     final radius = switch (widget.shape) {
       TRSkeletonShape.text => TRRadii.small,
@@ -61,7 +61,7 @@ class _TRSkeletonState extends State<TRSkeleton> {
       TRSkeletonShape.circle => TRRadii.full,
     };
     final width = widget.shape == TRSkeletonShape.circle
-        ? TRGeneratedSpacing.size3xl
+        ? TRSpacing.of(context).size3xl
         : widget.width ?? double.infinity;
 
     final surface = Semantics(

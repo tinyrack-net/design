@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
@@ -151,13 +152,13 @@ class _TRFileTreeState extends State<TRFileTree> {
         decoration: BoxDecoration(
           color: colors.surfaceMuted,
           border: Border.all(color: colors.border),
-          borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+          borderRadius: BorderRadius.circular(TRRadii.of(context).md),
         ),
-        padding: const EdgeInsets.all(TRGeneratedSpacing.lg),
+        padding: EdgeInsets.all(TRSpacing.of(context).lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
-          spacing: TRGeneratedSpacing.xs,
+          spacing: TRSpacing.of(context).xs,
           children: [for (final node in widget.nodes) _node(node, generated)],
         ),
       ),
@@ -177,7 +178,7 @@ class _TRFileTreeState extends State<TRFileTree> {
             child: Row(
               children: [
                 SizedBox(
-                  width: TRGeneratedSpacing.md,
+                  width: TRSpacing.of(context).md,
                   child: Text(expanded ? '▾' : '▸'),
                 ),
                 Expanded(child: Text(directory.name)),
@@ -186,11 +187,11 @@ class _TRFileTreeState extends State<TRFileTree> {
           ),
           if (expanded)
             Container(
-              margin: const EdgeInsetsDirectional.only(
-                start: TRGeneratedSpacing.sm,
+              margin: EdgeInsetsDirectional.only(
+                start: TRSpacing.of(context).sm,
               ),
-              padding: const EdgeInsetsDirectional.only(
-                start: TRGeneratedSpacing.md,
+              padding: EdgeInsetsDirectional.only(
+                start: TRSpacing.of(context).md,
               ),
               decoration: BoxDecoration(
                 border: BorderDirectional(
@@ -200,7 +201,7 @@ class _TRFileTreeState extends State<TRFileTree> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
-                spacing: TRGeneratedSpacing.xs,
+                spacing: TRSpacing.of(context).xs,
                 children: [
                   for (final child in directory.children)
                     _node(child, generated),
@@ -216,9 +217,9 @@ class _TRFileTreeState extends State<TRFileTree> {
       onTap: () => _open(file),
       child: Row(
         children: [
-          const SizedBox(width: TRGeneratedSpacing.md),
+          SizedBox(width: TRSpacing.of(context).md),
           ?file.icon,
-          if (file.icon != null) const SizedBox(width: TRGeneratedSpacing.xs),
+          if (file.icon != null) SizedBox(width: TRSpacing.of(context).xs),
           Expanded(child: Text(file.name)),
         ],
       ),
@@ -252,7 +253,7 @@ class _TRFileTreeState extends State<TRFileTree> {
                       : states.contains(WidgetState.hovered)
                       ? colors.surfaceHover
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(TRGeneratedRadii.sm),
+                  borderRadius: BorderRadius.circular(TRRadii.of(context).sm),
                 ),
             minimumSize: const WidgetStatePropertyAll(Size.zero),
             maximumSize: const WidgetStatePropertyAll(Size.infinite),

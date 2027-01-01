@@ -231,11 +231,11 @@ class _TRToggleState extends State<TRToggle>
                           height: lineHeight / fontSize,
                           letterSpacing: usesCjkFallback && !japanese
                               ? -TRGeneratedBorders.defaultWidth /
-                                    (TRGeneratedSpacing.size3xs +
+                                    (TRSpacing.of(context).size3xs +
                                         TRGeneratedBorders.defaultWidth)
                               : english
                               ? -TRGeneratedBorders.defaultWidth /
-                                    TRGeneratedSpacing.xl
+                                    TRSpacing.of(context).xl
                               : null,
                         ),
                         child: widget.child,

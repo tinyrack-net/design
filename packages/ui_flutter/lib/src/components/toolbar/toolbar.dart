@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/tokens.g.dart';
@@ -27,13 +28,13 @@ class TRToolbar extends StatelessWidget {
     final content = wrap
         ? Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: TRGeneratedSpacing.xs,
-            runSpacing: TRGeneratedSpacing.xs,
+            spacing: TRSpacing.of(context).xs,
+            runSpacing: TRSpacing.of(context).xs,
             children: children,
           )
         : Row(
             mainAxisSize: MainAxisSize.min,
-            spacing: TRGeneratedSpacing.xs,
+            spacing: TRSpacing.of(context).xs,
             children: children,
           );
     return Semantics(
@@ -48,9 +49,9 @@ class TRToolbar extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.surface,
             border: Border.all(color: colors.border),
-            borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+            borderRadius: BorderRadius.circular(TRRadii.of(context).md),
           ),
-          padding: const EdgeInsets.all(TRGeneratedSpacing.xs),
+          padding: EdgeInsets.all(TRSpacing.of(context).xs),
           child: content,
         ),
       ),
@@ -71,7 +72,7 @@ class TRToolbarGroup extends StatelessWidget {
     label: semanticLabel,
     child: Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: TRGeneratedSpacing.xs,
+      spacing: TRSpacing.of(context).xs,
       children: children,
     ),
   );

@@ -226,7 +226,9 @@ class TRButton extends StatelessWidget {
             SettingsCommands.of(context)
         ? math.max(framedInset, SettingsCommands.iconFaceInset(effectiveUiSize))
         : framedInset;
-    final insetOutline = faceInset > 0 && appearance == TRAppearance.outline;
+    final comfortable = TRUiDensityScope.minimumTargetOf(context) > 0;
+    final insetOutline =
+        (comfortable || faceInset > 0) && appearance == TRAppearance.outline;
     final style = ButtonStyle(
       mouseCursor: WidgetStateMouseCursor.clickable,
       animationDuration: Duration.zero,
@@ -235,7 +237,11 @@ class TRButton extends StatelessWidget {
       foregroundColor: WidgetStatePropertyAll(buttonForeground),
       fixedSize: multiline
           ? null
-          : WidgetStatePropertyAll(Size.fromHeight(size.height)),
+          : WidgetStatePropertyAll(
+              iconOnly
+                  ? Size.square(size.height)
+                  : Size.fromHeight(size.height),
+            ),
       minimumSize: WidgetStatePropertyAll(size),
       maximumSize: WidgetStatePropertyAll(
         Size(double.infinity, multiline ? double.infinity : size.height),
@@ -245,7 +251,13 @@ class TRButton extends StatelessWidget {
         _paddingOverride ??
             (multiline ? padding.copyWith(top: inset, bottom: inset) : padding),
       ),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: comfortable ? VisualDensity.standard : null,
+      tapTargetSize: comfortable
+          ? MaterialTapTargetSize.padded
+          : MaterialTapTargetSize.shrinkWrap,
+      iconSize: comfortable
+          ? WidgetStatePropertyAll(TRControlMetrics.iconSizeOf(effectiveUiSize))
+          : null,
       textStyle: WidgetStatePropertyAll(
         TRControlMetrics.labelStyleOf(effectiveUiSize),
       ),
@@ -320,7 +332,7 @@ class TRButton extends StatelessWidget {
             ],
           )
         : label;
-    return _TRButtonInteractionFrame(
+    final frame = _TRButtonInteractionFrame(
       segment: _segment,
       divider: buttonForeground.withValues(alpha: TRGeneratedOpacity.disabled),
       faceInset: EdgeInsets.symmetric(
@@ -335,48 +347,69 @@ class TRButton extends StatelessWidget {
       focusNode: focusNode,
       onActivate: onPressed,
       opacity: disabled && !prominent ? TRGeneratedOpacity.disabled : 1,
-      builder: (effectiveFocusNode, statesController, effectiveOnPressed) {
-        // Material's button is the one node assistive technology treats as
-        // the button, and it merges its child into itself. An explicit name
-        // (icon button, loading state) therefore goes on the child, where it
-        // merges into that node. On an outer wrapper it merged upward into
-        // the nearest container instead, which left the button unnamed and
-        // gave a pane header a sentence it did not own.
-        final name = loading ? loadingLabel : _semanticLabel;
-        final named = name == null
-            ? content
-            : Semantics(label: name, excludeSemantics: true, child: content);
-        return Semantics(
-          enabled: !disabled,
-          child: switch (appearance) {
-            TRAppearance.solid => FilledButton(
-              autofocus: false,
-              focusNode: effectiveFocusNode,
-              onPressed: effectiveOnPressed,
-              statesController: statesController,
-              style: style,
-              child: SelectionContainer.disabled(child: named),
-            ),
-            TRAppearance.outline => OutlinedButton(
-              autofocus: false,
-              focusNode: effectiveFocusNode,
-              onPressed: effectiveOnPressed,
-              statesController: statesController,
-              style: style,
-              child: SelectionContainer.disabled(child: named),
-            ),
-            TRAppearance.ghost => TextButton(
-              autofocus: false,
-              focusNode: effectiveFocusNode,
-              onPressed: effectiveOnPressed,
-              statesController: statesController,
-              style: style,
-              child: SelectionContainer.disabled(child: named),
-            ),
+      builder:
+          (
+            effectiveFocusNode,
+            statesController,
+            effectiveOnPressed,
+            backgroundBuilder,
+          ) {
+            final paintedStyle = style.copyWith(
+              backgroundBuilder: backgroundBuilder,
+            );
+            // Material's button is the one node assistive technology treats as
+            // the button, and it merges its child into itself. An explicit name
+            // (icon button, loading state) therefore goes on the child, where it
+            // merges into that node. On an outer wrapper it merged upward into
+            // the nearest container instead, which left the button unnamed and
+            // gave a pane header a sentence it did not own.
+            final name = loading ? loadingLabel : _semanticLabel;
+            final named = name == null
+                ? content
+                : Semantics(
+                    label: name,
+                    excludeSemantics: true,
+                    child: content,
+                  );
+            return Semantics(
+              enabled: !disabled,
+              child: switch (appearance) {
+                TRAppearance.solid => FilledButton(
+                  autofocus: false,
+                  focusNode: effectiveFocusNode,
+                  onPressed: effectiveOnPressed,
+                  statesController: statesController,
+                  clipBehavior: Clip.none,
+                  style: paintedStyle,
+                  child: SelectionContainer.disabled(child: named),
+                ),
+                TRAppearance.outline => OutlinedButton(
+                  autofocus: false,
+                  focusNode: effectiveFocusNode,
+                  onPressed: effectiveOnPressed,
+                  statesController: statesController,
+                  clipBehavior: Clip.none,
+                  style: paintedStyle,
+                  child: SelectionContainer.disabled(child: named),
+                ),
+                TRAppearance.ghost => TextButton(
+                  autofocus: false,
+                  focusNode: effectiveFocusNode,
+                  onPressed: effectiveOnPressed,
+                  statesController: statesController,
+                  clipBehavior: Clip.none,
+                  style: paintedStyle,
+                  child: SelectionContainer.disabled(child: named),
+                ),
+              },
+            );
           },
-        );
-      },
     );
+    // A tight toolbar slot must not stretch a smaller face. Give Material
+    // loose constraints so it can center the face inside its input padding.
+    return comfortable && iconOnly
+        ? Center(widthFactor: 1, heightFactor: 1, child: frame)
+        : frame;
   }
 }
 

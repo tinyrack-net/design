@@ -1,3 +1,4 @@
+import '../../tokens.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -94,8 +95,8 @@ class TRPagination extends StatelessWidget {
       label: label,
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: TRGeneratedSpacing.xs,
-        runSpacing: TRGeneratedSpacing.xs,
+        spacing: TRSpacing.of(context).xs,
+        runSpacing: TRSpacing.of(context).xs,
         children: [
           _TRPaginationButton(
             label: previousLabel,
@@ -152,12 +153,12 @@ class _TRPaginationButton extends StatelessWidget {
     final dimension =
         TRGeneratedControlMetrics.mdHeight +
         TRGeneratedBorders.defaultWidth * 2;
-    final cellWidth = dimension + TRGeneratedSpacing.sm;
+    final cellWidth = dimension + TRSpacing.of(context).sm;
     final content =
         child ??
         Row(
           mainAxisSize: MainAxisSize.min,
-          spacing: TRGeneratedSpacing.xs,
+          spacing: TRSpacing.of(context).xs,
           children: [
             if (label == 'Previous') const Text('←'),
             if (MediaQuery.sizeOf(context).width >= TRGeneratedBreakpoints.sm)
@@ -176,8 +177,8 @@ class _TRPaginationButton extends StatelessWidget {
               animationDuration: Duration.zero,
               padding: EdgeInsets.symmetric(
                 horizontal: step
-                    ? TRGeneratedSpacing.sm
-                    : TRGeneratedSpacing.xs,
+                    ? TRSpacing.of(context).sm
+                    : TRSpacing.of(context).xs,
               ),
               minimumSize: const Size(
                 TRGeneratedControlMetrics.mdHeight +
@@ -199,7 +200,7 @@ class _TRPaginationButton extends StatelessWidget {
                 side: BorderSide(
                   color: selected ? colors.primary : colors.border,
                 ),
-                borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+                borderRadius: BorderRadius.circular(TRRadii.of(context).md),
               ),
             ).copyWith(
               mouseCursor: WidgetStateMouseCursor.clickable,
@@ -217,7 +218,7 @@ class _TRPaginationButton extends StatelessWidget {
                   states,
                   child,
                   color: color,
-                  borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+                  borderRadius: BorderRadius.circular(TRRadii.of(context).md),
                 );
               },
               shape: WidgetStateProperty.resolveWith((states) {
@@ -229,7 +230,7 @@ class _TRPaginationButton extends StatelessWidget {
                         ? colors.borderStrong
                         : colors.border,
                   ),
-                  borderRadius: BorderRadius.circular(TRGeneratedRadii.md),
+                  borderRadius: BorderRadius.circular(TRRadii.of(context).md),
                 );
               }),
             ),
@@ -245,7 +246,7 @@ class _TRPaginationButton extends StatelessWidget {
           ? SizedBox(
               width:
                   MediaQuery.sizeOf(context).width < TRGeneratedBreakpoints.sm
-                  ? cellWidth + TRGeneratedSpacing.sm
+                  ? cellWidth + TRSpacing.of(context).sm
                   : null,
               height: dimension,
               child: button,

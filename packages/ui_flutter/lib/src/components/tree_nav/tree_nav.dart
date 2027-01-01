@@ -539,7 +539,7 @@ class TRTreeNav<T extends Object> extends StatefulWidget {
 
   /// Gap between this tree's top-level items.
   ///
-  /// Defaults to [TRGeneratedSpacing.lg], sized for separating unrelated
+  /// Defaults to [TRSpacing.large], sized for separating unrelated
   /// top-level branches. A consumer rendering a flat list of adjacent
   /// destinations (for example, a settings sidebar) should pass a smaller
   /// public [TRSpacing] token instead.
@@ -736,13 +736,14 @@ class _TRTreeNavNode<T extends Object> extends StatelessWidget {
     final branch = explorer && last != null;
     Widget indented(Widget child, {required bool continuation}) => CustomPaint(
       painter: _ExplorerGuide(
+        indent: TRSpacing.of(context).lg,
         direction: Directionality.of(context),
         color: colors.borderStrong,
         last: last!,
         continuation: continuation,
       ),
       child: Padding(
-        padding: const EdgeInsetsDirectional.only(start: TRGeneratedSpacing.lg),
+        padding: EdgeInsetsDirectional.only(start: TRSpacing.of(context).lg),
         child: child,
       ),
     );
@@ -773,11 +774,9 @@ class _TRTreeNavNode<T extends Object> extends StatelessWidget {
         nested = Padding(
           padding: EdgeInsets.only(top: verticalPadding),
           child: Container(
-            margin: const EdgeInsetsDirectional.only(
-              start: TRGeneratedSpacing.md,
-            ),
-            padding: const EdgeInsetsDirectional.only(
-              start: TRGeneratedSpacing.sm,
+            margin: EdgeInsetsDirectional.only(start: TRSpacing.of(context).md),
+            padding: EdgeInsetsDirectional.only(
+              start: TRSpacing.of(context).sm,
             ),
             decoration: BoxDecoration(
               border: BorderDirectional(
@@ -812,6 +811,7 @@ class _TRTreeNavNode<T extends Object> extends StatelessWidget {
 // continuation follows the animated subtree height, including during collapse.
 class _ExplorerGuide extends CustomPainter {
   const _ExplorerGuide({
+    required this.indent,
     required this.direction,
     required this.color,
     required this.last,
@@ -821,29 +821,27 @@ class _ExplorerGuide extends CustomPainter {
   final Color color;
   final bool last;
   final bool continuation;
+  final double indent;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty || (continuation && last)) return;
     final rtl = direction == TextDirection.rtl;
     double fromStart(double offset) => rtl ? size.width - offset : offset;
-    final x = fromStart(TRGeneratedSpacing.sm);
+    final x = fromStart(indent / 2);
     final mid = size.height / 2;
     final paint = Paint()
       ..color = color
       ..strokeWidth = TRGeneratedBorders.strongWidth;
     canvas.drawLine(Offset(x, 0), Offset(x, last ? mid : size.height), paint);
     if (!continuation) {
-      canvas.drawLine(
-        Offset(x, mid),
-        Offset(fromStart(TRGeneratedSpacing.lg), mid),
-        paint,
-      );
+      canvas.drawLine(Offset(x, mid), Offset(fromStart(indent), mid), paint);
     }
   }
 
   @override
   bool shouldRepaint(_ExplorerGuide old) =>
+      indent != old.indent ||
       direction != old.direction ||
       color != old.color ||
       last != old.last ||

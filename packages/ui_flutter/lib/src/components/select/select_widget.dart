@@ -23,6 +23,7 @@ import '../../internal/row_surface.dart'
     show SettingsRowMetrics, settingsChoiceStyle;
 import '../../internal/disclosure.dart';
 import '../adaptive_pane/adaptive_pane.dart';
+import '../menu/menu.dart' show TRAdaptiveActions;
 import '../drawer/drawer.dart';
 import '../button/button.dart';
 import '../separator/separator.dart';
@@ -45,8 +46,11 @@ sealed class TRSelectPresentation {
     BuildContext context, {
     TRSelectLayerPresentation? layer,
   }) =>
-      TRAdaptiveWidthClass.fromWidth(MediaQuery.sizeOf(context).width) ==
-          TRAdaptiveWidthClass.compact
+      (context
+              .dependOnInheritedWidgetOfExactType<TRAdaptiveActions>()
+              ?.useSheet ??
+          TRAdaptiveWidthClass.fromWidth(MediaQuery.sizeOf(context).width) ==
+              TRAdaptiveWidthClass.compact)
       ? const TRSelectPresentation.sheet(maxExtent: .85)
       : layer ?? const _AdaptiveSelectLayer();
 
@@ -984,7 +988,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
               BorderRadius.circular(
                 widget.appearance == TRFieldAppearance.ghost
                     ? TRGeneratedRadii.full
-                    : TRGeneratedRadii.md,
+                    : TRRadii.of(context).md,
               ),
         ),
       ),
@@ -1070,7 +1074,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: TRSpacing.small,
-        runSpacing: TRGeneratedSpacing.size2xs,
+        runSpacing: TRSpacing.of(context).size2xs,
         children: lines,
       );
     }
@@ -1149,7 +1153,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
       placement: anchorAtEnd
           ? TRLayerPlacement.bottomEnd
           : layerPresentation.placement,
-      gap: TRGeneratedSpacing.xs,
+      gap: TRSpacing.of(context).xs,
       size: compactLayer
           ? TRLayerSize(
               width: TRLayerWidth.content(
@@ -1199,7 +1203,7 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                 onSelected: _handleSelected,
                 uiSize: rowSize,
                 scrollController: _optionsScrollController,
-                optionsPadding: const EdgeInsets.all(TRGeneratedSpacing.sm),
+                optionsPadding: EdgeInsets.all(TRSpacing.of(context).sm),
                 focusNodes: visible.focusNodes,
                 onRowKeyEvent: _handleOptionKey,
               ),
@@ -1270,8 +1274,8 @@ class _TRSelectState<T> extends State<TRSelect<T>>
                                     ),
                                     if (supportingText != null)
                                       Padding(
-                                        padding: const EdgeInsets.only(
-                                          top: TRGeneratedSpacing.size2xs,
+                                        padding: EdgeInsets.only(
+                                          top: TRSpacing.of(context).size2xs,
                                         ),
                                         child: support(supportingText),
                                       ),

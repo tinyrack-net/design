@@ -76,7 +76,9 @@ class TRFieldLayout {
       : BoxConstraints(minHeight: height * 2);
   EdgeInsets textareaPadding(BuildContext context) => EdgeInsets.symmetric(
     horizontal: SettingsFieldScope.of(context) ? 0 : inline,
-    vertical: SettingsFieldScope.isTextRow(context) ? 0 : TRGeneratedSpacing.sm,
+    vertical: SettingsFieldScope.isTextRow(context)
+        ? 0
+        : TRSpacing.of(context).sm,
   );
   static const textareaDecoration = InputDecoration(
     border: InputBorder.none,
