@@ -36,6 +36,7 @@ const _controls = {
   'TRNavigationRow',
   'TRDisclosureRow',
   'TRDisclosureButton',
+  'TRTemplateField',
   'TRTextField',
   'TRTextarea',
   'TRFieldSkeleton',
@@ -324,6 +325,7 @@ extension _LayoutContracts on _CheckVisitor {
               ? const {
                   'TRNavigationRow',
                   'TRDisclosureRow',
+                  'TRTemplateField',
                   'TRTextField',
                   'TRTextarea',
                   'TRSelect',
@@ -420,7 +422,12 @@ extension _LayoutContracts on _CheckVisitor {
           if (!seen.add(child)) return false;
           final kind = _widget(child);
           if (!identical(child, row) &&
-              const {'TRSelect', 'TRTextField', 'TRTextarea'}.contains(kind)) {
+              const {
+                'TRSelect',
+                'TRTemplateField',
+                'TRTextField',
+                'TRTextarea',
+              }.contains(kind)) {
             const rule = 'layout/embedded-field';
             _add(
               identical(row.root, node.root) ? row : rows,

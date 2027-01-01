@@ -1,4 +1,5 @@
 ## Unreleased
+- Add Flutter-only `TRTemplateField` for atomic inline references in a native text editor. The Web package has no corresponding template editor.
 - Restore a Flutter drawer after a swipe is vetoed by a route dismissal guard, keeping its actions reachable.
 - Keep both rounded ends visible when hovering or pressing nested compact `TRChatToolDisclosure` rows.
 - Add optional long-press and secondary-click send options to the Flutter-only `TRChatComposer`. Dismissing the adaptive panel keeps the draft.

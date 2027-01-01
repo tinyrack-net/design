@@ -788,6 +788,20 @@ In settings, `TRSelectPresentation.adaptive(context)` sizes desktop choices to c
 
 `TRToolbarButton` owns focus, hit bounds and selection semantics. Supply `selected` for a toggle (including `false` when off), omit it for a command and name icon-only actions. `TRToolbarGroup` owns the gap.
 
+For a Flutter template, pass the source controller and safe display names. Keep the field directly in the settings list. The field owns the action target, the accessible label and one scaled feedback line by default. The list owns outer spacing. Tap a reference or press F2 at its edge to edit it; arrow keys cross it in one step. The controller and clipboard contain the full expression. Never pass resolved credentials. `secretTokens` adds a lock, not redaction. Use `tokenPattern` to consume complete expressions and escapes; unmatched keys stay literal. There is no React counterpart to this Flutter editing behavior.
+
+```dart
+// In State; dispose the controller with the screen.
+final template = TextEditingController(text: 'Hello {{name}}');
+
+Widget greetingField(ValueChanged<String> update) => TRTemplateField(
+  controller: template,
+  label: 'Greeting',
+  tokens: const {'{{name}}': 'Recipient'},
+  onChanged: update,
+);
+```
+
 Use `TRTextField(reserveErrorSpace: true)` for short asynchronous validation errors that would shift a nearby submit button. The field owns the support gap and one scaled line, excluded from semantics while empty. Longer messages still grow. Do not add a spacer or an empty helper.
 
 In `TRSettingsForm`, place `TRDividedRows` directly in `TRDisclosureRow.content`. The list keeps field backgrounds, focus and pointer targets at the row edges; labels use the form inset. A direct `TRDisclosureButton` can reveal another divided list on the same rails. The toggle retains its own focus and expanded semantics. Ordinary detail text remains inset.

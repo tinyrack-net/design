@@ -249,6 +249,9 @@ final choice=ui.TRSelect<int>.controlled(label:'Mode',items:[],value:1);
 final bad=ui.TRSettingsForm(children:[Connection()]);
 final lazy=ui.TRListCard(children:[Builder(builder:(_)=>choice)]);
 final future=ui.TRDividedRows(children:[FutureBuilder<int>(future:null,builder:(_,s){return ui.TRTextField(label:'URL');})]);
+final template=ui.TRTemplateField(controller:TextEditingController(),label:'Value',tokens:{},onChanged:(_){});
+final direct=ui.TRSettingsForm(children:[template]);
+final hidden=ui.TRSettingsForm(children:[Builder(builder:(_)=>template)]);
 final badColumn=ui.TRSettingsForm(children:[Column(children:[choice])]);
 final good=Builder(builder:(_)=>ui.TRSettingsForm(children:[choice,ui.TRTextField(label:'Key')]));
 final standalone=Connection();
@@ -260,7 +263,7 @@ final action=ui.TRSettingsForm(children:[ui.TRNavigationRow(label:Text('Other'),
       );
       expect(
         result.violations.map((v) => v.ruleId),
-        List.filled(4, 'layout/embedded-field'),
+        List.filled(5, 'layout/embedded-field'),
       );
     }
   });

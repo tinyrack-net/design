@@ -272,6 +272,7 @@ const publicTypes = <Type>[
   TRTabsDragConfiguration,
   TRTabsTab,
   TRTabsWidth,
+  TRTemplateField,
   TRText,
   TRTextAlign,
   TRTextColor,

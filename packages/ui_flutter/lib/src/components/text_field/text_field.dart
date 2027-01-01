@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
 import '../../ui_density.dart';
@@ -14,6 +15,8 @@ import '../skeleton/skeleton.dart';
 import '../disclosure/disclosure.dart' show TRDisclosureButton;
 import '../../types.dart';
 import '../../internal/settings_field.dart';
+
+part 'template_field.dart';
 
 /// An action whose target, icon size and edge inset are owned by the field.
 @immutable
@@ -199,13 +202,13 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
     return _build(context, false);
   }
 
-  Widget _build(BuildContext context, bool inline) {
+  Widget _build(BuildContext context, bool inline, [SettingsTextInput? owner]) {
     final effectiveUiSize = TRUiDensityScope.resolveSize(context, uiSize);
     var registeredValue = controller?.text ?? initialValue ?? '';
     final layout = TRFieldLayout(effectiveUiSize);
     final editor = context
         .dependOnInheritedWidgetOfExactType<EmbeddedEditorScope>();
-    final row = SettingsTextRow.of(context, this);
+    final row = SettingsTextRow.of(context, owner ?? this);
     final leading = leadingIcon == null ? prefix : Icon(leadingIcon);
     final action = trailingAction;
     final headerSearch =
@@ -346,7 +349,7 @@ class TRTextField extends StatelessWidget implements SettingsTextInput {
       control: control,
       inlineValue: inline,
       uiSize: uiSize,
-      separateHelp: help != null,
+      separateHelp: help != null || owner != null,
       enabled: enabled != false,
       support: supportingText == null && help == null && !reserveErrorSpace
           ? null
