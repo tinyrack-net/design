@@ -118,6 +118,16 @@ class _TRAppShellState extends State<TRAppShell>
   @override
   void didUpdateWidget(TRAppShell oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // The Navigator caches a modal page independently of the shell. On
+    // rotation it can rebuild before the host supplies the new drawer width.
+    final drawer = _drawerRoute;
+    if (drawer != null && oldWidget.sidebarWidth != widget.sidebarWidth) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && identical(drawer, _drawerRoute) && drawer.isActive) {
+          drawer.changedExternalState();
+        }
+      });
+    }
     if (oldWidget.controller != widget.controller) {
       (oldWidget.controller ?? _internalController)?.removeListener(
         _handleControllerChanged,

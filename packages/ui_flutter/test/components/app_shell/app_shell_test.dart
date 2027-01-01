@@ -403,6 +403,43 @@ void main() {
     },
   );
 
+  testWidgets('a mounted drawer follows a new width without reopening', (
+    t,
+  ) async {
+    final controller = TRAppShellController(mobileOpen: true);
+    addTearDown(controller.dispose);
+    final width = ValueNotifier<double>(double.infinity);
+    addTearDown(width.dispose);
+    await t.pumpWidget(
+      _app(
+        ValueListenableBuilder<double>(
+          valueListenable: width,
+          builder: (_, value, _) => TRAppShell(
+            controller: controller,
+            breakpoint: TRAppShellBreakpoint.lg,
+            sidebarWidth: value,
+            sidebar: const TRAppShellSidebar(
+              key: sidebarKey,
+              child: Text('Navigation'),
+            ),
+            main: const TRAppShellMain(child: Text('Body')),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final sidebar = find.byKey(sidebarKey);
+    final original = t.element(sidebar);
+    for (final v in [384.0, 320.0, 384.0]) {
+      width.value = v;
+      await t.pumpAndSettle();
+      expect(controller.mobileOpen, isTrue);
+      expect(t.element(sidebar), same(original));
+      expect(t.getSize(sidebar).width, v);
+      expect(t.getTopLeft(sidebar).dx, 0);
+    }
+  });
+
   testWidgets(
     'mobile drawer is a full-height 288px modal and Escape closes it',
     (tester) async {
